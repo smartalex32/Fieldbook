@@ -44,10 +44,10 @@ export const data = [
     minutes: 12,
     prerequisites: ['data-collection'],
     intuition: 'A station log captured every weekday visit but went offline on Saturday and Sunday. A random draw from its thousands of entries still leaves out an entire operating condition.',
-    mainFigure: 'visit-weights',
+    mainFigure: 'weekday-frame',
     figureAfter: 'Start with a frame',
     conceptFigures: {
-      'Spread the draw across groups or visit whole groups': 'sampling-designs',
+      'Spread the draw across groups or visit whole groups': ['sampling-designs', 'visit-weights'],
     },
     concepts: [
       {
@@ -82,7 +82,7 @@ export const data = [
     mainFigure: 'describing-data',
     figureAfter: 'Two processes can share a mean',
     conceptFigures: {
-      'Choose a centre and a spread': 'spread-blocks',
+      'Choose a centre and a spread': ['delivery-histogram', 'spread-blocks'],
     },
     concepts: [
       {
@@ -91,7 +91,7 @@ export const data = [
       },
       {
         title: 'Choose a centre and a spread',
-        text: String.raw`Read Σ as “add these numbers”. Squaring a gap in seconds gives seconds squared. Taking a square root puts the result back in seconds. The **sample mean** is $\bar x=\sum_i x_i/n$, where $x_i$ is reading $i$ and $n$ is the count. The **median** is the middle ordered value, averaging the two middle values for an even count. A percentile marks a position in the ordered values. The **interquartile range** is the 75th percentile minus the 25th, describing the middle half. State the percentile convention for small samples. The **sample standard deviation** $s$ is the square root of $s^2=\sum_i(x_i-\bar x)^2/(n-1)$, for $n\gt1$. Deviations and $s$ have the original units, while the sample variance $s^2$ has squared units. The $n-1$ denominator accounts for estimating the centre and gives an unbiased variance estimate for independent draws from a common population with finite variance.`,
+        text: String.raw`Read Σ as “add these numbers”. Squaring a gap in seconds gives seconds squared. Taking a square root puts the result back in seconds. The **sample mean** is $\bar x=\sum_i x_i/n$, where $x_i$ is reading $i$ and $n$ is the count. The **median** is the middle ordered value, averaging the two middle values for an even count. A percentile marks a position in the ordered values. The lower and upper **quartiles** mark the 25th and 75th percentiles. The **interquartile range** is the 75th percentile minus the 25th, describing the middle half. State the percentile convention for small samples. The **sample standard deviation** $s$ is the square root of $s^2=\sum_i(x_i-\bar x)^2/(n-1)$, for $n\gt1$. Deviations and $s$ have the original units, while the sample variance $s^2$ has squared units. The $n-1$ denominator accounts for estimating the centre and gives an unbiased variance estimate for independent draws from a common population with finite variance.`,
       },
       {
         title: 'Show counts alongside rates',
@@ -133,7 +133,7 @@ export const probability = [
       },
       {
         title: 'Choose when order matters',
-        text: String.raw`An ordered two-stage choice from 6 IDs without replacement has $6\times5=30$ outcomes. If order is irrelevant, each pair appears twice, so there are 15 unordered choices. In general $\binom{n}{k}=n!/[k!(n-k)!]$ counts unordered choices of $k$ distinct units from $n$. Here $m!$ is the product of integers from 1 through $m$, with $0!=1$. Use equal counts to assign probabilities only when the design makes the relevant outcomes equally likely.`,
+        text: String.raw`With three jobs, there are $3\times2=6$ ordered choices but only three pairs. With 6 IDs the same method gives $6\times5=30$ ordered choices and 15 pairs. Each pair occurs in two orders when you draw without replacement. In general $\binom{n}{k}=n!/[k!(n-k)!]$ counts unordered choices of $k$ distinct units from $n$. Here $m!$ is the product of integers from 1 through $m$, with $0!=1$. Use equal counts to assign probabilities only when the design makes the relevant outcomes equally likely.`,
       },
     ],
     examples: [{ title: 'Find at least one label', text: 'Among 100 equally likely logged delays, 22 carry the warm-up label, 18 the load label and 5 both. The chance of at least one label is (22 + 18 − 5)/100 = 35%. The chance of neither is 1 − 0.35 = 65%.' }],
@@ -165,7 +165,7 @@ export const probability = [
       },
       {
         title: 'Reverse the condition using the total alert rate',
-        text: String.raw`Let $F$ mean fault and $A$ mean alert. The **prior probability** $P(F)$ is the fault rate before seeing the alert. **Sensitivity** is $P(A\mid F)$, and the **false-positive rate** is $P(A\mid F^c)$. Sum the two paths to an alert to get $P(A)=P(A\mid F)P(F)+P(A\mid F^c)P(F^c)$. Then **Bayes’ rule** gives $P(F\mid A)=P(A\mid F)P(F)/P(A)$, the **posterior probability** after observing an alert. Rates and probabilities are fractions.`,
+        text: String.raw`Let $F$ mean fault and $A$ mean alert. $A$ now names the alert, so in $P(F\mid A)$ the alert is the subgroup and the fault is the event of interest. The **prior probability** $P(F)$ is the fault rate before seeing the alert. **Sensitivity** is $P(A\mid F)$, and the **false-positive rate** is $P(A\mid F^c)$. Sum the two paths to an alert to get $P(A)=P(A\mid F)P(F)+P(A\mid F^c)P(F^c)$. Then **Bayes’ rule** gives $P(F\mid A)=P(A\mid F)P(F)/P(A)$, the **posterior probability** after observing an alert. Rates and probabilities are fractions.`,
       },
     ],
     examples: [{ title: 'Start with 10,000 checks', text: 'At 2% prevalence, expect 200 faulty checks. At 90% sensitivity, 180 produce alerts. Of 9,800 healthy checks, 5% or 490 trigger false alerts. The fault probability among alerts is 180/(180 + 490) ≈ 26.9%.' }],
@@ -314,7 +314,7 @@ For 40 minutes, $t=2/3$ h and $m=3(2/3)=2$, so the chance of no arrivals falls t
     outcome: 'Calculate the standard error of a mean or proportion and check the conditions behind its use.',
     minutes: 14,
     prerequisites: ['continuous-models', 'sampling-designs'],
-    intuition: 'Two crews measure different sets of lamps from the same process and get slightly different average lifetimes. How much disagreement is ordinary sampling variation?',
+    intuition: 'Two crews measure different sets of lamps from the same process and get slightly different average warm-up times. How much disagreement is ordinary sampling variation?',
     lab: 'sample-precision',
     labPrompt: 'Increase Sample size from 10 to 40 at 30% event probability. Compare the width and spacing of the bars, then lower the event probability to 5% and inspect the shape.',
     labModelNote: 'Each bar is exact probability mass at an attainable sample proportion. The model assumes independent trials at a common probability and has no coverage or measurement bias.',
@@ -322,11 +322,12 @@ For 40 minutes, $t=2/3$ h and $m=3(2/3)=2$, so the chance of no arrivals falls t
     figureAfter: 'Imagine repeating the same design',
     conceptFigures: {
       'Averaging reduces independent variation': 'mean-width',
+      'Separate concentration from shape': 'mean-shape',
     },
     concepts: [
       {
         title: 'Imagine repeating the same design',
-        text: 'Standard error describes how much an estimate, such as the average, would move across new samples. A **statistic** is a number you compute from the data you collected. A **parameter** describes the whole population or its model. The average lifetime of nine tested lamps is a statistic. The mean lifetime of all lamps made by the process is a parameter. A **point estimate** uses one statistic to estimate a parameter. The statistic varies across repetitions of the design, and its probability distribution across those repetitions is its **sampling distribution**. The standard deviation of that distribution is the **standard error**.',
+        text: 'Standard error describes how much an estimate, such as the average, would move across new samples. A **statistic** is a number you compute from the data you collected. A **parameter** describes the whole population or its model. The average warm-up time of nine tested lamps is a statistic. The mean warm-up time of all lamps made by the process is a parameter. A **point estimate** uses one statistic to estimate a parameter. The statistic varies across repetitions of the design, and its probability distribution across those repetitions is its **sampling distribution**. The standard deviation of that distribution is the **standard error**.',
       },
       {
         title: 'Averaging reduces independent variation',
@@ -334,7 +335,7 @@ For 40 minutes, $t=2/3$ h and $m=3(2/3)=2$, so the chance of no arrivals falls t
       },
       {
         title: 'Separate concentration from shape',
-        text: 'With independent, identically distributed observations and finite variance, the **law of large numbers** says that the average concentrates near the population mean as sample size grows. The **central limit theorem** says that the sampling distribution of the mean, centred and scaled by its standard error, approaches a standard normal distribution when the variance is positive and finite. There is no universal sufficient sample size. Strong skew and rare events can require many observations. For a proportion, use at least 10 expected successes and 10 expected failures as a screening heuristic for a normal approximation. Check the exact binomial model for rare events or decision-critical tails. Shared stations, batches or time trends require an analysis that accounts for dependence.',
+        text: 'Imagine independent lamp warm-up times with an **exponential distribution**. Most lamps warm up quickly, but a few take much longer. Averaging more lamps makes the distribution of the mean narrower and more symmetric. With independent, identically distributed observations and finite variance, the **law of large numbers** says that the average concentrates near the population mean as sample size grows. The **central limit theorem** says that the sampling distribution of the mean, centred and scaled by its standard error, approaches a standard normal distribution when the variance is positive and finite. There is no universal sufficient sample size. Strong skew and rare events can require many observations. For a proportion, use at least 10 expected successes and 10 expected failures as a screening heuristic for a normal approximation. Check the exact binomial model for rare events or decision-critical tails. Shared stations, batches or time trends require an analysis that accounts for dependence.',
       },
     ],
     examples: [{ title: 'Plan a precision improvement', text: String.raw`If individual readings have $\sigma=12$ s, then independent samples of 9 have $SE=12/3=4$ s. Independent samples of 36 have $SE=12/6=2$ s. Individual readings still have a standard deviation of 12 s.` }],

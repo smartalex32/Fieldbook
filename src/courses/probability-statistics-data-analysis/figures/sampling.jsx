@@ -1,6 +1,6 @@
 import React from 'react';
 import { blue, teal, orange, grey, ink, text, dot, line, box, group } from './parts.jsx';
-import { series, longShare } from '../labs/illustrations.js';
+import { series, longShare, deliveries } from '../labs/illustrations.js';
 export function attempts(k) {
   const x = (p) => 45 + 31 * (p - 18);
   return group(
@@ -43,38 +43,79 @@ export default {
     260,
     () => attempts(),
   ],
-  'visit-weights': [
-    'A weekday visit and a weekend visit carry different weights',
-    'At 10% and 30% late, the real mix gives 8 + 6 = 14 late visits. Splitting 100 visits equally gives 5 + 15 = 20. Weight each rate by actual traffic.',
-    225,
+  'weekday-frame': [
+    'Weekends never enter the draw',
+    'Each dot is a visit. The frame includes four visits per weekday and leaves out Saturday and Sunday. These random draws select 4 and 14 of the 20 available visits. Neither can reach a weekend.',
+    344,
     () =>
       group(
-        [80, 50].map((n, i) =>
-          group(
-            text(200, 32 + i * 105, i ? 'Equal draw · 20 late' : 'Traffic · 14 late'),
-            box(35, 48 + i * 105, n * 3.3, 32, blue, 0.35),
-            box(35 + n * 3.3, 48 + i * 105, (100 - n) * 3.3, 32, teal, 0.35),
-            text(110, 72 + i * 105, n + ' weekday'),
-            text(365 - (100 - n) * 1.65, 72 + i * 105, 100 - n),
-            text(296, 99 + i * 105, 'Weekend', teal),
-          ),
+        ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name, i) =>
+          text(41 + i * 53, 26, name, i < 5 ? ink : orange),
         ),
+        [
+          [1, 6, 8, 17],
+          [0, 1, 3, 4, 6, 8, 9, 10, 11, 13, 14, 16, 17, 19],
+        ].map((draw, i) => {
+          const y = 44 + i * 151;
+          return group(
+            box(16, y, 261, 102, blue, 0.06),
+            series(28, (k) =>
+              dot(41 + 53 * Math.floor(k / 4), y + 16 + 23 * (k % 4), draw.includes(k) ? blue : grey, 8),
+            ),
+            text(146, y + 126, draw.length + ' drawn from the frame', blue),
+            text(332, y + 126, 'Excluded', orange),
+          );
+        }),
+      ),
+  ],
+  'visit-weights': [
+    'A weekday visit and a weekend visit carry different weights',
+    'The outer ends of each bar show the late visits. At 10% and 30% late, the real mix gives 8 + 6 = 14 late visits. Splitting 100 visits equally gives 5 + 15 = 20. Weight each rate by actual traffic.',
+    278,
+    () =>
+      group(
+        [80, 50].map((n, i) => {
+          const top = 73 + i * 137;
+          const weekdayLate = n * 0.1;
+          const weekendLate = (100 - n) * 0.3;
+          return group(
+            text(
+              200,
+              22 + i * 137,
+              (i ? 'Equal draw' : 'Traffic') + ' · ' + (weekdayLate + weekendLate) + ' late',
+            ),
+            [
+              [n, weekdayLate, blue],
+              [100 - n, weekendLate, teal],
+            ].map(([count, late, color], j) => {
+              const start = 35 + (j ? n * 3.3 : 0);
+              const end = start + 3.3 * count;
+              const mark = j ? end - 3.3 * late : start;
+              return group(
+                box(start, top, 3.3 * count, 29, color, 0.15),
+                box(mark, top, 3.3 * late, 29, color, 0.84),
+                text(j ? 366 : 34, top - 11, count + (j ? ' weekend' : ' weekday'), color, j ? 'end' : 'start'),
+                text(j ? 366 : 34, top + 53, late + ' late', color, j ? 'end' : 'start'),
+              );
+            }),
+          );
+        }),
       ),
   ],
   'sampling-designs': [
     'Eight visits can cover two or four stations',
-    'Each row is a station. Selecting two visits per row reaches all four stations. Taking every visit in two rows reaches only two.',
+    'Each row is a station. A stratified sample draws two visits at random from every station. The stations are the strata here. A cluster sample draws two stations at random and takes every visit there.',
     230,
     () =>
       group(
         [0, 1].map((i) =>
           group(
-            text(100 + i * 200, 28, i ? 'Whole stations' : 'Within stations'),
+            text(100 + i * 200, 28, i ? 'Cluster' : 'Stratified'),
             series(16, (j) =>
               dot(
                 47 + 200 * i + (j % 4) * 35,
                 62 + 35 * Math.floor(j / 4),
-                (i ? j < 8 : j % 4 < 2) ? blue : grey,
+                (i ? [0, 2].includes(Math.floor(j / 4)) : [0, 2, 5, 7, 8, 11, 13, 14].includes(j)) ? blue : grey,
                 11,
               ),
             ),
@@ -105,12 +146,37 @@ export default {
         [8, 10, 11, 12, 14, 16].map((v) => text(58 + (v - 8) * 37, 182, v + ' s')),
       ),
   ],
+  'delivery-histogram': [
+    'A few slow deliveries pull the mean to the right',
+    'Each bar counts deliveries in a five-minute bin, including its lower edge and excluding its upper edge. For these 40 times, take the median of each sorted half as the 25th and 75th percentiles. The band from 9.5 to 17.5 minutes holds the middle half.',
+    332,
+    () => {
+      const { mean, median, lower, upper, counts, width } = deliveries();
+      const x = (t) => 53 + 6.4 * t;
+      const y = (count) => 265 - 10 * count;
+      return group(
+        text(x(median) - 8, 24, 'Median ' + median, blue, 'end'),
+        text(x(mean) + 9, 24, 'Mean ' + mean, orange, 'start'),
+        box(x(lower), 42, x(upper) - x(lower), 223, teal, 0.16),
+        text(275, 86, 'Delivery count', ink),
+        [0, 5, 10, 15].map((count) =>
+          group(text(29, y(count) + 6, count), line(53, y(count), 373, y(count), grey, '4 4', 1)),
+        ),
+        counts.map((count, i) => count > 0 && box(x(width * i), y(count), 6.4 * width, 10 * count, blue, 0.28)),
+        line(x(median), 31, x(median), 265, blue, '5 4', 3),
+        line(x(mean), 31, x(mean), 265, orange, null, 3),
+        [0, 10, 20, 30, 40, 50].map((t) => text(x(t), 288, t)),
+        text(214, 318, 'Delivery time (min)'),
+      );
+    },
+  ],
   'spread-blocks': [
-    'Long waits count more when squared',
-    'The four areas total 38 s². Divide by 3 for a sample variance of 12.67 s², or by 4 for 9.5 s² if these four waits are the whole population.',
+    'Large gaps from the mean count more when squared',
+    'The waits are 8, 9, 11 and 16 s. Each gap is measured from their 11 s mean. The four areas total 38 s². Divide by 3 for a sample variance of 12.67 s², or by 4 for 9.5 s² if these four waits are the whole population.',
     254,
     () =>
       group(
+        text(94, 45, 'Mean 11 s'),
         line(30, 64, 370, 64),
         [-3, -2, 0, 5].map((v, i) => {
           const x = 59 + 92 * i;

@@ -1,6 +1,15 @@
 import React from 'react';
-import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, group, chart } from './parts.jsx';
-import { series, sample, jobs, density, quiet } from '../labs/illustrations.js';
+import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, path, group, chart } from './parts.jsx';
+import {
+  series,
+  sample,
+  jobs,
+  density,
+  quiet,
+  requestMass,
+  meanDensity,
+  warmUpMean,
+} from '../labs/illustrations.js';
 import { alertOutcomes } from '../labs/models.js';
 
 const alerts = alertOutcomes(0.02, 0.9, 0.05);
@@ -28,18 +37,22 @@ export function normal(limit) {
   return chart(
     'Fill (mL)',
     [488, 494, 500, 506, 512],
-    'Density per mL',
+    limit < 495 ? '' : 'Density per mL',
     [0, 0.05, 0.1, 0.15],
     (x, y, trace) =>
       group(
         trace([[limit, 0], ...sample(density, limit, 512), [512, 0]], teal, null, teal, 1.6),
         trace(sample(density, 488, 512)),
-        line(x(limit), y(0), x(limit), y(0.15), orange, '5 4'),
-        [494, 500, 506].map((ml) => text(x(ml), 28, 'z = ' + (ml - 500) / 3)),
-        text(287, 58, 'Above limit', teal),
+        line(x(limit), y(0), x(limit), 43, orange, '5 4'),
+        [494, 500, 506].map((ml) => text(x(ml), 20, 'z = ' + (ml - 500) / 3)),
+        limit < 495 && text(375, 78, 'Density per mL', ink, 'end'),
+        arrow(x(limit), 43, x(limit) + 30, 43, teal),
+        x(limit) < 252
+          ? text(x(limit) + 38, 49, 'Above limit', teal, 'start')
+          : text(x(limit) - 9, 49, 'Above limit', teal, 'end'),
       ),
-    142,
-    77,
+    120,
+    98,
   );
 }
 export default {
@@ -160,14 +173,9 @@ export default {
   ],
   'request-mass': [
     'Requests in a 20-minute window',
-    'Three requests per hour means one expected in a third of an hour. Zero and one each have probability 1/e. Two has half that probability. Larger counts are omitted.',
+    'Three requests per hour means one expected in a third of an hour. Zero and one each have probability 1/e. Counts above five total about 0.06%. Three or more requests are less likely, but there is no largest possible count.',
     270,
-    () =>
-      masses(
-        [1, 1, 0.5].map((a) => a / Math.E),
-        'Requests in 20 min',
-        0.4,
-      ),
+    () => masses(series(6, requestMass), 'Requests in 20 min', 0.4),
   ],
   'quiet-tail': [
     'How long until the next request?',
@@ -185,7 +193,7 @@ export default {
   ],
   'repeated-crews': [
     'Different lamps, different sample means',
-    'The crews time three lamps each. Their totals are 30 and 33 seconds, so the two means are 10 and 11 seconds.',
+    'Each crew records warm-up times for three lamps. Their totals are 30 and 33 seconds, so the two means are 10 and 11 seconds.',
     194,
     () =>
       group(
@@ -200,9 +208,37 @@ export default {
         text(200, 183, 'Vertical marks show means', orange),
       ),
   ],
+  'mean-shape': [
+    'The average becomes less skewed',
+    'Independent lamp warm-up times follow an exponential distribution with mean and standard deviation both 12 s. The dashed mark stays at 12 s. Each curve is scaled to its own peak. Compare the shapes and widths along the same time axis.',
+    427,
+    () =>
+      group(
+        [1, 4, 36].map((n, i) => {
+          const base = 116 + i * 124;
+          const peak = meanDensity(warmUpMean * (1 - 1 / n), n);
+          const points = sample((t) => meanDensity(t, n), 0, 48, 240).map(([t, h]) => [
+            34 + 7 * t,
+            base - (75 * h) / peak,
+          ]);
+          return group(
+            text(
+              200,
+              base - 91,
+              n + (n === 1 ? ' lamp' : ' lamps') + ' · standard error ' + warmUpMean / Math.sqrt(n) + ' s',
+            ),
+            line(34, base, 370, base),
+            line(118, base - 76, 118, base, orange, '4 4'),
+            path(points, blue),
+          );
+        }),
+        [0, 12, 24, 36, 48].map((t) => text(34 + 7 * t, 389, t)),
+        text(200, 415, 'Mean warm-up time (s)'),
+      ),
+  ],
   'mean-width': [
     'Compare one standard error on each side',
-    'With independent times of standard deviation 12 s, the mean has standard error 4 s for nine lamps and 2 s for 36. Four times as many halve the error.',
+    'With independent warm-up times of standard deviation 12 s, the mean has standard error 4 s for nine lamps and 2 s for 36. Four times as many halve the error.',
     229,
     () =>
       group(

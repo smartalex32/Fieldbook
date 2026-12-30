@@ -71,7 +71,7 @@ export default {
     'fill-tail': { title: 'Move the fill limit', Component: lazy(() => import('./labs/Experiment.jsx')) },
     'repeat-budget': { title: 'Separate shared and independent errors', Component: lazy(() => import('./labs/Experiment.jsx')) },
     'test-tail': { title: 'Count unusually high results', Component: lazy(() => import('./labs/Experiment.jsx')) },
-    'common-mix': { title: 'Give both lines the same workload mix', Component: lazy(() => import('./labs/Experiment.jsx')) },
+    'common-mix': { title: 'Change the job mix on each line', Component: lazy(() => import('./labs/Experiment.jsx')) },
     'fan-effect': { title: 'Change the closed case reading', Component: lazy(() => import('./labs/Experiment.jsx')) },
     'pair-target': { title: 'Plan the number of pairs', Component: lazy(() => import('./labs/Experiment.jsx')) },
     'alert-rates': { title: 'Read an alert', Component: lazy(() => import('./labs/AlertLab.jsx')) },

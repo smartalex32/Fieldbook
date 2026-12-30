@@ -1,7 +1,15 @@
 import React from 'react';
 import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, group, chart } from './parts.jsx';
 import { fitLine, predict, baseline, baselineFit, calibrationInfluence } from '../labs/models.js';
-import { adjusted, sample, series, pairCount, rejectionChance } from '../labs/illustrations.js';
+import {
+  durationAt,
+  runTimes,
+  adjusted,
+  sample,
+  series,
+  pairCount,
+  rejectionChance,
+} from '../labs/illustrations.js';
 const loads = [
   [1, 3],
   [2, 4],
@@ -14,39 +22,105 @@ function cloud(fitted) {
       fitted
         ? trace(sample((a) => predict(fit, a), 0, 4))
         : group(line(x(2), y(0), x(2), y(10), grey, '4 4'), line(x(0), y(5), x(4), y(5), grey, '4 4')),
-      dot(x(2), y(5), teal),
+      !fitted && dot(x(2), y(5), teal),
       loads.map(([a, b]) =>
-        group(fitted && line(x(a), y(b), x(a), y(predict(fit, a)), orange, null, 4), dot(x(a), y(b), ink)),
+        group(
+          fitted && line(x(a), y(b), x(a), y(predict(fit, a)), orange, null, 4),
+          dot(x(a), y(b), ink, fitted ? 3 : 5),
+          fitted &&
+            text(
+              x(a) + (a === 2 ? 45 : -27),
+              y(b) + (a === 2 ? 24 : -14),
+              (b > predict(fit, a) ? '+' : '−') + Math.abs(b - predict(fit, a)) + ' mV',
+              orange,
+            ),
+        ),
       ),
       !fitted && text(290, 111, 'Mean pair', teal),
     ),
   );
 }
-export function mix(w) {
-  const rows =
-    w == null
-      ? [
-          [95, 90],
-          [70, 65],
-          [890 / 12, 1030 / 12],
-        ]
-      : [[890 / 12, 1030 / 12], adjusted(w)];
+export function mix(rows) {
   return group(
-    text(144, 25, 'Line A', blue),
-    text(268, 25, 'Line B', teal),
-    rows.map((row, i) =>
+    rows.map(({ light, heavy, rate, total, label }, i) => {
+      const y = 30 + 128 * i;
+      const color = i ? teal : blue;
+      return group(
+        text(20, y, i ? 'Line B' : 'Line A', color, 'start'),
+        text(129, y, light + ' light jobs', ink, 'start'),
+        text(380, y, heavy + ' heavy jobs', ink, 'end'),
+        light > 0 && box(20, y + 12, light * 3, 13, color, 0.62),
+        heavy > 0 && box(20 + light * 3, y + 12, heavy * 3, 13, grey, 0.25),
+        box(20, y + 44, 360, 32, grey, 0.06),
+        box(20, y + 44, 3.6 * rate, 32, color, 0.32),
+        text(30, y + 66, total + ' passes · ' + label, ink, 'start'),
+      );
+    }),
+  );
+}
+
+function workload() {
+  const rows = adjusted(20, 100);
+  return group(
+    text(148, 23, 'Line A', blue),
+    text(262, 23, 'Line B', teal),
+    ['Light jobs', 'Heavy jobs', 'Overall'].map((name, i) =>
       group(
-        text(56, 75 + 78 * i, (w == null ? ['Low', 'High', 'Overall'] : ['Overall', 'Matched'])[i]),
-        row.map((v, j) =>
-          group(
-            box(101, 46 + i * 78 + 26 * j, 2.23 * v, 17, j ? teal : blue, 0.45),
-            text(353, 60 + i * 78 + 26 * j, +v.toFixed(1) + '%'),
-          ),
-        ),
+        text(53, 72 + 78 * i, name),
+        rows.map(({ light, heavy, lightPass, heavyPass, total }, j) => {
+          const [count, n] = [
+            [lightPass, light],
+            [heavyPass, heavy],
+            [total, 120],
+          ][i];
+          const y = 40 + i * 78 + j * 29;
+          return group(
+            box(108, y, (213 * count) / n, 21, j ? teal : blue, 0.4),
+            text(116, y + 16, count + '/' + n, ink, 'start'),
+            text(392, y + 16, ((100 * count) / n).toFixed(1) + '%', ink, 'end'),
+          );
+        }),
       ),
     ),
   );
 }
+
+function duration(interaction) {
+  const time = (temp, b) => durationAt(temp, b, interaction);
+  return chart(
+    'Temperature (°C)',
+    [20, 22, 25, 28, 30],
+    'Duration (s)',
+    [16, 18, 20, 22, 24, 26, 28],
+    (x, y, trace) =>
+      group(
+        line(x(25), y(16), x(25), y(28), grey, '3 5'),
+        [false, true].map((b) => {
+          const color = b ? teal : blue;
+          const value = time(25, b);
+          return group(
+            trace(
+              [
+                [20, time(20, b)],
+                [30, time(30, b)],
+              ],
+              color,
+              b ? '6 3' : null,
+            ),
+            dot(x(25), y(value), color, 3.5),
+            text(
+              x(25) + (b ? 12 : -12),
+              y(value) + (b ? 29 : -18),
+              (b ? 'B  ' : 'A  ') + value + ' s',
+              color,
+              b ? 'start' : 'end',
+            ),
+          );
+        }),
+      ),
+  );
+}
+
 export function cooling(closed, join = true) {
   const y = (v) => 215 - (v - 34) * 9;
   return group(
@@ -63,7 +137,7 @@ export function cooling(closed, join = true) {
         dot(114, y(a), c, 7),
         dot(285, y(b), c, 7),
         text(48, y(a) + 5, i ? 'Closed' : 'Open', c),
-        text(114, y(a) - 13, a),
+        text(114, y(a) + (i ? 24 : -13), a, c),
         closed === 46 ? (i ? null : text(341, y(46) + 5, 'Both 46')) : text(323, y(b) + (i ? 15 : -6), b),
       );
     }),
@@ -97,21 +171,85 @@ export default {
     270,
     () => cloud(true),
   ],
-  'influential-point': [
-    'Measure the gap before refitting',
-    'The baseline gives 7.2 mV at 3 N. The added point at 12.2 mV sits 5 mV above it. Refitting reduces its residual to about 4.17 mV.',
-    270,
+  'residual-patterns': [
+    'Read the shape of the residuals',
+    'Each dot is an illustrative residual in mV. Look for a bend or a change in spread as the fitted reading rises. In time order, a steady climb can reveal drift.',
+    466,
     () =>
-      chart('Load (N)', [0, 1, 2, 3, 4, 5], 'Reading (mV)', [0, 3, 6, 9, 12, 15], (x, y, trace) =>
-        group(
-          trace(sample((t) => predict(baselineFit, t), 0, 5)),
-          baseline.map(([a, b]) => dot(x(a), y(b), blue)),
-          line(x(3), y(7.2), x(3), y(12.2), orange, '4 4'),
-          dot(x(3), y(calibrationInfluence(3, 5).reading)),
-          text(177, 87, '+5 mV'),
-          text(286, 182, 'Baseline', blue),
-        ),
+      group(
+        [
+          ['Curve', [3, 1, -1, -2, -2, -1, 1, 3]],
+          ['Widening fan', [-0.5, 0.5, 1, -1, 2, -2, -2.5, 2.5]],
+          ['Drift with time', [-3, -2, -1, -1, 0, 2, 2, 3]],
+        ].map(([name, values], i) => {
+          const y = 75 + 161 * i;
+          return group(
+            text(51, y - 52, name, ink, 'start'),
+            line(49, y - 38, 49, y + 38),
+            line(49, y, 370, y, grey, '4 3'),
+            [-3, 0, 3].map((v) => text(25, y - v * 11 + 5, v)),
+            values.map((v, j) => dot(70 + j * 40, y - v * 11, blue)),
+            text(206, y + 59, i === 2 ? 'Collection order →' : 'Fitted reading (mV) →'),
+          );
+        }),
       ),
+  ],
+  'influential-point': [
+    'A distant point can change the slope',
+    'At 10 N the dashed extension predicts 21.2 mV. Adding 26.2 mV changes the slope from 2.00 to 2.57 mV/N. The new residual is only 0.82 mV.',
+    290,
+    () => {
+      const result = calibrationInfluence(10, 5);
+      return chart(
+        'Load (N)',
+        [0, 2, 4, 6, 8, 10, 12],
+        'Reading (mV)',
+        [0, 5, 10, 15, 20, 25, 30],
+        (x, y, trace) =>
+          group(
+            trace(sample((t) => predict(baselineFit, t), 1, 5)),
+            trace(
+              sample((t) => predict(baselineFit, t), 5, 10),
+              blue,
+              '5 4',
+            ),
+            trace(
+              sample((t) => predict(result.updated, t), 1, 10),
+              teal,
+            ),
+            baseline.map(([a, b]) => dot(x(a), y(b), blue, 4)),
+            line(x(10), y(predict(baselineFit, 10)), x(10), y(result.reading), orange, '3 3'),
+            dot(x(10), y(result.reading)),
+            text(186, 75, 'Refit · 2.57 mV/N', teal),
+            text(289, 197, 'Original · 2.00 mV/N', blue),
+          ),
+        190,
+      );
+    },
+  ],
+  'group-spread': [
+    'Variation within and between machines',
+    'Each row shows three runs. The short marks show the machine means. Compare their distances from the dashed grand mean with the spread of the runs in each row.',
+    278,
+    () => {
+      const { machines, means, grand } = runTimes();
+      const x = (v) => 33 + 45 * v;
+      return group(
+        text(x(grand), 23, 'Grand mean · ' + grand + ' s', teal),
+        line(x(grand), 32, x(grand), 214, teal, '4 4'),
+        machines.map((row, i) => {
+          const y = 66 + 60 * i;
+          return group(
+            text(30, y + 5, 'ABC'[i]),
+            line(x(means[i]), y - 19, x(means[i]), y + 19, orange, null, 4),
+            row.map((v) => dot(x(v), y, blue, 6)),
+          );
+        }),
+        line(x(1), 215, x(7), 215),
+        series(7, (i) => text(x(i + 1), 237, i + 1)),
+        text(211, 266, 'Run time (s)'),
+      );
+    },
   ],
   'prediction-bands': [
     'Same centre, two different margins',
@@ -129,11 +267,23 @@ export default {
         [69, 153].map((y) => line(200, y - 17, 200, y + 17, ink)),
       ),
   ],
+  'parallel-duration': [
+    'Hold temperature fixed',
+    'Both lines take 0.6 s longer per extra degree. At 25 °C, the dashed line for B is 2 s below A.',
+    270,
+    () => duration(false),
+  ],
+  'interacting-duration': [
+    'The gap changes with temperature',
+    'Line B now takes 0.9 s longer per extra degree. Its advantage drops from 2 s at 20 °C to 0.5 s at 25 °C.',
+    270,
+    () => duration(true),
+  ],
   'workload-reversal': [
     'Workload changes the ranking',
     'Line A leads by five percentage points within each workload. Its overall 89 passes in 120 jobs trail the 103 on B because the workloads differ.',
     285,
-    () => mix(),
+    workload,
   ],
   'odds-strip': [
     'Double the odds, keep four failures',

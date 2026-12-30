@@ -18,7 +18,7 @@ export default {
   "conditional-probability": {
     "P": "Probability function.",
     "c": "Event complement marker, meaning the event does not occur.",
-    "A": "Event of interest, the alert in the diagnostic example.",
+    "A": "In the general rule, A is the event of interest given B. In the fault example, A means an alert. Conditioning on A restricts the count to checks with alerts.",
     "B": "Event used to restrict the reference population.",
     "F": "Actual fault event."
   },

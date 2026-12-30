@@ -5,6 +5,7 @@ import { mix, cooling, pairs } from '../figures/applications.jsx';
 import {
   adjusted,
   budget,
+  repeatError,
   fillTail,
   interaction,
   jobs,
@@ -81,7 +82,7 @@ export default {
         view: floorPlot(n),
         result:
           'The contribution from repeats is ' +
-          (0.3 / Math.sqrt(n)).toFixed(3) +
+          repeatError(n).toFixed(3) +
           ' mm. The shared 0.20 mm does not shrink.',
       };
     },
@@ -106,18 +107,34 @@ export default {
     },
   },
   'common-mix': {
-    controls: [['Low workload (%)', 0, 100, 5, 50]],
-    read(w) {
-      const [a, b] = adjusted(w);
+    controls: [
+      ['Light jobs on A (of 120)', 0, 120, 20, 20],
+      ['Light jobs on B (of 120)', 0, 120, 20, 100],
+    ],
+    read(lightA, lightB) {
+      const [a, b] = adjusted(lightA, lightB);
+      const difference = a.rate - b.rate;
+      const lead =
+        difference === 0
+          ? 'The lines tie.'
+          : 'Line ' +
+            (difference > 0 ? 'A' : 'B') +
+            ' leads by ' +
+            Math.abs(difference).toFixed(1) +
+            ' percentage points.';
       return {
-        title: 'Matched rates',
-        status: a + '% / ' + b + '%',
-        view: mix(w),
-        height: 215,
+        title: 'Pass rates',
+        status: a.label + ' / ' + b.label,
+        view: mix([a, b]),
+        height: 270,
         result:
-          'With ' +
-          w +
-          '% light jobs on both lines, A leads by five percentage points. The overall figures use different mixes.',
+          lead +
+          ' ' +
+          (lightA === lightB
+            ? 'With equal mixes, A keeps its five-point advantage on both light jobs and heavy jobs.'
+            : 'Both lines pass more often on light jobs than on heavy jobs. Line ' +
+              (lightA > lightB ? 'A' : 'B') +
+              ' has more light jobs.'),
       };
     },
   },

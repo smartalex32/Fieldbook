@@ -1,18 +1,30 @@
 import React from 'react';
 import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, path, group, chart } from './parts.jsx';
-import { sample, budget, passes, series, tenTrialPower } from '../labs/illustrations.js';
+import {
+  defectCounts,
+  tankMargins,
+  sample,
+  budget,
+  repeatError,
+  passes,
+  series,
+  tenTrialPower,
+} from '../labs/illustrations.js';
 import { masses } from './probability.jsx';
 export function floorPlot(n) {
   return chart(
     'Readings',
     [1, 25, 50, 75, 100],
     'Standard uncertainty (mm)',
-    [0.18, 0.2, 0.25, 0.3, 0.35, 0.4],
+    [0, 0.1, 0.2, 0.3, 0.4],
     (x, y, trace) =>
       group(
         trace(sample(budget, 1, 100, 198)),
         line(x(1), y(0.2), x(100), y(0.2), teal, '5 4'),
-        text(271, 150, 'Shared · 0.20 mm', teal),
+        trace(sample(repeatError, 1, 100, 198), orange, '7 4'),
+        text(257, 96, 'Combined', blue),
+        text(270, 152, 'Shared · 0.20 mm', teal),
+        text(256, 181, 'Repeats only', orange),
         dot(x(n), y(budget(n)), orange, 5),
       ),
   );
@@ -65,15 +77,27 @@ export default {
   ],
   'confidence-intervals': [
     'Six samples, one fixed mean',
-    'Five intervals contain the vertical reference and one misses. These six illustrative samples cannot establish the long-run 95% coverage of a method.',
+    'Both the centre and the width change from sample to sample. Five intervals contain the vertical reference and one misses. These six illustrative samples cannot establish the long-run 95% coverage of a method.',
     256,
     () =>
       group(
         line(206, 38, 206, 239, grey, '4 3'),
         text(206, 25, 'Mean width · 10 mm'),
-        [0, 0.08, -0.13, 0.31, -0.02, 0.09].map((d, i) =>
+        [
+          [0, 0.22],
+          [0.08, 0.18],
+          [-0.13, 0.26],
+          [0.31, 0.2],
+          [-0.02, 0.24],
+          [0.09, 0.19],
+        ].map(([d, margin], i) =>
           group(
-            interval(206 + 300 * d - 66, 206 + 300 * d + 66, 55 + 34 * i, i === 3 ? orange : blue),
+            interval(
+              206 + 300 * (d - margin),
+              206 + 300 * (d + margin),
+              55 + 34 * i,
+              Math.abs(d) > margin ? orange : blue,
+            ),
             dot(206 + 300 * d, 55 + i * 34, ink),
             text(33, 61 + 34 * i, i + 1),
           ),
@@ -165,9 +189,10 @@ export default {
           [30, 36],
         ].map(([b, a], i) =>
           group(
-            line(48 + 17 * (b - 20), 70 + i * 39, 48 + 17 * (a - 20), 70 + i * 39, blue, null, 4),
-            [b, a].map((v) => text(48 + 17 * (v - 20), 55 + i * 39, v)),
-            line(48, 164 + i * 39, 48 + 17 * (a - b), 164 + i * 39, teal, null, 5),
+            text(49, 75 + i * 39, 'Tank ' + (i + 1)),
+            line(99 + 16 * (b - 20), 70 + i * 39, 99 + 16 * (a - 20), 70 + i * 39, blue, null, 4),
+            [b, a].map((v) => text(99 + 16 * (v - 20), 55 + i * 39, v)),
+            line(48, 164 + i * 39, 48 + 16 * (a - b), 164 + i * 39, teal, null, 5),
             text(207, 169 + i * 39, '+' + (a - b) + ' °C'),
             text(304, 169 + i * 39, 'Tank ' + (i + 1)),
           ),
@@ -176,28 +201,51 @@ export default {
       ),
   ],
   'paired-width': [
-    'The unit of comparison sets the spread',
-    'Nine paired differences with spread 3 °C give a margin of 2.306 °C around 5 °C. Two independent groups of nine with the same spread each give a combined standard error of √2 °C.',
-    244,
+    'Two 95% intervals for a difference of 5 °C',
+    'Subtracting within each tank removes the tank-to-tank spread. Nine paired differences with a standard deviation of 3 °C give a margin of 2.31 °C. For two independent groups of nine with standard deviations of 9 °C each, the standard error is 4.24 °C. With 16 degrees of freedom, the margin is 2.120 × √18 ≈ 8.99 °C.',
+    260,
+    () => {
+      const x = (v) => 200 + 16 * (v - 5);
+      return group(
+        line(x(0), 34, x(0), 198, grey, '4 4'),
+        tankMargins().map((margin, i) => {
+          const y = 56 + i * 87;
+          const color = i ? teal : blue;
+          return group(
+            text(200, y - 29, i ? 'Independent groups' : 'Paired', color),
+            interval(x(5 - margin), x(5 + margin), y, color),
+            dot(x(5), y, ink),
+            [-1, 1].map((sign) =>
+              text(x(5 + sign * margin), y + 30, (5 + sign * margin).toFixed(2).replace('-', '−'), color),
+            ),
+          );
+        }),
+        line(x(-5), 194, x(15), 194),
+        [-5, 0, 5, 10, 15].map((v) => group(line(x(v), 194, x(v), 201), text(x(v), 221, v))),
+        text(200, 249, 'Mean difference (°C)'),
+      );
+    },
+  ],
+  'defect-counts': [
+    'Observed and expected defects',
+    'The promised shares predict 50 scratches, 30 dents and 20 cracks per 100 defects. Scratches fall ten short. Dents and cracks each exceed the prediction by five.',
+    256,
     () =>
       group(
-        text(200, 28, 'Paired · 95% interval (°C)'),
-        interval(86, 314, 64),
-        dot(200, 64),
-        [2.694, 5, 7.306].map((v, i) => text(86 + 114 * i, 97, v)),
-        path(
-          [
-            [84, 136],
-            [84, 199],
-            [147, 199],
-            [84, 136],
-          ],
-          teal,
+        text(148, 23, 'Observed', blue),
+        text(278, 23, 'Expected', teal),
+        defectCounts().map((counts, i) =>
+          group(
+            text(52, 72 + 72 * i, ['Scratches', 'Dents', 'Cracks'][i]),
+            counts.map((count, j) => {
+              const y = 40 + i * 72 + 27 * j;
+              return group(
+                box(103, y, count * 4.8, 19, j ? teal : blue, 0.42),
+                text(124 + count * 4.8, y + 16, count),
+              );
+            }),
+          ),
         ),
-        text(43, 172, '1 °C'),
-        text(115, 225, '1 °C'),
-        text(251, 159, 'Independent groups'),
-        text(257, 189, 'Error · 1.41 °C', teal),
       ),
   ],
   'reject-bars': [
@@ -220,11 +268,12 @@ export default {
   'shift-mosaic': [
     'The same miss matters more in a smaller cell',
     'Each shift has 40 parts. If rates match, expect 25 accepts and 15 rejects. Each miss of five contributes 25/25 or 25/15 to a total of 5.33.',
-    215,
+    190,
     () =>
       group(
         [30, 20].map((n, i) =>
           group(
+            text(20, 73 + 75 * i, i ? 'B' : 'A'),
             box(40, 49 + 75 * i, n * 8, 37, blue),
             box(40 + n * 8, 49 + 75 * i, (40 - n) * 8, 37, teal),
             text(118, 73 + 75 * i, n + ' accept'),
@@ -233,7 +282,6 @@ export default {
         ),
         line(240, 36, 240, 178, orange, '5 3'),
         text(240, 24, 'Expected split · 25 / 15'),
-        text(200, 201, 'One row per shift'),
       ),
   ],
 };

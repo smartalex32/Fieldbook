@@ -25,11 +25,13 @@ export const inference = [
       },
       {
         title: 'Combine uncertainty contributions on a common scale',
-        text: String.raw`First add the squares for independent errors. If two gauges drift upwards together as the room warms, their errors tend to rise together. This is positive correlation. An extra term accounts for it. A **standard uncertainty** expresses one source of uncertainty as a standard deviation. Putting each source on the same scale lets you combine their contributions under the assumptions below. A Type A evaluation uses statistical analysis of observations. A Type B evaluation uses other information such as a calibration certificate. For a sum of two inputs with standard uncertainties $u_1,u_2$ in the same units and correlation $\rho$,
+        text: String.raw`A **standard uncertainty** expresses one source of uncertainty as a standard deviation. For independent errors, add the squares of their contributions and take the square root. In the triangle below, the repeat readings contribute 0.10 mm and calibration contributes 0.20 mm. The long side gives the combined standard uncertainty, $\sqrt{0.10^2+0.20^2}=\sqrt{0.01+0.04}\approx0.224$ mm.
+
+Now suppose two gauges drift upwards together as the room warms. Their errors have positive correlation, so adding their squares alone would underestimate the uncertainty of the sum. For a sum of two inputs with standard uncertainties $u_1,u_2$ in the same units and correlation $\rho$,
 
 $$u_c=\sqrt{u_1^2+u_2^2+2\rho u_1u_2}.$$
 
-Here $u_c$ is the combined standard uncertainty in the input units. Correlation is a dimensionless measure of linear co-movement from −1 to 1. The cross term is twice the **covariance**, which measures how two quantities vary together in product units. Zero covariance gives root-sum-of-squares. For a difference, the cross term changes sign. For nonlinear measurements the corresponding sensitivity calculation usually uses a local linear approximation.`,
+Here $u_c$ is the combined standard uncertainty in the input units. Correlation is a dimensionless measure of linear co-movement from −1 to 1. The cross term is twice the **covariance**, which measures how two quantities vary together in product units. Zero covariance gives root-sum-of-squares. For a difference, the cross term changes sign. For nonlinear measurements the corresponding sensitivity calculation usually uses a local linear approximation. A Type A evaluation uses statistical analysis of observations. A Type B evaluation uses other information such as a calibration certificate.`,
         derivation: String.raw`For a smooth measurement function $y=f(x_1,x_2)$, the first-order expansion gives $dy\approx a_1dx_1+a_2dx_2$ with $a_i=\partial f/\partial x_i$ evaluated at the input estimates. Taking the variance gives $u_c^2\approx a_1^2u_1^2+a_2^2u_2^2+2a_1a_2\operatorname{Cov}(x_1,x_2)$. Each coefficient has units of output per input, so every term has squared output units. For a linear sum or difference the propagation identity is exact.`,
       },
       {
@@ -62,9 +64,9 @@ Here $u_c$ is the combined standard uncertainty in the input units. Correlation 
       },
       {
         title: 'Use Student’s t when estimating spread',
-        text: String.raw`After estimating the mean, only 15 of 16 deviations can vary freely. The last must bring the total to zero. Read row 15 of the table for that reason. First check what each row records. A numerical measurement, such as a width, supports estimating a mean. A yes-or-no result, such as whether a test failed, supports estimating a proportion. In both cases check that the observations are independent before using these procedures. For example, repeated readings of the same part do not count as separately sampled parts.
+        text: String.raw`First check what each recorded result is. A numerical measurement, such as a width, supports estimating a mean. A yes-or-no result, such as whether a test failed, supports estimating a proportion. In both cases check that the observations are independent before using these procedures. For example, repeated readings of the same part do not count as separately sampled parts.
 
-For a population mean with unknown spread, use $\bar x\pm t^*s/\sqrt n$. Here $\bar x$ and $s$ are the sample mean and standard deviation in the measurement units, $n$ is the number of observations, and $SE=s/\sqrt n$ is the estimated standard error. The positive multiplier $t^*$ is a **Student’s t** critical value. Its reference distribution has heavier tails than a standard normal for small samples. The **degrees of freedom** are $\nu=n-1$ because the deviations from the fitted mean must sum to zero. For a two-sided 95% interval, 2.5% goes in each tail, so choose the table column for 97.5% to the left. The interval has exact model coverage for independent normal readings and can work approximately with larger independent samples without severe skew or outliers.
+For a population mean with unknown spread, use $\bar x\pm t^*s/\sqrt n$. Here $\bar x$ and $s$ are the sample mean and standard deviation in the measurement units, $n$ is the number of observations, and $SE=s/\sqrt n$ is the estimated standard error. The positive multiplier $t^*$ is a **Student’s t** critical value. Its reference distribution has heavier tails than a standard normal for small samples. The **degrees of freedom** are $\nu=n-1$ because the deviations from the fitted mean must sum to zero. For 16 readings, only 15 deviations can vary freely. The last must bring the total to zero, so use the row for 15 degrees of freedom. For a two-sided 95% interval, 2.5% goes in each tail, so choose the table column for 97.5% to the left. The interval has exact model coverage for independent normal readings and can work approximately with larger independent samples without severe skew or outliers.
 
 | Degrees of freedom $\nu$ | $t^*$ for 97.5% to the left |
 | ---: | ---: |
@@ -162,7 +164,10 @@ Use a fixed rule for the ten trials. Reject for nine or ten passes. At a true pa
         text: 'An interval excluding zero supports a difference under a matching two-sided test. Whether the difference is worth acting on depends on the plausible range relative to the required improvement. A difference between self-selected groups can also reflect baseline conditions. Random assignment addresses such confounding by balancing influences in expectation.',
       },
     ],
-    examples: [{ title: 'Compare two probes on nine tanks', text: 'If A − B averages 5 °C and the sample standard deviation of differences is 3 °C, the standard error is 3/√9 = 1 °C. Using t* = 2.306 at 8 degrees of freedom gives [2.69, 7.31] °C for the mean difference under independent, approximately normal tank differences.' }],
+    examples: [{ title: 'Compare two probes on nine tanks', text: 'If A − B averages 5 °C and the sample standard deviation of differences is 3 °C, the standard error is 3/√9 = 1 °C. Using t* = 2.306 at 8 degrees of freedom gives [2.69, 7.31] °C for the mean difference under independent, approximately normal tank differences.' },
+      { title: 'Compare two independent sets of runs', text: String.raw`Take nine independent runs on each of two machines. The mean times are 25 s on A and 19 s on B. Their sample standard deviations are 3 s and 6 s. Assume independent groups and approximately normal times. The estimated difference is 6 s.
+
+The variance contributions are $3^2/9=1$ s² and $6^2/9=4$ s². The standard error is $\sqrt{1+4}\approx2.24$ s. Welch’s formula gives $\nu=25/(1/8+16/8)\approx11.8$ degrees of freedom. For 95% confidence, $t^*\approx2.18$. The margin is $2.18\sqrt5\approx4.9$ s, so the interval runs from 1.1 to 10.9 s.` }],
     questions: [{ prompt: 'Separate independent groups of 16 jobs have mean durations 23 s and 20 s, each with sample standard deviation 4 s. Use Welch’s 95% critical value 2.042. What interval estimates the first mean minus the second?', answer: 'The difference is 3 s. Each variance contribution is 4²/16 = 1 s², so the standard error is √2 s. The degrees of freedom are 30. The interval is 3 ± 2.042√2 s, approximately [0.11, 5.89] s under the independent-group model and appropriate distribution conditions.' }],
     sources: [openIntro('§§7.2–7.3, Paired and independent means', '262–277'), nist('§7.3.1, Comparing two means', 'prc/section3/prc31.htm')],
   },
@@ -177,6 +182,7 @@ Use a fixed rule for the ten trials. Reject for nine or ten passes. At a true pa
     mainFigure: 'reject-bars',
     figureAfter: 'Two proportions give a difference in percentage points',
     conceptFigures: {
+      'Check a promised mix of categories': 'defect-counts',
       'Compare a whole table with expected counts': 'shift-mosaic',
     },
     concepts: [
@@ -185,8 +191,14 @@ Use a fixed rule for the ten trials. Reject for nine or ten passes. At a true pa
         text: String.raw`Going from 12 to 24 rejects per hundred means 12 more per hundred. Relative to the original rate it means twice as many. Pool the two rates for the test only under the claim that they are equal. For independent groups, with counts $k_A,k_B$ out of $n_A,n_B$, compare $\hat p_A-\hat p_B$. The **pooled proportion** $\hat p_{\rm pool}=(k_A+k_B)/(n_A+n_B)$ estimates a common rate under the null of equal proportions. For the large-sample test, divide the difference by $\sqrt{\hat p_{\rm pool}(1-\hat p_{\rm pool})(1/n_A+1/n_B)}$ and read a standard normal tail. In a simple large-sample interval, estimate each group's variation separately, using $SE=\sqrt{\hat p_A(1-\hat p_A)/n_A+\hat p_B(1-\hat p_B)/n_B}$. The interval is difference $\pm z^*SE$. All terms are proportions or dimensionless counts. A common teaching check for the approximation is at least ten expected events and non-events per group for the test, and ten observed of each per group for this simple interval. For sparse independent data use an appropriate exact test and a score-based or other suitable difference interval.`,
       },
       {
+        title: 'Check a promised mix of categories',
+        text: String.raw`A **chi-square test** compares observed cell counts $O$ with expected counts $E$ under a reference model, using $\chi^2=\sum (O-E)^2/E$. This statistic is dimensionless and larger values give more evidence against the null. A **goodness-of-fit test** uses $E=n p_j$ in category $j$, where $p_j$ is a probability fixed in advance. With $J$ categories it has $J-1$ degrees of freedom when no probabilities were fitted.
+
+A supplier predicts that scratches, dents and cracks account for 50%, 30% and 20% of defects. In 100 independently sampled defects, expect 50, 30 and 20. The audit finds 40, 35 and 25. Square the gaps and divide by the expected counts. The total is $100/50+25/30+25/20\approx2+0.83+1.25=4.08$. The promised shares were fixed, so use $3-1=2$ degrees of freedom.`,
+      },
+      {
         title: 'Compare a whole table with expected counts',
-        text: String.raw`A **chi-square test** compares observed cell counts $O$ with expected counts $E$ under a reference model, using $\chi^2=\sum (O-E)^2/E$. This statistic is dimensionless and larger values give more evidence against the null. A **goodness-of-fit test** uses $E=n p_j$ in category $j$, where $p_j$ is a probability fixed in advance. With $J$ categories it has $J-1$ degrees of freedom when no probabilities were fitted. A **test of independence** uses $E=(\text{row total})(\text{column total})/n$ and $(R-1)(C-1)$ degrees of freedom for $R$ rows and $C$ columns. It asks whether row and column variables are associated. Use independent observations counted once in mutually exclusive cells. The textbook approximation uses expected counts of at least five in each cell. Paired binary outcomes or sparse tables need a method suited to their design.`,
+        text: String.raw`A **test of independence** uses $E=(\text{row total})(\text{column total})/n$ and $(R-1)(C-1)$ degrees of freedom for $R$ rows and $C$ columns. It asks whether row and column variables are associated. Use independent observations counted once in mutually exclusive cells. The textbook approximation uses expected counts of at least five in each cell. Paired binary outcomes or sparse tables need a method suited to their design.`,
       },
     ],
     examples: [
