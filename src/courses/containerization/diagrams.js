@@ -200,23 +200,91 @@ export const diagrams = {
     caption: 'Each square holds one copy. The sixth, shown as a hollow circle, waits. A request for more copies cannot create another machine.',
   },
   'delivery-pipeline': {
-    title: 'One digest in both environments',
-    caption: 'A reviewed commit is tested and built, and the registry records the image digest. Staging and production run that same digest. Each environment supplies its own settings, such as replica count and database address.',
+    title: 'One tested image in both environments',
+    caption: 'Commit a1b2c3d led to the build shown by its shortened digest. One test copy and three production copies share the image. Their database settings differ.',
+  },
+  'incomplete-release': {
+    title: 'Only two checks have passed',
+    caption: 'The registry accepted the push and the cluster recorded the update. The hollow dots show missing evidence. Readiness and a real response still need checks.',
+  },
+  'changing-report': {
+    title: 'One new match in an unchanged image',
+    caption: 'In this example a new advisory matches package B on 8 June. The package list is unchanged. The earlier report only described what was known then.',
   },
   'artifact-trust': {
-    title: 'Three pieces of release evidence',
-    caption: 'An inventory lists the contents, a signature ties a signer identity to the digest and provenance records how and from what source the image was built. A release policy can admit the image only when all three match that digest.',
+    title: 'Which release does the record describe?',
+    caption: 'The inventory and signer refer to D. The dashed line takes the build record to E. Two matches out of three block D under this policy.',
+  },
+  'write-boundary': {
+    title: 'A writable area inside a read-only tree',
+    caption: 'Only the scratch write succeeds. The viewer can save previews without changing the installed program.',
+  },
+  'two-sided-policy': {
+    title: 'A database with one incoming grant',
+    caption: 'Both sources may send. Only Pages matches the incoming grant, so one of two connections succeeds under these rules.',
+  },
+  'desired-drift': {
+    title: 'One missing copy until repair',
+    caption: 'The live count falls from three to two. With automatic repair it returns to three at the next successful check. The hollow point shows where it would stay without repair.',
   },
   'operators-and-gitops': {
-    title: 'From version control to application state',
-    caption: 'A GitOps agent renders reviewed files, compares them with live objects and applies the difference. An operator watches its custom resource and carries out domain steps, such as failover order and backups, through the same API.',
+    title: 'Two controllers share one record',
+    caption: 'Delivery writes a target of three and reads the object back. The operator observes two live copies, requests one more and reports status.',
+  },
+  'pending-split': {
+    title: 'Two Pending Pods, two stopping points',
+    caption: 'A has no node. B has one but cannot fetch its image. Hollow dots show stages each Pod has yet to reach.',
+  },
+  'error-window': {
+    title: 'A burst after the release',
+    caption: 'Four equal groups contain 50 failures in 2,000 attempts, or 2.5%. Batch three alone reaches 30 in 500, or 6%. Timing suggests a check without proving the cause.',
   },
   'service-mesh': {
-    title: 'Identity and traffic policy between services',
-    caption: 'Pages calls renderer by its service name. In transparent sidecar mode the local proxy captures the outbound call. The receiving proxy delivers it to the renderer app. The proxies authenticate each other with mutual TLS and apply the routing rules and certificates supplied by the control plane.',
+    title: 'Which part of the trip is protected?',
+    caption: 'Pages calls renderer by name. The first proxy captures the outgoing call. The second delivers it locally. Only the middle of the three legs is shown protected by mutual Transport Layer Security.',
+  },
+  'retry-tree': {
+    title: 'A retry at each level',
+    caption: 'One request can produce two client attempts. Each can make two sends through the proxy. Four crosses mark four possible failed sends.',
+  },
+  'host-spread': {
+    title: 'Losing the same host twice',
+    caption: 'These are alternative placements. Losing A leaves zero copies above and one below, assuming the other host and dependencies survive.',
+  },
+  'recovery-interval': {
+    title: 'Two limits measured from the loss',
+    caption: 'At minute zero the backup can be 30 minutes old, 15 beyond the age limit. Provisioning and restoration alone take 32 minutes, two beyond the recovery limit. Dotted lines mark both targets.',
   },
   'isolation-options': {
-    title: 'Where application requests go',
-    caption: 'A container’s system calls go straight to the shared host kernel, separated by namespaces and cgroups. A VM-backed workload calls its own guest kernel, which reaches the host through hardware virtualisation.',
+    title: 'Three paths for a system call',
+    caption: 'Follow a device request. A mediator can handle or forward it. Only the guest path adds a separate guest kernel and virtual hardware.',
+  },
+  'module-host': {
+    title: 'Which operations does the host supply?',
+    caption: 'The host supplies a file operation but no socket operation in this example. Packaging the module cannot add the missing interface.',
+  },
+  'supervisor-loss': {
+    title: 'What can still run immediately?',
+    caption: 'The local supervisor disappears with host A. With one process on each host, two survive. Replacing the third needs a working controller and spare capacity.',
+  },
+  'workflow-move': {
+    title: 'What moves with the image?',
+    caption: 'The image moves between compatible schedulers. The three hollow connectors show integrations the team must check again.',
+  },
+  'ownership-cut': {
+    title: 'Who patches the workers?',
+    caption: 'The provider runs cluster management. That fact alone settles none of the three node patching responsibilities. Check the service mode.',
+  },
+  'cold-request': {
+    title: 'The first visitor after an idle night',
+    caption: 'A seven-second start alone runs five seconds past the deadline. With one second of work the total is eight. A warm copy can finish in one second here.',
+  },
+  'pilot-paths': {
+    title: 'Three paths through the pilot',
+    caption: 'The dashed release path and the request both lead to a single host. Losing it stops both processes. A separate backup still gives one recovery source for a new host.',
+  },
+  'batch-drain': {
+    title: 'When will the pile disappear?',
+    caption: 'Three workers clear 30 documents per minute. Without arrivals 300 take ten minutes. The dashed line includes 15 new arrivals per minute, doubling the time to twenty minutes.',
   },
 };

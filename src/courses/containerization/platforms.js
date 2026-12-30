@@ -3,9 +3,14 @@ import { lesson, unit } from './lesson.js';
 const alternatives = unit('platform-alternatives', 'Compare execution platforms', [
   lesson('isolation-options', 'Choose an isolation boundary', 'Compare how much of the host each approach shares and what it costs to place another boundary in the way.', {
     figure: true,
+    intuition: 'Two workshops unpack the same kit. Which tools stand between the app and the machine?',
+    figureAfter: 'Insert another boundary',
+    conceptFigures: {
+      'Change the execution format': 'module-host',
+    },
     concepts: [
-      ['Package and isolate are separate decisions', 'A team can ship OCI images and select different execution boundaries. Ordinary Linux containers use host kernel services directly, with namespaces and resource controls applied. Docker or Podman can provide the developer interface, and a cluster runtime can select an execution handler for the workload. Rootless operation reduces host privilege in the management path while continuing to share a kernel.'],
-      ['Insert another boundary', 'gVisor mediates many application system calls with a user-space application kernel. This reduces direct exposure to the host kernel interface, with compatibility and performance costs for some workloads. Kata Containers puts container workloads inside a small virtual machine with a guest kernel. Firecracker supplies a **microVM** virtual machine monitor with a limited device model. A guest kernel gives a hardware-virtualisation boundary and introduces requirements for startup, memory and platform support.'],
+      ['Package and isolate are separate decisions', 'The Open Container Initiative (OCI) sets packaging rules. A team can ship OCI images and select different execution boundaries. Ordinary Linux containers use host kernel services directly, with namespaces and resource controls applied. Docker or Podman can provide the developer interface, and a cluster runtime can select an execution handler for the workload. Rootless operation reduces host privilege in the management path while continuing to share a kernel.'],
+      ['Insert another boundary', 'gVisor mediates many application system calls with a user-space application kernel. This reduces direct exposure to the host kernel interface, with compatibility and performance costs for some workloads. Kata Containers puts container workloads inside a small virtual machine (VM) with a guest kernel. Firecracker supplies a **microVM** virtual machine monitor with a limited device model. A guest kernel gives a hardware-virtualisation boundary and introduces requirements for startup, memory and platform support.'],
       ['Change the execution format', '**WebAssembly** (Wasm) is a portable instruction format executed by a Wasm engine. Host interfaces such as the WebAssembly System Interface (WASI) give modules selected access to services. Tooling can distribute Wasm artefacts alongside container workflows. A conventional Linux executable still needs a Linux-compatible environment. Wasm is useful when the application and interfaces suit the target runtime.'],
     ],
     practice: [
@@ -21,8 +26,13 @@ const alternatives = unit('platform-alternatives', 'Compare execution platforms'
     ],
   }),
   lesson('scheduler-alternatives', 'Compare orchestrators', 'Pick a scheduler by asking where it runs work, what kinds of work it supports and what you would have to manage.', {
+    intuition: 'An office grows from one machine to three. Who notices when one disappears?',
+    conceptFigures: {
+      'A file for one engine or a service across hosts': 'supervisor-loss',
+      'Compare complete workflows': 'workflow-move',
+    },
     concepts: [
-      ['A file for one engine or a service across hosts', 'Compose can describe a local multi-container workload. Docker **Swarm mode** adds manager and worker nodes, replicated or per-node services, and cluster networking. A stack deploy groups services in Swarm, while an ordinary Compose run targets one engine. Swarm can suit a team already invested in Docker operations. Check how its deployment API and integrations cover the services the team needs.'],
+      ['A file for one engine or a service across hosts', 'A scheduler chooses where work runs. A supervisor on one host can restart a process while that host still works. Compose can describe a local multi-container workload. Docker **Swarm mode** adds manager and worker nodes, replicated or per-node services, and cluster networking. A stack deploy groups services in Swarm, while an ordinary Compose run targets one engine. Swarm can suit a team already invested in Docker operations. Check how its deployment application programming interface (API) and integrations cover the services the team needs.'],
       ['Compare what each scheduler owns', `All of these choices can start a container. The useful distinctions appear when it fails, needs a policy, or must reach another service.
 
 | Choice | Benefit | Cost or dependency |
@@ -30,13 +40,13 @@ const alternatives = unit('platform-alternatives', 'Compare execution platforms'
 | Compose with a host supervisor | Straightforward local parity and one-host operations | Host failover and traffic changes need other systems |
 | Docker Swarm | Replicated services and overlay networking in the Docker stack | Requires managing managers, workers and Swarm-specific integrations |
 | HashiCorp Nomad | A job scheduler with drivers for container and other workloads | Plan separate discovery and secret management integrations where needed |
-| Amazon Elastic Container Service (ECS) | Managed scheduling with Amazon Web Services integrations | Task and service definitions and many integrations are AWS-specific |
+| Amazon Elastic Container Service (ECS) | Managed scheduling with Amazon Web Services (AWS) integrations | Task and service definitions and many integrations are AWS-specific |
 | Kubernetes | Broad cluster API and extension ecosystem | Requires ownership of cluster add-ons, upgrades and operational policy |`],
       ['Compare complete workflows', 'Nomad can integrate with Consul for discovery and Vault for secrets. ECS services keep a specified number of tasks running and integrate with cloud load balancing and identity. Kubernetes uses separate workload, network and policy resources built around Kubernetes APIs. A migration can preserve image format while still requiring changes to service discovery, credentials, storage and release configuration.'],
     ],
     practice: [
-      ['A team already runs Consul and needs a scheduler for containerized APIs and other batch jobs. Which alternative should it shortlist?', 'Shortlist Nomad. Its task-driver model and Consul integration make it a candidate for the mixed workload.'],
-      ['A team shortlists Nomad for containerized APIs and non-container batch jobs in its existing discovery stack. What trial would test whether it fits?', 'Try representative jobs with the required task drivers and discovery integration. Exercise placement, secrets, upgrades and failure recovery under those workloads.'],
+      ['A team already runs Consul and needs a scheduler for containerised APIs and other batch jobs. Which alternative should it shortlist?', 'Shortlist Nomad. Its task-driver model and Consul integration make it a candidate for the mixed workload.'],
+      ['A team shortlists Nomad for containerised APIs and non-container batch jobs in its existing discovery stack. What trial would test whether it fits?', 'Try representative jobs with the required task drivers and discovery integration. Exercise placement, secrets, upgrades and failure recovery under those workloads.'],
       ['Can a team switch from ECS to Kubernetes by copying only the image and its tag?', 'The image may run if compatible. Recreate the desired workload, network path, identities, data access, scaling and monitoring in the target platform. Record the digest to preserve exact artefact identity.'],
     ],
     sources: [
@@ -48,9 +58,15 @@ const alternatives = unit('platform-alternatives', 'Compare execution platforms'
     ],
   }),
   lesson('managed-platforms', 'Managed clusters and managed execution', 'Find out who runs the machines, who decides how many copies to start and what the app must supply.', {
+    intuition: 'The site sleeps overnight. Can the first visitor get a preview within two seconds?',
+    conceptFigures: {
+      'Managed Kubernetes retains the Kubernetes API': 'ownership-cut',
+      'Measure total operating effort': 'cold-request',
+    },
+    lab: { id: 'first-view', prompt: 'Keep one copy warm. Which part of the first wait disappears?' },
     concepts: [
-      ['Managed Kubernetes retains the Kubernetes API', 'Amazon Elastic Kubernetes Service (EKS), Google Kubernetes Engine (GKE) and Azure Kubernetes Service (AKS) provide managed Kubernetes options. The provider operates the control plane. Node and add-on responsibilities vary by mode. A team can still use Kubernetes resources and extensions, but cloud identity, storage, networking and upgrade workflows affect portability. Determine who patches nodes and who maintains tenant policy before choosing a mode.'],
-      ['Use a platform-shaped execution contract', 'Cloud Run and Azure Container Apps can run container images behind a managed endpoint or as jobs, within their platform contracts. AWS Fargate supplies managed task or Pod compute through integrations such as ECS or EKS. It is a compute option within those systems. These choices can reduce host operations and offer managed scaling, while imposing limits on workload shape, runtime privileges or networking. Test the container’s listen address, port, startup latency and durable storage assumptions.'],
+      ['Managed Kubernetes retains the Kubernetes API', 'An application programming interface (API) lets the team submit and inspect workloads. Amazon Elastic Kubernetes Service (EKS), Google Kubernetes Engine (GKE) and Azure Kubernetes Service (AKS) provide managed Kubernetes options. The provider operates the control plane. Node and add-on responsibilities vary by mode. A team can still use Kubernetes resources and extensions, but cloud identity, storage, networking and upgrade workflows affect portability. Determine who patches nodes and who maintains tenant policy before choosing a mode.'],
+      ['Use a platform-shaped execution contract', 'A **managed endpoint** gives callers an address. Cloud Run and Azure Container Apps can run container images behind a managed endpoint or as jobs, within their platform contracts. For example, the receiving container of a Cloud Run service must listen on 0.0.0.0 at the supplied PORT, by default 8080. A loopback-only listener cannot receive those requests. Amazon Web Services (AWS) Fargate supplies computing capacity for tasks in Elastic Container Service (ECS) or Pods in EKS. It is a compute option within those systems. These choices can reduce host operations and offer managed scaling, while imposing limits on workload shape, runtime privileges or networking. Test the container’s listen address, port, startup latency and durable storage assumptions.'],
       ['Measure total operating effort', 'An infrequent web app can benefit from scaling to zero on a suitable managed platform. A steady workload with latency constraints may need warm instances. An always-running system with custom networking or node agents may suit a cluster API where those extensions are supported. Compare predictable traffic and peaks separately, considering build and registry work, incident response, data transfer and dependency costs.'],
     ],
     practice: [
@@ -71,8 +87,14 @@ const alternatives = unit('platform-alternatives', 'Compare execution platforms'
 
 const architecture = unit('architecture', 'Make a platform decision', [
   lesson('choose-a-stack', 'Capstone: design the Pages platform', 'Explain where Pages runs, how a release gets there, how a request reaches it and what happens when part of the system fails.', {
+    intuition: 'Three hundred documents arrive at once. Can the team clear them before the next delivery?',
+    conceptFigures: {
+      'Trace the system across three paths': 'pilot-paths',
+      'Put a number on the uncertain claims': 'batch-drain',
+    },
+    lab: { id: 'renderer-queue', prompt: 'Keep three workers. Raise arrivals from 15 to 30 a minute. When will the pile disappear?' },
     concepts: [
-      ['Start with a workload and constraints', 'Pages now has a stateless web service, a background renderer, and records that must survive replacement. Consider three deployments. The internal pilot can tolerate one host outage and has two maintainers. The public site sees bursts and needs a quick first response. The regulated edition needs scoped access, reviewed deployment changes and recovery across a zone failure. Each calls for a different ownership decision.'],
+      ['Start with a workload and constraints', 'Pages now has a stateless web service (it keeps no lasting records of its own), a background renderer, and records that must survive replacement. Consider three deployments. The two maintainers of the internal pilot can accept an overnight stop after host loss. They need a separate recovery copy no more than four hours old. The public site sees bursts and needs a quick first response. The regulated edition needs scoped access, reviewed deployment changes and recovery across a zone failure. Each calls for a different ownership decision.'],
       ['Trace the system across three paths', 'For the pilot, build with a Dockerfile or buildpacks, publish a digest, and start the components with Compose on a monitored host. For a public bursty site, test a managed request service alongside a managed job or queue worker and database. For the regulated edition, consider a managed Kubernetes cluster with reviewed manifests, narrowly scoped identities and tested multi-zone placement. In each case trace the release from source to running digest, the request from client to healthy service, and recovery from an unavailable host or data store.'],
       ['Put a number on the uncertain claims', 'Write the latency, capacity, downtime and data-loss objectives alongside the stack choice. Suppose a renderer completes 10 documents per minute and a burst adds 300 queued documents. Three equally fast workers can clear that batch in 10 minutes with no new work, no cold start and no downstream contention. If new work arrives at 15 per minute, the net drain is 15 per minute, so the backlog lasts 20 minutes. Pick a platform that can meet the objective after including delays and dependencies.'],
     ],

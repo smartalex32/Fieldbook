@@ -78,8 +78,8 @@ export function FileLab() {
         choice('Reattach on replacement', 'Yes', 'No', 'Yes'),
       ]}
       calculate={(event, v) => markers(event, v === 'Yes')}
-      reading={({ local, detached, event }) =>
-        `Local markers available to the next start: ${local}. ${detached ? 'The hollow circle marks one detached volume. ' : ''}One external copy survives. ${event === 'Replace' ? '' : 'Reattachment applies only at replacement.'}`
+      reading={({ local, detached, event, reattach }) =>
+        `Local markers available to the next start: ${local}. ${detached ? 'The hollow circle marks one detached volume. ' : ''}One external copy survives. ${event === 'Replace' ? '' : reattach ? 'Replacement plan: mount the volume again.' : 'Replacement plan: leave the volume detached.'}`
       }
       note="Stop keeps the container. Replacement removes it. Host loss destroys all local storage. The external copy is separate."
     />

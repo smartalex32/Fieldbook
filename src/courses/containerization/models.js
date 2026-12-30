@@ -97,7 +97,7 @@ export function markers(event, reattach) {
   const privateFile = event === 'Stop';
   const detached = event === 'Replace' && !reattach;
   const mounted = privateFile || (event === 'Replace' && reattach);
-  return { event, privateFile, detached, mounted, local: Number(privateFile) + Number(mounted) };
+  return { event, reattach, privateFile, detached, mounted, local: Number(privateFile) + Number(mounted) };
 }
 
 // Start with a ready container. Stop observing at the first action.
@@ -138,4 +138,36 @@ export function endpoints(selector, ready) {
 export function scale(current, use, target, slots) {
   const suggested = Math.ceil((current * use) / target);
   return { current, use, target, slots, suggested, waiting: Math.max(0, suggested - slots) };
+}
+
+export function evidence(...records) {
+  const matches = records.filter((v) => v === 'D').length;
+  return {
+    records,
+    matches,
+    missing: records.filter((v) => v === 'Missing').length,
+    mismatch: records.filter((v) => v === 'E').length,
+  };
+}
+export function drift(desired, manual, repair) {
+  const after = repair ? desired : manual;
+  return { desired, manual, after, beforeGap: desired - manual, afterGap: desired - after };
+}
+export function attempts(client, mesh) {
+  return { clients: client + 1, sends: mesh + 1, total: (client + 1) * (mesh + 1) };
+}
+// Minutes. The second target excludes detection and validation here.
+export function restore(age, provision, load) {
+  const time = provision + load;
+  return { age, provision, load, time, ageFits: age <= 15, timeFits: time <= 30 };
+}
+export function firstRequest(warm, start, work) {
+  const delay = warm ? 0 : start;
+  return { warm, start, work, delay, total: delay + work };
+}
+// A continuous approximation in documents per minute.
+export function queue(workers, arrivals) {
+  const net = workers * 10 - arrivals;
+  const finish = net > 0 ? 300 / net : null;
+  return { workers, arrivals, net, finish, remaining: (t) => Math.max(0, 300 - net * t) };
 }

@@ -98,6 +98,9 @@ An exit status of zero means that this command reports success. A failed service
       ['Pages has 8-second requests and a 5-second termination grace period. What could happen to work accepted just before shutdown?', 'One of those requests could have nearly 8 seconds left. If the engine forcibly stops the process after 5 seconds, it can interrupt the request. Drain new traffic and test the shutdown budget with active work.'],
     ],
     sources: [
+      ['Docker Docs · Read container logs', 'https://docs.docker.com/reference/cli/docker/container/logs/'],
+      ['Docker Docs · Inspect a container', 'https://docs.docker.com/reference/cli/docker/container/inspect/'],
+      ['Docker Docs · Start an extra process', 'https://docs.docker.com/reference/cli/docker/container/exec/'],
       ['Docker Docs · Running containers', 'https://docs.docker.com/engine/containers/run/'],
       ['Docker Docs · docker container stop', 'https://docs.docker.com/reference/cli/docker/container/stop/'],
       ['Docker Docs · JSON arguments recommended', 'https://docs.docker.com/reference/build-checks/json-args-recommended/'],
@@ -179,6 +182,7 @@ BuildKit executes a graph of operations linked by their inputs. It can evaluate 
       ['Should a private package token be copied into the first stage if the final stage only copies dist?', 'Use a build secret mount for the install command. Even with a separate final stage, a copied token can end up in intermediate build state. Check that the install and build do not place it in outputs.'],
     ],
     sources: [
+      ['Docker Docs · Port publishing and older releases', 'https://docs.docker.com/engine/network/port-publishing/'],
       ['Docker Docs · Build context', 'https://docs.docker.com/build/concepts/context/'],
       ['Docker Docs · Multi-stage builds', 'https://docs.docker.com/build/building/multi-stage/'],
       ['Docker Docs · Cache invalidation', 'https://docs.docker.com/build/cache/invalidation/'],
@@ -303,6 +307,7 @@ The four headers add up to 50 bytes. Assume no IPv4 options or extra virtual net
       ['The team keeps a named volume on the same disk as the host. After disk failure, can it depend on that volume for recovery?', 'The volume’s lifetime is independent of the container, but its bytes still depend on the disk. Recovery requires a separate copy or a storage system that survives that failure.'],
     ],
     sources: [
+      ['Docker Docs · Temporary filesystems', 'https://docs.docker.com/engine/storage/tmpfs/'],
       ['Docker Docs · Storage', 'https://docs.docker.com/engine/storage/'],
       ['Docker Docs · Volumes', 'https://docs.docker.com/engine/storage/volumes/'],
       ['PostgreSQL documentation · Backup and restore', 'https://www.postgresql.org/docs/current/backup.html'],
@@ -366,6 +371,7 @@ The example keeps nginx’s cache directory in a named volume to demonstrate the
       ['Docker Docs · Startup order', 'https://docs.docker.com/compose/how-tos/startup-order/'],
       ['Docker Docs · Networking in Compose', 'https://docs.docker.com/compose/how-tos/networking/'],
       ['Docker Docs · Compose exec', 'https://docs.docker.com/reference/cli/docker/compose/exec/'],
+      ['Docker Docs · Compose down', 'https://docs.docker.com/reference/cli/docker/compose/down/'],
       ['Docker Docs · Compose up', 'https://docs.docker.com/reference/cli/docker/compose/up/'],
       ['Docker Docs · Volumes', 'https://docs.docker.com/engine/storage/volumes/'],
     ],

@@ -1,9 +1,84 @@
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
 import { diagrams } from './diagrams.js';
-import { Container, Guest, Pids, KernelIsolation, UserMap, RuntimeStack, Bundle, Echo, Drain, Layers, Buried, Cache, Sieve, PlatformFork, Transfer, Detection, Location, Network, Tunnel, HeaderSpace, Return, Persistence, Compose, Marker } from './figures/local.jsx';
-import { Gap, ControlLoop, Majority, Socket, ProbeTracks, Cpu, Packing, Placement, Fragment, Version, Band, Canary, Waves, Cleanup, Coverage, Claim, Stateful, Settings, Identities, Service, Answers, Forward, IngressGateway, Break, Ratio, Pending } from './figures/cluster.jsx';
-import { DeliveryPipeline, ArtifactTrust, OperatorsGitOps, ServiceMesh, IsolationOptions } from './figures/platform.jsx';
+import {
+  Container,
+  Guest,
+  Pids,
+  KernelIsolation,
+  UserMap,
+  RuntimeStack,
+  Bundle,
+  Echo,
+  Drain,
+  Layers,
+  Buried,
+  Cache,
+  Sieve,
+  PlatformFork,
+  Transfer,
+  Detection,
+  Location,
+  Network,
+  Tunnel,
+  HeaderSpace,
+  Return,
+  Persistence,
+  Compose,
+  Marker,
+} from './figures/local.jsx';
+import {
+  Gap,
+  ControlLoop,
+  Majority,
+  Socket,
+  ProbeTracks,
+  Cpu,
+  Packing,
+  Placement,
+  Fragment,
+  Version,
+  Band,
+  Canary,
+  Waves,
+  Cleanup,
+  Coverage,
+  Claim,
+  Stateful,
+  Settings,
+  Identities,
+  Service,
+  Answers,
+  Forward,
+  IngressGateway,
+  Break,
+  Ratio,
+  Pending,
+} from './figures/cluster.jsx';
+import {
+  Delivery,
+  Release,
+  Advisory,
+  Evidence,
+  Write,
+  Policy,
+  Drift,
+  Loops,
+  PendingSplit,
+  Errors,
+  ServiceMesh,
+  Retry,
+  Spread,
+  Recovery,
+  Isolation,
+  Module,
+  Supervisor,
+  Move,
+  Owners,
+  Cold,
+  Pilot,
+  Queue,
+} from './figures/platform.jsx';
 
 const figures = {
   'what-is-a-container': [Container, 196],
@@ -56,17 +131,36 @@ const figures = {
   'entry-break': [Break, 123],
   'ratio-steps': [Ratio, 241],
   'pending-scale': [Pending, 111],
-  'delivery-pipeline': [DeliveryPipeline, 350],
-  'artifact-trust': [ArtifactTrust, 352],
-  'operators-and-gitops': [OperatorsGitOps, 392],
+  'delivery-pipeline': [Delivery, 265],
+  'incomplete-release': [Release, 84],
+  'changing-report': [Advisory, 185],
+  'artifact-trust': [Evidence, 192],
+  'write-boundary': [Write, 223],
+  'two-sided-policy': [Policy, 194],
+  'desired-drift': [Drift, 208],
+  'operators-and-gitops': [Loops, 338],
+  'pending-split': [PendingSplit, 189],
+  'error-window': [Errors, 196],
   'service-mesh': [ServiceMesh, 326],
-  'isolation-options': [IsolationOptions, 352],
+  'retry-tree': [Retry, 290],
+  'host-spread': [Spread, 211],
+  'recovery-interval': [Recovery, 185],
+  'isolation-options': [Isolation, 286],
+  'module-host': [Module, 188],
+  'supervisor-loss': [Supervisor, 216],
+  'workflow-move': [Move, 193],
+  'ownership-cut': [Owners, 196],
+  'cold-request': [Cold, 205],
+  'pilot-paths': [Pilot, 294],
+  'batch-drain': [Queue, 259],
 };
 
 export default function Illustration({ lesson, figure = lesson.primaryFigure ?? lesson.id }) {
   const [Drawing, height] = figures[figure];
   const { title, caption } = diagrams[figure];
-  return <StaticFigure fitPhone title={title} caption={caption} viewBox={`0 0 400 ${height}`}>
-    <Drawing />
-  </StaticFigure>;
+  return (
+    <StaticFigure fitPhone title={title} caption={caption} viewBox={`0 0 400 ${height}`}>
+      <Drawing />
+    </StaticFigure>
+  );
 }
