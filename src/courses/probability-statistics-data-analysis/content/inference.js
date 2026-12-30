@@ -194,7 +194,7 @@ The variance contributions are $3^2/9=1$ s² and $6^2/9=4$ s². The standard err
         title: 'Check a promised mix of categories',
         text: String.raw`A **chi-square test** compares observed cell counts $O$ with expected counts $E$ under a reference model, using $\chi^2=\sum (O-E)^2/E$. This statistic is dimensionless and larger values give more evidence against the null. A **goodness-of-fit test** uses $E=n p_j$ in category $j$, where $p_j$ is a probability fixed in advance. With $J$ categories it has $J-1$ degrees of freedom when no probabilities were fitted.
 
-A supplier predicts that scratches, dents and cracks account for 50%, 30% and 20% of defects. In 100 independently sampled defects, expect 50, 30 and 20. The audit finds 40, 35 and 25. Square the gaps and divide by the expected counts. The total is $100/50+25/30+25/20\approx2+0.83+1.25=4.08$. The promised shares were fixed, so use $3-1=2$ degrees of freedom.`,
+A supplier predicts that scratches, dents and cracks account for 50%, 30% and 20% of defects. In 100 independently sampled defects, expect 50, 30 and 20. The audit finds 40, 35 and 25. Square the gaps and divide by the expected counts. The total is $100/50+25/30+25/20\approx2+0.83+1.25=4.08$. The promised shares were fixed, so use $3-1=2$ degrees of freedom. If the supplier’s shares are right, the chance of a total this large or larger is about 0.13. This audit gives little evidence against the promised shares.`,
       },
       {
         title: 'Compare a whole table with expected counts',

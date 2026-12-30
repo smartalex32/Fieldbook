@@ -148,7 +148,7 @@ export default {
   ],
   'delivery-histogram': [
     'A few slow deliveries pull the mean to the right',
-    'Each bar counts deliveries in a five-minute bin, including its lower edge and excluding its upper edge. For these 40 times, take the median of each sorted half as the 25th and 75th percentiles. The band from 9.5 to 17.5 minutes holds the middle half.',
+    'This separate example tracks 40 parcel deliveries in minutes. Each five-minute bar includes its lower edge and excludes its upper edge. The median of each sorted half gives the 25th or 75th percentile. The band from 9.5 to 17.5 minutes holds the middle half.',
     332,
     () => {
       const { mean, median, lower, upper, counts, width } = deliveries();

@@ -180,7 +180,7 @@ test('an added point at the mean shifts only the intercept and leverage explains
 
 import {
   adjusted, budget, defectCounts, deliveries, durationAt, fillTail, interaction, jobs, longShare,
-  meanDensity, pairCount, peaks, precisionCheck, requestMass, runTimes, tail, tankMargins,
+  meanDensity, pairCount, peaks, precisionCheck, requestMass, residualPatterns, runTimes, tail, tankMargins,
 } from '../src/courses/probability-statistics-data-analysis/labs/illustrations.js';
 
 test('missing rows, tied counts, both normal tails and the discrete rejection threshold', () => {
@@ -191,6 +191,16 @@ test('missing rows, tied counts, both normal tails and the discrete rejection th
   near(tail(8),56/1024);
   for (const [limit, expected] of [[491,.9986501],[494,.9772499],[500,.5],[506,.0227501],[509,.0013499]]) {
     assert.ok(Math.abs(fillTail(limit)-expected)<1e-7);
+  }
+});
+
+test('the illustrated residuals balance for a fitted line with an intercept', () => {
+  for (const [, residuals] of residualPatterns) {
+    near(residuals.reduce((sum, r) => sum + r, 0), 0);
+  }
+  // The first two panels order the points by equally spaced fitted values.
+  for (const [, residuals] of residualPatterns.slice(0, 2)) {
+    near(residuals.reduce((sum, r, index) => sum + index * r, 0), 0);
   }
 });
 
@@ -267,7 +277,10 @@ test('the normal approximation needs ten expected outcomes of each kind', () => 
 
 test('comparisons use the stated spreads, category shares and temperature effects', () => {
   assert.deepEqual(tankMargins().map(m => m.toFixed(2)), ['2.31', '8.99']);
-  near(defectCounts().reduce((sum, [o, e]) => sum + (o - e) ** 2 / e, 0), 49 / 12);
+  const statistic = defectCounts().reduce((sum, [o, e]) => sum + (o - e) ** 2 / e, 0);
+  near(statistic, 49 / 12);
+  // For two degrees of freedom the chi-square upper tail is exponential.
+  assert.equal(Math.exp(-statistic / 2).toFixed(2), '0.13');
   for (const interaction of [false, true]) {
     near(durationAt(25, false, interaction), 23);
     near(durationAt(25, true, interaction), interaction ? 22.5 : 21);

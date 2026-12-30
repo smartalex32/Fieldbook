@@ -26,6 +26,14 @@ export function fillTail(limit) {
 export const quiet = (t) => Math.exp(-t / 20);
 export const repeatError = (n) => 0.3 / Math.sqrt(n);
 export const budget = (n) => Math.hypot(repeatError(n), 0.2);
+
+// The first two panels use evenly spaced fitted readings. The third uses time order.
+export const residualPatterns = [
+  ['Curve', [3, 0.5, -1.25, -2.25, -2.25, -1.25, 0.5, 3]],
+  ['Widening fan', [-0.5, 0.5, 1, -1, 2, -2, -2.5, 2.5]],
+  ['Drift with time', [-3, -2, -1, -1, 0, 2, 2, 3]],
+];
+
 export function adjusted(a, b) {
   return [a, b].map((light, i) => {
     const heavy = 120 - light;

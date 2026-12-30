@@ -9,6 +9,7 @@ import {
   series,
   pairCount,
   rejectionChance,
+  residualPatterns,
 } from '../labs/illustrations.js';
 const loads = [
   [1, 3],
@@ -177,11 +178,7 @@ export default {
     466,
     () =>
       group(
-        [
-          ['Curve', [3, 1, -1, -2, -2, -1, 1, 3]],
-          ['Widening fan', [-0.5, 0.5, 1, -1, 2, -2, -2.5, 2.5]],
-          ['Drift with time', [-3, -2, -1, -1, 0, 2, 2, 3]],
-        ].map(([name, values], i) => {
+        residualPatterns.map(([name, values], i) => {
           const y = 75 + 161 * i;
           return group(
             text(51, y - 52, name, ink, 'start'),

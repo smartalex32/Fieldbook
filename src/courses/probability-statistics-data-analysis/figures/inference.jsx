@@ -212,7 +212,7 @@ export default {
           const y = 56 + i * 87;
           const color = i ? teal : blue;
           return group(
-            text(200, y - 29, i ? 'Independent groups' : 'Paired', color),
+            text(200, y - 29, i ? 'Independent' : 'Paired', color),
             interval(x(5 - margin), x(5 + margin), y, color),
             dot(x(5), y, ink),
             [-1, 1].map((sign) =>

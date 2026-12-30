@@ -113,15 +113,15 @@ export default {
     ],
     read(lightA, lightB) {
       const [a, b] = adjusted(lightA, lightB);
-      const difference = a.rate - b.rate;
+      const difference = a.total - b.total;
+      const passesAhead = Math.abs(difference);
+      const points = ((100 * passesAhead) / 120).toFixed(1);
+      const unit = passesAhead === 1 ? 'pass' : 'passes';
+      const leader = difference > 0 ? 'A' : 'B';
       const lead =
         difference === 0
           ? 'The lines tie.'
-          : 'Line ' +
-            (difference > 0 ? 'A' : 'B') +
-            ' leads by ' +
-            Math.abs(difference).toFixed(1) +
-            ' percentage points.';
+          : `Line ${leader} leads by ${passesAhead} ${unit} out of 120 jobs, about ${points} percentage points.`;
       return {
         title: 'Pass rates',
         status: a.label + ' / ' + b.label,
