@@ -30,7 +30,7 @@ function circle(turn = false) {
   return group(
     line(28, 146, 388, 146),
     line(200, 16, 200, 274),
-    text(353, 169, 'Real (mm)'),
+    text(325, 169, 'Real (mm)', ink, 'start'),
     text(277, 25, 'Imaginary (mm)'),
     path(arc(200, 146, 115, 0, 360), grey, '4 5', 'none', 1.4),
     arrow(200, 146, 131, 54),
@@ -65,16 +65,16 @@ function cube(side, left) {
         path([point(0, side, i), point(side, side, i), point(side, 0, i)], teal),
       ),
     ),
-    text(left + 25.5 * side, 175 - 25.5 * side + (side === 2 ? 24 : 0), face + ' m²'),
+    text(left + 25.5 * side, 218, 'Face · ' + face + ' m²', blue),
     text(left + 25.5 * side, 195, side + ' m'),
-    text(left + 25.5 * side, 225, volume + ' m³', teal),
+    text(left + 25.5 * side, 243, 'Volume · ' + volume + ' m³', teal),
   );
 }
 export default {
   'unit-cubes': [
     'Double the length of every edge',
     'Length ×2, face area ×4, volume ×8. Each layer has four unit cubes and there are two layers.',
-    246,
+    264,
     () => group(cube(1, 54), cube(2, 211)),
   ],
   'pointer-shadow': [
@@ -280,13 +280,13 @@ export default {
     'One radius from two signed steps',
     'Three millimetres left and four up give a 5 mm radius. The slope magnitude 4/3 gives an angle of 53.13° above the left-hand axis. Subtract it from 180° to measure from the right.',
     292,
-    () => circle(),
+    () => <g transform="translate(-13 0)">{circle()}</g>,
   ],
   'turn-by-i': [
     'A quarter turn without stretching',
     'Multiplying by i changes (−3, 4) to (−4, −3) mm. The new angle is 216.87°, or −143.13° on the signed scale.',
     292,
-    () => circle(true),
+    () => <g transform="translate(-13 0)">{circle(true)}</g>,
   ],
   'two-roots': [
     'Two pointers square to the same value',

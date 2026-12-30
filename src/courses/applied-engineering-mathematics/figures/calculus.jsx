@@ -107,7 +107,7 @@ function volume(net) {
             text(196, 195, 'Loss at both ends', orange),
           )
         : group(
-            [35, 45, 55, 65, 75, 85].map((t) => line(x(t), y(0), x(t), y(storm(t)), blue, null, 1)),
+            [25, 35, 45, 55, 65].map((t) => line(x(t), y(0), x(t), y(storm(t)), blue, null, 1)),
             box(x(55), y(0.3), x(65) - x(55), y(0) - y(0.3), orange, 0.55),
             line(x(60), y(0.3), x(30), 86, orange),
             text(106, 70, '10 s slice', orange),
@@ -281,27 +281,27 @@ export default {
     224,
     () =>
       group(
-        box(24, 39, 258, 129, grey),
-        line(24, 168, 282, 168, ink),
-        text(152, 197, 'Base · 2 m'),
+        box(51, 39, 258, 129, grey),
+        line(51, 168, 309, 168, ink),
+        text(180, 197, 'Base · 2 m'),
         [0.25, 0.5, 0.75].map((v, i) =>
           group(
             line(
-              24,
+              51,
               168 - 129 * v,
-              282,
+              309,
               168 - 129 * v,
               i === 1 ? grey : blue,
               i === 1 ? '4 4' : null,
               i === 1 ? 2 : 9,
             ),
-            text(334, 173 - 129 * v, v + ' m'),
+            text(351, 173 - 129 * v, v + ' m'),
           ),
         ),
-        text(154, 97, 'Centre'),
-        arrow(39, 103, 39, 39, ink),
-        arrow(39, 103, 39, 168, ink),
-        text(66, 99, '1 m'),
+        text(180, 97, 'Centre'),
+        arrow(25, 88, 25, 39, ink),
+        arrow(25, 118, 25, 168, ink),
+        text(25, 109, '1 m'),
       ),
   ],
 };
