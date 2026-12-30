@@ -85,9 +85,9 @@ export function waits(rates) {
               box(x(0), y, 5.6 * q.wait, 22, orange),
               box(x(q.wait), y, 5.6 * q.service, 22, blue),
               line(x(12), y - 8, x(12), y + 31, ink, '4 3', 3),
-              text(143, y + 51, +q.wait.toFixed(2) + ' wait', orange, 'end'),
-              text(164, y + 51, '+'),
-              text(184, y + 51, +q.service.toFixed(2) + ' service', blue, 'start'),
+              text(197, y + 49, +q.wait.toFixed(2) + ' wait', orange, 'end'),
+              text(216, y + 49, '+'),
+              text(234, y + 49, +q.service.toFixed(2) + ' service', blue, 'start'),
             )
           : group(arrow(32, y + 10, 364, y + 10, red), text(196, y + 47, 'No finite steady mean', red)),
       );

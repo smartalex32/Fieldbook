@@ -134,14 +134,14 @@ export function route(minutes, step = 6) {
         <circle
           cx={x}
           cy={y}
-          r="24"
+          r="25"
           fill={teal}
           fillOpacity={settled.has(k) ? 0.32 : 0}
           stroke={settled.has(k) ? teal : grey}
           strokeWidth="2"
         />,
-        text(x, y - 3, k),
-        text(x, y + 15, current.costs[k] ?? '∞'),
+        text(x, y - 5, k),
+        text(x, y + 17, current.costs[k] ?? '∞'),
       ),
     ),
     step === 6
