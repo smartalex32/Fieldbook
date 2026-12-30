@@ -151,7 +151,7 @@ test('a singular system can show zero residual with nonzero forward error',
     await coupling.press('ArrowLeft');
     await expect(coupling).toHaveValue('1');
     await expect(lab.locator('dd').filter({ hasText: /^Singular$/ })).toBeVisible();
-    const result = lab.locator('dt').filter({ hasText: 'Final relative residual / error' });
+    const result = lab.locator('dt').filter({ hasText: 'Relative residual / error' });
     await expect(result.locator('..').locator('dd')).toHaveText('0.00e+0 / 5.00e-1');
   });
 
