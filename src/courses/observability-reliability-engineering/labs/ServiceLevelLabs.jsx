@@ -91,7 +91,7 @@ function Comparison({ rows, limit, limitLabel, format, label, max, burn = false 
                   </T>
                   <T x={width - 14} y={top - 10} anchor="end" tone={tone} size={12} weight={700}>
                     {format(value)}
-                    {burn && (value > limit ? ' above' : ' below')}
+                    {burn && (value > limit ? ' · above' : ' · below')}
                   </T>
                   <rect
                     x={14}

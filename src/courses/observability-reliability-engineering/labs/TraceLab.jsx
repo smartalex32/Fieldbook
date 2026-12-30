@@ -470,7 +470,7 @@ export default function TraceLab({ initialScenario = 'baseline' }) {
         memory. The database examined {resources['readings-db'].rowsExamined.toLocaleString('en')}{' '}
         {resources['readings-db'].rowsExamined === 1 ? 'row' : 'rows'}. Transport took{' '}
         {resources['metadata-client'].transportWaitMs} ms. The metadata service recorded{' '}
-        {resources['station-metadata'].failedCalls} failed calls.
+        {resources['station-metadata'].failedCalls === 1 ? 'one failed call' : 'no failed calls'}.
       </p>
       <Takeaway>{explainTrace(trace, mitigated)}</Takeaway>
       <details>
