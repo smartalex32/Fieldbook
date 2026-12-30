@@ -53,3 +53,34 @@ export function stoppingPoint(surface, result, radius = 0.02) {
   const [x, y] = result.path.at(-1);
   return surfaces[surface].stationary.find(({ point: [u, v] }) => Math.hypot(x - u, y - v) <= radius) ?? null;
 }
+
+// Marching squares on a sampled grid. The contours are drawn for orientation; the oracle stays analytic.
+export function contourPath(surface, level, x, y) {
+  const nx = 60;
+  const ny = 40;
+  const sx = (xDomain[1] - xDomain[0]) / nx;
+  const sy = (yDomain[1] - yDomain[0]) / ny;
+  const at = (i, j) => surface.value(xDomain[0] + i * sx, yDomain[0] + j * sy);
+  const lerp = (a, b, va, vb) => a + (level - va) / (vb - va) * (b - a);
+  let d = '';
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) {
+      const x0 = xDomain[0] + i * sx;
+      const y0 = yDomain[0] + j * sy;
+      const v = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+      const corners = [[x0, y0], [x0 + sx, y0], [x0 + sx, y0 + sy], [x0, y0 + sy]];
+      const crossings = [];
+      for (let k = 0; k < 4; k++) {
+        const [a, b] = [k, (k + 1) % 4];
+        if ((v[a] < level) !== (v[b] < level)) {
+          crossings.push([lerp(corners[a][0], corners[b][0], v[a], v[b]), lerp(corners[a][1], corners[b][1], v[a], v[b])]);
+        }
+      }
+      for (let k = 0; k + 1 < crossings.length; k += 2) {
+        const [[ax, ay], [bx, by]] = [crossings[k], crossings[k + 1]];
+        d += `M${x(ax).toFixed(1)} ${y(ay).toFixed(1)}L${x(bx).toFixed(1)} ${y(by).toFixed(1)}`;
+      }
+    }
+  }
+  return d;
+}

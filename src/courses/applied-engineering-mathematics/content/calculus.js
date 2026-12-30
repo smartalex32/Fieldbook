@@ -11,16 +11,24 @@ export const calculusLessons = [
     outcome: 'Use a depth curve and its derivative to calculate instantaneous storage change.',
     minutes: 15,
     prerequisites: ['engineering-functions', 'exponentials-and-logarithms'],
+    intuition: 'Is the water rising faster now than a minute ago? The last two readings give an average. Try moving them closer together.',
+    mainFigure: 'rates-and-derivatives',
     figureAfter: 'Approach the tangent with shorter intervals',
-    intuition: 'An operator needs the rate of rise now. A depth change averaged over the last two minutes can be misleading while inflow is increasing.',
+    conceptFigures: {
+      'Differentiate a rate to learn how it changes': 'rate-ramp',
+    },
+    lab: 'rise-window',
+    labOptions: { mode: 'rise-window' },
+    labPrompt: 'Shorten the window from 50 seconds to one. Does the average reach the rate at 100 seconds?',
+    labModelNote: 'The water follows the smooth curve exactly. Noise in two real readings can dominate their difference over a short interval.',
     concepts: [
       {
         title: 'Approach the tangent with shorter intervals',
-        text: math`The slope between two samples is the depth change divided by the time change. A **limit** describes the value this ratio approaches as the two times approach one another. When the limit exists, it gives the **derivative**.
+        text: math`Read Δ as the end reading minus the start. Compare the last 100 seconds with just the last 50 seconds. On a rising curve that gets steeper, the shorter window gives a faster rate. The straight line joining two readings is called a chord. The slope between two samples is the depth change divided by the time change. A **limit** describes the value this ratio approaches as the two times approach one another. When the limit exists, it gives the **derivative**.
 
 $$h'(t)=\lim_{\Delta t\to0}\frac{h(t+\Delta t)-h(t)}{\Delta t}.$$
 
-Here $h$ is depth in metres, $t$ and the interval $\Delta t$ are in seconds, and $h'(t)$ is in $\mathrm{m/s}$. It is the slope of the tangent line at time $t$. A corner can have different slopes from the two sides, so a derivative may fail to exist even when depth is continuous. A slope computed from sampled measurements is an estimate over a finite window. More closely spaced samples can make noise in a difference easier to see.`,
+Here $h$ is depth in metres, $t$ and the interval $\Delta t$ are in seconds, and $h'(t)$ is in $\mathrm{m/s}$. It is the slope of the tangent line at time $t$. The formula starts its window at $t$. The drawing and lab use windows that end at $t$, with slope $[h(t)-h(t-\Delta t)]/\Delta t$. On this smooth curve both approach the same rate. A corner can have different slopes from the two sides, so a derivative may fail to exist even when depth is continuous. A slope computed from sampled measurements is an estimate over a finite window. More closely spaced samples can make noise in a difference easier to see.`,
       },
       {
         title: 'Differentiate the whole dependence',
@@ -30,7 +38,7 @@ The **chain rule** multiplies rates when one quantity changes through another. F
       },
       {
         title: 'Differentiate a rate to learn how it changes',
-        text: math`A **second derivative** tells you how fast the first rate changes. If speed rises by 2 m/s every second along a straight line, the acceleration is 2 m/s² in the direction of travel. For position parameterised by time, $u'(t)$ is velocity in $\mathrm{m/s}$ and $u''(t)$ is acceleration in $\mathrm{m/s^2}$. For motion with two coordinate functions $x(t)$ and $y(t)$, differentiate both to get the velocity components. The track slope $dy/dx=(dy/dt)/(dx/dt)$ exists locally when $dx/dt\ne0$. A vertical path segment can have a well-defined velocity even though this slope is undefined.`,
+        text: math`A **second derivative** tells you how fast the first rate changes. If speed rises by 2 m/s every second along a straight line, the acceleration is 2 m/s² in the direction of travel. For a position $u(t)$ in metres, one dot means the first derivative with respect to time. This gives the velocity $\dot u(t)$ in $\mathrm{m/s}$. Two dots mean the second time derivative, the acceleration $\ddot u(t)$ in $\mathrm{m/s^2}$. You may also see these derivatives written as u′ and u″. For motion with two coordinate functions $x(t)$ and $y(t)$, differentiate both to get the velocity components. The track slope $dy/dx=(dy/dt)/(dx/dt)$ exists locally when $dx/dt\ne0$. A vertical path segment can have a well-defined velocity even though this slope is undefined.`,
       },
     ],
     examples: [
@@ -53,25 +61,39 @@ The **chain rule** multiplies rates when one quantity changes through another. F
     summary: 'Estimate small changes and compare candidates for a best feasible design.',
     outcome: 'Use local sensitivities to compare inputs and distinguish a stationary point from a feasible optimum.',
     minutes: 16,
-    illustration: false,
     prerequisites: ['rates-and-derivatives', 'vectors-and-projections'],
-    intuition: 'A channel geometry must meet a width constraint. Before a redesign, you need to know which dimensions matter most and whether the best candidate lies on a limit.',
+    intuition: 'How wide should a ditch be to use the least lining? Widening the bottom lets you shorten the sides while keeping the same area for water.',
+    mainFigure: 'equal-area',
+    figureAfter: 'Compare stationary points, corners and bounds',
+    conceptFigures: {
+      'Use a tangent for a local estimate': 'lining-tangent',
+      'Hold other inputs fixed to isolate an effect': 'pool-contours',
+      'Compare stationary points, corners and bounds': 'lining-minimum',
+    },
+    lab: 'ditch-width',
+    labOptions: { mode: 'ditch-width' },
+    labPrompt: 'Widen the bottom to 2 m and then 3 m. When does extra width cost more than the sides save?',
+    labModelNote: 'The walls are vertical and the top stays open. The water covers 2 m² in section at every width.',
     concepts: [
       {
         title: 'Use a tangent for a local estimate',
-        text: math`**Sensitivity** measures how much an output changes when an input changes. For a differentiable function $y=g(x)$, $\Delta y\approx g'(x)\Delta x$ for small $\Delta x$. The two factors have units of output per input and input, so their product has output units. Adding this change to $g(x)$ gives the first-order Taylor approximation, a tangent to the curve. Check an actual finite change when curvature is substantial or the change crosses a corner. For $x,y\ne0$, the dimensionless sensitivity $(x/y)g'(x)$ estimates percent output change per percent input change.`,
+        text: math`**Sensitivity** measures how much an output changes when an input changes. For a differentiable function $y=g(x)$, $\Delta y\approx g'(x)\Delta x$ for small $\Delta x$. The two factors have units of output per input and input, so their product has output units. Adding this change to $g(x)$ gives the first-order Taylor approximation, a tangent to the curve. Check an actual finite change when curvature is substantial or the change crosses a corner. For $x,y\ne0$, the dimensionless sensitivity $(x/y)g'(x)$ estimates percent output change per percent input change.
+
+A ditch carries 2 m² of water in cross-section. A bottom $w$ metres wide needs two walls of $2/w$ metres each, so the lining length in metres is $P=w+4/w$. At 1 m wide its slope is 1 − 4 = −3. A width increase of 0.1 m predicts a change of −0.30 m. The actual change is about 4.736 − 5 = −0.264 m. The curve bends away from the tangent by about 0.036 m.`,
       },
       {
         title: 'Hold other inputs fixed to isolate an effect',
-        text: math`A **partial derivative** differentiates with respect to one input while holding the others fixed. For a smooth volume function $V(x,y)$, the **gradient** is the vector $(\partial V/\partial x,\partial V/\partial y)$. Its dot product with a small change $(\Delta x,\Delta y)$ approximates $\Delta V$. Where $x$ and $y$ are lengths in metres and $V$ is cubic metres, the gradient's components are in $\mathrm{m^2}$. If both coordinates vary in time, the multivariable chain rule gives $dV/dt=V_x x'(t)+V_y y'(t)$ in $\mathrm{m^3/s}$. Compare input variations in realistic units before ranking their effects.`,
+        text: math`A **partial derivative** differentiates with respect to one input while holding the others fixed. For a smooth volume function $V(x,y)$, the **gradient** is the vector $(\partial V/\partial x,\partial V/\partial y)$. Its dot product with a small change $(\Delta x,\Delta y)$ approximates $\Delta V$. Where $x$ and $y$ are lengths in metres and $V$ is cubic metres, the gradient's components are in $\mathrm{m^2}$. If both coordinates vary in time, the multivariable chain rule gives $dV/dt=V_x x'(t)+V_y y'(t)$ in $\mathrm{m^3/s}$. Compare input variations in realistic units before ranking their effects.
+
+Take a pool 10 m long, 5 m wide and 1 m deep. One extra centimetre of width adds 0.1 m³. One extra centimetre of depth adds 0.5 m³. Draw a curve joining all widths and depths that hold the same volume. This is a **contour**. Along it a little more width offsets a little less depth. With equal metres on both axes, the gradient points straight across the contour towards the fastest increase in volume.`,
       },
       {
         title: 'Compare stationary points, corners and bounds',
-        text: math`An **objective function** describes what you want to minimise or maximise. A **constraint** limits the allowed values. For a continuous objective on a closed, bounded interval, test the endpoints and every interior candidate where the derivative is zero or undefined. A zero derivative gives a **stationary point**. A positive second derivative there identifies a strict local minimum for a twice differentiable objective. A negative one identifies a strict local maximum. A zero second derivative is inconclusive. Evaluate the actual objective at candidates to pick a global optimum on the feasible interval.`,
+        text: math`A stationary point has a level tangent. It could be a high point, a low point or neither. Always compare the allowed ends too. An **objective function** describes what you want to minimise or maximise. A **constraint** limits the allowed values. For a continuous objective on a closed, bounded interval, test the endpoints and every interior candidate where the derivative is zero or undefined. A zero derivative gives a **stationary point**. A positive second derivative there identifies a strict local minimum for a twice differentiable objective. A negative one identifies a strict local maximum. A zero second derivative is inconclusive. Evaluate the actual objective at candidates to pick a global optimum on the feasible interval. Both ditches below carry 2 m² of water in section, but one needs 1 m more lining.`,
       },
     ],
     examples: [
-      { title: 'Minimise a lined channel perimeter', text: math`A rectangular open channel needs cross-section $S=2\ \mathrm{m^2}$. Let its width $w$ range from 1 m to 3 m. Depth is $S/w$ and the lined perimeter is $P=w+2S/w$ in metres. Its derivative $dP/dw=1-2S/w^2$ is dimensionless. Setting it to zero gives $w=2\ \mathrm m$ and depth $1\ \mathrm m$. The perimeter there is $4\ \mathrm m$. The endpoints give $5\ \mathrm m$ at $1\ \mathrm m$ and about $4.33\ \mathrm m$ at $3\ \mathrm m$. Thus 2 m minimises liner width under this geometry and these constraints. Flow performance and constructability would require separate criteria.` },
+      { title: 'Minimise a lined channel perimeter', text: math`A rectangular open channel needs cross-section $S=2\ \mathrm{m^2}$. Let its width $w$ range from 1 m to 3 m. Depth is $S/w$ and the lined perimeter is $P=w+2S/w$ in metres. Its derivative $dP/dw=1-2S/w^2$ is dimensionless. Setting it to zero gives $w=2\ \mathrm m$ and depth $1\ \mathrm m$. The perimeter there is $4\ \mathrm m$. The endpoints give $5\ \mathrm m$ at $1\ \mathrm m$ and about $4.33\ \mathrm m$ at $3\ \mathrm m$. Thus a 2 m bottom needs the least lining, 4 m, under this geometry and these constraints. Flow performance and constructability would require separate criteria.` },
     ],
     questions: [
       { prompt: 'A 10 m long rectangular pool is 5 m wide and 1 m deep. Compare the first-order volumes added by a 0.2 m width increase and a 0.05 m depth increase.', answer: math`For $V=10wh$ with lengths in metres, $V_w=10h=10\ \mathrm{m^2}$ and $V_h=10w=50\ \mathrm{m^2}$. The separate effects are $2.0\ \mathrm{m^3}$ and $2.5\ \mathrm{m^3}$. Increasing depth adds more for these changes. If both changes occur together, the exact volume change also includes the product term $10(0.2)(0.05)=0.1\ \mathrm{m^3}$.` },
@@ -90,12 +112,18 @@ The **chain rule** multiplies rates when one quantity changes through another. F
     outcome: 'Compute net volume from a flow record and verify the units and sign of the result.',
     minutes: 16,
     prerequisites: ['rates-and-derivatives'],
+    intuition: 'Which delivers more water, a short burst or a steady flow? A peak tells you how fast water arrives. You also need to know how long it lasts.',
+    mainFigure: 'accumulation-and-balance',
     figureAfter: 'Total change comes from signed slices',
-    intuition: 'A brief rain peak and a long moderate flow can deliver the same volume. A basin decision needs both the size of the peaks and the volume they bring.',
+    conceptFigures: {
+      'Total change comes from signed slices': 'net-storm',
+      'Use an antiderivative when the rate is known': 'decaying-total',
+      'Weight an integral to answer a different question': ['squared-motion', 'plate-strips'],
+    },
     concepts: [
       {
         title: 'Total change comes from signed slices',
-        text: math`A **definite integral** sums small contributions over an interval. At time $t$, a thin slice of flow contributes about $Q(t)\Delta t$ cubic metres. As slices shrink, their sum gives the total. The net-change form of the fundamental theorem of calculus is
+        text: math`Imagine cutting the area under the flow curve into thin strips. Multiply each flow in cubic metres per second by the strip width in seconds to get cubic metres. A **definite integral** sums small contributions over an interval. At time $t$, a thin slice of flow contributes about $Q(t)\Delta t$ cubic metres. As slices shrink, their sum gives the total. The net-change form of the fundamental theorem of calculus is
 
 $$V(t_1)-V(t_0)=\int_{t_0}^{t_1}[Q_{\mathrm{in}}(t)-Q_{\mathrm{out}}(t)]\,dt.$$
 
@@ -103,7 +131,7 @@ $V$ is stored volume in $\mathrm{m^3}$, $t_0,t_1$ are time bounds in seconds and
       },
       {
         title: 'Use an antiderivative when the rate is known',
-        text: math`An **antiderivative** has the given rate as its derivative. The indefinite integral names the family of antiderivatives, differing by a constant. For a known rate law, evaluate an antiderivative at the upper bound and subtract its value at the lower bound. For example a flow $Q(t)=Q_0e^{-t/\tau}$ has antiderivative $-Q_0\tau e^{-t/\tau}$ in cubic metres with $Q_0$ in $\mathrm{m^3/s}$ and $t,\tau$ in seconds.
+        text: math`An **antiderivative** has the given rate as its derivative. The indefinite integral names the family of antiderivatives, differing by a constant. For a known rate law, evaluate an antiderivative at the upper bound and subtract its value at the lower bound. For example a flow $Q(t)=Q_0e^{-t/\tau}$ has antiderivative $-Q_0\tau e^{-t/\tau}$ in cubic metres with $Q_0$ in $\mathrm{m^3/s}$ and $t,\tau$ in seconds. For an initial 0.5 m³/s and a time constant of 60 s, the first minute delivers 0.5 × 60 × (1 − 1/e), about 18.96 m³.
 
 **Substitution** reverses the chain rule by changing the integration variable and transforming both differential and limits. **Integration by parts** reverses the product rule in the identity $\int f\,dg=fg-\int g\,df$. Use it to trade one product for a simpler one. **Partial fractions** split a rational expression into simpler fractions that may have familiar antiderivatives.`,
         derivation: math`For a dimensionless input $x\ge0$, write $1/[(x+1)(x+2)]=1/(x+1)-1/(x+2)$ by matching numerators. An antiderivative is $\ln[(x+1)/(x+2)]$. As an integration-by-parts example, for dimensionless $x$ take $f=x$ and $dg=e^{-x}dx$. With $g=-e^{-x}$, $\int xe^{-x}dx=-(x+1)e^{-x}+C$, where $C$ is an arbitrary constant. Differentiating either result recovers its integrand.`,
@@ -120,8 +148,8 @@ For a planar cross-section of area $S$ in $\mathrm{m^2}$, the vertical centroid 
     ],
     questions: [
       { prompt: 'A rectangular plate is 2 m wide and 1 m tall. What is its second moment of area about the horizontal base?', answer: math`At height $z$, a thin horizontal strip has $dS=(2\ \mathrm m)dz$. Integrate from zero to $1\ \mathrm m$: $(2\ \mathrm m)[z^3/3]_0^{1\,\mathrm m}=2/3\ \mathrm{m^4}$. The centroid height is halfway up by symmetry, or from the first area moment divided by area.` },
-      { prompt: 'A sine displacement has a 3 mm peak. What is its mean over an integer number of cycles?', answer: math`The positive and negative halves cancel, giving a mean of 0 mm.` },
-      { prompt: 'A sine displacement has a 3 mm peak. What is its root mean square over an integer number of cycles?', answer: math`The mean of the squared sine is $1/2$. Take the square root and multiply by the peak to get $3/\sqrt 2\approx 2.12\ \mathrm{mm}$.` },
+      { prompt: 'A sine displacement has a 4 mm peak. What is its mean over an integer number of cycles?', answer: math`The positive and negative halves cancel, giving a mean of 0 mm.` },
+      { prompt: 'A sine displacement has a 4 mm peak. What is its root mean square over an integer number of cycles?', answer: math`The mean of the squared sine is $1/2$. Take the square root and multiply by the peak to get $4/\sqrt 2\approx 2.83\ \mathrm{mm}$.` },
     ],
     knowledgeCheck: check('integration-check', 'Check accumulation and sign',
       item('interval-balance', 'Net inflow falls linearly from 0.30 to −0.10 m³/s over 100 s. How does volume change?',

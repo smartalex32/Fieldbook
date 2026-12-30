@@ -9,14 +9,19 @@ export const regression = [
     minutes: 13,
     prerequisites: ['describing-data', 'variation-and-uncertainty'],
     intuition: 'A reference load is known in newtons and a gauge returns millivolts. A fitted line describes how much the output changes per newton.',
+    mainFigure: 'load-cloud',
+    figureAfter: 'Plot the pairs before fitting',
+    conceptFigures: {
+      'Minimise squared vertical residuals': 'load-stems',
+    },
     concepts: [
       {
         title: 'Plot the pairs before fitting',
-        text: String.raw`A **scatterplot** places each pair $(x_i,y_i)$ at its measured coordinates. The predictor $x$ is the horizontal quantity and the response $y$ is the vertical quantity. The sample **correlation** $r$ measures linear association, with values from −1 to 1. It is the sample covariance divided by the product of the two sample standard deviations, so $r$ has no units when both spreads are positive. A curved relation can have nearly zero correlation. Changing measurement units by positive scale factors leaves $r$ unchanged.`,
+        text: String.raw`A **scatterplot** places each pair $(x_i,y_i)$ at its measured coordinates. Mark the mean load and mean reading together to find the centre of the points. The predictor $x$ is the horizontal quantity and the response $y$ is the vertical quantity. The sample **correlation** $r$ measures linear association, with values from −1 to 1. It is the sample covariance divided by the product of the two sample standard deviations, so $r$ has no units when both spreads are positive. A curved relation can have nearly zero correlation. Changing measurement units by positive scale factors leaves $r$ unchanged. A strong correlation alone cannot tell us what caused the change. For example, on hotter days both fan speed and cold drink sales might rise because of the temperature.`,
       },
       {
         title: 'Minimise squared vertical residuals',
-        text: String.raw`The fitted response is $\hat y_i=b_0+b_1x_i$. A **residual** is $e_i=y_i-\hat y_i$, in response units. **Ordinary least squares** chooses intercept $b_0$ and slope $b_1$ to minimise $\sum_i e_i^2$. The line goes through $(\bar x,\bar y)$. Write $S_{xx}=\sum_i(x_i-\bar x)^2$. When $S_{xx}$ is positive,
+        text: String.raw`Hold the loads fixed and measure vertical misses in millivolts (mV). The fitted response is $\hat y_i=b_0+b_1x_i$. A **residual** is $e_i=y_i-\hat y_i$, in response units. **Ordinary least squares** chooses intercept $b_0$ and slope $b_1$ to minimise $\sum_i e_i^2$. The line goes through $(\bar x,\bar y)$. Write $S_{xx}=\sum_i(x_i-\bar x)^2$. When $S_{xx}$ is positive,
 
 $$b_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{S_{xx}},\qquad b_0=\bar y-b_1\bar x.$$
 
@@ -42,10 +47,20 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
     lab: 'calibration-influence',
     labPrompt: 'Keep the offset from the baseline fit at +5 mV. Move the added load from 3 N to 10 N. Compare the change in slope and the added point’s residual at the two loads. Then reset to 3 N and vary the offset to isolate the effect of a larger discrepancy.',
     labModelNote: 'The plot compares unweighted least-squares fits with and without the added reading. A small residual can result from the added point pulling the line toward itself.',
+    mainFigure: 'residual-patterns',
+    figureAfter: 'Ask what is left in the residuals',
+    conceptFigures: {
+      'Check how much one reading changes the fit': 'influential-point',
+      'A new reading has its own variation': 'prediction-bands',
+    },
     concepts: [
       {
         title: 'Ask what is left in the residuals',
-        text: 'Plot the prediction errors against the predicted values and in the order you collected them. A curve suggests that the average response may bend. A widening fan suggests that some predictions have more scatter than others, and runs over time suggest dependence or drift. **Leverage** describes how far an observation’s predictor is from the centre relative to the overall spread. **Influence** describes how much a fit changes when the observation is removed. A large residual can be relatively uninfluential near the centre. A high-leverage point can pull the line close to itself. Investigate provenance and report meaningful sensitivity before excluding data.',
+        text: 'Plot the residuals against the fitted values and then in the order you collected them. A curve suggests that the average response may bend. A widening fan suggests that some predictions have more scatter than others, and runs over time suggest dependence or drift.',
+      },
+      {
+        title: 'Check how much one reading changes the fit',
+        text: '**Leverage** measures how far a reading’s predictor lies from the centre relative to the overall spread. The farther out it is, the more strongly it pulls the line towards itself. **Influence** describes how much the fit changes when you remove that reading. At 10 N the extra reading is 5 mV above the original line. Once you include it, the slope rises from 2.00 to 2.57 mV/N and its residual falls to 0.82 mV. A small residual can hide a large change in slope. Check how the reading was taken and compare both fits before deciding whether to exclude it.',
       },
       {
         title: 'Quantify uncertainty under a model',
@@ -53,7 +68,7 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
       },
       {
         title: 'A new reading has its own variation',
-        text: String.raw`At a fixed predictor $x_0$, define $h_0=1/n+(x_0-\bar x)^2/S_{xx}$, which is dimensionless. A confidence interval for the mean response there uses $\hat y(x_0)\pm t^*s_e\sqrt{h_0}$. A **prediction interval** for one new independent reading uses $\hat y(x_0)\pm t^*s_e\sqrt{1+h_0}$, because the new reading has its own error. Both intervals rely on the model conditions above. Both widen away from the predictor centre. Extend beyond tested settings only with evidence that the relation remains valid there.`,
+        text: String.raw`The next reading can miss even a perfectly known average. At a fixed predictor $x_0$, define $h_0=1/n+(x_0-\bar x)^2/S_{xx}$, which is dimensionless. A confidence interval for the mean response there uses $\hat y(x_0)\pm t^*s_e\sqrt{h_0}$. A **prediction interval** for one new independent reading uses $\hat y(x_0)\pm t^*s_e\sqrt{1+h_0}$, because the new reading has its own error. Both intervals rely on the model conditions above. Both widen away from the predictor centre. Extend beyond tested settings only with evidence that the relation remains valid there.`,
       },
     ],
     examples: [{ title: 'Compare margins at the calibration centre', text: String.raw`For $n=6$, $s_e=2$ mV and $x_0=\bar x$, $h_0=1/6$. With $t^*=2.776$ at four degrees of freedom, the 95% mean-response margin is $2.776(2)\sqrt{1/6}\approx2.27$ mV. The prediction margin is $2.776(2)\sqrt{1+1/6}\approx6.00$ mV. The fitted centre is the same for both intervals.` }],
@@ -67,11 +82,22 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
     outcome: 'Explain what a coefficient holds fixed and when the data support that comparison.',
     minutes: 12,
     prerequisites: ['regression-diagnostics', 'conditional-probability'],
-    intuition: 'Two production lines run at different temperatures and seem to finish jobs at different speeds. What would the fitted model predict if both lines ran at the same temperature?',
+    intuition: 'One line passes more jobs overall. The other does better on both light and heavy jobs. Could their different workloads explain this?',
+    mainFigure: 'parallel-duration',
+    figureAfter: 'Additional predictors change the comparison',
+    conceptFigures: {
+      'Check whether effects depend on the setting': 'interacting-duration',
+      'Look inside each workload group': 'workload-reversal',
+      'Use a probability scale for a binary response': 'odds-strip',
+    },
+    lab: 'common-mix',
+    labOptions: { mode: 'common-mix' },
+    labPrompt: 'Start with the real mixes, where B leads. Set both lines to the same share of light jobs. What happens to the lead, and why?',
+    labModelNote: 'The rates within each group stay fixed. This comparison alone cannot establish cause.',
     concepts: [
       {
         title: 'Additional predictors change the comparison',
-        text: String.raw`A fitted model predicts a job’s duration from both line and temperature. Measure temperature $x$ in degrees Celsius above 20 °C and code line as $g=0$ for A or $g=1$ for B. Suppose the fitted duration in seconds is $20+0.6x-2g$. At 25 °C, $x=5$ for **both** predictions. Line A gives $20+0.6(5)-2(0)=23$ s. Line B gives $20+0.6(5)-2(1)=21$ s. At this temperature, B is predicted to finish 2 s sooner. The shared temperature contribution cancels when you subtract A from B.
+        text: String.raw`To compare two production lines, start by holding the temperature fixed. A fitted model predicts a job’s duration from both line and temperature. Measure temperature $x$ in degrees Celsius above 20 °C and code line as $g=0$ for A or $g=1$ for B. Suppose the fitted duration in seconds is $20+0.6x-2g$. At 25 °C, $x=5$ for **both** predictions. Line A gives $20+0.6(5)-2(0)=23$ s. Line B gives $20+0.6(5)-2(1)=21$ s. At this temperature, B is predicted to finish 2 s sooner. The shared temperature contribution cancels when you subtract A from B.
 
 A **multiple regression** uses more than one predictor. In the general form $\hat y=b_0+b_1x+b_2g$, $b_0$ is the fitted time in seconds for A at the reference temperature, $b_1$ is time per degree at fixed line and $b_2$ is the fitted time difference at fixed temperature. If sampled temperatures barely overlap between lines, the comparison may rely heavily on the fitted model. Predictors that move together closely create **collinearity**, which makes individual slopes hard to estimate.`,
       },
@@ -79,7 +105,11 @@ A **multiple regression** uses more than one predictor. In the general form $\ha
         title: 'Check whether effects depend on the setting',
         text: String.raw`An **interaction** lets one fitted effect depend on another predictor. Add $0.3xg$ seconds to the earlier example. At 25 °C, A still takes 23 s because $g=0$. B now takes $21+0.3(5)=22.5$ s, so its fitted advantage shrinks to 0.5 s. At the 20 °C reference, $x=0$ and B is still 2 s quicker.
 
-In general, adding $b_3xg$ gives an A slope $b_1$ and a B slope $b_1+b_3$, both in time per degree. The fitted line contrast at temperature $x$ is then $b_2+b_3x$ in time units. Centre the temperature on a useful reference so the intercept and line coefficient describe a meaningful condition. A pooled association can even reverse within groups, which is called **Simpson’s paradox**. A covariate can help describe the pattern. Whether adjustment identifies a causal effect depends on the study design and which variables were measured.`,
+In general, adding $b_3xg$ gives an A slope $b_1$ and a B slope $b_1+b_3$, both in time per degree. The fitted line contrast at temperature $x$ is then $b_2+b_3x$ in time units. Centre the temperature on a useful reference so the intercept and line coefficient describe a meaningful condition.`,
+      },
+      {
+        title: 'Look inside each workload group',
+        text: `Line A passes a larger share of both light jobs and heavy jobs. Yet B handles many more light jobs, so it passes a larger share overall. A pooled association can even reverse within groups, which is called **Simpson’s paradox**. A covariate can help describe the pattern. Whether adjustment identifies a causal effect depends on the study design and which variables were measured.`,
       },
       {
         title: 'Use a probability scale for a binary response',
@@ -89,7 +119,7 @@ The **natural logarithm** $\ln(a)$ gives the power of $e\approx2.718$ that produ
       },
     ],
     examples: [
-      { title: 'One adjustment explains a reversal', text: 'On low workload, lines A and B pass 19/20 and 90/100, or 95% and 90%. On high workload they pass 70/100 and 13/20, or 70% and 65%. A is ahead within both workload levels, but overall A passes 89/120 ≈ 74.2% and B passes 103/120 ≈ 85.8%. B handled more of the easier jobs. Select an explicit workload mix when making a fair comparison.' },
+      { title: 'One adjustment explains a reversal', text: 'On light jobs, lines A and B pass 19/20 and 90/100, or 95% and 90%. On heavy jobs they pass 70/100 and 13/20, or 70% and 65%. A is ahead within both workload levels, but overall A passes 89/120 ≈ 74.2% and B passes 103/120 ≈ 85.8%. B handled more of the easier jobs. Select an explicit workload mix when making a fair comparison.' },
       { title: 'Double the odds at two starting probabilities', text: String.raw`Suppose a one-unit setting change adds $\ln 2$ to the log-odds, so it doubles the odds. At a starting probability of 0.20, the odds are 0.25. Doubling gives 0.50, and $0.50/(1+0.50)=1/3$, an increase of about 13.3 percentage points.
 
 At a starting probability of 0.50, the odds are 1. Doubling gives 2, and $2/(1+2)=2/3$, an increase of about 16.7 percentage points. The same coefficient gives the same odds multiplier at both settings. Its effect on probability depends on the baseline.` },
@@ -113,6 +143,11 @@ export const experiments = [
     minutes: 12,
     prerequisites: ['sampling-designs', 'comparing-means'],
     intuition: 'A cooler is tested with a new controller during the morning and the current controller during the afternoon. The controller setting and room temperature change together.',
+    mainFigure: 'controller-days',
+    figureAfter: 'Randomise at the level that receives the treatment',
+    conceptFigures: {
+      'Block known nuisance variation': 'block-order',
+    },
     concepts: [
       {
         title: 'Random assignment and random sampling solve different problems',
@@ -120,7 +155,7 @@ export const experiments = [
       },
       {
         title: 'Randomise at the level that receives the treatment',
-        text: 'The **experimental unit** is the smallest entity independently assigned a treatment. In a chamber with one set point and 12 devices, the chamber run receives the setting. Device reads help characterise the run. Treating them as 12 independently assigned runs is **pseudoreplication**. If treatments spill over between units, assign the shared group or change the physical design to separate exposures.',
+        text: 'Count the days you can assign independently before counting thermometer readings. The **experimental unit** is the smallest entity independently assigned a treatment. In a chamber with one set point and 12 devices, the chamber run receives the setting. Device reads help characterise the run. Treating them as 12 independently assigned runs is **pseudoreplication**. If treatments spill over between units, assign the shared group or change the physical design to separate exposures.',
       },
       {
         title: 'Block known nuisance variation',
@@ -141,8 +176,17 @@ export const experiments = [
     outcome: 'Calculate a difference of differences and interpret an omnibus comparison of means.',
     minutes: 14,
     prerequisites: ['randomised-experiments', 'adjusted-regression'],
-    figureAfter: 'Check the simple effects before averaging',
     intuition: 'A fan cools a machine inside an enclosure. Does switching from low to high speed reduce the temperature by the same amount with the enclosure open and closed?',
+    mainFigure: 'cooling-grid',
+    figureAfter: 'Cover all combinations',
+    conceptFigures: {
+      'Check the simple effects before averaging': 'factorial-experiments',
+      'Compare several means with one reference test': 'group-spread',
+    },
+    lab: 'fan-effect',
+    labOptions: { mode: 'fan-effect' },
+    labPrompt: 'Raise the closed high-speed mean to 42 °C. How large is the gap between enclosures at each speed, and why can that gap remain when the interaction is zero?',
+    labModelNote: 'Only four means are shown. Without independent repeats this cannot test whether a difference exceeds random variation.',
     concepts: [
       {
         title: 'Cover all combinations',
@@ -150,14 +194,22 @@ export const experiments = [
       },
       {
         title: 'Check the simple effects before averaging',
-        text: 'A **simple effect** is the change from one factor at a fixed setting of the other. In a balanced two-by-two design, the **main effect** of A is the average of its two simple effects. The interaction contrast can be reported as the high-B simple effect of A minus the low-B simple effect of A. This difference of differences is in response units. Parallel lines on an interaction plot indicate equal simple effects. Use replicated runs to quantify whether a visible difference could plausibly be sampling noise.',
+        text: 'An interaction tells us how much the fan effect changes when the case closes. A **simple effect** is the change from one factor at a fixed setting of the other. In a balanced two-by-two design, the **main effect** of A is the average of its two simple effects. The interaction contrast can be reported as the high-B simple effect of A minus the low-B simple effect of A. This difference of differences is in response units. Parallel lines on an interaction plot indicate equal simple effects. Use replicated runs to quantify whether a visible difference could plausibly be sampling noise.',
       },
       {
         title: 'Compare several means with one reference test',
-        text: String.raw`A one-way **analysis of variance (ANOVA)** tests equality of $G$ group means. The between-group sum of squares is $\sum_g n_g(\bar y_g-\bar y)^2$, where $n_g$ counts observations in group $g$, $\bar y_g$ is the group mean and $\bar y$ is the grand mean. The within-group sum is $\sum_g\sum_i(y_{gi}-\bar y_g)^2$, with reading $y_{gi}$. Both have squared response units. Divide each by its degrees of freedom, $G-1$ and $N-G$ for total count $N$, and take the between mean square divided by the within mean square. This dimensionless $F$ statistic has an $F$ reference distribution under independent normal errors with common variance and equal means. A small upper-tail probability supports some difference among the means. Planned contrasts specify which differences matter. A factorial analysis can use regression with factor indicators and their interaction to test those terms directly.`,
+        text: String.raw`Compare how far the group averages are from each other with how much runs vary inside each group. A one-way **analysis of variance (ANOVA)** tests whether the group means are equal.
+
+Time three runs on each machine. Machine A takes 1, 2 and 3 s. B takes 3, 4 and 5 s. C takes 5, 6 and 7 s. Their means are 2, 4 and 6 s. The **grand mean** across all nine runs is 4 s.
+
+Square the gap between each machine’s mean and 4 s. Count each squared gap three times, once for each run. The total between machines is $3(2^2+0^2+2^2)=24$ s². Within each machine the readings lie 1, 0 and 1 s from their own mean. All three machines together give $3(1^2+0^2+1^2)=6$ s².
+
+Divide each total by its degrees of freedom to get a **mean square**. Between machines there are $3-1=2$ degrees of freedom and within machines there are $9-3=6$. The ratio is $F=(24/2)/(6/6)=12$. The variation between machines per degree of freedom is twelve times the variation within machines.
+
+For $G$ groups, use the same steps. The between-group sum of squares is $\sum_g n_g(\bar y_g-\bar y)^2$, where $n_g$ counts observations in group $g$, $\bar y_g$ is the group mean and $\bar y$ is the grand mean. The within-group sum is $\sum_g\sum_i(y_{gi}-\bar y_g)^2$, with reading $y_{gi}$. Both have squared response units. Divide each by its degrees of freedom, $G-1$ and $N-G$ for total count $N$, and take the between mean square divided by the within mean square. This dimensionless $F$ statistic has an $F$ reference distribution under independent normal errors with common variance and equal means. A small upper-tail probability supports some difference among the means. Planned contrasts specify which differences matter. A factorial analysis can use regression with factor indicators and their interaction to test those terms directly.`,
       },
     ],
-    examples: [{ title: 'Fan and enclosure settings', text: 'Mean temperature with low/high fan is 52/46 °C in the open enclosure, and 48/38 °C in the closed enclosure. The simple fan effects are −6 °C open and −10 °C closed. The balanced main effect is (−6 − 10)/2 = −8 °C. The high-minus-low enclosure interaction contrast in the fan effect is −10 − (−6) = −4 °C. The higher fan setting cools more in the closed enclosure in this dataset.' }],
+    examples: [{ title: 'Fan and enclosure settings', text: 'Mean temperature with low/high fan is 52/46 °C in the open enclosure, and 48/38 °C in the closed enclosure. The simple fan effects are −6 °C open and −10 °C closed. The balanced main effect is (−6 − 10)/2 = −8 °C. The closed-minus-open difference in the fan effect is −10 − (−6) = −4 °C. The higher fan setting cools more in the closed enclosure in this dataset.' }],
     questions: [
       { prompt: 'Low and high fan settings give 50 °C and 44 °C under enclosure setting 1, and 46 °C and 40 °C under enclosure setting 2. What is the main effect of switching from low to high fan?', answer: 'The change is −6 °C in each enclosure. The balanced mean effect is therefore −6 °C.' },
       { prompt: 'Low and high fan settings give 50 °C and 44 °C under enclosure setting 1, and 46 °C and 40 °C under enclosure setting 2. What is the fan-by-enclosure interaction contrast?', answer: 'The fan effect is the same under both settings, giving −6 − (−6) = 0 °C.' },
@@ -172,11 +224,20 @@ export const experiments = [
     outcome: 'Write an analysis plan that names the effect, error target, decision rule and design limits.',
     minutes: 12,
     prerequisites: ['factorial-experiments', 'categorical-inference'],
-    intuition: 'Your pilot is about to start. Agree what would count as success before the first new measurement arrives.',
+    intuition: 'How many pairs of trials would let you spot a useful saving of four seconds? Decide what would matter before starting the pilot.',
+    mainFigure: 'pairs-needed',
+    figureAfter: 'Design around the smallest useful effect',
+    conceptFigures: {
+      'Handle several opportunities to claim a result': 'repeated-chances',
+    },
+    lab: 'pair-target',
+    labOptions: { mode: 'pair-target' },
+    labPrompt: 'Halve the target from 4 s to 2 s. If you expect to lose ten pairs, how many should you recruit for the smaller target?',
+    labModelNote: 'This normal approximation assumes independent differences with standard deviation 10 s, 80% power and a two-sided 5% test. It allows for no lost pairs.',
     concepts: [
       {
         title: 'Design around the smallest useful effect',
-        text: String.raw`Choose a minimum worthwhile effect $\Delta$ in response units before starting. Power depends on the test, the true effect, the variation and the number of independent units. For an approximate two-sided normal test of one mean (or a mean of independent paired differences) against zero with known or pilot-planned spread $\sigma$, plan
+        text: String.raw`Name the smallest useful gain first. Power is the chance of detecting that gain if it is real. Choose a minimum worthwhile effect $\Delta$ in response units before starting. Power depends on the test, the true effect, the variation and the number of independent units. For an approximate two-sided normal test of one mean (or a mean of independent paired differences) against zero with known or pilot-planned spread $\sigma$, plan
 
 $$n\approx\left(\frac{(z_{1-\alpha/2}+z_{1-\beta})\,\sigma}{\Delta}\right)^2.$$
 
@@ -184,7 +245,7 @@ Here $z_q$ is the standard normal quantile at probability $q$, $\alpha$ is the s
       },
       {
         title: 'Handle several opportunities to claim a result',
-        text: String.raw`Every new test gives you another chance to flag a difference by accident. This matters when the study calls a result if any of its tests passes the threshold. A **Bonferroni adjustment** uses $\alpha/m$ per test for $m$ planned tests to bound the probability of at least one false rejection by $\alpha$, even when tests are dependent. It follows by adding the individual error probabilities as an upper bound. Specify a primary outcome and a stopping rule. Repeated looks at data under an ordinary fixed-sample cutoff can inflate the error rate. Sequential studies need methods that account for those looks. Label investigations chosen after seeing results as exploratory.`,
+        text: String.raw`Every new test gives you another chance to flag a difference by accident. This matters when the study calls a result if any of its tests passes the threshold. The chance of at least one false alarm across the whole set of tests is called the **familywise error rate**. A **Bonferroni adjustment** uses $\alpha/m$ per test for $m$ planned tests to bound the probability of at least one false rejection by $\alpha$, even when tests are dependent. It follows by adding the individual error probabilities as an upper bound. Specify a primary outcome and a stopping rule. Repeated looks at data under an ordinary fixed-sample cutoff can inflate the error rate. Sequential studies need methods that account for those looks. Label investigations chosen after seeing results as exploratory.`,
       },
       {
         title: 'Make the conclusion reproducible',

@@ -10,16 +10,21 @@ export const dynamics = [
     summary: 'Write an ordinary differential equation from a storage balance and solve it through a step change.',
     outcome: 'Calculate a basin depth trajectory from an initial condition, a constant area and a linear outlet law.',
     minutes: 20,
-    illustration: false,
     prerequisites: ['accumulation-and-balance', 'exponentials-and-logarithms'],
     lab: 'storage-pulse',
     labPrompt: 'Compare outlet coefficients of 0.50 and 0.25 m²/s at 0.50 m³/s inflow. Check how the peak and the drawdown change when the outlet is weaker.',
     labModelNote: 'The inflow is constant for 300 s and zero afterward. At the switch, the flow input changes immediately and the depth remains continuous.',
-    intuition: 'As a basin fills, its outlet can pass more water. The current level therefore changes both how much water is stored and how fast it leaves.',
+    intuition: 'Why does a nearly full tank rise more slowly under the same tap? In this tank the deeper the water, the faster it drains.',
+    mainFigure: 'basin-slice',
+    figureAfter: 'Write a balance and choose the state',
+    conceptFigures: {
+      'Find equilibrium and the time constant': 'basin-gap',
+      'Some nonlinear balances separate': 'emptying-time',
+    },
     concepts: [
       {
         title: 'Write a balance and choose the state',
-        text: math`A **state** is a quantity whose current value helps determine what happens next. Use water depth $h$ in metres as the state of a single storage compartment with a level water surface and horizontal area $A_s$ in $\mathrm{m^2}$ that stays constant with depth. Storage is $V=A_s h$ in $\mathrm{m^3}$. Conservation of volume for incompressible water gives
+        text: math`If 500 litres enter in one second and about 100 leave, the tank gains about 400 litres. To predict the next second you need to know how deep the water is now. A **state** is a quantity whose current value helps determine what happens next. Use water depth $h$ in metres as the state of a single storage compartment with a level water surface and horizontal area $A_s$ in $\mathrm{m^2}$ that stays constant with depth. Storage is $V=A_s h$ in $\mathrm{m^3}$. Conservation of volume for incompressible water gives
 
 $$A_s\frac{dh}{dt}=Q_{\mathrm{in}}(t)-k_q h.$$
 
@@ -59,21 +64,29 @@ The time constant $\tau$ is in seconds. If the inflow changes to a new constant 
     summary: 'Connect inertia, damping and stiffness to a structure’s transient and steady vibration.',
     outcome: 'Classify a free response and estimate amplitude and phase for a harmonic load in a single-mode model.',
     minutes: 17,
-    figureAfter: 'The roots classify free motion',
     prerequisites: ['first-order-balances', 'phasors-and-phase', 'eigenvectors-and-modes', 'rates-and-derivatives'],
-    intuition: 'After a footbridge is disturbed it can ring for several cycles. A steady periodic force can make it vibrate even after the initial ringing dies out.',
+    intuition: 'A bridge rings after a footstep. What changes if people keep walking in time?',
+    mainFigure: 'second-order-response',
+    figureAfter: 'The roots classify free motion',
+    conceptFigures: {
+      'A harmonic force leaves a steady response': 'driven-lag',
+    },
+    lab: 'drive-frequency',
+    labOptions: { mode: 'drive-frequency' },
+    labPrompt: 'Raise the drive from 4 to 6 rad/s, then return to zero. Where on the way does the bridge move most?',
+    labModelNote: 'One linear mode responds to a 100 N peak force after the initial ringing dies away. At zero frequency the load is constant.',
     concepts: [
       {
         title: 'Balance forces in one response direction',
         text: math`For small displacements in a single structural mode, a linear mass–spring–damper model balances three forces against the applied load.
 
-$$m u''+c u'+k_s u=F(t).$$
+$$m \ddot u+c \dot u+k_s u=F(t).$$
 
-Displacement $u$ is in metres, time $t$ in seconds, effective mass $m>0$ in kilograms, viscous damping coefficient $c\ge0$ in $\mathrm{N\,s/m}$, stiffness $k_s>0$ in $\mathrm{N/m}$, and applied force $F$ in newtons. Each term has units of force. A **second-order** equation needs two initial conditions, here displacement and velocity. The mode approximation holds where one response shape dominates and the structure remains approximately linear. The same equation form can describe an electrical charge with coefficients set by inductance, resistance and inverse capacitance and a voltage input.`,
+One dot over $u$ gives velocity and two dots give acceleration. Displacement $u$ is in metres, time $t$ in seconds, effective mass $m>0$ in kilograms, viscous damping coefficient $c\ge0$ in $\mathrm{N\,s/m}$, stiffness $k_s>0$ in $\mathrm{N/m}$, and applied force $F$ in newtons. Each term has units of force. A **second-order** equation needs two initial conditions, here displacement and velocity. The mode approximation holds where one response shape dominates and the structure remains approximately linear. The same equation form can describe an electrical charge with coefficients set by inductance, resistance and inverse capacitance and a voltage input.`,
       },
       {
         title: 'The roots classify free motion',
-        text: math`Set the driving force to zero to find the **free response**. Try a displacement proportional to $e^{rt}$. The first derivative multiplies it by $r$ and the second by $r^2$. Taking the common exponential out of the force balance leaves
+        text: math`A root tells us how a free movement changes. Its real part sets growth or decay and its imaginary part sets the rate of oscillation. Set the driving force to zero to find the **free response**. Try a displacement proportional to $e^{rt}$. The first derivative multiplies it by $r$ and the second by $r^2$. Taking the common exponential out of the force balance leaves
 
 $$mr^2+cr+k_s=0.$$
 
@@ -88,7 +101,7 @@ For the plotted bridge, all three traces start at the same displacement with zer
 | Underdamped, $c=4000\ \mathrm{N\,s/m}$ | $-2\pm6i$ | Swings across zero while its amplitude shrinks |
 | Critical, $c=2m\omega_n$ | Repeated $-\sqrt{40}$ | Returns without oscillating |
 | Overdamped, $c=14{,}000\ \mathrm{N\,s/m}$ | $-4$ and $-10$ | Returns without oscillating. The slower decay dominates late. |`,
-        derivation: math`Distinct real roots give two decaying exponentials for $\zeta>1$. The repeated root $r=-\omega_n$ at critical damping gives $(C_1+C_2t)e^{-\omega_n t}$. For a conjugate pair $r=-\zeta\omega_n\pm i\omega_d$, Euler's formula gives $e^{-\zeta\omega_n t}(C_1\cos\omega_d t+C_2\sin\omega_d t)$. Choose the coefficients to match $u(0)$ and $u'(0)$. $C_1$ is a displacement, and $C_2$ has units of velocity in the critical case and displacement in the oscillatory case.`,
+        derivation: math`Distinct real roots give two decaying exponentials for $\zeta>1$. The repeated root $r=-\omega_n$ at critical damping gives $(C_1+C_2t)e^{-\omega_n t}$. For a conjugate pair $r=-\zeta\omega_n\pm i\omega_d$, Euler's formula gives $e^{-\zeta\omega_n t}(C_1\cos\omega_d t+C_2\sin\omega_d t)$. Choose the coefficients to match $u(0)$ and $\dot u(0)$. $C_1$ is a displacement, and $C_2$ has units of velocity in the critical case and displacement in the oscillatory case.`,
       },
       {
         title: 'A harmonic force leaves a steady response',
@@ -96,17 +109,17 @@ For the plotted bridge, all three traces start at the same displacement with zer
 
 $$Z=\frac{F_p}{k_s-m\omega^2+ic\omega}.$$
 
-Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequency in rad/s, and $Z$ is a displacement phasor in metres. The denominator is a complex stiffness in $\mathrm{N/m}$, obtained because differentiating the rotating term contributes $i\omega$ each time. Near the natural frequency, weak damping can permit a large response. At exactly $\omega_n$ with $c=0$, the denominator vanishes and this bounded steady sinusoidal formula fails. The ideal undamped response at that frequency grows with time.`,
+Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequency in rad/s, and $Z$ is a displacement phasor in metres. The denominator is a complex stiffness in $\mathrm{N/m}$, obtained because differentiating the rotating term contributes $i\omega$ each time. Near the natural frequency, weak damping can permit a large response. As the drive gets faster, the damping term grows. The smallest denominator and the largest displacement therefore occur below the undamped natural frequency. For $0<\zeta<1/\sqrt{2}$ the peak occurs at $\omega_n\sqrt{1-2\zeta^2}$. For this bridge that gives √(40 − 8) ≈ 5.66 rad/s, compared with 6.0 rad/s for free ringing and 6.32 rad/s without damping. At or above that damping threshold the largest deflection is at zero frequency. At exactly $\omega_n$ with $c=0$, the denominator vanishes and this bounded steady sinusoidal formula fails. The ideal undamped response at that frequency grows with time.`,
       },
     ],
     examples: [
-      { title: 'Compare ringing and a steady pedestrian load', text: math`With $m=1000\ \mathrm{kg}$, $k_s=40{,}000\ \mathrm{N/m}$ and $c=4000\ \mathrm{N\,s/m}$, $\omega_n=\sqrt{40}\approx6.32\ \mathrm{rad/s}$ and $\zeta\approx0.316$. Then $\omega_d=6.0\ \mathrm{rad/s}$ and the free envelope is $e^{-(2\ \mathrm{s^{-1}})t}$. A zero-phase $100\ \mathrm N$ load at $4.0\ \mathrm{rad/s}$ gives denominator $(24{,}000+16{,}000i)\ \mathrm{N/m}$. Its magnitude is about $28{,}844\ \mathrm{N/m}$, so the steady peak is $3.47\ \mathrm{mm}$ and the displacement lags the load by about $33.7^\circ$. Right after the force is switched on, the motion can contain both the 6.0 rad/s free component and the 4.0 rad/s driven component. Once the free component decays, only the motion at 4.0 rad/s persists.` },
+      { title: 'Compare ringing and a steady pedestrian load', text: math`With $m=1000\ \mathrm{kg}$, $k_s=40{,}000\ \mathrm{N/m}$ and $c=4000\ \mathrm{N\,s/m}$, $\omega_n=\sqrt{40}\approx6.32\ \mathrm{rad/s}$ and $\zeta\approx0.316$. Then $\omega_d=6.0\ \mathrm{rad/s}$ and the free amplitude falls by a factor of $e^{-(2\ \mathrm{s^{-1}})t}$ over time $t$. A zero-phase $100\ \mathrm N$ load at $4.0\ \mathrm{rad/s}$ gives denominator $(24{,}000+16{,}000i)\ \mathrm{N/m}$. Its magnitude is about $28{,}844\ \mathrm{N/m}$, so the steady peak is $3.47\ \mathrm{mm}$ and the displacement lags the load by about $33.7^\circ$. Right after the force is switched on, the motion can contain both the 6.0 rad/s free component and the 4.0 rad/s driven component. Once the free component decays, only the motion at 4.0 rad/s persists.` },
     ],
     questions: [
       { prompt: 'For the example, what fraction of the free-response envelope remains after another 0.50 s?', answer: math`The envelope ratio is $e^{-(2\ \mathrm{s^{-1}})(0.50\ \mathrm s)}=e^{-1}\approx0.368$. This compares envelopes, so the instantaneous displacements can also differ because of the oscillation phase.` },
       { prompt: 'A 1,000 kg oscillator has stiffness 40,000 N/m and damping 4,000 N·s/m. A 100 N force drives it at 6 rad/s. What is the steady displacement amplitude?', answer: math`The complex stiffness is $(4000+24{,}000i)\ \mathrm{N/m}$ and has magnitude about $24{,}331\ \mathrm{N/m}$. Divide the 100 N force amplitude by the stiffness magnitude to get about $4.11\ \mathrm{mm}$. This drive happens to equal the damped free frequency, which need not maximize the forced response.` },
       { prompt: 'A driven oscillator has complex stiffness \\((4000+24{,}000i)\\) N/m at 6 rad/s. What is the phase of its steady displacement relative to the force?', answer: math`The stiffness angle is $\arctan(24/4)\approx80.5^\circ$. The displacement is the force divided by that complex stiffness, so it lags the force by about $80.5^\circ$.` },
-      { prompt: 'Under a constant 100 N load, what displacement remains after the transient dies?', answer: math`Set $u'$ and $u''$ to zero. The equilibrium is $u=100/(40{,}000)=0.0025\ \mathrm m=2.5\ \mathrm{mm}$ for the stated linear stiffness.` },
+      { prompt: 'Under a constant 100 N load, what displacement remains after the transient dies?', answer: math`Set $\dot u$ and $\ddot u$ to zero. The equilibrium is $u=100/(40{,}000)=0.0025\ \mathrm m=2.5\ \mathrm{mm}$ for the stated linear stiffness.` },
     ],
     knowledgeCheck: check('second-order-check', 'Check free and forced response',
       item('forcing-frequency', 'After transients fade in a positively damped linear bridge model, what sets the frequency of motion under a continuing single-tone load?',
@@ -116,7 +129,6 @@ Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequen
   },
   {
     id: 'choosing-a-model',
-    illustration: false,
     title: 'Model assumptions and trade-offs',
     summary: 'Compare simplified models against a decision and test whether a plausible change reverses it.',
     outcome: 'State where a basin estimate applies, calculate margins and identify the evidence needed to distinguish outlet laws.',
@@ -126,11 +138,16 @@ Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequen
     labOptions: { compareCap: true },
     labPrompt: 'Keep the outlet coefficient at 0.50 m²/s. Raise inflow from 0.50 to 0.65 m³/s and compare the capped and linear outlet peaks with both limits.',
     labModelNote: 'The fixed cap represents a hypothetical perfect controller. A numerical pass depends on whether that cap and the inflow and storage assumptions can be supported by evidence.',
-    intuition: 'A drainage team wants to keep the water below a depth limit without exceeding the downstream pipe’s flow limit. An outlet change can help one criterion while worsening the other.',
+    intuition: 'Can the tank protect the pipe without overflowing? Holding water back reduces the flow to the pipe but leaves less room in the tank.',
+    mainFigure: 'twin-limits',
+    figureAfter: 'Start with criteria and pick a useful model',
+    conceptFigures: {
+      'Check an alternate outlet law and input': 'switch-detail',
+    },
     concepts: [
       {
         title: 'Start with criteria and pick a useful model',
-        text: math`For an early basin screen, compare the maximum depth and the maximum discharge over the event. Define a **margin** as allowed maximum minus predicted maximum. Positive margin passes that criterion in the model. With constant surface area, $V=A_s h$. A basin whose sides widen uses $V(h)=\int_0^h A_s(\upsilon)d\upsilon$, where $\upsilon$ is a dummy depth in metres. A single area can be adequate over a narrow range when geometry confirms that assumption. Across several regimes, a piecewise law may matter more than extra precision in one fitted coefficient.`,
+        text: math`Zero margin means exactly at the allowed maximum, with no spare capacity. For an early basin screen, compare the maximum depth and the maximum discharge over the event. Define a **margin** as allowed maximum minus predicted maximum. Positive margin passes that criterion in the model. With constant surface area, $V=A_s h$. A basin whose sides widen uses $V(h)=\int_0^h A_s(\upsilon)d\upsilon$, where $\upsilon$ is a dummy depth in metres. A single area can be adequate over a narrow range when geometry confirms that assumption. Across several regimes, a piecewise law may matter more than extra precision in one fitted coefficient.`,
       },
       {
         title: 'Check an alternate outlet law and input',
@@ -144,7 +161,7 @@ To distinguish outlet laws, measure depth and outlet flow below and above the pr
       },
     ],
     examples: [
-      { title: 'Check a limit at the transition', text: math`With $k_q=0.50\ \mathrm{m^2/s}$ and cap $0.40\ \mathrm{m^3/s}$, regulation starts at $0.80\ \mathrm m$. With the first-order lesson's nominal pulse, solve $0.80=1.00-0.80e^{-t/(200\,\mathrm s)}$ for $t=200\ln4\approx277.3\ \mathrm s$. For the remaining $22.7\ \mathrm s$ the depth rises at $(0.50-0.40)/100=0.0010\ \mathrm{m/s}$. The peak is about $0.823\ \mathrm m$, versus $0.822\ \mathrm m$ uncapped. The small depth difference accompanies a change from about $0.411\ \mathrm{m^3/s}$ to $0.400\ \mathrm{m^3/s}$. At a flow limit of $0.400\ \mathrm{m^3/s}$ the capped case has zero remaining flow margin.` },
+      { title: 'Check a limit at the transition', text: math`With $k_q=0.50\ \mathrm{m^2/s}$ and cap $0.40\ \mathrm{m^3/s}$, regulation starts at $0.80\ \mathrm m$. With the first-order lesson's nominal pulse, solve $0.80=1.00-0.80e^{-t/(200\,\mathrm s)}$ for $t=200\ln4\approx277.3\ \mathrm s$. For the remaining $22.7\ \mathrm s$ the depth rises at $(0.50-0.40)/100=0.0010\ \mathrm{m/s}$. The peak is about $0.8227\ \mathrm m$, versus $0.8215\ \mathrm m$ uncapped. The small depth difference accompanies a change from about $0.411\ \mathrm{m^3/s}$ to $0.400\ \mathrm{m^3/s}$. At a flow limit of $0.400\ \mathrm{m^3/s}$ the capped case has zero remaining flow margin.` },
     ],
     questions: [
       { prompt: 'For the nominal capped case, initial storage is 20 m³ and the depth after 300 s is about 0.823 m. How much volume has left by then?', answer: math`The inlet delivered $(0.50\ \mathrm{m^3/s})(300\ \mathrm s)=150\ \mathrm{m^3}$. Storage increased by roughly $(100\ \mathrm{m^2})(0.823-0.200)\ \mathrm m=62.3\ \mathrm{m^3}$. Outflow is therefore about $150-62.3=87.7\ \mathrm{m^3}$. Compare this with the separately accumulated outlet volumes to check the balance.` },

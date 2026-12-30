@@ -2,7 +2,8 @@ import React from 'react';
 import { Arrow } from '../../../components/lab/FigureKit.jsx';
 import { Label, Schematic, tone } from '../../../components/lab/Apparatus.jsx';
 import { Legend, fixed } from '../../../components/lab/PlotKit.jsx';
-import { project, radians } from './geometry.js';
+import { radians } from './geometry.js';
+import { picture } from './illustrations.js';
 
 export const tuple = (values, digits = 2) =>
   '(' + values.map(value => fixed(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value, digits)).join(', ') + ')';
@@ -41,16 +42,24 @@ export function Components({ label, limit, unit, rows, digits = 2 }) {
 }
 
 export default function SpatialPlot({ label, viewDeg, extent, lines, points = [], axes = ['x', 'y', 'z'], face }) {
-  const screen = point => {
-    const [x, y] = project(point, viewDeg);
-    return [170 + x * 108 / extent, 136 - y * 108 / extent];
-  };
+  const screen = point => picture(point, 170, 136, 108 / extent, viewDeg);
   const origin = [0, 0, 0];
   const tips = lines.map(line => screen(line.to));
   const endpoints = [[extent, 0, 0], [0, extent, 0], [0, 0, extent]];
   return <Schematic width={340} height={258} label={label}>
     {[1, 0.5].map(factor => <ellipse key={factor} cx="170" cy="136" rx={108 * factor}
       ry={108 * factor * Math.sin(radians(24))} stroke={tone.grid} fill={tone.blue} fillOpacity=".045" />)}
+    {points.map(({ name, color, position, yawOrigin }) => {
+      if (!yawOrigin) return null;
+      // A yaw leaves height unchanged. Show the locus of the return when only
+      // this joint turns, in the same orthographic projection as the triad.
+      const radius = Math.hypot(position[0] - yawOrigin[0], position[1] - yawOrigin[1]);
+      if (radius < 1e-9) return null;
+      const [cx, cy] = screen([yawOrigin[0], yawOrigin[1], position[2]]);
+      const rx = radius * 108 / extent;
+      return <ellipse key={name} cx={cx} cy={cy} rx={rx} ry={rx * Math.sin(radians(24))}
+        stroke={color} strokeWidth="1.6" strokeDasharray="3 3" fill={color} fillOpacity=".08" />;
+    })}
     {endpoints.map((endpoint, i) => {
       const [x, y] = screen(endpoint);
       // Keep each letter clear of the projected tip as the camera turns.
@@ -63,17 +72,6 @@ export default function SpatialPlot({ label, viewDeg, extent, lines, points = []
         <Arrow x1={170} y1={136} x2={x} y2={y} color={tone.muted} width={1.5} dashed="4 4" />
         <Label x={tx} y={ty + 5 + offset} size={16}>{axes[i]}</Label>
       </g>;
-    })}
-    {points.map(({ name, color, position, yawOrigin }) => {
-      if (!yawOrigin) return null;
-      // A yaw leaves height unchanged. Show the locus of the return when only
-      // this joint turns, in the same orthographic projection as the triad.
-      const radius = Math.hypot(position[0] - yawOrigin[0], position[1] - yawOrigin[1]);
-      if (radius < 1e-9) return null;
-      const [cx, cy] = screen([yawOrigin[0], yawOrigin[1], position[2]]);
-      const rx = radius * 108 / extent;
-      return <ellipse key={name} cx={cx} cy={cy} rx={rx} ry={rx * Math.sin(radians(24))}
-        stroke={color} strokeWidth="1.6" strokeDasharray="3 3" fill={color} fillOpacity=".08" />;
     })}
     {face && <polygon points={face.map(v => screen(v).join(',')).join(' ')} fill={tone.teal} fillOpacity=".12" />}
     {lines.map(({ name, from = origin, to, color, dash, vector }) => {

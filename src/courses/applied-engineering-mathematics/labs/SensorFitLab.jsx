@@ -19,7 +19,7 @@ export default function SensorFitLab() {
     metrics={[
       ['Gain', gain.toFixed(1) + ' mm/m'], ['Intercept', offset.toFixed(1) + ' mm'],
       ...points.map(({ depth, residual }) => ['Residual at ' + depth + ' m', zero(residual).toFixed(1) + ' mm']),
-      ['Σr', zero(sum).toFixed(1) + ' mm'], ['Σ(depth × r)', zero(moment).toFixed(1) + ' m·mm'],
+      ['Sum of residuals', zero(sum).toFixed(1) + ' mm'], ['Sum of depth × residual', zero(moment).toFixed(1) + ' m·mm'],
     ]}
     takeaway={highOffset === 0 ? 'All three readings lie on the ideal line. Every residual is zero.' :
       'Changing one reading tilts the fit. The middle residual cancels both end residuals together, so their sum stays zero.'}
@@ -34,7 +34,7 @@ export default function SensorFitLab() {
           overlay={(x, y) => readings.map(([d, v], i) => <line key={d} x1={x(d)} y1={y(v)} x2={x(d)}
             y2={y(v - points[i].residual)} stroke={tone.ink} strokeWidth="2" strokeDasharray="4 3" />)} />
       </PlotStage>
-      <PlotStage formula="r = reading − fit" status={highOffset ? 'Balanced' : 'Exact fit'}
+      <PlotStage formula="Residual = reading − fit" status={highOffset ? 'Balanced' : 'Exact fit'}
         captionLeft="Above zero means the sensor reads higher than the fit.">
         <Trace {...axis} label="Signed residual at each depth" yLabel="Residual (mm)" yRange={[-22, 22]}
           yTicks={[-20, -10, 0, 10, 20]} limits={[{ value: 0, tone: tone.ink, pattern: 'solid' }]}

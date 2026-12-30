@@ -1,3 +1,4 @@
+import { StableError } from './MethodViews.jsx';
 import React, { useMemo, useState } from 'react';
 import { PlotStage, Segmented, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
@@ -49,7 +50,6 @@ function Refinement({ runs, intervals, largeStep }) {
         <line className="gridline" x1={x(log2(n))} x2={x(log2(n))} y1={box.top} y2={box.bottom} />
         <text x={x(log2(n))} y={box.bottom + 18} textAnchor="middle">{n}</text>
       </g>)}
-      <Label x={x(4.4)} y={y(Math.log10(runs.stable[0].error) - 0.5 - 1.5 * Math.log10(2)) + 22} anchor="start" size={12} fill={tone.muted} mono>slope 2</Label>
       {['stable', 'large'].map(key => runs[key].map(run => {
         const current = run.n === intervals && (key === 'large') === largeStep;
         return <Shape key={key + run.n} x={x(log2(run.n))} y={y(Math.log10(run.error))} shape={style[key].shape}
@@ -59,7 +59,7 @@ function Refinement({ runs, intervals, largeStep }) {
     </g>} />;
 }
 
-export default function Diffusion() {
+export default function Diffusion({ verify = false }) {
   const [level, setLevel] = useState(0);
   const [largeStep, setLargeStep] = useState(false);
   const runs = useMemo(() => ({
@@ -69,6 +69,7 @@ export default function Diffusion() {
   const policy = largeStep ? runs.large : runs.stable;
   const result = policy[level];
   const { n: intervals, error, mu, steps, spacing, updates } = result;
+  const matched = largeStep ? diffuseRod(intervals, false, true) : result;
   const coarse = policy[level - 1];
   const coarseError = !largeStep && coarse?.error;
   const unstable = mu > 0.5;
@@ -77,12 +78,13 @@ export default function Diffusion() {
   const order = coarseError ? Math.log2(coarseError / error) : null;
   const work = coarse ? updates / coarse.updates : null;
   const takeaway = unstable
-    ? `With μ = ${mu.toFixed(3)} above the 0.5 limit the shortest grid wave is amplified each step. ${error > 0.1
-      ? `At ${intervals} intervals the 0.0001 K seed grows to a ${error.toFixed(2)} K error and the nodes no longer follow the exact profile.`
-      : `After only ${steps} steps at ${intervals} intervals it has not yet grown far (error ${sci(error)} K), but it would keep growing with more steps.`}`
+    ? 'At μ = ' + mu.toFixed(3) + ' the short wave grows each step. After ' + steps + ' steps its size is ' +
+      result.waveSize.toFixed(4) + ' K. The maximum total error is ' + error.toFixed(4) + ' K. ' +
+      (intervals === 8 ? 'Most of this error comes from the long time step itself. The wave would keep growing with more steps.'
+        : result.waveSize > 1 ? 'The growing wave now overwhelms the temperature profile.' : 'More steps would let the short wave grow further.')
     : `At μ = ${mu.toFixed(3)} the explicit update is stable. ${order
       ? `Halving Δx and quartering Δt cut the maximum error from ${sci(coarseError)} to ${sci(error)} K, an observed order of ${order.toFixed(2)}, for ${work.toFixed(1)} times the interior updates.`
-      : `The nodes sit on the dense exact profile with maximum error ${sci(error)} K; refine to 16 and 32 intervals to measure the order.`}`;
+      : `The nodes follow the exact profile with maximum error ${sci(error)} K; refine to 16 and 32 intervals to measure the order.`}`;
   return <NumericLab
     controls={[
       ['Grid', <Slider name="Spatial intervals" value={level} min={0} max={2} format={value => String(GRIDS[value])} onChange={setLevel} />],
@@ -91,13 +93,14 @@ export default function Diffusion() {
     ]}
     metrics={[
       ['Spatial spacing', `${spacing} m`],
-      ['Diffusion number μ', mu.toFixed(3), unstable ? 'danger' : 'success'],
+      ['Diffusion number', 'μ = ' + mu.toFixed(3), unstable ? 'danger' : 'success'],
       ['Time steps', steps],
       ['Maximum final error', `${error.toExponential(3)} K`, unstable && error > 0.1 ? 'danger' : undefined],
       ['Interior updates', updates],
+      ...(largeStep ? [['Stable error with this seed', sci(matched.error) + ' K']] : []),
       ['Order against coarser grid', order ? order.toFixed(2) : '—'],
     ]}
-    takeaway={takeaway}
+    takeaway={verify && !largeStep ? updates + ' interior updates leave a largest nodal miss of ' + sci(error) + ' K. ' + (work ? 'This is ' + work.toFixed(2) + ' times the work of the previous run. Both space and time steps changed.' : 'Refine once to measure a work ratio.') : takeaway}
     notes="Diffusivity is 0.01 m²/s and both ends stay at 0 K anomaly. The stable policy follows a sine initial condition. The large-step policy adds a 0.0001 K short-wave seed to both the numerical and exact problems, exposing growth above μ = 0.5. The maximum error compares grid nodes only. Stable refinement changes space and time together. The profile keeps a fixed scale; nodes beyond it are marked at the edge.">
     <StagePair>
       <PlotStage formula="μ = αΔt / Δx²" status={unstable ? `μ ${mu.toFixed(3)} > 0.5 · UNSTABLE` : `μ ${mu.toFixed(3)} ≤ 0.5 · STABLE`}
@@ -109,15 +112,16 @@ export default function Diffusion() {
           { label: 'Initial condition', ...style.initial },
         ]} />
       </PlotStage>
-      <PlotStage formula="p = log₂(E₂ₕ / Eₕ)" status={order ? `OBSERVED ORDER ${order.toFixed(2)}` : unstable ? 'NO CONVERGENCE EVIDENCE' : 'BASELINE GRID'}
+      {verify ? <PlotStage formula="p = log₂(E₂ₕ / Eₕ)" status={order ? `OBSERVED ORDER ${order.toFixed(2)}` : unstable ? 'NO CONVERGENCE EVIDENCE' : 'BASELINE GRID'}
         tone={order ? 'success' : unstable ? 'danger' : 'primary'} captionLeft="Filled: current run" captionRight={`${updates} updates`}>
         <Refinement runs={runs} intervals={intervals} largeStep={largeStep} />
         <Key label="Refinement key" items={[
           { label: 'Stable refinement, μ 0.275', ...style.stable },
           { label: 'Large time step, μ 0.55', ...style.large },
-          { label: 'Second-order slope', ...style.slope },
+          { label: 'Second order · error falls fourfold per doubling', ...style.slope },
         ]} />
       </PlotStage>
+      : <StableError run={matched} seeded={largeStep} />}
     </StagePair>
   </NumericLab>;
 }

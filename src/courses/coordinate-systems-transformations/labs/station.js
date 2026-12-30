@@ -1,4 +1,4 @@
-import { add, applyTransform, axisRotation, multiply, rigidTransform, scale, transformCovariance } from './geometry.js';
+import { add, applyTransform, axisRotation, multiply, rigidTransform, scale, subtract, transformCovariance } from './geometry.js';
 
 // Site frame W is topocentric ENU. The mast body has +x forward, +y left and +z up.
 // Sensor axes align with the body at the mount, then yaw about its +z by mountYawRad.
@@ -28,4 +28,14 @@ export function covarianceContour(yawRad, sigmaXM, sigmaYM) {
     return add(scale([Math.cos(yawRad), Math.sin(yawRad)], sigmaXM * Math.cos(angle)),
       scale([-Math.sin(yawRad), Math.cos(yawRad)], sigmaYM * Math.sin(angle)));
   });
+}
+
+// Coordinates relative to the mast base, still using the fixed world axes.
+export function mastPlan(chain) {
+  const base = applyTransform(chain.bodyToWorld, [0, 0, 0]);
+  return {
+    base,
+    sensor: subtract(chain.originWorldM, base),
+    tip: subtract(chain.pointWorldM, base),
+  };
 }

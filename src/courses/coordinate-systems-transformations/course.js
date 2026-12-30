@@ -70,6 +70,9 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'turn-ruler': { title: 'Turn the arrow or the ruler', Component: lazy(() => import('./labs/Experiment.jsx')) },
+    'turn-hinge': { title: 'Swing a point around the hinge', Component: lazy(() => import('./labs/Experiment.jsx')) },
+    'round-offset': { title: 'Store a small survey offset', Component: lazy(() => import('./labs/Experiment.jsx')) },
     planar: { title: 'Plot a polar return', Component: lazy(() => import('./labs/CoordinateLabs.jsx').then(module => ({ default: module.PlanarLab }))) },
     spatial: { title: 'Explore the 3D return', Component: lazy(() => import('./labs/CoordinateLabs.jsx').then(module => ({ default: module.SpatialLab }))) },
     'rotation-order': { title: 'Compare rotation sequences', Component: lazy(() => import('./labs/RotationLabs.jsx').then(module => ({ default: module.RotationOrderLab }))) },

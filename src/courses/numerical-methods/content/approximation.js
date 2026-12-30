@@ -10,12 +10,18 @@ export const approximationLessons = [
     outcome: 'Choose a reconstruction for a smooth sampled signal and test it between sample locations.',
     minutes: 15,
     prerequisites: ['error-and-convergence', 'direct-linear-solvers'],
-    intuition: 'Two good temperature readings surround one missed timestamp. A straight segment and a smooth curve both meet the samples. Compare their predictions in the gap.',
+    intuition: 'What happened between two thermometer readings?',
     lab: 'interpolation-comparison',
-    labPrompt: 'Raise Sample intervals from 6 to 12. Compare errors between sample nodes and near the ends of the interval.',
+    labPrompt: 'Raise Sample intervals from 6 to 12. At position 0.9, which curve moves away from the exact reading?',
     labModelNote: 'All methods pass through the noiseless nodes of the known benchmark curve. Each maximum is measured on a dense display grid, so it is a sampled estimate of the continuous maximum.',
+    mainFigure: 'thermal-chord',
+    figureAfter: 'Start with two neighbouring samples',
+    conceptFigures: {
+      'Know what a global polynomial guarantees': 'runge-edge',
+      'Join local cubics smoothly': 'spline-join',
+    },
     concepts: [
-      { title: 'Start with two neighbouring samples', text: math`Interpolation estimates values inside the sampled domain with a function that passes through the observed nodes. For neighbours $(x_0,y_0),(x_1,y_1)$, use $(1-w)y_0+wy_1$ with $w=(x-x_0)/(x_1-x_0)$. For smooth functions the piecewise linear value error scales as $O(h^2)$ with maximum spacing $h$. The slope usually jumps at nodes. Outside the sampled domain the same expression extrapolates, and its error can grow quickly.` },
+      { title: 'Start with two neighbouring samples', text: math`A curve through every dot can still miss between dots. Interpolation estimates values inside the sampled domain with a function that passes through the observed nodes. For neighbours $(x_0,y_0),(x_1,y_1)$, use $(1-w)y_0+wy_1$ with $w=(x-x_0)/(x_1-x_0)$. For smooth functions the piecewise linear value error scales as $O(h^2)$ with maximum spacing $h$. The slope usually jumps at nodes. Outside the sampled domain the same expression extrapolates, and its error can grow quickly.` },
       { title: 'Know what a global polynomial guarantees', text: math`Distinct nodes $x_0,\ldots,x_n$ determine a unique interpolating polynomial of degree at most $n$. In the Lagrange basis,
 
 $$
@@ -26,7 +32,7 @@ Each basis is 1 at its own node and 0 at the others. Barycentric evaluation is a
       { title: 'Join local cubics smoothly', text: 'A **cubic spline** uses a separate cubic curve between each pair of samples. It passes through each sample, and at each interior join the slopes and the rates of change of those slopes agree. Two end conditions close the system. A natural spline sets second derivatives at both ends to zero. A clamped spline prescribes endpoint slopes. Cubic smoothness alone does not guarantee monotonicity. Use linear interpolation or a shape-preserving piecewise cubic if overshoot would violate a physical limit.' },
     ],
     examples: [
-      { title: 'Fill a short gap in a weather trace', text: math`A sensor reads 280 K at 0 s and 286 K at 6 s. The linear estimate at 2 s has weight $2/6=1/3$, giving $280+(286-280)/3=282$ K. A changing rate inside the gap can change the estimate. Interpolation also cannot recover aliased content from samples that have already lost the frequency distinction.` },
+      { title: 'Fill a short gap in a weather trace', text: math`A sensor reads 280 K at 0 s and 286 K at 6 s. The linear estimate at 2 s has weight $2/6=1/3$, giving $280+(286-280)/3=282$ K. A changing rate inside the gap can change the estimate. If the temperature rose and fell quickly between readings, no curve through these two samples can reveal it.` },
     ],
     questions: [
       { prompt: 'Two interpolants match every sample. One produces negative water levels between positive readings. Which check caught a failure the training residual missed?', answer: 'The between-node physical bound caught overshoot. At the measured nodes both have zero residual. Compare values on a denser grid and consider a shape-preserving method.' },
@@ -42,10 +48,15 @@ Each basis is 1 at its own node and 0 at the others. Barycentric evaluation is a
     outcome: 'Construct a polynomial design matrix and choose a reliable fit and a prediction check.',
     minutes: 15,
     prerequisites: ['interpolation-and-splines', 'direct-linear-solvers'],
-    intuition: 'A pressure sensor drifts slowly. Repeated calibration readings differ slightly, so a curve through every point can follow noise.',
+    intuition: 'Three pressure readings refuse to line up.',
+    mainFigure: 'pressure-misses',
+    figureAfter: 'Fit a basis in an overdetermined system',
+    conceptFigures: {
+      'Use QR and diagnose rank': 'centred-basis',
+    },
     concepts: [
-      { title: 'Fit a basis in an overdetermined system', text: math`For readings $(x_i,y_i)$, choose scaled predictor $z_i=(x_i-x_c)/s$, where centre $x_c$ and positive scale $s$ have the units of $x$. The degree-$d$ model uses design row $[1,z_i,\ldots,z_i^d]$. With matrix $X$ formed from those rows and coefficients $\beta$, least squares minimizes $\|X\beta-y\|_2^2$, the sum of squared reading residuals. With more observations than coefficients, the goal is a trend and exact agreement is generally impossible.` },
-      { title: 'Use QR and diagnose rank', text: math`Your model can vary only in the directions represented by the columns of $X$. At the best fit, none of those directions can reduce the squared residual further. The residual is perpendicular to all the columns, giving $X^TX\beta=X^Ty$. The normal equations square the 2-norm condition number of full-column-rank $X$. Instead, thin QR writes $X=QR$ with orthonormal columns of $Q$ and upper triangular $R$. Solve $R\beta=Q^Ty$. A rank-revealing factorization or singular value decomposition helps when columns are nearly dependent. Scaling and a better basis can improve the coefficient problem.` },
+      { title: 'Fit a basis in an overdetermined system', text: math`For readings $(x_i,y_i)$, choose scaled predictor $z_i=(x_i-x_c)/s$, where centre $x_c$ and positive scale $s$ have the units of $x$. The degree-$d$ model uses design row $[1,z_i,\ldots,z_i^d]$. With matrix $X$ formed from those rows and coefficients $\beta$, least squares minimises $\|X\beta-y\|_2^2$, the sum of squared reading residuals. With more observations than coefficients, the goal is a trend and exact agreement is generally impossible.` },
+      { title: 'Use QR and diagnose rank', text: math`QR factorisation turns the independent design columns into perpendicular unit arrows and records the weights needed to reconstruct each original column. Your model can vary only in the directions represented by the columns of $X$. At the best fit, none of those directions can reduce the squared residual further. The residual is perpendicular to all the columns, giving $X^TX\beta=X^Ty$. The matrix $X^TX$ is called the **Gram matrix**. The normal equations square the 2-norm condition number of full-column-rank $X$. Instead, thin QR writes $X=QR$ with orthonormal columns of $Q$ and upper triangular $R$. Solve $R\beta=Q^Ty$. A rank-revealing factorisation or singular value decomposition helps when columns are nearly dependent. Scaling and a better basis can improve the coefficient problem.` },
       { title: 'Separate fitting from checking predictions', text: 'Higher degree can decrease the training residual while amplifying noise and worsening predictions. Reserve independent calibration points or use a split that respects time dependence. Inspect residuals across the operating range and compare predictions in the units that matter. Numerical conditioning and statistical uncertainty require separate assessments.' },
     ],
     examples: [
@@ -73,8 +84,8 @@ The lower row gives $\beta_1=2$ kPa. Substituting into the upper row gives $\bet
       { prompt: 'A full column rank least-squares design has 2-norm condition number 10⁵. What is the normal-equation matrix condition number?', answer: 'It is the square of the design\'s condition number, $(10^5)^2=10^{10}$.' },
       { prompt: 'A least-squares design has condition number 10⁵. What solving method avoids squaring that condition number?', answer: 'Use QR on the design matrix, with a rank or singular-value check when needed. Assess prediction on separate evidence.' },
     ],
-    takeaways: 'Scale before building polynomial powers, use a stable factorization and verify predictions on separate data.',
-    sources: [{ label: 'LAPACK Users’ Guide, 3rd ed., Linear Least Squares (LLS) Problems', url: 'https://www.netlib.org/lapack/lug/node27.html' }, fnc('3.3', 'The QR factorization', 'qr'), dlmf(11, 'Approximation techniques, least squares')],
+    takeaways: 'Scale before building polynomial powers, use a stable factorisation and verify predictions on separate data.',
+    sources: [{ label: 'LAPACK Users’ Guide, 3rd ed., Linear Least Squares (LLS) Problems', url: 'https://www.netlib.org/lapack/lug/node27.html' }, fnc('3.3', 'The QR factorisation', 'qr'), dlmf(11, 'Approximation techniques, least squares')],
   },
   {
     id: 'numerical-differentiation',
@@ -83,13 +94,25 @@ The lower row gives $\beta_1=2$ kPa. Substituting into the upper row gives $\bet
     outcome: 'Select a derivative stencil and use an error curve to choose a useful spacing.',
     minutes: 15,
     prerequisites: ['conditioning-and-stability', 'interpolation-and-splines'],
-    intuition: 'The operations team wants the rate of water-level rise. Two levels close in time may be almost identical, so dividing their difference by a short interval can amplify measurement error.',
+    intuition: 'How fast was the water rising at five seconds? The gauge recorded the levels at four and six seconds.',
     lab: 'difference-error',
-    labPrompt: 'Move Selected log₁₀ step from −2 towards −16. Switch from binary64 to binary32 and compare where the central difference stops improving.',
+    labPrompt: 'Move Selected log₁₀ step from −2 to −10. Switch from binary64 to binary32 and compare where the central difference stops improving.',
     labModelNote: 'The smooth benchmark is a noiseless 1 V exponential with a 1 s time constant. Binary32 mode rounds sample values with Math.fround and evaluates the remaining arithmetic in binary64.',
+    mainFigure: 'slope-window',
+    figureAfter: 'Replace a local slope by nearby differences',
+    conceptFigures: {
+      'Small differences magnify input errors': 'noise-wedge',
+    },
     concepts: [
-      { title: 'Replace a local slope by nearby differences', text: math`For a smooth signal $f$ and positive spacing $h$, the forward difference is $[f(t+h)-f(t)]/h$, with truncation error $O(h)$. The central difference is $[f(t+h)-f(t-h)]/(2h)$, with truncation error $O(h^2)$ when the third derivative is bounded nearby. Expand the two samples about $t$. They start as $f(t)\pm hf'(t)+h^2f''(t)/2\pm h^3f'''(t)/6$ for a sufficiently smooth function. Subtract the minus-side expansion from the plus-side expansion. Both copies of $f(t)$ and $h^2f''(t)/2$ cancel, while the slope terms add to $2hf'(t)$. The next surviving term is $h^3 f'''(t)/3$. Dividing by $2h$ leaves a leading slope error of $h^2f'''(t)/6$. For example, at $t=1$ in the dimensionless cubic $f(t)=t^3$, the two expansions are exactly $1\pm3h+3h^2\pm h^3$. The central difference gives $3+h^2$ and the exact slope is 3. If the two available gaps are unequal, use their actual timestamps and a stencil derived for those gaps, such as by differentiating a fitted local quadratic. When samples are available only on one side, use a suitable one-sided stencil.` },
-      { title: 'Small differences magnify input errors', text: math`If each measured value can differ by up to $\epsilon$ in signal units, the central derivative can differ by up to $\epsilon/h$ from the same stencil on exact samples. This is a worst-case bound, not a noise distribution. Finite arithmetic also adds absolute sample errors that are enlarged by division. Approximate truncation and roundoff terms $C h^2+D u/h$ explain a useful interior range of steps. The observed curve can be jagged when samples round to the same number.` },
+      { title: 'Replace a local slope by nearby differences', text: math`A stencil lists the neighbouring readings to use and the weight to give each one. For a smooth signal $f$ and positive spacing $h$, the forward difference is $[f(t+h)-f(t)]/h$, with truncation error $O(h)$. The central difference is $[f(t+h)-f(t-h)]/(2h)$, with truncation error $O(h^2)$ when the third derivative is bounded nearby.
+
+From 4 s to 6 s the level rises from 1.03 to 1.07 m. Divide the rise of 0.04 m by 2 s to estimate the slope at 5 s as 0.02 m/s. The straight line through the two readings is a **chord**. Its slope stands in for the slope of the **tangent** at the middle time.
+
+For the dimensionless cubic $f(t)=t^3$ at $t=1$, the central difference gives $3+h^2$ and the exact slope is 3. Halving the spacing cuts the error to a quarter.
+
+If the two available gaps are unequal, use their actual timestamps and a stencil derived for those gaps, such as by differentiating a fitted local quadratic. When samples are available only on one side, use a suitable one-sided stencil.`,
+        derivation: math`Expand the two samples about $t$. Write $f_2$ and $f_3$ for the second and third derivatives at that time. The expansions start as $f(t)\pm hf'(t)+h^2f_2/2\pm h^3f_3/6$ for a sufficiently smooth function. Subtract the minus-side expansion from the plus-side expansion. Both copies of $f(t)$ and $h^2f_2/2$ cancel, while the slope terms add to $2hf'(t)$. The next surviving term is $h^3 f_3/3$. Dividing by $2h$ leaves a leading slope error of $h^2f_3/6$. For example, at $t=1$ in the dimensionless cubic $f(t)=t^3$, the two expansions are exactly $1\pm3h+3h^2\pm h^3$. The central difference gives $3+h^2$ and the exact slope is 3.` },
+      { title: 'Small differences magnify input errors', text: math`If each measured value can differ by up to $\epsilon$ in signal units, the central derivative can differ by up to $\epsilon/h$ from the same stencil on exact samples. This is a worst-case bound, not a noise distribution. Finite arithmetic also adds absolute sample errors that are enlarged by division. Approximate truncation and roundoff terms $C h^2+D u/h$ explain why an intermediate step can work best. Here $u$ is the unit roundoff from the first lesson. The coefficients $C$ and $D$ scale the truncation and rounding terms respectively. The observed curve can be jagged when samples round to the same number.` },
       { title: 'Match the stencil to the signal and available data', text: 'An offline estimate may use later samples. A live derivative must use past and current data or accept a delay. Fitting a smooth local polynomial before differentiating can suppress noise at the cost of bandwidth. Interpolating extra points into a fixed noisy record does not create independent measurements. Check the response on a known signal at a relevant frequency.' },
     ],
     examples: [
@@ -111,12 +134,20 @@ The lower row gives $\beta_1=2$ kPa. Substituting into the upper row gives $\bet
     outcome: 'Compute a composite quadrature estimate and check its error and evaluation budget.',
     minutes: 15,
     prerequisites: ['error-and-convergence', 'interpolation-and-splines'],
-    intuition: 'The station records flow rates while a pump runs. To estimate the total volume, decide what the flow probably did between readings.',
+    intuition: 'A flow meter gives three readings. How much passed between them?',
+    mainFigure: 'flow-panels',
     figureAfter: 'Integrate an interpolant',
+    conceptFigures: {
+      'Use higher order when smoothness warrants it': 'weighted-arc',
+    },
+    lab: 'trapezia',
+    labOptions: { mode: 'trapezia' },
+    labPrompt: 'Double the panel count to four. Use the two excess volumes to predict the excess at eight panels, then check your prediction.',
+    labModelNote: 'The smooth flow equals time squared in the units shown. Missing bursts between readings could invalidate the estimate.',
     concepts: [
-      { title: 'Integrate an interpolant', text: math`Numerical **quadrature** estimates a total from a set of values, giving some values more weight than others. For example, you can estimate water volume by giving each pair of flow readings a weight based on the time between them. With consecutive times $t_i,t_{i+1}$ and flows $q_i,q_{i+1}$, trapezoidal area is $(t_{i+1}-t_i)(q_i+q_{i+1})/2$. Sum the panels for a composite rule. On a uniform mesh and a twice continuously differentiable integrand the composite trapezoid has error $O(h^2)$ over a fixed interval. The formula also integrates a piecewise linear trace exactly on an irregular grid.` },
-      { title: 'Use higher order when smoothness warrants it', text: math`Composite Simpson integrates pairs of equal-width panels using $(h/3)(q_{2j}+4q_{2j+1}+q_{2j+2})$. It is exact for polynomial degree up to three and has $O(h^4)$ global error for sufficiently smooth data, for example with a continuous fourth derivative. Use an even number of intervals. Gaussian rules instead choose interior nodes and weights for polynomial exactness. An $n$-node Gauss–Legendre rule is exact through degree $2n-1$ on a finite unweighted interval.` },
-      { title: 'Refine where the integrand needs it', text: 'When you can evaluate the integrand, adaptive quadrature compares a coarse panel with subdivided panels, accepts the region if the estimated local error fits its budget and otherwise splits again. Narrow pulses or discontinuities can fool sparse evaluations. Split at known changes and check work limits and missed features. For a fixed logger record, handle gaps and sampling explicitly because additional model evaluations are unavailable.' },
+      { title: 'Integrate an interpolant', text: math`Quadrature estimates area by fitting simple shapes between readings. A sloping straight edge gives a trapezium. Numerical **quadrature** estimates a total from a set of values, giving some values more weight than others. For example, you can estimate water volume by giving each pair of flow readings a weight based on the time between them. With consecutive times $t_i,t_{i+1}$ and flows $q_i,q_{i+1}$, trapezoidal area is $(t_{i+1}-t_i)(q_i+q_{i+1})/2$. Sum the panels for a composite rule. On a uniform mesh and a twice continuously differentiable integrand the composite trapezoid has error $O(h^2)$ over a fixed interval. The formula also integrates a piecewise linear trace exactly on an irregular grid.` },
+      { title: 'Use higher order when smoothness warrants it', text: math`Number the samples from zero. For pair j, Simpson’s rule combines the start, middle and end flows with weights 1, 4 and 1. The volume across two panels of equal width $h$ is $(h/3)(q_{2j}+4q_{2j+1}+q_{2j+2})$. It is exact for polynomial degree up to three and has $O(h^4)$ global error for sufficiently smooth data, for example with a continuous fourth derivative. Use an even number of intervals. Gaussian rules instead choose interior nodes and weights for polynomial exactness. An $n$-node Gauss–Legendre rule is exact through degree $2n-1$ on a finite unweighted interval.` },
+      { title: 'Refine where the integrand needs it', text: 'When you can evaluate the integrand, adaptive quadrature compares a coarse panel with subdivided panels, accepts the region if the estimated local error fits its budget and otherwise splits again. Widely spaced samples can miss narrow pulses or sudden jumps. Split at known changes and check work limits and missed features. For a fixed logger record, handle gaps and sampling explicitly because additional model evaluations are unavailable.' },
     ],
     examples: [
       { title: 'Total a synthetic two-second flow', text: math`Use $q(t)=(t/1\,\mathrm{s})^2\,\mathrm{m^3/s}$ on $[0,2]$ s, so the exact total is $8/3$ m³. Readings at 0, 1 and 2 s are 0, 1 and 4 m³/s. The two trapezoids give $0.5+2.5=3$ m³. Simpson gives $(1\,\mathrm{s})[0+4(1)+4] /3=8/3$ m³, exact because this example is quadratic.` },

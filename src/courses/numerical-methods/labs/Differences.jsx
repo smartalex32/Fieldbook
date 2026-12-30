@@ -64,6 +64,14 @@ function SampleLine({ step, single, selected }) {
   </Schematic>;
 }
 
+function stepLabel(exponent) {
+  const step = 10 ** exponent;
+  const seconds = exponent >= -3 ? Number(step.toPrecision(3))
+    : Number.isInteger(exponent) ? '10⁻' + String(-exponent).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])
+      : step.toExponential(2);
+  return String(exponent).replace('-', '−') + ' (' + seconds + ' s)';
+}
+
 export default function Differences() {
   const [exponent, setExponent] = useState(-2);
   const [precision, setPrecision] = useState('binary64');
@@ -96,7 +104,7 @@ export default function Differences() {
   return <NumericLab
     controls={[
       ['Step', <Slider name="Selected log₁₀ step (s)" value={exponent} min={-16} max={0} step={0.25}
-        format={() => `${step.toExponential(2)} s`} onChange={setExponent} />],
+        format={stepLabel} onChange={setExponent} />],
       ['Sample rounding', <Segmented label="Sample precision" value={precision} onChange={setPrecision}
         options={[['binary64', 'Binary64'], ['binary32', 'Binary32']]} />],
     ]}
@@ -125,8 +133,6 @@ export default function Differences() {
           ]}
           overlay={(x, y, box) => <g>
             <Floor x={x} y={y} left={box.left} right={box.right} />
-            <Label x={Math.max(box.left + 4, x(crossover) - 6)} y={box.top + 14} anchor={x(crossover) - box.left > 120 ? 'end' : 'start'}
-              size={12} fill={tone.rose}>rounding-limited</Label>
             {series.map(({ key, shape, color }) => <Shape key={key} x={x(exponent)} y={y(logError(selected[key + 'Error']))}
               shape={shape} color={color} size={5.6} hollow={selected[key + 'Error'] <= 1e-16} />)}
           </g>} />
