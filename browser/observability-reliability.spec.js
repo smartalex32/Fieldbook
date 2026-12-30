@@ -55,3 +55,43 @@ test('shows the coverage map and provides the three capstone downloads', async (
     expect(await download.failure()).toBeNull();
   }
 });
+
+test('distinguishes missing reports from confirmed idle time', async ({ page }) => {
+  await page.goto(base + '/store-and-query-telemetry');
+  const lab = page.locator('.experiment');
+  const coverage = lab.getByRole('combobox', { name: 'B coverage' });
+  await expect(lab).toContainText('Whole service 94%');
+  await coverage.selectOption('Missing');
+  await expect(lab).toContainText('Observed 57 of 60 (95%). Whole service unknown');
+  await coverage.selectOption('Idle');
+  await expect(lab).toContainText('Whole service 95%');
+});
+
+test('clamps the inner handler to a shorter client call', async ({ page }) => {
+  await page.goto(base + '/diagnose-and-respond');
+  const lab = page.locator('.experiment');
+  await lab.getByRole('slider', { name: 'Handler' }).press('End');
+  await lab.getByRole('slider', { name: 'Client call' }).press('Home');
+  await expect(lab).toContainText('60 − 60 = 0 ms');
+  await lab.getByRole('slider', { name: 'Handler' }).press('Home');
+  await expect(lab).toContainText('60 − 20 = 40 ms');
+});
+
+test('optional fallback changes outcomes while the all-request percentile stays fixed', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto(base + '/probes-and-synthetic-tests');
+  const lab = page.locator('.experiment');
+  await expect(lab).toContainText('80 of 100 readings pass');
+  await lab.getByRole('combobox', { name: 'Overlay fallback' }).selectOption('On');
+  await expect(lab).toContainText('100 of 100 readings pass');
+  await lab.getByRole('combobox', { name: 'Fault' }).selectOption('Reading');
+  await expect(lab).toContainText('20 late readings');
+  await page.goto(base + '/reliability-evidence');
+  await expect(metric(lab, 'Rank 95')).toHaveText('80 ms');
+  await expect(metric(lab, 'Good readings')).toHaveText('80 of 100');
+  await lab.getByRole('checkbox', { name: 'Apply mitigation' }).press('Space');
+  await expect(metric(lab, 'Good readings')).toHaveText('100 of 100');
+  await expect(metric(lab, 'Marked omissions')).toHaveText('20');
+  await expect(metric(lab, 'Rank 95')).toHaveText('80 ms');
+  await expect(lab).toContainText('overlay_unavailable');
+});

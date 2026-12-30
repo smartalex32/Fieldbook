@@ -10,6 +10,10 @@ function unit(id, title, lessons) {
   return { id, title, lessons, assessment: assessments[id] };
 }
 
+const operationLab = name => lazy(() => import('./labs/OperationLabs.jsx')
+  .then(module => ({ default: module[name] })));
+const signalLab = name => lazy(() => import('./labs/SignalLabs.jsx')
+  .then(module => ({ default: module[name] })));
 const serviceLevelLab = name => lazy(() => import('./labs/ServiceLevelLabs.jsx')
   .then(module => ({ default: module[name] })));
 
@@ -66,6 +70,14 @@ export default {
     },
   ],
   labs: {
+    'useful-capacity': { title: 'Find the shared limit', Component: operationLab('CapacityLab') },
+    'restore-clocks': { title: 'Check both recovery deadlines', Component: operationLab('RecoveryLab') },
+    'call-gap': { title: 'Separate the call from its handler', Component: operationLab('GapLab') },
+    'journey-check': { title: 'Test the reading and the optional map', Component: operationLab('JourneyLab') },
+    'export-buffer': { title: 'When does the queue clear?', Component: signalLab('ExportLab') },
+    'pool-sources': { title: 'Count both instances', Component: signalLab('SourcesLab') },
+    'offline-drain': { title: 'Catch up after a disconnection', Component: signalLab('OfflineLab') },
+    'series-count': { title: 'Count possible time series', Component: signalLab('SeriesLab') },
     traces: { title: 'Trace a station reading', Component: lazy(() => import('./labs/TraceLab.jsx')) },
     histograms: { title: 'Explore histogram precision', Component: lazy(() => import('./labs/HistogramLab.jsx')) },
     availability: { title: 'Compare operating and restoration time', Component: serviceLevelLab('AvailabilityLab') },

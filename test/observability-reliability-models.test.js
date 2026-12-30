@@ -258,3 +258,31 @@ test('replicas, recovery targets and nested call boundaries are independent cons
   assert.equal(callGap(260, 240).gap, 20);
   assert.equal(callGap(260, 260).gap, 0);
 });
+
+test('every planned drawing and lab is attached to its named concept or lesson', async () => {
+  const { diagrams } = await import('../src/courses/observability-reliability-engineering/diagrams.js');
+  const lessons = createCatalog([course]).coursesById.get(course.id).lessons;
+  const plan = readFileSync(new URL('../docs/observability-reliability-engineering-visual-plan.md', import.meta.url), 'utf8');
+  const planned = Array.from(plan.matchAll(/^- (?:Keep|Replace|Add) `([\w-]+)` after “([^”]+)”/gm), m => [m[1], m[2]]);
+  const positions = [];
+  const ids = [];
+  for (const lesson of lessons) {
+    assert.ok(lesson.intuition);
+    const titles = lesson.concepts.map(c => c.title);
+    assert.ok(titles.includes(lesson.figureAfter), lesson.id);
+    const byTitle = { ...lesson.conceptFigures, [lesson.figureAfter]: lesson.primaryFigure ?? lesson.id };
+    for (const title of titles) {
+      for (const id of [byTitle[title] ?? []].flat()) positions.push([id, title]);
+    }
+    ids.push(lesson.primaryFigure ?? lesson.id);
+    for (const [title, figures] of Object.entries(lesson.conceptFigures)) {
+      assert.ok(titles.includes(title) && title !== lesson.figureAfter);
+      ids.push(...[figures].flat());
+    }
+    if (lesson.lab) assert.ok(course.labs[lesson.lab] && lesson.labPrompt);
+  }
+  assert.deepEqual(positions, planned);
+  assert.equal(ids.length, 55);
+  assert.deepEqual(ids.sort(), Object.keys(diagrams).sort());
+  assert.equal(lessons.filter(l => l.lab).length, 15);
+});
