@@ -56,10 +56,10 @@ function Slits() {
         return (
           <g key={n} transform={`translate(0 ${i * 215})`}>
             {label(18, 22, i ? 'Narrow · a = 2λ' : 'Wide · a = 4λ', ink, 'start')}
-            {repeat(3, (j) => path(`M${21 + 22 * j} 45V202`, blue, 1.6))}
+            {repeat(3, (j) => path(`M${11 + 22 * j} 45V202`, blue, 1.6))}
             {path(`M105 38V${147 - half}M105 ${147 + half}V207`, ink, 8)}
             {span(84, 147 - half, 84, 147 + half)}
-            {label(51, 152, 'a')}
+            {label(70, 152, 'a')}
             {path(`M105 147L315 ${147 - rise}V147Z`, blue, 0, undefined, blue, 0.1)}
             {guide('M105 147H380')}
             {path(`M105 147L315 ${147 - rise}`, warm, 2.4)}

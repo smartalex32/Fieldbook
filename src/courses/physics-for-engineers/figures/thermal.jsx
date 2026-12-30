@@ -209,12 +209,14 @@ function Foam() {
       {repeat(6, (i) => path(`M${246 + i * 9} ${64 - i * 5.7}v128`, teal))}
       {label(162, 86, '0.5 m²')}
       {label(112, 139, 'Warm', warm)}
-      {label(345, 80, 'Cool', teal)}
-      {arrow(47, 210, 144, 149, warm, 4)}
-      {path('M144 149L204 111', warm, 2, '5 4')}
-      {arrow(204, 111, 318, 39, teal, 4)}
-      {label(37, 185, '10 W', warm)}
-      {label(334, 107, '10 W', teal)}
+      {label(350, 105, 'Cool face', teal)}
+      {label(350, 126, 'behind', teal)}
+      {arrow(84, 213, 144, 175, warm, 4)}
+      {path('M144 175L204 137', warm, 2, '5 4')}
+      {path('M204 137L300 76.2', teal, 2, '5 4')}
+      {arrow(300, 76.2, 360, 38.2, teal, 4)}
+      {label(47, 206, '10 W', warm)}
+      {label(360, 71, '10 W', teal)}
       {span(246, 52, 306, 14)}
       {label(350, 23, '20 mm')}
     </>
@@ -310,7 +312,7 @@ function Counterflow() {
       ]}
       xDomain={[0, 1]}
       yTicks={[15, 20, 25, 30, 35, 40]}
-      yDomain={[15, 40]}
+      yDomain={[15, 45]}
       xLabel="Position along exchanger"
       yLabel="Stream temperature (°C)"
     >
@@ -319,11 +321,11 @@ function Counterflow() {
           {arrow(x(0), y(40), x(1), y(25), warm, 3)}
           {arrow(x(1), y(15), x(0), y(30), blue, 3)}
           {span(x(0.5), y(32.5), x(0.5), y(22.5))}
-          {label(245, 121, '10 K')}
-          {label(185, 43, 'Hot in · 40', warm)}
-          {label(333, 89, 'Out · 25', warm)}
-          {label(104, 149, 'Out · 30', blue)}
-          {label(299, 144, 'Cold in · 15', blue)}
+          {label(246, 131, '10 K')}
+          {label(x(0) + 9, y(40) - 10, 'Hot in · 40', warm, 'start')}
+          {label(333, 105, 'Out · 25', warm)}
+          {label(102, 157, 'Out · 30', blue)}
+          {label(311, 155, 'Cold in · 15', blue)}
         </>
       )}
     </Chart>

@@ -314,8 +314,7 @@ function Release() {
                 dash={i === 1 ? '8 3' : undefined}
               />
             ))}
-            {label(297, 49, 'Envelope')}
-            {label(336, 173, 'Rest · 0')}
+            {label(330, 64, 'Envelope')}
           </>
         )}
       </Chart>

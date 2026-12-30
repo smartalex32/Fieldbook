@@ -332,7 +332,7 @@ export default {
     230,
     Crate,
     'Four forces on a stationary crate',
-    'Weight acts through the centre. Support and friction act at the deck. Up and down cancel at 98 N each. A 30 N pull needs only 30 N of friction.',
+    'Weight acts through the centre. The normal force and friction act where the crate touches the deck. Up and down cancel at 98 N each. A 30 N pull needs only 30 N of friction.',
   ],
   breakaway: [
     240,

@@ -132,8 +132,8 @@ function Outlet() {
           {dot(x(1), y(0.2), warm)}
           {label(141, 71, 'Inflow · 0.20', teal)}
           {label(166, 155, 'Outflow', blue)}
-          {label(305, 143, 'Level holds', warm)}
-          {label(305, 166, 'at 1 m', warm)}
+          {label(x(1) + 9, 132, 'Level holds', warm, 'start')}
+          {label(x(1) + 9, 157, 'at 1 m', warm, 'start')}
         </>
       )}
     </Chart>
@@ -144,7 +144,7 @@ function Interval() {
   return (
     <>
       {label(200, 24, 'Mean · 10.70 kPa', blue)}
-      {path('M200 32V118', blue, 1.6, '4 4')}
+      {path('M200 32V55M200 88V115', blue, 1.6, '4 4')}
       {bar(x(10.32), 92, x(11.08) - x(10.32), 46, blue, 0.16)}
       {path('M40 115H360')}
       {[10.5, 10.7, 10.9].map((v) => (
