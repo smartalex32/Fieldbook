@@ -6,12 +6,12 @@ import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import course from '../src/courses/fluid-dynamics-computational-fluid-dynamics/course.js';
 import {
-  blasiusSpeed, boundaryLayer, cylinderField, cylinderSurface, laminarSpeed, pipeFlow, stagnationRatios, traceHeights,
+  blasiusSpeed, boundaryLayer, cylinderField, cylinderSurface, laminarSpeed, pipeBudget, pipeFlow, stagnationRatios, traceHeights,
 } from '../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/flow-models.js';
 import {
   diffusionProfile, exactVelocity, methods, pressureSequences, threeGridEstimate,
 } from '../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/discrete-models.js';
-import { cellCounts, schemes, transportPulse } from '../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/transport-model.js';
+import { cellCounts, pulseSpans, schemes, transportPulse } from '../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/transport-model.js';
 
 function near(actual, expected, tolerance = 1e-10) {
   assert.ok(Math.abs(actual - expected) <= tolerance, 'Expected ' + expected + ', got ' + actual);
@@ -204,4 +204,39 @@ test('transport edge values stay finite and an unstable step halts before the di
   const secondOrder = transportPulse('laxWendroff', 40, 0.5, 20);
   assert.equal(secondOrder.stable, true);
   assert.ok(secondOrder.min < 0);
+});
+
+test('a change in K adds fitting loss without changing the scale or inventing a transition total', () => {
+  const loss = pipeFlow(.5, .001).pressureLoss;
+  const before = pipeBudget(loss, .5, 0);
+  const after = pipeBudget(loss, .5, .8);
+  near(after.scale, before.scale);
+  near(after.total - before.total, 100);
+  near(after.fittings, 100);
+  const transition = pipeBudget(pipeFlow(.3).pressureLoss, .3, .8);
+  near(transition.fittings, 36);
+  assert.equal(transition.total, null);
+  near(pipeFlow(.02, 0, .02).pressureLoss, 4.8);
+  near(pipeFlow(.005, 0, .02).pressureLoss, 1.2);
+});
+
+test('the maximum error compares stored speeds at nodes or cell centres', () => {
+  const volume = diffusionProfile('volume', 4);
+  near(volume.maxPointError, .0242, 5e-5);
+  assert.ok(diffusionProfile('element', 4).maxPointError < .001);
+  for (const id of Object.keys(methods)) {
+    const { points, maxPointError } = diffusionProfile(id, 8);
+    near(maxPointError, Math.max(...points.map(([y, u]) => Math.abs(u - Math.sin(Math.PI * y)))));
+  }
+});
+
+test('exact pulse edges follow partial cells and wrap without changing width', () => {
+  for (const displacement of [0, .03, .15, .3, 2.7, 3.2, 9.78]) {
+    const spans = pulseSpans(displacement);
+    near(spans.reduce((length, [a,b]) => length + b - a, 0), .8);
+    assert.ok(spans.every(([a,b]) => a >= 0 && b <= 4 && a < b));
+  }
+  near(pulseSpans(.3)[0][0], 1.1);
+  near(pulseSpans(.3)[0][1], 1.9);
+  assert.equal(pulseSpans(2.7).length, 2);
 });
