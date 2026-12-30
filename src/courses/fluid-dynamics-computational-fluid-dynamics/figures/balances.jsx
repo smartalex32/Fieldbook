@@ -20,7 +20,7 @@ function Bend({ force = false }) {
     {line('M42 123H180Q215 123 215 88V42H287V88Q287 195 180 195H42Z',blue,2,null,blue)}
     {force && line('M70 110V208M202 65H300',axis,2,'6 4')}
     {arrow(70,159,86)}{arrow(251,135,0,-86)}
-    {label(force ? 81 : 94,force ? 114 : 95,force?'2 m/s along x':'Inlet · 0.2 kg/s')}
+    {label(force ? 81 : 94,force ? 100 : 95,force?'2 m/s along x':'Inlet · 0.2 kg/s')}
     {label(251,25,force?'2 m/s along y':'Outlet · 0.2 kg/s')}
     {force ? <>{label(200,223,'Seen from above')}{arrow(196,151,-80,-80,amber)}{label(115,51,'Force on water',amber)}</> :
       <>{line('M70 117H178Q209 117 209 87V65H293V88Q293 201 180 201H70Z',green,2,'5 5')}

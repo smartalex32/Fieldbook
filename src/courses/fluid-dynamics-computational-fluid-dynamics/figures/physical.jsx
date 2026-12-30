@@ -63,7 +63,7 @@ export default {
   'regime-band': [179, () => <>
     {label(200,24,'Reynolds number (unitless)')}
     {box(20,69,138,42,blue)}{box(158,69,102,42,amber)}{box(260,69,120,42,green)}
-    {repeat(10,i=>line('M'+(159+i*10)+' 110l10 -40',amber,1.3))}
+    {repeat(10,i=>line('M'+(159+i*10)+' 110l2 -8m6 -24l2 -8',amber,1.3))}
     {label(87,96,'Laminar')}{label(209,96,'Transition')}{label(320,96,'Turbulent')}
     {label(158,57,'2300')}{label(260,57,'4000')}{label(158,136,'0.23')}{label(260,136,'0.40')}{label(207,166,'Speed in a 10 mm bore (m/s)')}
   </>, 'A band where the loss estimate is withheld', 'For this water and bore, multiply speed in m/s by 10,000. From 0.23 through 0.40 m/s the lab withholds a unique friction factor. These are teaching boundaries.'],
@@ -95,7 +95,7 @@ export default {
     {line('M95 155H382',axis,6)}{line(curve(48,t=>[95+287*t*t,155-69*t])+'V155Z',blue,2,null,blue)}
     {label(176,24,'Freestream · 0.50 m/s')}{arrow(22,47,114)}
     {repeat(6,i=>arrow(238.5,155-i*69/Math.SQRT2/3,114*blasiusSpeed(5*i/3)))}
-    {label(165,149,'Slowed layer',blue)}
+    {line('M125 94L172 136',blue)}{label(116,86,'Slowed layer',blue)}
     {label(201,182,'Plate · 0 m/s')}
   </>, 'Choose the incoming reference outside the slowed water', 'The undisturbed flow moves at 0.50 m/s. Water touching the stationary plate has zero speed. At the upper edge of the shaded layer the speed has reached about 99% of the incoming speed. The vertical scale is enlarged.'],
   'wake-check': [259, () => <>

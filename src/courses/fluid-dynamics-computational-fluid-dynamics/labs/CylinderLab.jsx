@@ -60,7 +60,7 @@ function FieldBench({ speed, angle, particles }) {
         color={suction ? ink.suction : ink.reference} width={1.6} head={5.5} />;
     })}
     <circle cx={centre[0]} cy={centre[1]} r={radius} fill={ink.surface} stroke={ink.text} strokeWidth="2.4" />
-    <path d={`M${centre[0]} ${centre[1]}L${centre[0] + radius * Math.cos(radians)} ${centre[1] - radius * Math.sin(radians)}`}
+    <path d={`M${centre[0] + 24 * Math.cos(radians)} ${centre[1] - 24 * Math.sin(radians)}L${centre[0] + radius * Math.cos(radians)} ${centre[1] - radius * Math.sin(radians)}`}
       stroke={ink.muted} strokeDasharray="3 3" />
     <circle data-reading="Surface angle" cx={centre[0] + radius * Math.cos(radians)} cy={centre[1] - radius * Math.sin(radians)}
       r="6" fill="var(--chart-secondary)" stroke={ink.plot} strokeWidth="2" />
@@ -69,13 +69,14 @@ function FieldBench({ speed, angle, particles }) {
       const { u, v } = cylinderField(x, y, speed);
       return <g key={index} data-vector={index + 1}>
         <Arrow x1={toX(x)} y1={toY(y)} x2={toX(x + u)} y2={toY(y + v)} color={ink.text} width={2} head={Math.min(7, radius * Math.hypot(u,v) * .6)} />
-        <Tag x={toX(x) - 4} y={toY(y) - 9} size={13} mono>{String(index + 1)}</Tag>
+        <line x1={toX(x)} x2={toX(x)} y1="32" y2={toY(y)-3} stroke={ink.muted} strokeDasharray="3 3"/>
+        <Tag x={toX(x)} y={24} size={15} mono>{String(index + 1)}</Tag>
       </g>;
     })}
     <Tag x={centre[0]} y={centre[1] + 5} size={14} mono>{angle + '°'}</Tag>
-    <Tag x={centre[0]} y={22} size={14} fill={ink.suction}>Suction over the shoulders</Tag>
-    <Tag x={toX(-1)-10} y={centre[1]+22} anchor="end" size={15} fill={ink.reference}>Front · 180°</Tag>
-    <Tag x={toX(1)+10} y={centre[1]+22} anchor="start" size={15} fill={ink.reference}>Rear · 0°</Tag>
+    <Tag x={centre[0]} y={271} size={14} fill={ink.suction}>Suction over the shoulders</Tag>
+    <Tag x={toX(-1)-10} y={292} anchor="end" size={15} fill={ink.reference}>Front · 180°</Tag>
+    <Tag x={toX(1)+10} y={292} anchor="start" size={15} fill={ink.reference}>Rear · 0°</Tag>
   </Schematic>;
 }
 

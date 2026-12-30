@@ -47,7 +47,7 @@ function Eddy() {
       {i === 1 ? repeat(6,j=>line('M-60 '+(-60+24*j)+'h120M'+(-60+24*j)+' -60v120',axis,1,'3 3')) :
         <>{arrow(-78,-65,156,0,green)}{arrow(-78,65,156,0,green)}</>}
       {!i && <>
-        {line('M-12 -10L-48 -31',violet)}{label(-37,-36,'0.05 m',violet)}
+        {line('M-12 -10L-59 -35',violet)}{label(-64,-43,'0.05 m',violet)}
         {line('M44 19L64 38',blue)}{label(58,53,'0.4 m',blue)}
       </>}
       {label(0,103,i?'Filter in space':'Average over time')}
@@ -104,7 +104,7 @@ export default {
     <g transform="translate(0 16)">
     {line('M64 300L200 270L336 240V306L200 336L64 366ZM200 270V336')}
     {line('M132 318L268 288',blue,3)}{dot(132,318)}{dot(268,288)}
-    {line('M200 303H345',green,2,'5 4')}{label(302,331,'Normal',green)}
+    {line('M200 303H345',green,2,'5 4')}{label(302,349,'Normal',green)}
     {line('M253 291A54 54 0 0 1 254 303',amber,4)}</g>
   </>, 'Check the shape as well as the size', 'Each top cell is five times as long as it is thick. In the middle pair the line between centres misses the face midpoint. In the bottom pair it passes through the midpoint but meets the face at an angle to its normal.'],
   'three-points': [175, () => <>

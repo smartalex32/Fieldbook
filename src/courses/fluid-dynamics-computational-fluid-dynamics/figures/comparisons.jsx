@@ -27,7 +27,7 @@ export function Outlet({ state: { inlet, outlet, correction } = balance(0.10), t
     {label(65, 113, '0.12 in', blue)}{label(317, 100, outlet.toFixed(2) + ' out', green)}
     {line('M185 148V174H323V145',axis,1.5,'4 4')}
     {!trial && <>{line('M'+end+' 128V173', green, 1.5, '4 4')}{arrow(end, 174, 1150 * correction, 0, amber)}</>}
-    {label(320, 155, '0.12 needed')}
+    {label(174, 179, '0.12 needed', ink, 'end')}
     {!trial && label(200, 234, 'Pressure change · '+(correction ? (correction>0?'raise':'lower')+' left side' : 'none'),amber)}
     {label(200, 205, (trial ? 'Out minus in: ' : 'Adjust outflow by ') +
       ((trial ? -correction : correction) > 0 ? '+' : '') + (trial ? -correction : correction).toFixed(2) + ' kg/s', trial ? green : amber)}
