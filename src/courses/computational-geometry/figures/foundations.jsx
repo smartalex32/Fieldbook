@@ -156,29 +156,32 @@ export function Rail({ x = 5, clamp = true }) {
   );
 }
 
-export function Tetrahedron({ base = 6, depth = 3, height = 2 }) {
-  const p = plane(130, 153, base === 6 ? 38 : 42);
-  const [a, b, d, top] = [
-    [0, 0],
-    [base, 0],
-    [0, depth],
-    [0, 0, height],
-  ].map(oblique);
-  return (
-    <>
-      {p.shape([a, b, d])}
-      {p.shape([a, d, top], teal)}
-      {p.shape([a, b, top], teal, 0.08)}
-      {p.line([top, a], orange, true)}
-      {p.dot(a, 'A', 0, 19)}
-      {p.dot(top, 'Apex', 0, -16)}
-      {p.dot(b, 'B', 10, 16, blue)}
-      {p.dot(d, 'C', -16, 1, blue)}
-      {p.text(blend(a, b, 0.5), base + ' m', 0, 20)}
-      {p.text(blend(a, d, 0.5), depth + ' m', -24, 19)}
-      {p.text(blend(top, a, 0.5), height + ' m', 27, 4)}
-    </>
-  );
+export function Tetrahedron({base=6,depth=3,height=2,order=0}){
+ const p=order?plane(77,142,24):plane(130,164,38)
+ const [a,b,c,top]=[[0,0],[base,0],[0,depth],[0,0,height]].map(oblique)
+ const path=order===1?[a,b,c]:[a,c,b]
+ return <>
+ {p.shape([a,c,top],teal)}
+ {p.shape([a,b,top],blue)}
+ {p.line([c,b],grey,true,1.5)}
+ {p.line([a,top],orange)}
+ {order!==0&&<>
+ {p.arrow(blend(path[0],path[1],.16),blend(path[0],path[1],.8),orange)}
+ {p.arrow(blend(path[1],path[2],.16),blend(path[1],path[2],.8),orange,true)}
+ {label(100,21,order===1?'A → B → C':'A → C → B')}
+ {label(100,191,order===1?'+8 m³':'−8 m³')}
+ </>}
+ {p.dot(a,'A',0,19)}
+ {p.dot(top,'Apex',0,-16)}
+ {p.dot(b,'B',10,16,blue)}
+ {p.dot(c,'C',-14,1,blue)}
+ {!order&&<>
+ {p.text(blend(a,b,.5),base+' m',0,20)}
+ {p.text(blend(a,c,.5),depth+' m',-24,19)}
+ {p.text(top,height+' m',44,-16)}
+ {p.line([[0,1.8],[.65,2.32]],orange,false,1.4)}
+ </>}
+ </>
 }
 
 export function Areas({ base = 6, depth = 3, point = [2, 1], heights = [1, 4, 7] }) {
