@@ -33,7 +33,7 @@ $Q$ is volume flow in $\mathrm{m^3/s}$, $A_s$ is area in $\mathrm{m^2}$ and $I$ 
       },
       {
         title: 'Compare with a characteristic scale',
-        text: math`A **characteristic scale** is a reference size chosen for the problem. The nondimensional flow $Q^*=Q/Q_{\mathrm{ref}}$ compares two flows and has no unit. For a positive reference capacity, a value near one means the margin deserves attention. A percentage change uses that same denominator only if it is the intended baseline.
+        text: math`A **characteristic scale** is a reference size chosen for the problem. The nondimensional flow $Q^*=Q/Q_{\mathrm{ref}}$ compares two flows and has no unit. If the reference is the capacity of the drain, a ratio near one means little spare capacity is left. A percentage change uses that same denominator only if it is the intended baseline.
 
 For geometrically similar basins, multiplying all lengths by a factor $s$ multiplies surface area by $s^2$ and volume by $s^3$. Holding shape fixed is part of the claim. Widening a basin while keeping its depth fixed follows a different scaling law.`,
       },
@@ -78,7 +78,7 @@ For geometrically similar basins, multiplying all lengths by a factor $s$ multip
         title: 'Let the operating range choose the function',
         text: math`A **function** assigns exactly one output to each allowed input. Its **domain** is the set of inputs where it is defined. An engineering operating range may be narrower because hardware or calibration imposes limits.
 
-A polynomial is a sum of nonnegative integer powers, for example $V=A_s h+B h^2$, which could describe volume $V$ in $\mathrm{m^3}$ in a widening basin. Here $A_s$ is bottom area in $\mathrm{m^2}$, $h$ is depth in metres and $B$ has units of metres. Fit or derive the coefficients for the basin and limit the model to the measured depths. A rational function is a quotient of polynomials. For example $h/(h+h_{\mathrm{ref}})$ is a dimensionless fraction where $h_{\mathrm{ref}}>0$ is a reference depth in metres. Its denominator vanishes at $h=-h_{\mathrm{ref}}$. The physical domain begins at zero and excludes that singular input.`,
+A polynomial is a sum of nonnegative integer powers, for example $V=A_s h+B h^2$, which could describe volume $V$ in $\mathrm{m^3}$ in a widening basin. Here $A_s$ is bottom area in $\mathrm{m^2}$, $h$ is depth in metres and $B$ has units of metres. Fit or derive the coefficients for the basin and limit the model to the measured depths. A rational function is a quotient of polynomials. For example $h/(h+h_{\mathrm{ref}})$ is a dimensionless fraction where $h_{\mathrm{ref}}>0$ is a reference depth in metres. Its denominator vanishes at $h=-h_{\mathrm{ref}}$. Real depths start at zero, so the division by zero never occurs.`,
       },
       {
         title: 'A limit can change the rule',
@@ -240,7 +240,7 @@ An instrument that instead reports cosine and sine coefficients $a$ and $b$ for 
         title: 'Add contributions before taking magnitude',
         text: math`**Superposition** means the model adds the individual responses. For two contributions to the same measured quantity at the same frequency and reference time, add the rectangular coefficients $Z_1+Z_2$. The sum magnitude is the resulting peak, and its argument gives the resulting phase. Equal, opposite phasors cancel exactly. The angle of a zero sum is undefined.
 
-If the frequency differs, the relative angle changes with time. Keep each rotating term in the time-domain sum. If the structure or sensor saturates, the model that adds individual responses may itself fail.`,
+If the frequency differs, the relative angle changes with time. Add the changing readings at each instant instead of adding fixed phasors. If the structure or sensor saturates, the model that adds individual responses may itself fail.`,
         derivation: math`For two equal amplitudes $U$ with phases $0$ and $\phi$, factor the sum as $U(1+e^{i\phi})=2U\cos(\phi/2)e^{i\phi/2}$. In the range $-\pi<\phi<\pi$, the cosine factor is positive, so the sum phase is $\phi/2$.`,
       },
     ],

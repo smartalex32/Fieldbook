@@ -49,6 +49,8 @@ export const glossary = [
   [['Antiderivative', 'antiderivatives'], 'A function whose derivative is the given function.'],
   [['Hydrograph'], 'A chart of flow against time. The area under a flow hydrograph is a volume.'],
   [['Root mean square', 'RMS'], 'The square root of the mean of squared values. It has the same units as the original quantity.'],
+  [['First area moment'], 'Sum of each small area times its signed distance from the reference axis. Dividing by total area gives the centroid coordinate.'],
+  [['Mass moment of inertia'], 'Resistance to angular acceleration about an axis. Each small mass contributes its mass times its squared distance from the axis.'],
   [['Second moment of area'], 'An area integral weighted by squared distance from an axis. It has units of length to the fourth power.'],
   [['Ordinary differential equation', 'ODE'], 'An equation that relates a function of one independent variable to its derivatives.'],
   [['Initial condition', 'initial conditions'], 'A stated value of a state or of one of its derivatives at the start of a modelled interval.'],

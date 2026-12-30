@@ -90,7 +90,7 @@ The basin has constant area **100 m²** and starts at **0.20 m** depth. Inflow i
       ['150 m³', '180 m³', '195 m³'], 2, '0.65 m³/s × 300 s = 195 m³.', 'accumulation-and-balance'),
     item('nominal-linear', 'At nominal inflow, which linear outlet meets both limits?',
       ['Only the 0.25 m²/s outlet.', 'Only the 0.50 m²/s outlet.', 'Both linear outlets.'],
-      0, 'The slower outlet peaks at about 1.150 m and 0.287 m³/s. The faster one peaks at about 0.822 m and 0.411 m³/s, just above the downstream flow limit.', 'first-order-balances'),
+      0, 'The slower outlet peaks at about 1.150 m and 0.287 m³/s. The faster one peaks at about 0.8215 m and 0.411 m³/s, just above the downstream flow limit.', 'first-order-balances'),
     item('elevated-switch', 'At elevated inflow, when does the regulator reach its cap?',
       ['About 158 s into the pulse.', 'About 200 s into the pulse.', 'About 277 s into the pulse.'],
       0, 'The uncapped equilibrium is 1.30 m. Solve 0.80 = 1.30 − 1.10 exp(−t/200) to obtain about 158 s.', 'first-order-balances'),

@@ -1,6 +1,6 @@
 export default {
   'units-and-scaling': {
-    s: 'Seconds, the SI time unit.',
+    s: 'Scale factor multiplying every length. It has no unit.',
     h: 'Hours when used as a time unit in a flow or rainfall rate.',
     L: 'Litres, each equal to one thousandth of a cubic metre.',
     Q: 'Volumetric flow rate in cubic metres per second.',
@@ -26,6 +26,7 @@ export default {
     t: 'Elapsed time in seconds.',
   },
   'exponentials-and-logarithms': {
+    t: 'Time elapsed since the gap had its starting size, in the same unit as τ.',
     P_ref: 'Positive reference power in the same unit as P.',
     P: 'Power in watts for the decibel comparison.',
     'τ': 'Positive decay time constant, in the same unit as elapsed time.',
@@ -38,6 +39,7 @@ export default {
     r: 'Dimensionless ratio to a positive reference. In the decay formula it is the fraction of the initial gap that remains.',
   },
   'complex-numbers': {
+    '\\barz': 'Complex conjugate of z, with the sign of its imaginary part reversed.',
     z: 'Complex number with real and imaginary components.',
     a: 'Real component of z, in the units of z.',
     b: 'Imaginary component of z, in the units of z.',
@@ -46,8 +48,8 @@ export default {
     j: 'Integer selecting one of the n distinct root angles.',
   },
   'phasors-and-phase': {
-    b: 'Imaginary component of a phasor, in displacement units.',
-    a: 'Real component of a phasor, in displacement units.',
+    b: 'Sine coefficient reported by the instrument, in displacement units. The imaginary part of the phasor is −b.',
+    a: 'Cosine coefficient reported by the instrument, in displacement units. It equals the real part of the phasor.',
     i: 'Imaginary unit, whose square equals −1.',
     Z: 'Complex phasor that stores displacement amplitude and phase. Its magnitude has units of length.',
     u: 'Real displacement measured by the sensor, in the phasor\'s length units.',
@@ -115,6 +117,11 @@ export default {
     T: 'Transpose operation. Applied to a row tuple here, it makes a column vector.',
   },
   'rates-and-derivatives': {
+    h: 'Water depth in metres.',
+    'h′': 'Rate of change of depth, in metres per second.',
+    'Δt': 'Time between the two readings, in seconds.',
+    x: 'Input in the derivative rules. In the motion example it is the first position coordinate, in units of length.',
+    'u′′': 'Second time derivative of displacement, or acceleration, in length units per second squared.',
     A_s: 'Basin surface area at the indicated depth, in square metres.',
     'u′': 'Displacement\'s first time derivative, or velocity.',
     u: 'Displacement as a function of time.',
@@ -130,6 +137,8 @@ export default {
     y: 'Vertical or second position coordinate for the motion example, in units of length.',
   },
   'sensitivity-and-optima': {
+    S: 'Cross-sectional area of the water in square metres.',
+    P: 'Length of lining around the bottom and two walls in metres.',
     w: 'Width of the pool or channel, in metres.',
     'Δy': 'Small change in y, in the same units as y.',
     y: 'Output of the scalar function, or second input coordinate of the bivariate volume calculation.',
@@ -148,6 +157,7 @@ export default {
     V_h: 'Partial derivative of volume with respect to depth, with other dimensions held fixed, in square metres.',
   },
   'accumulation-and-balance': {
+    '\\barz': 'Height of the centroid above the chosen reference, in metres.',
     'ω': 'Angular frequency of that sinusoid, in radians per second.',
     U: 'Peak amplitude of the sinusoidal displacement, in its length units.',
     V: 'Stored water volume in cubic metres.',

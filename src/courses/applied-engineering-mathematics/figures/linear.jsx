@@ -49,14 +49,14 @@ export default {
       ),
   ],
   'bracket-turn': [
-    'Move the pull away from the pivot',
-    'At the pivot the lever arm is zero. At 2 m only the 8 kN downward part turns the bracket. The 16 kN m moment points into the page along positive y.',
+    'Move the pull away from the hinge',
+    'At the hinge the lever arm is zero. At 2 m only the 8 kN downward part turns the bracket. The 16 kN m moment points into the page along positive y.',
     237,
     () =>
       group(
         line(76, 70, 254, 70, grey, null, 10),
         dot(76, 70, ink, 10),
-        text(39, 45, 'Pivot'),
+        text(39, 45, 'Hinge'),
         text(176, 53, '2 m'),
         arrow(254, 70, 332, 174),
         arrow(254, 70, 254, 174, teal, true),

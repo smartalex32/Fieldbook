@@ -197,7 +197,7 @@ export default {
   ],
   'plate-strips': [
     'Distance changes the weight of a strip',
-    'On this 2 m by 1 m plate the centre lies 0.5 m above the base. At 0.75 m an equal strip counts nine times as much as one at 0.25 m for the second moment about the base.',
+    'On this 2 m by 1 m plate the centre lies 0.5 m above the base. At 0.75 m an equal strip counts nine times as much as one at 0.25 m for the second moment of area about the base.',
     224,
     () =>
       group(
