@@ -19,7 +19,9 @@ export const line = ([x1, y1], [x2, y2], stroke = grey, dash = false, width = 2)
 export const arrow = ([x1, y1], [x2, y2], color = blue, dash = false) => (
   <Arrow {...{ x1, y1, x2, y2, color }} head={11} width={2.4} dashed={dash ? '5 4' : undefined} />
 );
-export const dot = (cx, cy, fill = orange, r = 5) => <circle {...{ cx, cy, fill, r }} stroke={c.plot} strokeWidth="1.2" />;
+export const dot = (cx, cy, fill = orange, r = 5) => (
+  <circle {...{ cx, cy, fill, r }} stroke={c.plot} strokeWidth="1.2" />
+);
 export function pair(fn) {
   return [0, 1].map((i) => (
     <g key={i} transform={'translate(' + i * 200 + ' 0)'}>
@@ -71,6 +73,7 @@ export function Net({
   marks = {},
   rings = [],
   squares = [],
+  diamonds = [],
   colours = {},
   style = () => ({}),
   ghost = [],
@@ -82,8 +85,23 @@ export function Net({
       ))}
       {Object.entries(pos).map(([v, [x, y]]) => {
         const tint = colours[v] ?? (ghost.includes(v) ? grey : blue);
-        const attrs = { fill: c.plot, stroke: tint, strokeWidth: 2.3, strokeDasharray: ghost.includes(v) ? '4 3' : undefined };
-        const shape = squares.includes(v) ? (
+        const attrs = {
+          fill: c.plot,
+          stroke: tint,
+          strokeWidth: 2.3,
+          strokeDasharray: ghost.includes(v) ? '4 3' : undefined,
+        };
+        const shape = diamonds.includes(v) ? (
+          <rect
+            x={x - r * 0.82}
+            y={y - r * 0.82}
+            width={r * 1.64}
+            height={r * 1.64}
+            rx="2"
+            transform={`rotate(45 ${x} ${y})`}
+            {...attrs}
+          />
+        ) : squares.includes(v) ? (
           <rect x={x - r} y={y - r} width={r * 2} height={r * 2} rx="3" {...attrs} />
         ) : (
           <circle cx={x} cy={y} r={r} {...attrs} />
@@ -96,9 +114,11 @@ export function Net({
             <HaloLabel x={x} y={y} size={15} weight={700} baseline="middle" strokeWidth={0}>
               {marks[v] ?? v}
             </HaloLabel>
-            {ghost.includes(v) && <g stroke={orange} strokeWidth={2.5} transform={`translate(${x+r} ${y-r})`}>
-              <path d="M-5 -5L5 5M-5 5L5 -5" />
-            </g>}
+            {ghost.includes(v) && (
+              <g stroke={orange} strokeWidth={2.5} transform={`translate(${x + r} ${y - r})`}>
+                <path d="M-5 -5L5 5M-5 5L5 -5" />
+              </g>
+            )}
           </g>
         );
       })}
@@ -126,11 +146,14 @@ export const meshPos = {
   H: [372, 110],
 };
 export function Mesh({ remove, cut = false, values, ...rest }) {
-  const edges = twoClusterMesh.edges.filter(([a, b]) => a !== remove && b !== remove && (!cut || a !== 'D' || b !== 'E'));
+  const edges = twoClusterMesh.edges.filter(
+    ([a, b]) => a !== remove && b !== remove && (!cut || a !== 'D' || b !== 'E'),
+  );
   return (
     <>
       <Net pos={meshPos} edges={edges} ghost={remove ? [remove] : []} {...rest} />
-      {values && Object.entries(meshPos).map(([v, [x, y]]) => <g key={v}>{label(x, y + (y > 120 ? 35 : -35), values[v])}</g>)}
+      {values &&
+        Object.entries(meshPos).map(([v, [x, y]]) => <g key={v}>{label(x, y + (y > 120 ? 35 : -35), values[v])}</g>)}
     </>
   );
 }

@@ -380,7 +380,7 @@ test('all graph drawings follow a named concept and the lesson keeps its own lab
       ids.push(...[figure].flat());
     }
   }
-  assert.equal(ids.length, 98);
+  assert.equal(ids.length, 103);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(lessons.filter(lesson => lesson.lab).length, 29);
   assert.deepEqual(lessons.filter(l => l.lab === 'process').map(l => l.labOptions.initialMode),

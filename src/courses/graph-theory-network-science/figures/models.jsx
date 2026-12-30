@@ -110,7 +110,72 @@ function Imports() {
   );
 }
 
+function Meetings() {
+  return pair((i) => (
+    <>
+      {!i && <ellipse cx="100" cy="99" rx="93" ry="87" fill={teal} fillOpacity=".12" stroke={teal} strokeWidth={2} />}
+      <Net pos={{ A: [100, 54], B: [45, 135], C: [155, 135] }} edges={i ? ['AB', 'BC', 'AC'] : []} />
+      {label(100, 208, i ? 'Three meetings, or one?' : 'One meeting')}
+      {i === 1 && label(100, 232, 'The pairs cannot say')}
+    </>
+  ));
+}
+
+function Routes() {
+  return ['ABA', 'ABCA', 'ABC'].map((route, i) => (
+    <g key={route} transform={`translate(${i * 132} 0)`}>
+      <Net
+        pos={{ A: [20, 115], B: [68, 37], C: [116, 115] }}
+        r={13}
+        edges={['AB', 'BC', 'CA']}
+        style={(_, __, j) => {
+          const used = route.includes(['AB', 'BC', 'CA'][j]);
+          return { tone: used ? teal : grey, dashed: !used, bold: used };
+        }}
+      />
+      {label(68, 158, ['Walk', 'Trail', 'Path'][i])}
+      {label(68, 185, [...route].join('–'))}
+    </g>
+  ));
+}
+
+function BowTie() {
+  return (
+    <>
+      <ellipse cx="200" cy="91" rx="78" ry="77" fill={teal} fillOpacity=".1" stroke={teal} strokeWidth="2" />
+      <Net
+        pos={{ I: [40, 110], A: [158, 110], B: [200, 47], C: [241, 110], O: [355, 110], T: [89, 201] }}
+        edges={['IA', 'AB', 'BC', 'CA', 'CO', 'IT']}
+        directed
+        style={(u, v) => ({ tone: v === 'T' ? orange : blue })}
+      />
+      {label(40, 68, 'In')}
+      {label(355, 68, 'Out')}
+      {label(200, 195, 'Strong core')}
+      {label(89, 242, 'Tendril')}
+    </>
+  );
+}
+
 export default {
+  'web-branches': [
+    'Who can reach the loop?',
+    'I reaches the core, and the core reaches O. The branch from I ends at T. Neither T nor the core can reach the other.',
+    265,
+    BowTie,
+  ],
+  'route-repeats': [
+    'Which stops or links repeat?',
+    'Follow the solid links in the order shown. A–B–A uses one link twice. A–B–C–A is both a trail and a cycle, but it repeats A so it is not a path.',
+    210,
+    Routes,
+  ],
+  'meeting-group': [
+    'Who met together?',
+    'The outline includes all three people in a single event. Each line on the right records only a pair.',
+    255,
+    Meetings,
+  ],
   'stop-chain': [
     'A journey with no direct link',
     'Each edge joins consecutive bus stops. From A to C, ride one link to B and one more to C. The two hops need no direct A–C service.',
@@ -168,7 +233,7 @@ export default {
   ],
   'mesh-layers': [
     'First arrival from A, in hops',
-    'Search B and C first, then D, E, F and G, and finally H. The route A–B–D–E–F–H takes five hops. Every link costs one hop.',
+    'Search B and C, then D, then E, then F and G, then H. The route A–B–D–E–F–H takes five hops. Every link costs one hop.',
     226,
     () => (
       <Mesh

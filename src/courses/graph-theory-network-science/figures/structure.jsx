@@ -10,11 +10,23 @@ function Rename({ extra = false, missing = false }) {
       pos = i ? { 4: [31, 141], 9: [96, 60], 7: [167, 141] } : { A: [30, 141], B: [100, 141], C: [170, 141] };
     return (
       <>
-        {label(100, 22, i ? 'Redrawn' : 'Original')}
+        {label(100, 22, i ? (extra ? 'Link added' : 'Redrawn') : 'Original')}
+        {missing && (
+          <path
+            d={i ? 'M44 152 Q100 182 154 152' : 'M42 128 Q100 55 158 128'}
+            stroke={grey}
+            fill="none"
+            strokeDasharray="2 5"
+            strokeWidth="2.5"
+          />
+        )}
         <Net
           pos={pos}
           edges={extra && i ? cycle(ids) : chain(ids)}
-          rings={[ids[1]]}
+          rings={missing ? [] : [ids[1]]}
+          squares={missing ? [ids[1]] : []}
+          diamonds={missing ? [ids[2]] : []}
+          colours={missing ? { [ids[1]]: teal, [ids[2]]: orange } : {}}
           style={(u, v, j) => (j === 2 ? { tone: orange, bold: true } : { tone: blue })}
         />
         {missing && <>{label(100, 187, i ? '4–7 absent' : 'A–C absent')}</>}
@@ -30,17 +42,16 @@ export function Triangle({ ac = 9, omit, cut, weights = true }) {
   return (
     <Net
       pos={pos}
-      rings={cut ? [cut] : []}
       edges={cables}
       style={(u, v, j) => {
         const removed = omit === u + v;
         return {
-          tone: removed ? grey : blue,
+          tone: removed ? grey : cut && j === 2 ? orange : cut && u !== cut && v !== cut ? grey : blue,
           dashed: removed,
-          bold: !removed && (!cut || u === cut || v === cut),
+          bold: !removed && (!cut || (j !== 2 && (u === cut || v === cut))),
           text: weights ? cables[j][2] + ' m' : null,
           dx: [-21, 21, 0][j],
-          dy: [-9, -9, 21][j],
+          dy: [-9, -9, cut ? -16 : 21][j],
         };
       }}
     />
@@ -105,7 +116,12 @@ function Faces() {
         ['B', 'C', 'D'],
         ['C', 'A', 'D'],
       ].map((ids, i) => (
-        <polygon key={i} points={ids.map((n) => planar[n].join(',')).join(' ')} fill={[blue, teal, orange][i]} opacity=".18" />
+        <polygon
+          key={i}
+          points={ids.map((n) => planar[n].join(',')).join(' ')}
+          fill={[blue, teal, orange][i]}
+          opacity=".18"
+        />
       ))}
       <Net pos={planar} edges={pairs('ABCD')} />
       {label(139, 131, '1')}
@@ -158,26 +174,86 @@ function Timetables() {
     return (
       <g key={order}>
         {label(200, y + 19, [...order].join(' then ') + ' · ' + count + ' slots')}
-        <Net pos={row('ABCD', y + 59)} edges={edges}
-          colours={Object.fromEntries([...order].map(v => [v, [blue, teal, orange][colour[v]]]))} />
-        {[...'ABCD'].map((v, j) => <g key={v}>{label(38 + j * 108, y + 94, 'Slot ' + (colour[v] + 1))}</g>)}
+        <Net
+          pos={row('ABCD', y + 59)}
+          edges={edges}
+          colours={Object.fromEntries([...order].map((v) => [v, [blue, teal, orange][colour[v]]]))}
+        />
+        {[...'ABCD'].map((v, j) => (
+          <g key={v}>{label(38 + j * 108, y + 94, 'Slot ' + (colour[v] + 1))}</g>
+        ))}
       </g>
     );
   });
 }
 
+function CountSides() {
+  return (
+    <>
+      <Faces />
+      {pairs('ABCD').map(([a, b]) => {
+        const [x, y] = planar[a],
+          [u, v] = planar[b];
+        return (
+          <g
+            key={a + b}
+            transform={`translate(${(x + u) / 2} ${(y + v) / 2}) rotate(${(Math.atan2(v - y, u - x) * 180) / Math.PI})`}
+          >
+            {[-1, 1].map((side) => (
+              <line key={side} x1="0" x2="0" y1={side * 4} y2={side * 12} stroke={teal} strokeWidth={3} />
+            ))}
+          </g>
+        );
+      })}
+      {label(200, 270, '4 faces × 3 sides = 12 = 2 × 6 edges')}
+    </>
+  );
+}
+function Arms() {
+  return pair((i) => (
+    <>
+      {label(100, 21, i ? 'Arms 1, 1, 3' : 'Arms 1, 2, 2')}
+      <Net
+        pos={{ A: [100, 105], B: [100, 52], C: [53, 144], D: [151, 144], E: i ? [151, 232] : [53, 194], F: [151, 191] }}
+        edges={['AB', 'AC', 'AD', i ? 'FE' : 'CE', 'DF']}
+        rings={['A']}
+        r={14}
+        marks={{ A: 3, B: 1, C: i ? 1 : 2, D: 2, E: 1, F: 2 }}
+      />
+      {label(100, 277, i ? 'Sees {1, 1, 2}' : 'Sees {1, 2, 2}')}
+    </>
+  ));
+}
+
 export default {
+  'count-edge-sides': [
+    'Count each edge twice',
+    'Each tick marks one side of an edge. Include the three ticks outside the triangle when counting the fourth face.',
+    295,
+    CountSides,
+  ],
+  'refine-arms': [
+    'What does the centre see?',
+    'Start with identical labels. Round one gives the same six degrees in each tree. In round two, compare the neighbours of the only vertex labelled 3. Their labels differ, so no renaming can match these trees.',
+    302,
+    Arms,
+  ],
   'splice-tour': [
     'Join two closed walks at B',
     'Walk A–B–C–A. At B, take the extra loop B–D–E–B before continuing to C. The numbers give the order of all six crossings.',
     206,
     () => (
-      <Net pos={{ A: [49, 41], B: [200, 103], C: [49, 165], D: [351, 41], E: [351, 165] }}
+      <Net
+        pos={{ A: [49, 41], B: [200, 103], C: [49, 165], D: [351, 41], E: [351, 165] }}
         edges={chain('ABDEBCA')}
         style={(_, __, i) => ({
-          text: i + 1, tone: i > 0 && i < 4 ? teal : blue, bold: true,
-          dx: [0, 0, 24, 0, 0, -24][i], dy: [-19, -19, 0, 19, 19, 0][i],
-        })} />
+          text: i + 1,
+          tone: i > 0 && i < 4 ? teal : blue,
+          bold: true,
+          dx: [0, 0, 24, 0, 0, -24][i],
+          dy: [-19, -19, 0, 19, 19, 0][i],
+        })}
+      />
     ),
   ],
   'greedy-order': [
@@ -212,19 +288,22 @@ export default {
   ],
   'tree-cut': [
     'Check which cable leaves each side',
-    'Across the cut around A, 4 m beats 9 m. Around C, 6 m beats 9 m. Each unique shortest crossing is required. The tree needs 4 + 6 = 10 m.',
-    226,
+    'The heavy cable wins. Across the cut around A, 4 m beats 9 m. Around C, 6 m beats 9 m. Each unique shortest crossing is required. The tree needs 4 + 6 = 10 m.',
+    257,
     () =>
       pair((i) => (
         <>
+          <circle cx={i ? 168 : 32} cy={153} r={27} stroke={teal} strokeDasharray="5 4" strokeWidth={2.5} fill="none" />
+          {label(i ? 179 : 21, 196, 'Cut', teal)}
+          {label(100, 200, 'Longer crossing', orange)}
           <Triangle cut={i ? 'C' : 'A'} />
-          {label(100, 204, i ? 'From C · choose BC' : 'From A · choose AB')}
+          {label(100, 233, i ? 'From C · choose BC' : 'From A · choose AB')}
         </>
       )),
   ],
   'paired-path': [
     'Check the missing link too',
-    'Pair A with 4, B with 9 and C with 7. Both links match. Of three possible pairs, the remaining one is absent on both sides.',
+    'Pair A with 4, B with 9 and C with 7. Shapes match across drawings. Dots mark the missing pair. Of three possible pairs, the remaining one is absent on both sides.',
     216,
     () => <Rename missing />,
   ],
@@ -245,7 +324,13 @@ export default {
     'Follow A through F and close the loop at A. Every degree is 2, below 6 ÷ 2 = 3. Dirac’s sufficient condition misses this valid tour.',
     248,
     () => (
-      <Net pos={ring('ABCDEF', 200, 124, 94)} edges={cycle('ABCDEF')} directed rings={['A']} style={() => ({ tone: blue })} />
+      <Net
+        pos={ring('ABCDEF', 200, 124, 94)}
+        edges={cycle('ABCDEF')}
+        directed
+        rings={['A']}
+        style={() => ({ tone: blue })}
+      />
     ),
   ],
   'crossing-redraw': [

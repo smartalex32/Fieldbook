@@ -1,4 +1,4 @@
-import { math, mit, opening, paper, practice, spielman } from './lessons.js';
+import { math, mit, opening, paper, practice } from './lessons.js';
 
 export const structure = [
   opening({
@@ -11,7 +11,7 @@ export const structure = [
     ideas: [
       ['Find what survives relabelling', 'On a three-stop line, only the middle station touches two tracks. That stays true when the map turns sideways. An **invariant** is a property that stays the same when vertex names change. Edge count and the sorted list of degrees stay the same. Matching counts can leave room for different wiring, so a complete match pairs each vertex and checks every edge.'],
       ['What counts as evidence?', 'A **certificate** is evidence that can be checked against the graph. The order of vertices on a cycle is a certificate that the cycle exists. A **counterexample** is one valid case where a general claim fails. A pair of graphs with the same degree list but different numbers of connected components defeats “degree lists identify every graph”.'],
-      ['Expect different kinds of tests', 'Some properties have quick tests that settle every case. Others admit rules that prove only some cases. A polynomial time limit grows no faster than a fixed power of the input size multiplied by a constant. For example, checking every pair of vertices takes at most a quadratic number of pair checks. The class **nondeterministic polynomial time (NP)** contains decision problems whose yes answers have certificates that can be checked in polynomial time. A problem is **NP-hard** if solving it efficiently would give efficient solutions to every problem in NP by translating each problem into this one in polynomial time. When the course uses that label, the difficulty is about the worst case as graphs grow.'],
+      ['Expect different kinds of tests', `Imagine a round trip that must visit every site exactly once before returning home. Given a route, you can quickly check each link and tick off the sites. For arbitrary networks, nobody knows a method that always finds such a trip or rules it out quickly as the network grows.`],
     ],
     sources: [mit('§§12.4, 12.9–12.11')],
   }),
@@ -25,7 +25,7 @@ export const structure = [
     ideas: [
       ['Three ways to identify a tree', math`Imagine wiring three buildings. A pair of cables can reach them all. A third cable closes a loop. A **tree** is a connected undirected graph without cycles. A **forest** has no cycles, so each component is a tree. In a tree, two vertices have exactly one path between them. Two different paths would give a cycle. A tree on $n$ vertices has $n-1$ edges. A connected graph with $n-1$ edges is also a tree.`, 'For the edge count, a longest path in a tree with at least two vertices ends at a vertex of degree one. Another neighbour could extend the path or form a cycle. Remove that end and its edge. The smaller graph is still a tree. Starting at one vertex with zero edges gives the result by induction.'],
       ['Cover every vertex', 'A **spanning tree** keeps every vertex of a connected graph and uses a subset of its edges. Removing one edge on a cycle leaves the endpoints connected by the rest of that cycle. Repeat until no cycle remains. This proves a connected graph has a spanning tree. If it started with exactly one fewer edge than vertices, no deletion was possible.'],
-      ['Use a cut to justify a choice', 'A **cut** divides the vertices into two sides. In a connected weighted graph, a lightest edge crossing a cut belongs to some minimum spanning tree, a spanning tree of least total weight. Add that edge to a minimum tree that lacks it. The new cycle contains another crossing edge. Remove the other edge and the tree stays connected at no higher cost. A unique lightest crossing edge must occur in every minimum tree.'],
+      ['Use a cut to justify a choice', 'A **cut** divides the vertices into two sides. In a connected weighted graph, a lightest edge crossing a cut belongs to some minimum spanning tree, a spanning tree of least total weight. Add that edge to a minimum tree that lacks it. A loop that crosses from one side to the other must cross back to return to its start. So it contains a second crossing edge. That edge is at least as heavy as the one you added. Remove the other edge and the tree stays connected at no higher cost. A unique lightest crossing edge must occur in every minimum tree.'],
     ],
     lab: 'cables',
     labPrompt: 'Lower AC to 6 m, then 5 m. Which cable can you leave out at each length?',
@@ -44,11 +44,11 @@ export const structure = [
     prerequisites: ['trees-and-spanning'],
     intuition: 'Two service maps use different service names. Compare their connections before migrating rules from one map to the other.',
     mainFigure: 'paired-path', figureAfter: 'Check every pair under a mapping',
-    conceptFigures: { 'Refine labels with neighbour lists': 'cycle-twins' },
+    conceptFigures: { 'Refine labels with neighbour lists': ['refine-arms','cycle-twins'] },
     ideas: [
       ['Check every pair under a mapping', 'Different link counts can rule out a match. Equal counts alone cannot prove one. Try pairing up every socket on the two boards. An **isomorphism** is a bijection, a one-to-one pairing covering both vertex sets, that preserves edges and nonedges. For a directed graph it must preserve arrow direction. Decide in advance whether weights or types are part of the structure the pairing must preserve.'],
       ['Reject with a single mismatch', 'Vertex counts, edge counts, degree sequences, triangle counts and component sizes are invariants. If one differs, no isomorphism exists. Equality of these summaries can narrow the search but leaves ambiguous cases.'],
-      ['Refine labels with neighbour lists', 'Start every vertex with a common label. In each round replace the label with a common code for its old label and the sorted multiset of neighbour labels, which retains repeated entries. This is **colour refinement**, or the one-dimensional Weisfeiler–Leman test. Use the same codes across both graphs. Different label counts disprove isomorphism. If counts agree after the labels stop separating vertices, the test may be inconclusive.'],
+      ['Refine labels with neighbour lists', 'Start every vertex with a common label. In each round give each vertex a new label based on its old label and the list of its neighbours’ labels. Sort the list and keep repeats. This is **colour refinement**, or the one-dimensional Weisfeiler–Leman test. Use the same codes across both graphs. Different label counts disprove isomorphism. If counts agree after the labels stop separating vertices, the test may be inconclusive.'],
     ],
     worked: ['Certify a relabelling', 'A–B–C and 4–9–7 are both paths. Send A to 4, B to 9 and C to 7. A–B and B–C map to the two edges and the remaining pair A–C maps to the nonedge 4–7. This checks every pair.'],
     transfer: ['Same list, different structure', 'Compare a six-vertex cycle with two disjoint triangles. Both have six vertices of degree 2. Colour refinement starting from one label leaves every vertex identically labelled. The first graph has one component and the second has two, so they are different.'],
@@ -69,7 +69,8 @@ export const structure = [
     ideas: [
       ['Euler routes use every edge', 'Pair each arrival with a departure. The start and finish are the only places that can have a spare end. An **Euler trail** uses each edge once. An **Euler tour** is a closed Euler trail. In an undirected graph whose vertices with edges are connected, a tour exists exactly when all degrees are even. Under the same connectivity condition, an open Euler trail exists exactly when two vertices have odd degree. They must be the ends of the trail.'],
       ['Why parity settles it', 'At every intermediate visit, the entering and leaving edges form a pair. Only trail ends can leave unpaired edges. For sufficiency in the even case, follow unused edges until stuck. Parity forces a return to the start. If edges remain, begin another closed walk at a vertex of the current tour incident to an unused edge and splice it in. For two odd vertices, add a temporary edge between them, construct a tour, then delete the temporary edge.'],
-      ['Hamilton cycles visit vertices', math`A **Hamiltonian cycle** visits each vertex exactly once before closing. In a simple undirected graph with $n\ge3$ vertices, Dirac’s theorem guarantees such a cycle if every degree is at least $n/2$. Here $n$ is a count. This condition is sufficient. For example, a cycle on six vertices is Hamiltonian even though each degree is 2. A proposed cycle can be checked in polynomial time, so this decision problem belongs to nondeterministic polynomial time (NP). The problem is **NP-complete** because every problem in NP can be reduced to it in polynomial time.`],
+      ['Hamilton cycles visit vertices', math`A **Hamiltonian cycle** visits each vertex exactly once before closing. In a simple undirected graph with $n\ge3$ vertices, Dirac’s theorem guarantees such a cycle if every degree is at least $n/2$. Here $n$ is a count. This condition is sufficient. For example, a cycle on six vertices is Hamiltonian even though each degree is 2.`],
+      ['How hard is finding a tour?', 'A check takes polynomial time if its number of steps grows at most as a fixed power of the input size times a constant. **Nondeterministic polynomial time (NP)** covers yes-or-no questions where a short piece of evidence for yes can be checked in polynomial time. A proposed tour gives that evidence here. A problem is **NP-hard** if every problem in NP can be translated into it in polynomial time. A problem in NP that is also NP-hard is **NP-complete**. Deciding whether a graph has a Hamiltonian cycle is one example.'],
     ],
     lab: 'graph-explorer', labOptions: { focus: 'trail', initialFixture: 'konigsberg' },
     labPrompt: 'Add North–South. Where must an open trail start and end? Follow the numbered links, then add Island–East. What changes?',
@@ -88,11 +89,11 @@ export const structure = [
     prerequisites: ['euler-and-hamilton'],
     intuition: 'A circuit designer sees crossing wires in a sketch. Before adding another layer, check whether a different drawing could avoid crossings.',
     mainFigure: 'crossing-redraw', figureAfter: 'A property of the graph',
-    conceptFigures: { 'Count the faces': 'planarity', 'Turn face lengths into a bound': 'edge-ceiling' },
+    conceptFigures: { 'Count the faces': 'planarity', 'Turn face lengths into a bound': ['count-edge-sides','edge-ceiling'] },
     ideas: [
       ['A property of the graph', 'A graph is **planar** if some drawing in a plane has edges that meet only at shared endpoints. A particular crossing-free drawing is a **planar embedding**. Its **faces** are the regions between edges, including the unbounded outer region. A crossing in one layout does not settle planarity.'],
       ['Count the faces', math`A face is a region between the drawn links. Count the outside as a region too. For a connected planar embedding, Euler’s formula is $n-m+F=2$. Here $n$ counts vertices, $m$ counts edges and $F$ counts faces. Remove one edge from a cycle. The drawing stays connected and two faces merge, so the left side stays fixed. Continue to a tree, where $m=n-1$ and there is only the outside face.`],
-      ['Turn face lengths into a bound', math`A connected simple planar graph with $n\ge3$ has $m\le3n-6$. Every face boundary counts at least three edge sides, and each edge supplies two sides, so $3F\le2m$. A bridge supplies two sides to the same face. If the graph is bipartite, there are no triangles and each boundary has length at least four. Then $4F\le2m$ and $m\le2n-4$. Meeting a bound leaves the question open.`],
+      ['Turn face lengths into a bound', math`A connected simple planar graph with $n\ge3$ has $m\le3n-6$. Every face boundary counts at least three edge sides, and each edge supplies two sides, so $3F\le2m$. A link whose removal would split the graph has the same face on both sides, so it counts twice there. Euler gives $F=2-n+m$. Substitution gives $6-3n+3m\le2m$, so $m\le3n-6$. If the graph is bipartite, there are no triangles and each boundary has length at least four. Then $4(2-n+m)\le2m$ gives $m\le2n-4$. Meeting a bound leaves the question open.`],
     ],
     worked: ['Five vertices with every pair joined', 'The complete graph K₅ has 5×4/2 = 10 edges. A simple planar drawing could have at most 3×5−6 = 9. This rules out planarity.'],
     transfer: ['Three terminals and three utilities', 'If each of 3 terminals needs a link to each of 3 utilities, the bipartite graph K₃,₃ has 6 vertices and 9 edges. The bipartite bound permits 2×6−4 = 8 edges, so no planar drawing exists.'],
@@ -109,11 +110,11 @@ export const structure = [
     prerequisites: ['planarity'],
     intuition: 'Courses sharing a student cannot run in the same slot. Join each conflicting pair and give adjacent courses different slot labels.',
     mainFigure: 'exam-triangle', figureAfter: 'Find bounds on the number of slots',
-    conceptFigures: { 'Two colours and odd cycles': 'odd-loop', 'Know what general bounds say': 'greedy-order' },
+    conceptFigures: { 'Two colours and odd cycles': 'odd-loop', 'Why visiting order matters': 'greedy-order' },
     ideas: [
       ['Find bounds on the number of slots', math`If you can show a valid timetable in three slots, you know three are enough. That is an upper bound. To show three are necessary, find three exams that all conflict. A proper **vertex colouring** assigns different colours to adjacent vertices. The **chromatic number** $\chi(G)$ is the minimum number needed. A set of $q$ mutually adjacent vertices needs $q$ colours. A **greedy colouring** assigns each vertex the first colour absent from its already coloured neighbours. If $\Delta$ is maximum degree, at most $\Delta+1$ colours suffice for a simple graph.`],
       ['Two colours and odd cycles', 'A graph is bipartite exactly when it has no odd cycle. Two colours must alternate around every cycle, which fails for odd length. In the other direction, colour each vertex by even or odd distance from a component root. An edge between equal parities, together with the two root paths after their last shared vertex, would give an odd cycle.'],
-      ['Know what general bounds say', math`The four-colour theorem guarantees four colours for every simple planar graph. Another bound uses the largest eigenvalue $\mu_{\max}$ of its adjacency matrix, a number describing a direction that the matrix scales. The Wilf bound gives $\chi(G)\le1+\mu_{\max}$. The matrix unit explains how to get this number. A particular greedy order can use more colours than the optimum.`],
+      ['Why visiting order matters', `The four-colour theorem guarantees four colours suffice for every simple planar graph. On the path below, visit A, B, C, D in order and the slots alternate. Start with A and D instead. Both get slot 1. B needs slot 2, so C now sees both slots taken and needs a third. The order can make a greedy timetable waste a slot.`],
     ],
     lab: 'graph-explorer', labOptions: { focus: 'colour', initialFixture: 'exams' },
     labPrompt: 'Each link means the two exams share a student. Add Art–Chemistry. Which three exams now need separate slots? Follow the visiting order to check the timetable.',
@@ -124,6 +125,6 @@ export const structure = [
       ['A graph contains a five-cycle. Can two colours suffice?', 'No. Alternating around the cycle forces the start and the last vertex to have the same colour despite their edge.'],
     ],
     check: ['A greedy run uses four colours, and the largest known mutually adjacent set has size three. What is proved?', ['Exactly three colours are needed', 'The minimum lies between three and four', 'Exactly four colours are needed'], 1, 'The mutually adjacent set is a lower bound. The feasible greedy assignment is an upper bound.'],
-    sources: [mit('§§12.6, 13.6'), spielman('lecture 3, adjacency and colouring')],
+    sources: [mit('§§12.6, 13.6')],
   }),
 ];
