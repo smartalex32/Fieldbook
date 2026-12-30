@@ -20,6 +20,8 @@ function VectorSum({ result, time, phase }) {
   const x = key => 146 + real[key] * 29;
   const y = key => 139 - imag[key] * 29;
   const angle = time * 2 * Math.PI;
+  // Offset the return arrow perpendicular to the first at cancellation.
+  const gap = result.phaseDegrees === null ? 10 : 0;
   const arcTip = a => [x('first') + 27 * Math.cos(a), y('first') - 27 * Math.sin(a)];
   return <Schematic width={370} height={280} label={'Head-to-tail vectors at ' + time.toFixed(2) +
     ' s. Horizontal sum ' + mm(real.sum) + '.'}>
@@ -33,7 +35,9 @@ function VectorSum({ result, time, phase }) {
     <path d={'M' + x('sum') + ' ' + y('sum') + 'V139'} stroke={tone.lime} strokeWidth="2" strokeDasharray="4 4" />
     <Arrow x1={146} y1={139} x2={x('sum')} y2={y('sum')} width={5} head={Math.min(12, result.magnitude * 18)} color={tone.lime} />
     <Arrow x1={146} y1={139} x2={x('first')} y2={y('first')} width={3} head={11} dashed="2 3" color={tone.blue} />
-    <Arrow x1={x('first')} y1={y('first')} x2={x('sum')} y2={y('sum')} width={3} head={11} dashed="7 4" color={tone.teal} />
+    <g transform={`translate(${gap * Math.sin(angle)} ${gap * Math.cos(angle)})`}>
+      <Arrow x1={x('first')} y1={y('first')} x2={x('sum')} y2={y('sum')} width={3} head={11} dashed="7 4" color={tone.teal} />
+    </g>
     <circle cx={x('sum')} cy={139} r="5" fill={tone.lime} stroke={tone.plot} strokeWidth="2" />
     <Label x={362} y={24} anchor="end" size={15}>At {time.toFixed(2)} s</Label>
     {traces.map(({ key, name, tone: fill }, i) => <g key={key}>
@@ -59,7 +63,7 @@ export default function PhasorLab() {
       ['Sum peak', mm(result.magnitude)],
       ['Sum phase', cancelled ? 'Undefined' : result.phaseDegrees.toFixed(1) + '°'],
     ]}
-    takeaway={cancelled ? 'The arrows cancel at every instant. The zero vector has no phase.' :
+    takeaway={cancelled ? 'The arrows cancel at every instant. The gap between them is only for clarity. The zero vector has no phase.' :
       'The horizontal components add to ' + mm(sample.sum) + ' now. The length of the sum arrow gives the peak, ' + mm(result.magnitude) + '.'}
     notes="Each vibration peaks at 2 mm and turns once per second. Playback slows the cycle eightfold. The model adds both contributions linearly at one measurement point.">
     <StagePair>

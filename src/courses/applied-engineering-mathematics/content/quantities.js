@@ -15,6 +15,7 @@ export const quantities = [
     figureAfter: 'Check compatibility before arithmetic',
     conceptFigures: {
       'Compare with a characteristic scale': 'capture-gap',
+      'Scale every length together': 'unit-cubes',
     },
     concepts: [
       {
@@ -33,9 +34,11 @@ $Q$ is volume flow in $\mathrm{m^3/s}$, $A_s$ is area in $\mathrm{m^2}$ and $I$ 
       },
       {
         title: 'Compare with a characteristic scale',
-        text: math`A **characteristic scale** is a reference size chosen for the problem. The nondimensional flow $Q^*=Q/Q_{\mathrm{ref}}$ compares two flows and has no unit. If the reference is the capacity of the drain, a ratio near one means little spare capacity is left. A percentage change uses that same denominator only if it is the intended baseline.
-
-For geometrically similar basins, multiplying all lengths by a factor $s$ multiplies surface area by $s^2$ and volume by $s^3$. Holding shape fixed is part of the claim. Widening a basin while keeping its depth fixed follows a different scaling law.`,
+        text: math`A **characteristic scale** is a reference size chosen for the problem. The nondimensional flow $Q^*=Q/Q_{\mathrm{ref}}$ compares two flows and has no unit. If the reference is the capacity of the drain, a ratio near one means little spare capacity is left. A percentage change uses that same denominator only if it is the intended baseline.`,
+      },
+      {
+        title: 'Scale every length together',
+        text: math`Geometrically similar means the same shape at a different size, with every length multiplied by the same number. A cube with 1 m edges has a face area of 1 m² and a volume of 1 m³. With 2 m edges these become 4 m² and 8 m³. For similar basins, multiplying all lengths by a factor $s$ multiplies surface area by $s^2$ and volume by $s^3$. Holding shape fixed is part of the claim. Widening a basin while keeping its depth fixed follows a different scaling law.`,
       },
     ],
     examples: [
@@ -71,14 +74,14 @@ For geometrically similar basins, multiplying all lengths by a factor $s$ multip
     mainFigure: 'outlet-cap',
     figureAfter: 'A limit can change the rule',
     conceptFigures: {
-      'Use a repeating function for a repeating quantity': 'phase-advance',
+      'Use a repeating function for a repeating quantity': ['pointer-shadow', 'phase-advance'],
     },
     concepts: [
       {
         title: 'Let the operating range choose the function',
         text: math`A **function** assigns exactly one output to each allowed input. Its **domain** is the set of inputs where it is defined. An engineering operating range may be narrower because hardware or calibration imposes limits.
 
-A polynomial is a sum of nonnegative integer powers, for example $V=A_s h+B h^2$, which could describe volume $V$ in $\mathrm{m^3}$ in a widening basin. Here $A_s$ is bottom area in $\mathrm{m^2}$, $h$ is depth in metres and $B$ has units of metres. Fit or derive the coefficients for the basin and limit the model to the measured depths. A rational function is a quotient of polynomials. For example $h/(h+h_{\mathrm{ref}})$ is a dimensionless fraction where $h_{\mathrm{ref}}>0$ is a reference depth in metres. Its denominator vanishes at $h=-h_{\mathrm{ref}}$. Real depths start at zero, so the division by zero never occurs.`,
+A polynomial adds terms, each a number times a whole-number power of the input. For example, take $V=A_s h+B h^2$. This could describe volume $V$ in $\mathrm{m^3}$ in a widening basin. Here $A_s$ is bottom area in $\mathrm{m^2}$, $h$ is depth in metres and $B$ has units of metres. With a bottom area of 10 m², a coefficient of 2 m and a depth of 1 m, the volume is 10 × 1 + 2 × 1² = 12 m³. Fit or derive the coefficients for the basin and limit the model to the measured depths. A rational function is a quotient of polynomials. For example $h/(h+h_{\mathrm{ref}})$ is a dimensionless fraction where $h_{\mathrm{ref}}>0$ is a reference depth in metres. Its denominator vanishes at $h=-h_{\mathrm{ref}}$. Real depths start at zero, so the division by zero never occurs.`,
       },
       {
         title: 'A limit can change the rule',
@@ -138,7 +141,7 @@ The second curve reaches its positive peak at 3 s because its angle is $3\pi/2+\
     concepts: [
       {
         title: 'A constant fraction per interval gives an exponential',
-        text: math`A time constant is the wait for a gap to shrink to about 37% of its starting size. A temperature gap of one kelvin (K) is the same size as a difference of one degree Celsius. Suppose a sensor closes half its remaining gap each minute. A gap of 8 units shrinks to 4, then 2, then 1. The fraction is always one half, even though the size of each drop gets smaller. This is **exponential decay**. For decay, write $y(t)=y_0e^{-t/\tau}$, where $y$ is the remaining quantity or signed gap in the same unit as its initial value $y_0$, $t$ is elapsed time and the **time constant** $\tau>0$ is in the same time unit. After one time constant, the gap is $e^{-1}\approx0.368$ of its original value. The ratio $t/\tau$ keeps the exponent dimensionless.
+        text: math`Suppose a sensor closes half its remaining gap each minute. A gap of 8 kelvin (K) shrinks to 4, then 2, then 1. A change of 1 K is the same size as a change of one degree Celsius. The fraction is always one half, even though the size of each drop gets smaller. This is **exponential decay**. The number $e$ is a fixed number, about 2.718. Using it as the base makes the time constant the wait for the gap to shrink to $1/e$, about 37% of its starting size. For decay, write $y(t)=y_0e^{-t/\tau}$, where $y$ is the remaining quantity or signed gap in the same unit as its initial value $y_0$, $t$ is elapsed time and the **time constant** $\tau>0$ is in the same time unit. After one time constant, the gap is $e^{-1}\approx0.368$ of its original value. The ratio $t/\tau$ keeps the exponent dimensionless.
 
 A power law instead holds a constant factor for equal *ratios* of inputs. For example $V/V_{\mathrm{ref}}=(h/h_{\mathrm{ref}})^3$ goes up by a factor of eight whenever depth doubles, within the validity of that geometry.`,
       },
@@ -148,7 +151,7 @@ A power law instead holds a constant factor for equal *ratios* of inputs. For ex
       },
       {
         title: 'Decibels express a ratio with a stated reference',
-        text: math`For same-kind positive powers $P$ and $P_{\mathrm{ref}}$, both in watts, the level difference in **decibels** (dB) is $10\log_{10}(P/P_{\mathrm{ref}})$. An amplitude ratio uses $20\log_{10}$ when power is proportional to amplitude squared with the same constant of proportionality. Specify the quantity and reference. Multiplying power ratios corresponds to adding their level differences. To add independent powers themselves, return to a linear power scale.`,
+        text: math`The base-ten logarithm asks what power of 10 gives a number. For example, log₁₀(100) = 2 because 10² = 100. For same-kind positive powers $P$ and $P_{\mathrm{ref}}$, both in watts, the level difference in **decibels** (dB) is $10\log_{10}(P/P_{\mathrm{ref}})$. An amplitude ratio uses $20\log_{10}$ when power is proportional to amplitude squared with the same constant of proportionality. Specify the quantity and reference. Multiplying power ratios corresponds to adding their level differences. To add independent powers themselves, return to a linear power scale.`,
         derivation: math`The factor of 20 comes from $10\log_{10}(r^2)=20\log_{10}(r)$ for positive amplitude ratio $r$. Squaring the ratio is justified by the power relationship, so compare the proportionality constants before using the shortcut.`,
       },
     ],
@@ -156,7 +159,7 @@ A power law instead holds a constant factor for equal *ratios* of inputs. For ex
       { title: 'Wait for an instrument to settle', text: math`A temperature logger's gap starts at $5.0\ \mathrm K$ and has $\tau=90\ \mathrm s$. A gap of $0.50\ \mathrm K$ corresponds to $r=0.10$, so $t=-90\ln(0.10)\approx207\ \mathrm s$. This predicts the time to reach the threshold if the surroundings stay constant and the logger follows one time constant.` },
     ],
     questions: [
-      { prompt: 'A barrier reduces measured acoustic power to one quarter of its reference value. What power-level change does that represent?', answer: math`Use the dimensionless power ratio $0.25$. The change is $10\log_{10}(0.25)\approx-6.02\ \mathrm{dB}$. The negative sign represents a reduction relative to the stated reference.` },
+      { prompt: 'A barrier reduces measured acoustic power to one tenth of its reference value. What power-level change does that represent?', answer: math`Use the dimensionless power ratio $0.10$. The change is $10\log_{10}(0.10)=-10\ \mathrm{dB}$. The negative sign represents a reduction relative to the stated reference.` },
       { prompt: 'A material’s excess temperature falls with a 40 s time constant. How long to reach half its initial excess?', answer: math`The ratio is $0.5$. The time is $-40\ln(0.5)\approx27.7\ \mathrm s$, assuming the surrounding temperature stays fixed.` },
     ],
     knowledgeCheck: check('logs-check', 'Check exponential and logarithmic reasoning',
@@ -184,7 +187,7 @@ export const complexRepresentation = [
     concepts: [
       {
         title: 'Coordinates, magnitude and angle',
-        text: math`Keep both signs when finding an angle. The function atan2 uses them to choose the correct quarter of the plane. The **imaginary unit** $i$ satisfies $i^2=-1$. A **complex number** $z=a+ib$ has real part $a$ and imaginary part $b$, which share the units of $z$ when it represents a measurement. In the complex plane, also called an Argand diagram, the horizontal axis is real and the vertical axis is imaginary. The **magnitude** $|z|=\sqrt{a^2+b^2}$ has the same unit as $a$ and $b$. Its angle $\theta=\operatorname{atan2}(b,a)$ is measured anticlockwise from the positive real axis, in radians. For $z\ne0$, angles differing by $2\pi$ describe the same number. The **principal argument** picks one representative, here in $(-\pi,\pi]$. Zero has no direction.
+        text: math`A complex number is a pair of steps, one sideways and one upwards or downwards. The **imaginary unit** $i$ satisfies $i^2=-1$. A **complex number** $z=a+ib$ has real part $a$ and imaginary part $b$, which share the units of $z$ when it represents a measurement. In the complex plane, also called an Argand diagram, the horizontal axis is real and the vertical axis is imaginary. The **magnitude** $|z|=\sqrt{a^2+b^2}$ has the same unit as $a$ and $b$. Its angle $\theta=\operatorname{atan2}(b,a)$ is measured anticlockwise from the positive real axis, in radians. Keep both signs when finding an angle. The function atan2 uses them to choose the correct quarter of the plane. For $z\ne0$, angles differing by $2\pi$ describe the same number. The **principal argument** picks one representative, here in $(-\pi,\pi]$. Zero has no direction.
 
 Imagine a dot one unit from the origin rotating anticlockwise. Its horizontal coordinate is $\cos\theta$ and its vertical coordinate is $\sin\theta$. At angles $0$, $\pi/2$, and $\pi$, the horizontal and vertical pairs are $(1,0)$, $(0,1)$, and $(-1,0)$. The real and imaginary parts record those two projections of the same rotating dot.
 
@@ -232,7 +235,7 @@ The **complex conjugate** $\overline z=a-ib$ reflects the point across the real 
     concepts: [
       {
         title: 'Keep the shared clock outside the coefficient',
-        text: math`Watch the tip of a rotating arrow from above. Its horizontal position gives the reading. Read Re as “take the horizontal part”. Two sinusoids at the same frequency share the same rotation over time. A **phasor** stores just the part specific to one sinusoid: its peak amplitude and starting phase. In the formula $Z=Ue^{i\phi}$, $U$ is the peak amplitude and $\phi$ is the starting phase. Its real time trace is $u(t)=\operatorname{Re}(Ze^{i\omega t})$ with displacement $u$ and phasor $Z$ in the same length unit, phase $\phi$ in radians, angular frequency $\omega$ in rad/s and time $t$ in seconds. Taking the real part gives the cosine measured by the sensor. A delay of $\Delta t$ seconds multiplies the phasor by $e^{-i\omega\Delta t}$, so positive delay means negative phase in this convention.
+        text: math`Watch the tip of a rotating arrow from above. Its horizontal position gives the reading. Read Re as “take the horizontal part”. Two sinusoids at the same frequency share the same rotation over time. A **phasor** stores just the part specific to one sinusoid: its peak amplitude and starting phase. In the formula $Z=Ue^{i\phi}$, $U$ is the peak amplitude and $\phi$ is the starting phase. Its real time trace is $u(t)=\operatorname{Re}(Ze^{i\omega t})$ with displacement $u$ and phasor $Z$ in the same length unit, phase $\phi$ in radians, angular frequency $\omega$ in rad/s and time $t$ in seconds. Taking the real part gives the cosine measured by the sensor. A delay of $\Delta t$ seconds multiplies the phasor by $e^{-i\omega\Delta t}$, so positive delay means negative phase in this convention. A signal leads when its peak comes earlier and lags when its peak comes later. For shifts smaller than half a cycle, a lead has positive phase here and a lag has negative phase.
 
 An instrument that instead reports cosine and sine coefficients $a$ and $b$ for $a\cos(\omega t)+b\sin(\omega t)$ has phasor $a-ib$ under this convention. Check the sign and the time reference when comparing instruments.`,
       },

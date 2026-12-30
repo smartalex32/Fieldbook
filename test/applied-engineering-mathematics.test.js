@@ -258,3 +258,11 @@ test('pool gradient crosses the fixed-volume contour and the two outlets start a
   close(emptying(300, true), 0);
   close(emptying(200, false), 0.03383382, 1e-8);
 });
+
+import { powerLevel, cubeMeasures } from '../src/courses/applied-engineering-mathematics/labs/illustrations.js';
+
+test('similar cubes and successive power losses keep the right factors', () => {
+  assert.deepEqual(cubeMeasures(2), { face: 4, volume: 8 });
+  close(powerLevel(2, 4) + powerLevel(1, 2), powerLevel(1, 4));
+  close(powerLevel(0.1, 1), -10);
+});

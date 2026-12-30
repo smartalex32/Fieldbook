@@ -39,3 +39,6 @@ export const poolGradient = (width, depth) => [10 * depth, 10 * width];
 // A 100 m² basin starts at 0.25 m. Both outlets initially pass 0.25 m³/s.
 export const emptying = (time, squareRoot) =>
   squareRoot ? Math.max(0, 0.5 - time / 400) ** 2 : 0.25 * Math.exp(-time / 100);
+
+export const powerLevel = (watts, reference) => 10 * Math.log10(watts / reference);
+export const cubeMeasures = (side) => ({ face: side ** 2, volume: side ** 3 });
