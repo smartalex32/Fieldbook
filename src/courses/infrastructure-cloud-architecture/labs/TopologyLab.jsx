@@ -16,7 +16,7 @@ const topologyControls = [
 const hopDrawing = [
   { code: 'DNS', title: 'DNS lookup', pass: 'tiles.example → LB address', block: 'No DNS record' },
   { code: 'LB', title: 'Load balancer', pass: 'HTTPS 443 · healthy' },
-  { code: 'RT', title: 'Route table', pass: '10.0.2.0/24 → local', block: 'No route to the app subnet' },
+  { code: 'RT', title: 'Route table', pass: '10.1.2.0/24 → peering', block: 'No route to the app subnet' },
   { code: 'SG', title: 'Security group', pass: 'Allow 8080 from LB group', block: 'No matching rule · dropped' },
   { code: 'APP', title: 'Tile application', pass: 'Cache miss → archive' },
   { code: 'IAM', title: 'Archive read', pass: 'GetObject tiles/* allowed', block: 'AccessDenied for this role' },
@@ -61,10 +61,11 @@ function TopologyDrawing({ hops, stopIndex, progress }) {
       const yAt = value => value <= 0 ? clientY + (hopY(0) - clientY) * (value + 1) : hopY(0) + (hopY(1) - hopY(0)) * value;
       // The packet rides just above the hop it has reached, so the hop code stays readable.
       const packetY = yAt(progress) - 22;
+      const delivered = hops.at(-1).status === 'Passed';
       const vpcTop = hopY(1) - 34;
       const vpcBottom = hopY(4) + 30;
       return <>
-        <Boundary x={8} y={vpcTop} width={right - 4} height={vpcBottom - vpcTop} label="VPC 10.0.0.0/16" labelX={right - 10} anchor="end" />
+        <Boundary x={8} y={vpcTop} width={right - 4} height={vpcBottom - vpcTop} label="Two linked networks" labelX={right - 10} anchor="end" />
         <Boundary x={16} y={hopY(1) - 22} width={right - 20} height={44} label="Public subnet" labelX={lineX + 24} dash="5 3" />
         <Boundary x={16} y={hopY(3) - 22} width={right - 20} height={hopY(4) - hopY(3) + 44} label="Private app subnet" labelX={lineX + 24} dash="5 3" />
         <Boundary x={8} y={hopY(5) - 26} width={right - 4} height={52} label="Regional object storage" labelX={lineX + 24} tone={signal} dash="2 3" />
@@ -92,7 +93,7 @@ function TopologyDrawing({ hops, stopIndex, progress }) {
         {hops.map((hop, index) => {
           const { code, title, pass, block } = hopDrawing[index];
           const y = hopY(index);
-          const detail = hop.status === 'Blocked' ? block : pass;
+          const detail = hop.status === 'Not reached' ? 'Not checked' : hop.status === 'Pending' ? 'Waiting' : hop.status === 'Blocked' ? block : pass;
           const statusTone = hop.status === 'Blocked' ? danger : hop.status === 'Passed' ? success : muted;
           return <g key={code}>
             <HopGlyph x={lineX} y={y} code={code} status={hop.status} />
@@ -103,8 +104,12 @@ function TopologyDrawing({ hops, stopIndex, progress }) {
           </g>;
         })}
 
-        {/* The request packet, drawn last so it sits above the path. */}
-        <circle cx={lineX} cy={packetY} r="6.5" fill={progress >= stopIndex && blocked >= 0 ? danger : signal} stroke={plotFill} strokeWidth="2.5" />
+        {delivered && <>
+          <path d={`M19 ${hopY(5)}H4V30H17m-6-5 6 5-6 5`} fill="none" stroke={success} strokeWidth="2.2" />
+          <T x={labelX} y={62} tone={success} weight={650}>Tile returned</T>
+        </>}
+        {/* Keep the marker beside the path while it passes each code. */}
+        <circle cx={Number.isInteger(progress) ? lineX : lineX + 20} cy={packetY} r="5" fill={progress >= stopIndex && blocked >= 0 ? danger : signal} stroke={plotFill} strokeWidth="2.5" />
       </>;
     }}
   </SectionPlot>;
@@ -137,9 +142,9 @@ export function TopologyLab() {
   const readout = atHop < 0 ? 'Leaving the client' : `Hop ${atHop + 1} of 6 · ${hopDrawing[atHop].title}`;
 
   return <SystemLab>
-    <PlotStage formula="first failing check stops the request" status={block ? `Blocked at ${hopDrawing[blockedIndex].title.toLowerCase()}` : 'Tile delivered'}
-      tone={block ? 'danger' : 'success'} captionLeft="Cache miss · healthy load balancer" captionRight="Return traffic allowed">
-      <TopologyDrawing hops={shown.map(hop => hop.status === 'Pending' ? { ...hop, status: 'Not reached' } : hop)}
+    <PlotStage formula="first failing check stops the request" status={animating ? 'Tracing request' : block ? `Blocked at ${hopDrawing[blockedIndex].title.toLowerCase()}` : 'Tile delivered'}
+      tone={animating ? 'primary' : block ? 'danger' : 'success'} captionLeft="Cache miss · healthy load balancer" captionRight="Return traffic allowed">
+      <TopologyDrawing hops={shown}
         stopIndex={stopIndex} progress={progress} />
       <PlaybackBar playing={playing && animating} readout={readout}
         onTogglePlay={() => {
@@ -162,12 +167,12 @@ export function TopologyLab() {
           setPermissions(previous => ({ ...previous, [id]: checked }));
         }} />)}
     </ControlGroup>
-    <p role="status" className="system-status" data-tone={block ? 'danger' : 'success'}>
-      {block ? 'First block · ' + block.label : 'The application reads the tile from the archive.'}
+    <p role="status" className="system-status" data-tone={animating ? 'primary' : block ? 'danger' : 'success'}>
+      {animating ? 'Follow each check as it happens.' : block ? 'First block · ' + block.label : 'The application reads the tile and the client receives it.'}
     </p>
-    <Takeaway>Read the path in order. The first failing check is the one to fix: later checks never see the request, so their settings cannot be judged from this trace.</Takeaway>
+    <Takeaway>{shown.filter(hop => hop.status === 'Passed').length} passed, {shown.filter(hop => hop.status === 'Blocked').length} blocked, {shown.filter(hop => hop.status === 'Pending' || hop.status === 'Not reached').length} untested. A block hides the result of later checks.</Takeaway>
     <Ledger label="Archive request hops" columns={['Hop', 'Check', 'Status']}
-      rows={hops.map((hop, index) => [index + 1, hop.label, hop.status])} />
-    <p className="lab-caption">The trace assumes a cache miss, a healthy load balancer and permitted front-end and return paths. Addresses and ports are illustrative.</p>
+      rows={shown.map((hop, index) => [index + 1, hop.label, hop.status])} />
+    <p className="lab-caption">The downward path lists checks in order. Name lookup comes before the web request. The upward arrow shows a successful reply. Addresses and ports are examples.</p>
   </SystemLab>;
 }

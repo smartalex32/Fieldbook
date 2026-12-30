@@ -82,7 +82,7 @@ function TransferSensitivity({ burstHours, transferGB, result }) {
     label={`Monthly total against billable transfer at ${burstHours} h of burst. Cloud and hybrid rise by ${transferRate} cr per GB; owned stays at ${atZero.owned} cr. Current transfer ${transferGB} GB.`}>
     {width => {
       const { frame, sx, sy, box } = chartFrame({
-        width, height: 250, left: 50,
+        width, height: 250, left: 50, right: 54,
         x: { domain: [0, maxTransfer], ticks: [0, 5000, 10000, 15000, 20000].map(value => [value, value === 0 ? '0' : value / 1000 + 'k']), title: 'Transfer (GB/month)' },
         y: { domain: [0, max], ticks: [0, 1, 2, 3, 4].map(index => [index * yStep, fixed(index * yStep, 0)]), title: 'Monthly total (cr)' },
       });
@@ -97,14 +97,14 @@ function TransferSensitivity({ burstHours, transferGB, result }) {
           if (gb < 0 || gb > maxTransfer) return null;
           return <g key={key}>
             <circle cx={sx(gb)} cy={sy(atZero.owned)} r="4.5" fill={plotFill} stroke={optionTones[key]} strokeWidth="2" />
-            <T x={sx(gb)} y={sy(atZero.owned) + (key === 'cloud' ? -10 : 20)} anchor={sx(gb) < box.left + 24 ? 'start' : 'middle'} tone={optionTones[key]} weight={650} size={11}>{fixed(gb, 0)}</T>
+            <T x={sx(gb)} y={sy(atZero.owned) + (key === 'cloud' ? -31 : 39)} anchor={sx(gb) < box.left + 24 ? 'start' : 'middle'} tone={optionTones[key]} weight={650} size={11}>{fixed(gb, 0)}</T>
           </g>;
         })}
         <line x1={px} x2={px} y1={box.top} y2={box.bottom} stroke={ink} strokeOpacity=".5" strokeDasharray="2 3" />
         {['owned', 'cloud', 'hybrid'].map(key => <circle key={key} cx={px} cy={sy(result[key])} r="4" fill={optionTones[key]} stroke={plotFill} strokeWidth="1.8" />)}
-        <T x={box.right - 4} y={sy(atMax.cloud) + (atMax.cloud >= atMax.hybrid ? -7 : 16)} anchor="end" tone={wave} weight={650}>cloud</T>
-        <T x={box.right - 4} y={sy(atMax.hybrid) + (atMax.hybrid > atMax.cloud ? -7 : 16)} anchor="end" tone={violet} weight={650}>hybrid</T>
-        <T x={box.right - 4} anchor="end" y={sy(atZero.owned) + 16} tone={muted} weight={650}>owned</T>
+        <T x={box.right + 5} y={sy(atMax.cloud) + (atMax.cloud >= atMax.hybrid ? -5 : 12)} tone={wave} weight={650}>cloud</T>
+        <T x={box.right + 5} y={sy(atMax.hybrid) + (atMax.hybrid > atMax.cloud ? -5 : 12)} tone={violet} weight={650}>hybrid</T>
+        <T x={box.right + 5} y={sy(atZero.owned) + 12} tone={muted} weight={650}>owned</T>
       </>;
     }}
   </SectionPlot>;
