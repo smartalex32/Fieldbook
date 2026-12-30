@@ -6,7 +6,7 @@ import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
 import { afterRemoval, cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
 import { betweenness, centralityBars, centralityRows, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
-import { communityLab, degreePairs, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
+import { communityLab, degreePairs, meanNeighbourDegrees, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
 import { cutCapacity, flowLab, matchingLab, maxFlow, rerouteCrate } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
 import {
   bridgesOfKonigsberg, exams, centralityFixtures, dependencyGraph, hubBrokerCentre, twoClusterMesh, workerJobs,
@@ -498,8 +498,16 @@ test('seeded draws match the claims at both ends of each comparison', () => {
   assert.deepEqual([6,7].map(seed => community(seed).triangles), [85,88]);
   assert.equal(community(6,.65,2).detectedCount,22);
   near(community(6,.65).agreement,.55862,.00001);
-  near(community(6,.65).chance,.569,.0006);
-  near(community(6,.65,2).chance,.680,.0006);
+  // 3 groups of 10 give 135 same-group pairs out of 435. The detected
+  // groups have sizes (8,12,10), then three triples, two pairs and singles.
+  const expected = n => (135*n + 300*(435-n))/435**2;
+  near(community(6,.65).chance,expected(28+66+45));
+  near(community(6,.65,2).chance,expected(3*3+2));
+  const means = seed => meanNeighbourDegrees(degreePairs(community(seed).graph)).map(([,mean])=>mean);
+  near(means(6)[0],6.25);
+  near(means(6).at(-1),7.82222222);
+  near(Math.min(...means(7)),6.5);
+  near(Math.max(...means(7)),43/6);
 });
 
 test('the express route replaces just one of eighty links and the close-up shows three neighbour pairs', () => {

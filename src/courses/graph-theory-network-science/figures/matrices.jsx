@@ -128,7 +128,7 @@ function Alternation() {
 }
 
 function Parcel() {
-  const { history } = processSeries({ fixture: processFixtures[1], mode: 'walk', steps: 5 });
+  const { history } = processSeries({ fixture: processFixtures[1], mode: 'walk', steps: 2 });
   return history.map((values, i) => (
     <g key={i}>
       {label(49, 44 + i * 93, 'Step ' + i)}
