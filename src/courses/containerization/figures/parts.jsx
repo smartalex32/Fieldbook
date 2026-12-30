@@ -55,7 +55,7 @@ export function Box({
   align = 'middle',
 }) {
   const tx = align === 'start' ? x + 10 : x + w / 2;
-  const step = 17;
+  const step = 20;
   return (
     <g>
       <rect
@@ -199,7 +199,7 @@ export function Drum({ x, y, w, h, tone = data, lines = [], strong = false }) {
         <HaloLabel
           key={index}
           x={x + w / 2}
-          y={y + ry + (h - ry) / 2 + 5 + (index - (lines.length - 1) / 2) * 17}
+          y={y + ry + (h - ry) / 2 + 5 + (index - (lines.length - 1) / 2) * 20}
           fill={index ? c.muted : c.ink}
           size={index ? 13.5 : 15}
           weight={index ? 550 : 650}
