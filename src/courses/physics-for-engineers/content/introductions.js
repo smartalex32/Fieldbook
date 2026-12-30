@@ -23,7 +23,7 @@ export default {
     preparation: 'Bring force, area and energy from the mechanics units. The later flow lessons use ratios to compare the main effects at different scales.',
     concepts: [
       ['Water pushes on surfaces', 'Why does the bottom of a bag of water bulge? Measure depth straight down from the surface. A submerged panel is pushed by the water in contact with it. Pressure describes the local push per unit area. In still water pressure rises with depth, which makes the bottom of a floating body experience a greater push than the top.'],
-      ['Moving water carries material and energy', 'In a full pipe carrying a steady flow of water, every cross-section passes the same amount per second if there are no leaks or branches. The velocity changes when the area changes. Friction between moving layers and the shape of the path influence how much pressure the pump must supply.'],
+      ['Moving water carries material and energy', 'To measure a flow, time how long it takes to fill a bucket of known volume. In a full pipe carrying a steady flow of water, every cross-section passes the same amount per second if there are no leaks or branches. The velocity changes when the area changes. Friction between moving layers and the shape of the path influence how much pressure the pump must supply.'],
     ],
   },
   thermodynamics: {

@@ -52,7 +52,7 @@ export const fluids = [
       },
       {
         title: 'Budget head in real hardware',
-        text: String.raw`Dividing the pressure sum by \(\rho g\) gives head in metres of fluid. A pump adds head and friction or a fitting dissipates mechanical head. Across those components, account for shaft input and head loss before attributing a pressure difference to speed. Use absolute pressure when comparing local pressure with the vapour pressure of water. A small absolute margin flags risk of vapour pockets.`,
+        text: String.raw`Dividing the pressure sum by \(\rho g\) gives head in metres of fluid. Water rises in each open tube until its weight balances the pressure above ambient at the tapping point. Each water level shows the pressure head plus elevation. The gap up to the dashed line is the speed head, \(v^2/(2g)\). With no losses or pump, the dashed total stays level. A pump adds head and friction or a fitting dissipates mechanical head. Across those components, account for shaft input and head loss before attributing a pressure difference to speed. Vapour pressure is the absolute pressure at which water starts to boil at its current temperature. It is about 2.3 kPa at 20 °C. Use absolute pressure when comparing local pressure with the vapour pressure of water. A small absolute margin flags risk of vapour pockets.`,
       },
     ],
     examples: [{ title: 'An ideal intake reducer', text: 'A 40 mm opening feeds a 20 mm section at equal elevation. With 1.0 m/s upstream and water at 1,000 kg/m³, downstream speed is 4.0 m/s. Pressure change is ½(1,000 kg/m³)(1² − 4²) m²/s² = −7.5 kPa. Any loss further reduces predicted outlet pressure for the same flow through the reducer.' }],
@@ -70,18 +70,22 @@ export const fluids = [
     concepts: [
       {
         title: 'Viscosity transfers momentum across layers',
-        text: String.raw`Viscosity measures resistance to neighbouring layers sliding past one another. Shear stress means the sideways force per unit area. In a Newtonian fluid it is proportional to how quickly speed u changes with distance y across layers. In simple shear, \(\tau_{\rm shear}=\mu\,du/dy\) (Pa). Here dynamic viscosity \(\mu\) is in Pa·s, and \(du/dy\) is the velocity gradient in s⁻¹ normal to the surface. Reynolds number \(\mathrm{Re}=\rho vL/\mu\) compares inertial to viscous effects using density \(\rho\) (kg/m³), speed \(v\) (m/s) and a specified length \(L\) (m). For pipe flow use inside diameter and bulk speed.`,
+        text: String.raw`Viscosity measures resistance to neighbouring layers sliding past one another. Shear stress means the sideways force per unit area. In a Newtonian fluid it is proportional to how quickly speed u changes with distance y across layers. In simple shear, \(\tau_{\rm shear}=\mu\,du/dy\) (Pa). Here dynamic viscosity \(\mu\) is in Pa·s, and \(du/dy\) is the velocity gradient in s⁻¹ normal to the surface. Reynolds number \(\mathrm{Re}=\rho vL/\mu\) compares inertial to viscous effects using density \(\rho\) (kg/m³), speed \(v\) (m/s) and a specified length \(L\) (m). In a round pipe use the inside diameter and bulk speed, the flow rate divided by the pipe area. Below about Re = 2,300, flow usually stays in smooth layers (laminar flow). Above about 4,000, irregular motion usually mixes the layers (turbulent flow). Between these values the flow can switch, so allow for both. Other shapes can have different limits.`,
       },
       {
         title: 'A wall develops a boundary layer',
-        text: 'At a stationary solid wall, a viscous fluid usually satisfies no slip, so its local speed is zero. The boundary layer is the region over which velocity rises towards the outer flow. A pressure rise downstream can slow the layer enough that it separates from the surface. The resulting wake can greatly change pressure forces. Laminar motion is organised in layers. Turbulent motion has fluctuations across many scales and mixes momentum more strongly.',
+        text: 'At a stationary solid wall, a viscous fluid usually satisfies no slip, so its local speed is zero. The boundary layer is the region over which velocity rises towards the outer flow. A pressure rise downstream can slow the layer enough that it separates from the surface. The disturbed flow left behind the object is its wake. Separation can greatly change the pressure forces.',
       },
       {
-        title: 'Separate passage loss from external loads',
-        text: String.raw`Fully developed flow has a speed profile that no longer changes along the pipe. In a straight round pipe the pressure drop is \(\Delta p=f_D(L/D)\rho v^2/2\) (Pa), where \(f_D\) is the dimensionless Darcy friction factor, \(L\) the run length and \(D\) inside diameter, both in m. Fully developed laminar flow has \(f_D=64/\mathrm{Re}\). For turbulence use a roughness- and Reynolds-dependent correlation. External drag is along the incident flow and lift is perpendicular to it. With dynamic pressure \(\rho v^2/2\) (Pa), reference area \(A\) (m²), and dimensionless coefficients \(C_D,C_L\), the respective forces are \(\tfrac12\rho v^2AC_D\) and \(\tfrac12\rho v^2AC_L\) in N. Surface pressure and shear contribute to both forces. An asymmetric pressure distribution can produce lift even for a stationary tilted cover. Choose coefficients for the geometry, orientation and regime.`,
+        title: 'Pressure loss inside a pipe',
+        text: String.raw`Fully developed flow has a speed profile that no longer changes along the pipe. In a straight round pipe the pressure drop is \(\Delta p=f_D(L/D)\rho v^2/2\) (Pa), where \(f_D\) is the dimensionless Darcy friction factor, \(L\) the run length and \(D\) inside diameter, both in m. Fully developed laminar flow has \(f_D=64/\mathrm{Re}\). For turbulent flow, choose a measured relationship that accounts for wall roughness and Reynolds number.`,
+      },
+      {
+        title: 'Drag and lift outside',
+        text: String.raw`Wind pushes a cover along the flow (drag) and can push it at right angles to the flow (lift). With dynamic pressure \(\rho v^2/2\) (Pa), reference area \(A\) (m²), and dimensionless coefficients \(C_D,C_L\), the respective forces are \(\tfrac12\rho v^2AC_D\) and \(\tfrac12\rho v^2AC_L\) in N. Surface pressure and shear contribute to both forces. An asymmetric pressure distribution can produce lift even for a stationary tilted cover. Choose coefficients for the geometry, orientation and regime.`,
       },
     ],
-    examples: [{ title: 'A laminar sample tube', text: 'In 3.0 m of 4 mm round tubing, fresh water at ρ = 1,000 kg/m³ and μ = 0.001 Pa·s flows at 0.10 m/s. Re = 400, fD = 0.16 and Δp = (0.16)(3.0/0.004)(5 Pa) = 600 Pa. Use this estimate for the developed straight run and add entrance or fitting losses separately.' }],
+    examples: [{ title: 'A laminar sample tube', text: 'In 3.0 m of 4 mm round tubing, fresh water at ρ = 1,000 kg/m³ and μ = 0.001 Pa·s flows at 0.10 m/s. Re = 400, well below 2,300, so the flow is laminar and fD = 64/400 = 0.16. The pressure drop is Δp = (0.16)(3.0/0.004)(5 Pa) = 600 Pa. Use this estimate for the developed straight run and add entrance or fitting losses separately.' }],
     questions: [{ prompt: 'Wind speed doubles while density and drag coefficient stay approximately constant. How does drag change?', answer: 'It quadruples because dynamic pressure scales with speed squared. Re doubles too, so check that the coefficient remains appropriate at the new speed.' }],
     sources: [fluidDynamics, feynman('II', 41, 'Viscous flow')],
   },
@@ -103,7 +107,7 @@ export const fluids = [
       },
       {
         title: 'Use Mach number to screen density changes',
-        text: String.raw`Mach number \(\mathrm{Ma}=v/c_s\) compares speed \(v\) to local sound speed \(c_s\), both in m/s. In steady low-speed air flow, \(\mathrm{Ma}\lesssim0.3\) is a common first screen for small motion-induced density changes. Heating, stratification or large pressure differences can still alter density. Near sonic speed density, pressure and energy couple strongly. A gas can choke at a throat, where reducing downstream pressure may no longer raise mass flow at fixed upstream state.`,
+        text: String.raw`Mach number \(\mathrm{Ma}=v/c_s\) compares speed \(v\) to local sound speed \(c_s\), both in m/s. In steady low-speed air flow, \(\mathrm{Ma}\lesssim0.3\) is a common first screen for small motion-induced density changes. For example, 34 m/s in air with sound speed 340 m/s gives Ma = 0.10. Slowing that air to rest without heat transfer or losses increases density by about half the squared Mach number, or 0.5%. Heating, stratification or large pressure differences can still alter density. Near sonic speed density, pressure and energy couple strongly. A gas can choke at a throat, where reducing downstream pressure may no longer raise mass flow at fixed upstream state.`,
       },
       {
         title: 'Give the numerical model a physical target',
@@ -175,7 +179,7 @@ export const thermodynamics = [
   {
     id: 'entropy-and-machines',
     lab: 'cooler',
-    labPrompt: 'Raise the hot side to 330 K. What happens to the shortest possible work arrow? Check the heat reaching the room.',
+    labPrompt: 'Raise the hot side to 330 K. What happens to the shortest possible work arrow? Check the heat reaching the room. How does the heat moved per watt of work change?',
     labModelNote: 'This comparison holds the cold space at 290 K and the cooling rate at 58 W.',
     intuition: 'Why is the back of a fridge warm? A cooler must move heat from an enclosure to warmer air. Track the work it needs and ask what the best possible cooler could achieve.',
     title: 'Entropy, engines and heat pumps',
@@ -223,11 +227,15 @@ export const heat = [
       },
       {
         title: 'Series and parallel paths',
-        text: 'Sum series resistances along a single steady path with no storage or internal heating between them. Paths between the same two thermal nodes share the temperature difference, so their conductances, the reciprocals of resistance, add. A metal fastener through insulation can form a parallel thermal bridge. Surface convection and radiation also occur simultaneously, potentially to different surroundings. Linearise radiation only over a stated temperature range if you want a constant resistance.',
+        text: 'A thermal node is a point or a part treated as having one temperature. Sum series resistances along a single steady path with no storage or internal heating between them. Paths between the same two thermal nodes share the temperature difference, so their conductances, the reciprocals of resistance, add. A metal fastener through insulation can form a parallel thermal bridge. Surface convection and radiation also occur simultaneously, potentially to different surroundings. Use a constant radiation resistance only across a stated narrow temperature range.',
+      },
+      {
+        title: 'When radiation changes the answer',
+        text: 'Take a 0.50 m² foam wall with resistance 1 K/W. The inner face is at 305 K. Air and surrounding surfaces are at 293 K. With air alone, a convection coefficient of 10 W/(m²·K) gives 0.20 K/W outside and 12/1.20 = 10 W through the wall. Now let the outer face radiate too. For emissivity 0.9 and a surface between 293 and 295 K, radiation acts like another 5.2 W/(m²·K). The outside resistance falls to 1/(0.50 × 15.2) ≈ 0.13 K/W. The foam still limits the total to 12/1.13 ≈ 10.6 W. Radiation carries about a third of that, yet adds only 0.6 W overall because the outer face cools. It can change the total much more for a thin metal wall with a high-emissivity finish in still air.',
       },
     ],
     examples: [{ title: 'A conduction and convection wall path', text: 'For wall thickness 0.020 m, conductivity 0.040 W/(m·K) and area 0.50 m², resistance is 1.0 K/W. Exterior h = 10 W/(m²·K) adds 0.20 K/W. From the inside wall face to ambient, a 12 K difference transfers 10 W with these two series terms. The calculation omits the interior film and radiation.' }],
-    questions: [{ prompt: 'A fastener adds a parallel 6 K/W path between the same nodes. At 12 K difference what total heat rate follows?', answer: 'The main path transfers 10 W and the fastener transfers 12 K / (6 K/W) = 2 W. Both are driven by the same temperature difference, for 12 W total.' }],
+    questions: [{ prompt: 'In the example without radiation, a fastener adds a parallel 6 K/W path between the same nodes. At 12 K difference what total heat rate follows?', answer: 'The main path transfers 10 W and the fastener transfers 12 K / (6 K/W) = 2 W. Both are driven by the same temperature difference, for 12 W total.' }],
     sources: [heatTransfer, physics(2, 1, '§1.6 Mechanisms of Heat Transfer', '1-6-mechanisms-of-heat-transfer')],
   },
   {
@@ -240,7 +248,7 @@ export const heat = [
     prerequisites: ['heat-paths-and-resistance'],
     lab: 'heat',
     labPrompt: 'Set power to 10 W, resistance to 2 K/W and heat capacity to 300 J/K. Read the rise at 10 minutes, then double the capacity and compare the early temperature and steady target.',
-    labModelNote: 'At 10 minutes one time constant has elapsed for the original sensor. Doubling capacity gives a smaller early rise at the same steady temperature.',
+    labModelNote: 'The dashed line keeps the original capacity of 300 J/K. At the starting settings both curves coincide and one time constant has elapsed at 10 minutes. Doubling capacity gives a smaller early rise at the same steady temperature.',
     concepts: [
       {
         title: 'Thermal mass delays the response',
@@ -278,7 +286,7 @@ export const heat = [
       },
       {
         title: 'Respect local gradients and fouling',
-        text: 'In counterflow the two streams run in opposite directions. In this arrangement, the cold outlet can be warmer than the hot outlet because they are at opposite ends. Each passive location must still transfer heat from locally warmer to locally cooler fluid. Deposits add resistance and a kink or filter can change mass flow. Recalculate capacity rates and compare both outlet temperatures before attributing a change to a fouled surface.',
+        text: 'In counterflow the two streams run in opposite directions. Consider a second case with both capacity rates equal to 40 W/K and effectiveness 0.60. The 40 °C and 15 °C inlets give 0.60 × 25 = 15 K of temperature change in each stream. The hot stream leaves at 25 °C and the cold one at 30 °C. The cold outlet can be warmer than the hot outlet because they are at opposite ends. Each passive location must still transfer heat from locally warmer to locally cooler fluid. Deposits add resistance and a kink or filter can change mass flow. Recalculate capacity rates and compare both outlet temperatures before attributing a change to a fouled surface.',
       },
     ],
     examples: [{ title: 'Cool a 40 °C sample with a 15 °C stream', text: 'Take hot and cold capacity rates of 40 and 80 W/K and measured effectiveness 0.60. Duty is 0.60 × (40 W/K)(25 K) = 600 W. The sample outlet is 40 °C − 15 K = 25 °C and the cold outlet is 15 °C + 7.5 K = 22.5 °C.' }],

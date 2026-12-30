@@ -118,11 +118,11 @@ export function ProbeLab() {
   return (
     <Trial
       title="Pressure at the probe"
-      height={242}
+      height={256}
       controls={
         <>
           <Slider
-            name="Probe depth"
+            name="Water depth above probe"
             min={0}
             max={2}
             step={0.05}
@@ -195,6 +195,7 @@ export function CoolerLab() {
       metrics={[
         ['Minimum work rate', inUnit('W', 1)(work)],
         ['Heat to room', inUnit('W', 1)(rejected)],
+        ['Best possible cooling COP', (58 / work).toFixed(2)],
       ]}
       takeaway={
         'Moving 58 W across a ' +

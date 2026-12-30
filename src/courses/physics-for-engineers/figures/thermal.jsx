@@ -74,9 +74,9 @@ function Sealed() {
       {path('M202 36V191', ink, 8)}
       {label(120, 72, '313.15 K')}
       {label(120, 101, '106.82 kPa', warm)}
-      {label(303, 101, '100 kPa', blue)}
-      {arrow(202, 137, 202 + 106.82, 137, warm, 4)}
-      {arrow(202, 165, 102, 165, blue, 4)}
+      {label(259, 145, '100 kPa', blue)}
+      {arrow(202 - 106.82, 122, 202, 122, warm, 4)}
+      {arrow(302, 165, 202, 165, blue, 4)}
       {label(200, 220, 'Net push out · 6.82 kPa')}
     </>
   );
@@ -157,7 +157,7 @@ export function Fridge({ hot = 310, passive = false }) {
           {label(126, 84, '58 W', teal)}
           {label(271, 84, Number(rejected.toFixed(1)) + ' W', warm)}
           {arrow(200, 135 + work * 10, 200, 135, blue, 4)}
-          {label(218, 193, 'Work · ' + Number(work.toFixed(1)) + ' W', blue, 'start')}
+          {label(218, 140 + work * 5, 'Work · ' + Number(work.toFixed(1)) + ' W', blue, 'start')}
         </>
       )}
     </>
@@ -207,9 +207,16 @@ function Foam() {
       {bar(84, 62, 156, 138, teal, 0.18)}
       {path('M84 62L144 24H300V162L240 200H84ZM84 62H240L300 24M240 62V200', ink, 2)}
       {repeat(6, (i) => path(`M${246 + i * 9} ${64 - i * 5.7}v128`, teal))}
-      {label(162, 137, '0.5 m²')}
+      {label(162, 86, '0.5 m²')}
+      {label(112, 139, 'Warm', warm)}
+      {label(345, 80, 'Cool', teal)}
+      {arrow(47, 210, 144, 149, warm, 4)}
+      {path('M144 149L204 111', warm, 2, '5 4')}
+      {arrow(204, 111, 318, 39, teal, 4)}
+      {label(37, 185, '10 W', warm)}
+      {label(334, 107, '10 W', teal)}
       {span(246, 52, 306, 14)}
-      {label(346, 34, '20 mm')}
+      {label(350, 23, '20 mm')}
     </>
   );
 }
@@ -273,7 +280,68 @@ function Duty() {
     </>
   );
 }
+function Radiation() {
+  return (
+    <>
+      {bar(56, 46, 120, 140, warm, 0.14)}
+      {path('M56 46V186M176 46V186', ink, 3)}
+      {label(116, 30, 'Foam · 1 K/W')}
+      {label(114, 89, '10.6 W', warm)}
+      {arrow(56, 115, 176, 115, warm, 5)}
+      {dot(176, 115, ink)}
+      {path('M176 115L220 67H248', blue, 3)}
+      {arrow(248, 67, 376, 67, blue)}
+      {label(296, 48, 'Air · 7.0 W', blue)}
+      {path('M176 115L220 163H248', teal, 3)}
+      {arrow(248, 163, 376, 163, teal)}
+      {label(301, 146, 'Radiation · 3.6 W', teal)}
+      {label(54, 213, '305 K')}
+      {label(176, 213, '294.4 K')}
+      {label(342, 213, '293 K')}
+    </>
+  );
+}
+function Counterflow() {
+  return (
+    <Chart
+      xTicks={[
+        [0, 'Left'],
+        [1, 'Right'],
+      ]}
+      xDomain={[0, 1]}
+      yTicks={[15, 20, 25, 30, 35, 40]}
+      yDomain={[15, 40]}
+      xLabel="Position along exchanger"
+      yLabel="Stream temperature (°C)"
+    >
+      {(x, y) => (
+        <>
+          {arrow(x(0), y(40), x(1), y(25), warm, 3)}
+          {arrow(x(1), y(15), x(0), y(30), blue, 3)}
+          {span(x(0.5), y(32.5), x(0.5), y(22.5))}
+          {label(245, 121, '10 K')}
+          {label(185, 43, 'Hot in · 40', warm)}
+          {label(333, 89, 'Out · 25', warm)}
+          {label(104, 149, 'Out · 30', blue)}
+          {label(299, 144, 'Cold in · 15', blue)}
+        </>
+      )}
+    </Chart>
+  );
+}
 export default {
+  'outside-radiation': [
+    232,
+    Radiation,
+    'Heat splits at the outer face',
+    'The air and surroundings are both at 293 K. At an outer face near 294.4 K, air carries about 7 W and radiation carries 3.6 W. Both draw heat through the same foam.',
+  ],
+  'counterflow-profile': [
+    242,
+    Counterflow,
+    'The two outlets are at opposite ends',
+    'With equal capacity rates and effectiveness 0.60, the cold outlet at 30 °C is warmer than the hot outlet at 25 °C. At every position the hot stream is still 10 K warmer. Arrows follow the flow.',
+  ],
   'flask-cut': [
     239,
     Flask,
@@ -338,7 +406,7 @@ export default {
     221,
     Foam,
     'Heat crosses the thickness of the foam',
-    'The perspective view enlarges the thickness. For conductivity 0.04 W/(m·K), resistance is 0.020/(0.04 × 0.5) = 1 K/W.',
+    'The perspective view enlarges the thickness. For conductivity 0.04 W/(m·K), resistance is 0.020/(0.04 × 0.5) = 1 K/W. A 10 K drop across the foam sends 10 W through it from warm to cool.',
   ],
   'heat-paths-and-resistance': [
     234,

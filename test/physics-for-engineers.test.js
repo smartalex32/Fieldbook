@@ -261,8 +261,8 @@ test('every physics concept figure has a unique key and an adjacent explanation'
     for (const name of names) assert.ok(lesson.concepts.some(c => c.title === name), name);
     figures.push(lesson.figureId, ...Object.values(lesson.conceptFigures));
   }
-  assert.equal(figures.length, 75);
-  assert.equal(new Set(figures).size, 75);
+  assert.equal(figures.length, 79);
+  assert.equal(new Set(figures).size, 79);
   assert.equal(Object.keys(course.labs).length, 16);
 });
 

@@ -46,7 +46,7 @@ function Bucket() {
       {path('M115 136H279L267 206H127Z', blue, 2, undefined, blue)}
       {repeat(3, (i) => path(`M129 ${136 + i * 23}h22`, ink))}
       {label(207, 174, '6 L')}
-      {label(334, 142, '3 s')}
+      {label(289, 62, 'After 3 s')}
     </>
   );
 }
@@ -62,11 +62,11 @@ export function Gauge({ depth = 7.8 / 9.8, air = 100 }) {
       {path('M135 48V190', ink, 2)}
       {dot(135, 190, warm, 6)}
       {dot(135, 48, teal, 5)}
-      {label(97, 225, 'Probe')}
-      {span(44, y, 44, 190)}
-      {label(82, 57, Number(depth.toFixed(3)) + ' m')}
+      {label(135, 225, 'Probe')}
+      {depth > 0 && span(44, y, 44, 190)}
+      {label(89, depth < 0.35 ? y - 10 : (y + 190) / 2 + 5, Number(depth.toFixed(3)) + ' m')}
       {[absolute, excess].map((v, i) => (
-        <g key={i} transform={`translate(286 ${i * 113})`}>
+        <g key={i} transform={`translate(286 ${i * 127})`}>
           {label(0, 21, i ? 'Above air' : 'Absolute')}
           {path('M-60 91A60 60 0 0 1 60 91', ink, 2)}
           {arrow(0, 91, -53 * Math.cos((Math.PI * v) / 130), 91 - 53 * Math.sin((Math.PI * v) / 130), i ? teal : warm)}
@@ -84,12 +84,22 @@ function Float() {
       {path('M16 98H384', blue)}
       {path('M146 172V77Q146 60 178 53V27H222V53Q254 60 254 77V172Z', ink, 2)}
       {repeat(9, (i) => path(`M${149 + i * 11} 170l9 -70`, teal, 2))}
-      {label(91, 148, '2 L')}
-      {path('M111 141H154', teal)}
+      {label(56, 148, '2 L')}
+      {path('M79 141H151', teal, 1.4, '3 4')}
+      {repeat(4, (i) => (
+        <>
+          {arrow(146 - (i + 1) * 8, 114 + i * 16, 146, 114 + i * 16, blue, 1.6)}
+          {arrow(254 + (i + 1) * 8, 114 + i * 16, 254, 114 + i * 16, blue, 1.6)}
+        </>
+      ))}
+      {[154, 174, 226, 246].map((x) => (
+        <g key={x}>{arrow(x, 209, x, 172, blue, 1.6)}</g>
+      ))}
       {arrow(200, 135, 200, 42, teal)}
       {arrow(200, 136, 200, 229, warm)}
-      {label(268, 56, 'Lift · 19.6 N', teal, 'start')}
-      {label(184, 204, 'Weight · 19.6 N', warm, 'end')}
+      {label(246, 29, 'Buoyant force', teal, 'start')}
+      {label(273, 54, '19.6 N', teal, 'start')}
+      {label(185, 230, 'Weight · 19.6 N', warm, 'end')}
     </>
   );
 }
@@ -128,7 +138,10 @@ function Layer() {
         <>
           <Curve points={samples((d) => 0.1 * d * (2 - d), 0, 1)} px={x} py={y} />
           {guide('M54 188L370 40')}
-          {label(151, 51, 'Near wall', blue)}
+          {bar(50, 40, 8, 148, ink, 0.3)}
+          {label(86, 56, 'Wall')}
+          {label(129, 80, 'Steepest here', blue)}
+          {path('M105 87L81 164', blue, 1.4)}
           {label(278, 152, 'Mean slope')}
           {path('M264 137L229 110')}
         </>
@@ -160,12 +173,12 @@ function Scale() {
     <>
       {repeat(2, (i) => (
         <g transform={`translate(34 ${95 * i + 13})`}>
-          {path(`M0 26v36h${300 / (i + 1)}V26`, ink, 2)}
-          {bar(0, 34, 300 / (i + 1), 28, blue, 0.25)}
-          {label(150 / (i + 1), 19, i ? '0.50 m' : '1 m')}
-          {arrow(24, 48, i ? 136 : 80, 48)}
+          {path(`M0 ${i ? 44 : 26}V62h${300 / (i + 1)}V${i ? 44 : 26}`, ink, 2)}
+          {bar(0, i ? 48 : 34, 300 / (i + 1), 28 / (i + 1), blue, 0.25)}
+          {label(150 / (i + 1), i ? 37 : 19, i ? '0.50 m' : '1 m')}
+          {arrow(24, i ? 55 : 48, i ? 136 : 80, i ? 55 : 48)}
           {i === 1 && arrow(24, 79, 24 + 56 * Math.sqrt(0.5), 79, teal)}
-          {label(i ? 168 : 96, 53, i ? 'Reynolds ×2' : 'Full speed', blue, 'start')}
+          {label(i ? 168 : 96, i ? 60 : 53, i ? 'Reynolds ×2' : 'Full speed', blue, 'start')}
           {i === 1 && label(168, 84, 'Froude ×0.707', teal, 'start')}
         </g>
       ))}
@@ -212,7 +225,70 @@ export function Speeds({ fraction }) {
     </Chart>
   );
 }
+function Regimes() {
+  return (
+    <>
+      {repeat(2, (i) => (
+        <g transform={`translate(0 ${i * 125})`}>
+          {label(20, 23, i ? 'Turbulent · above about 4,000' : 'Laminar · Re = 400', ink, 'start')}
+          {path('M18 40H382M18 112H382', ink, 4)}
+          {bar(18, 42, 364, 68, blue, 0.08)}
+          {repeat(4, (j) => (
+            <g transform={`translate(0 ${52 + j * 16})`}>
+              {i
+                ? path(
+                    `M26 0c52 ${j%2?6:-4} 60 ${j%2?-25:40} 96 3c44 ${j%2?-16:25} 75 ${j%2?4:-7} 117 -3c40 ${j%2?7:-7} 76 ${j%2?-24:25} 111 0`,
+                    j % 2 ? teal : blue,
+                    2,
+                  )
+                : path('M26 0H350', blue)}
+              {arrow(350, 0, 374, 0, i && j % 2 ? teal : blue, 2)}
+            </g>
+          ))}
+        </g>
+      ))}
+    </>
+  );
+}
+function Wake() {
+  return (
+    <>
+      {path('M16 78H78Q113 78 151 110L249 139Q304 149 381 133', blue, 2)}
+      {path('M16 105H76Q110 105 147 124L248 155Q315 167 382 149', blue, 2)}
+      {path('M16 143H86Q107 143 131 149L240 182Q312 207 382 199', blue, 2)}
+      {path('M16 182H91Q158 182 210 206T382 224', blue, 2)}
+      {path('M114 121L250 159L245 174L109 136Z', ink, 2, undefined, ink)}
+      {dot(247, 157, warm, 4)}
+      {path('M263 172C352 130 356 208 295 189Q265 173 321 173', teal, 2)}
+      {arrow(309, 173, 325, 173, teal, 2)}
+      {label(319, 252, 'Wake', teal)}
+      {path('M323 230L325 192', teal, 1.4)}
+      {arrow(18, 57, 82, 57)}
+      {label(50, 40, 'Wind', blue)}
+      {label(66, 220, 'Attached flow', blue)}
+      {path('M83 203L125 148', blue, 1.4)}
+      {label(331, 81, 'Separation', warm)}
+      {path('M311 89L249 155', warm, 1.5)}
+      {arrow(180, 144, 180, 30, warm, 4)}
+      {label(194, 43, 'Lift', warm, 'start')}
+      {arrow(180, 144, 234, 144, warm, 4)}
+      {label(226, 103, 'Drag', warm)}
+    </>
+  );
+}
 export default {
+  'pipe-regimes': [
+    252,
+    Regimes,
+    'Smooth layers or mixing in a round pipe?',
+    'The sample tube at Reynolds number 400 is well below 2,300. The lower sketch shows fluctuations across layers above about 4,000. Between the two limits the flow can switch.',
+  ],
+  'cover-wake': [
+    270,
+    Wake,
+    'Wind on a tilted instrument cover',
+    'Follow the wind from left to right. Flow follows the surface before it separates, leaving a disturbed wake. Drag acts along the wind and lift across it. The arrows show directions only.',
+  ],
   'bag-load': [
     232,
     Bag,
@@ -226,7 +302,7 @@ export default {
     'Two litres (L) enter every second. After 3 seconds an initially empty bucket holds 2 × 3 = 6 L if nothing escapes.',
   ],
   'pressure-and-buoyancy': [
-    241,
+    256,
     Gauge,
     'Subtract the air reading',
     'The probe reads 107.8 kPa including 100 kPa of air pressure. The water contributes 7.8 kPa. Divide by 9.8 kPa per metre to get 0.796 m. Both dials span 0 to 130 kPa.',
@@ -235,7 +311,7 @@ export default {
     241,
     Float,
     'The submerged part displaces water',
-    'The hatched 2 L displaces 0.002 m³ of water. The upward force is 1,000 × 0.002 × 9.8 = 19.6 N, balancing the weight of a 2 kg bottle.',
+    'Thin arrows show pressure above the air reading. It starts at zero at the surface and grows with depth. Side pushes cancel. Pressure underneath supports the bottle. The hatched part displaces 2 L or 0.002 m³ of water. The upward force is 1,000 × 0.002 × 9.8 = 19.6 N, balancing the weight of a 2 kg bottle.',
   ],
   'continuity-and-bernoulli': [
     215,
@@ -265,7 +341,7 @@ export default {
     213,
     Scale,
     'Two speeds for one small channel',
-    'At half length, matching viscous effects needs 1/0.5 = 2 times the speed. Matching gravity waves needs √0.5 = 0.707 times the speed. The arrows share a scale.',
+    'Length and depth are both halved. Matching viscous effects needs 1/0.5 = 2 times the speed. Matching gravity waves needs √0.5 = 0.707 times the speed. The arrows share a scale.',
   ],
   'mesh-taps': [
     244,

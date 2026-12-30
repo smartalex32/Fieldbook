@@ -83,7 +83,11 @@ const placements = {
   'viscous-flow-and-loads': {
     figureId: 'viscous-flow-and-loads',
     figureAfter: 'A wall develops a boundary layer',
-    conceptFigures: { 'Separate passage loss from external loads': 'tube-loss' },
+    conceptFigures: {
+      'Viscosity transfers momentum across layers': 'pipe-regimes',
+      'Pressure loss inside a pipe': 'tube-loss',
+      'Drag and lift outside': 'cover-wake',
+    },
   },
   'flow-similarity-and-cfd': {
     figureId: 'scale-fork',
@@ -118,7 +122,10 @@ const placements = {
   'heat-paths-and-resistance': {
     figureId: 'wall-section',
     figureAfter: 'A wall conducts down a temperature gradient',
-    conceptFigures: { 'Series and parallel paths': 'heat-paths-and-resistance' },
+    conceptFigures: {
+      'When radiation changes the answer': 'outside-radiation',
+      'Series and parallel paths': 'heat-paths-and-resistance',
+    },
   },
   'thermal-transients': {
     figureId: 'heat-store',
@@ -128,7 +135,10 @@ const placements = {
   'heat-exchangers': {
     figureId: 'heat-exchangers',
     figureAfter: 'Use both fluid balances',
-    conceptFigures: { 'The smaller capacity rate sets a bound': 'duty-ceiling' },
+    conceptFigures: {
+      'Respect local gradients and fouling': 'counterflow-profile',
+      'The smaller capacity rate sets a bound': 'duty-ceiling',
+    },
   },
   'wave-physics-introduction': {
     figureId: 'cork-track',

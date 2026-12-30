@@ -28,7 +28,7 @@ export const lessonChecks = {
     ['The deeper sensor reads three times the gauge pressure', 'The sensors read the same gauge pressure', 'The deeper sensor reads nine times the gauge pressure'], 0,
     'Gauge pressure relative to the surface is density times gravitational acceleration times depth.'),
   'first-law-and-processes': lessonCheck('first-law-and-processes',
-    'A closed system takes in 160 J of heat and performs 60 J of work. What is its internal energy change?',
+    'A closed system at rest takes in 160 J of heat and performs 60 J of work, with negligible change in kinetic and potential energy. What is its internal energy change?',
     ['+220 J', '−100 J', '+100 J'], 2,
     'For heat entering and work by the system both positive, subtract work from heat.'),
   'thermal-transients': lessonCheck('thermal-transients',

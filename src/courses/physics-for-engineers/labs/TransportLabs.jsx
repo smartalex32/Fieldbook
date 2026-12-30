@@ -255,7 +255,7 @@ function ThermalScene({ power, resistance, capacity, state }) {
   const widthFor = watts => 1.5 + 4.5 * watts / 15;
   const tube = { x: 338, top: 62, height: 150 };
   const level = fraction => tube.top + 4 + (tube.height - 8) * (1 - fraction);
-  return <Schematic height={300}
+  return <Schematic height={248}
     label={`Enclosure with a ${power} watt heater. Temperature rise ${fixed(state.rise, 1)} kelvin of a steady ${fixed(state.steadyRise, 1)} kelvin. ${fixed(flowOut, 2)} watts leave through the wall and ${fixed(stored, 2)} watts are being stored.`}>
     <Label x={12} y={22} anchor="start" size={15}>Where the heater power goes</Label>
     <rect x={20} y={40} width={214} height={130} rx="10" fill={tone.card} stroke={tone.ink} strokeWidth="2.4" />
@@ -274,17 +274,6 @@ function ThermalScene({ power, resistance, capacity, state }) {
     <Label x={tube.x + 22} y={level(target) + 5} anchor="start" size={13.5} fill={tone.amber}>end</Label>
     <Label x={tube.x} y={234} size={14.5} mono>{`+${fixed(state.rise, 1)} K`}</Label>
 
-    <Label x={12} y={204} anchor="start" size={14} weight={500} fill={tone.muted}>Equivalent thermal circuit</Label>
-    <path d="M50 222H250M50 282H250M50 222V236M50 268V282M130 222V246M130 258V282M210 222V232M210 272V282" stroke={tone.ink} strokeWidth="1.8" fill="none" />
-    <circle cx="50" cy="252" r="16" fill={tone.plot} stroke={tone.rose} strokeWidth="2" />
-    <Arrow x1={50} y1={262} x2={50} y2={242} color={tone.rose} width={2} head={7} />
-    <path d="M116 246H144M116 258H144" stroke={tone.amber} strokeWidth="3" />
-    <path d="M210 232l-7 4 14 8-14 8 14 8-14 8 7 4" fill="none" stroke={tone.blue} strokeWidth="2" />
-    <Label x={74} y={257} anchor="start" size={14} fill={tone.rose}>P</Label>
-    <Label x={152} y={257} anchor="start" size={14} fill={tone.amber}>C</Label>
-    <Label x={226} y={257} anchor="start" size={14} fill={tone.blue}>R</Label>
-    <Label x={262} y={226} anchor="start" size={13.5} weight={500} fill={tone.muted}>node</Label>
-    <Label x={262} y={286} anchor="start" size={13.5} weight={500} fill={tone.muted}>ambient</Label>
   </Schematic>;
 }
 
@@ -309,7 +298,7 @@ export function HeatLab() {
   const current = state(minutes);
   const { rise, steadyRise, timeConstant } = current;
   const tauMinutes = timeConstant / 60;
-  const doubled = time => enclosureHeating(power, resistance, capacity * 2, time * 60).rise;
+  const reference = time => enclosureHeating(power, resistance, 300, time * 60).rise;
   const fraction = steadyRise > 0 ? rise / steadyRise : 0;
   return <Bench
     controls={<>
@@ -330,8 +319,8 @@ export function HeatLab() {
       ['Temperature at selected time', `${(20+rise).toFixed(2)} °C`],
       ['Share of steady rise reached', !power ? 'No rise' : `${(100 * fraction).toFixed(1)}%`],
     ]}
-    takeaway="Power times thermal resistance gives the final temperature rise. Resistance times heat capacity gives the time constant. After one time constant the rise reaches about 63% of its final value."
-    notes="A single uniform node starts at room temperature (20 °C). Input power, ambient temperature and thermal resistance stay constant. The dashed comparison curve doubles the heat capacity at the same power and resistance.">
+    takeaway={!power ? 'With no heater power the enclosure stays at room temperature at every time and capacity.' : "Power times thermal resistance gives the final temperature rise. Resistance times heat capacity gives the time constant. After one time constant the rise reaches about 63% of its final value."}
+    notes="A single uniform node starts at room temperature (20 °C). Input power, ambient temperature and thermal resistance stay constant. The dashed curve keeps 300 J/K at the same power and resistance. The traces coincide at the default capacity. With the heater on, changing capacity separates the curves without changing their final target.">
     <StagePair>
       <PlotStage formula="P = C dT/dt + ΔT / R" status={!power ? 'NO HEATING' : fraction > 0.99 ? 'WITHIN 1% OF TARGET' : `${fixed(100 * fraction, 0)}% OF STEADY RISE`}
         tone={fraction > 0.99 ? 'success' : 'primary'}>
@@ -358,12 +347,12 @@ export function HeatLab() {
       </PlotStage>
       <PlotStage formula="ΔT = PR (1 − e^(−t/RC))" status={`τ ${fixed(tauMinutes, 1)} min`}
         captionLeft={`Steady ${fixed(steadyRise, 1)} K above ambient`} captionRight="Cursor: selected time">
-        <Trace label="Enclosure temperature rise after switch-on, with the steady target, one time constant and a doubled heat capacity for comparison"
+        <Trace label="Enclosure temperature rise after switch-on, with the steady target, one time constant and a 300 J/K reference at the same power and resistance for comparison"
           xLabel="Time (min)" yLabel="Temperature rise (K)" xRange={[0, 60]} yRange={[0, 50]}
           xTicks={[0, 15, 30, 45, 60]} yTicks={[0, 10, 20, 30, 40, 50]}
           lines={[
             { name: 'Transient rise', data: sampleCurve(0, 60, time => state(time).rise), tone: tone.rose },
-            { name: 'Twice the heat capacity', data: sampleCurve(0, 60, doubled), tone: tone.muted, pattern: 'dashed', width: 1.8 },
+            { name: '300 J/K at the same power and resistance', data: sampleCurve(0, 60, reference), tone: tone.muted, pattern: 'dashed', width: 1.8 },
           ]}
           limits={[
             { name: 'Steady target', value: steadyRise, tone: tone.amber },
