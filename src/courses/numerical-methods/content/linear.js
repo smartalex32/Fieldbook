@@ -14,17 +14,31 @@ export const linearLessons = [
     intuition: 'Two nearly identical sensor equations appear to agree. Do they pin down both readings?',
     lab: 'linear-convergence',
     labOptions: { initialCoupling: 0.9, direct: true },
-    labPrompt: 'With Sweeps at 8, set Coupling to 0.95, 1.00 and 1.10. Compare the initial relative residual and initial relative forward error, then inspect the change in convergence.',
-    labModelNote: 'Each sweep gives a candidate pair for checking the equations. These are successive estimates, not steps of elimination. The benchmark pair stays fixed. A small relative residual can accompany a 50% initial relative forward error. The coupling changes the problem itself.',
+    labPrompt: 'Raise Coupling from 0.90 to 0.95, then 1.00. Watch the residual fall while the candidate stays the same distance from (1, 1).',
+    labModelNote: 'Both diagonal entries are 1. The coupling is the other entry in each row. Both right-hand sides equal one plus the coupling, so (1, 1) remains a solution. The comparison uses the largest absolute entries to measure size.',
     mainFigure: 'vanishing-pivot',
     figureAfter: 'Eliminate and substitute',
     conceptFigures: {
+      'Choose a usable pivot': 'pivot-swap',
       'Residual and forward error measure different quantities': 'solution-distance',
     },
     concepts: [
-      { title: 'Eliminate and substitute', text: math`Subtract 0.99 times the first sensor equation from the second. The first variable drops out and only 1 − 0.99² = 0.0199 multiplies the second. This surviving coefficient is the next pivot. A square linear system $Ax=b$ collects known coefficients in $A$, unknowns in $x$ and right-hand sides in $b$. Elimination subtracts multiples of pivot rows to produce an upper triangular system $U$. The multipliers form a unit lower triangular factor $L$. Partial pivoting swaps in a large available entry in the current column, giving $PA=LU$ with permutation $P$. Solve $Ly=Pb$ by forward substitution, then $Ux=y$ by back substitution. Pivoting avoids dividing by zero when a usable pivot exists and usually limits growth. It cannot repair an ill-conditioned problem.` },
+      { title: 'Eliminate and substitute', text: math`Two sensors give $x_1+0.99x_2=1.99$ and $0.99x_1+x_2=1.99$. Use the first coefficient, 1, as the **pivot** to remove the first unknown from the second equation.
+
+Multiply the first equation by 0.99 to get $0.99x_1+0.9801x_2=1.9701$.
+
+Subtract this from the second equation. The first unknown drops out and $(1-0.9801)x_2=1.99-1.9701$.
+
+That leaves $0.0199x_2=0.0199$. Divide by the second pivot, 0.0199, to get $x_2=1$. Put that back into the first equation to get $x_1=1$. This last step is **back substitution**.` },
+      { title: 'Choose a usable pivot', text: math`What if the first coefficient is zero? Try $0x_1+x_2=1$ and $x_1+x_2=2$. You cannot divide by zero. Swap the rows, including their right-hand sides. The first pivot is now 1. The second row already gives $x_2=1$, so the first gives $x_1=1$.
+
+**Partial pivoting** chooses the largest available absolute entry in the current column as the pivot. It avoids division by zero when a usable pivot exists and usually limits growth in the numbers. It cannot repair an ill-conditioned problem.
+
+A square linear system $Ax=b$ collects coefficients in $A$, unknowns in $x$ and right-hand sides in $b$. The permutation matrix $P$ records any row swaps. Elimination produces an upper triangular matrix $U$ with zeros below the diagonal. The multipliers form a lower triangular matrix $L$ with ones on its diagonal. Together they give $PA=LU$. Solve $Ly=Pb$ by forward substitution, then $Ux=y$ by back substitution. Forward substitution starts at the top row, while back substitution starts at the bottom.` },
       { title: 'Use matrix structure and reuse work', text: math`Dense LU costs $O(n^3)$ operations and $O(n^2)$ storage for $n$ unknowns. Once factored, each additional right-hand side costs $O(n^2)$ operations to solve. Here $O$ describes growth with size. Solve using the factors instead of forming an inverse. For symmetric positive definite matrices, Cholesky uses $A=LL^T$. Positive definite means $v^TAv>0$ for every nonzero $v$. A banded or sparse factorisation can save work, though elimination can create entries where the original matrix had zeros, called fill-in.` },
-      { title: 'Residual and forward error measure different quantities', text: math`For approximate $\hat x$, let $r=b-A\hat x$. The **residual** tells how far the proposed solution falls short of satisfying the equations. The forward error $x-\hat x=A^{-1}r$ lives in solution space if $A$ is nonsingular. A norm measures magnitude. For a vector, the infinity norm is the largest absolute entry. Its compatible matrix norm is the largest absolute row sum, because that row gives the largest possible output when input entries have magnitudes at most one. For example, rows $(1,-2)$ and $(0,4)$ have absolute row sums 3 and 4, so the matrix infinity norm is 4. In a compatible vector and induced matrix norm, $\|x-\hat x\|/\|x\|\le\kappa(A)\|r\|/\|b\|$ for $b\ne0$, where $\kappa(A)=\|A\|\|A^{-1}\|$. The bound can be loose.`,
+      { title: 'Residual and forward error measure different quantities', text: math`For approximate $\hat x$, let $r=b-A\hat x$. The **residual** tells how far the proposed solution falls short of satisfying the equations. The forward error $x-\hat x=A^{-1}r$ lives in solution space if $A$ is nonsingular. A norm measures magnitude. For a vector, the infinity norm is the largest absolute entry. Its compatible matrix norm is the largest absolute row sum, because that row gives the largest possible output when input entries have magnitudes at most one. For example, rows $(1,-2)$ and $(0,4)$ have absolute row sums 3 and 4, so the matrix infinity norm is 4. In a compatible vector and induced matrix norm, $\|x-\hat x\|/\|x\|\le\kappa(A)\|r\|/\|b\|$ for $b\ne0$, where $\kappa(A)=\|A\|\|A^{-1}\|$. The bound can be loose.
+
+In the sensor system call the off-diagonal entry in each row the **coupling** $c$. With 1 on the diagonal, eliminating the first unknown leaves a second pivot of $1-c^2$. Set both right-hand sides to $1+c$. At $c=1$, the equations both say $x_1+x_2=2$. The second pivot vanishes. The matrix is **singular**, so there is no inverse and the bound no longer applies. Measure distance from the benchmark $(1,1)$ even though many pairs now solve the equations.`,
         derivation: math`Use $\|A^{-1}r\|\le\|A^{-1}\|\|r\|$ and $\|b\|=\|Ax\|\le\|A\|\|x\|$. Also, $\hat x$ is the exact solution for right-hand side $b-r$, so $r$ gives one backward perturbation with $A$ fixed.` },
     ],
     examples: [

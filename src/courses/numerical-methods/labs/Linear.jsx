@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { PlotStage, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Axes, Slider } from '../../../components/lab/PlotKit.jsx';
 import { Trace } from '../../../components/lab/Apparatus.jsx';
-import { Floor, FLOOR, Key, Label, NumericLab, OffScale, Shape, clipSegment, logError, sci, tone } from './Charts.jsx';
-import { jacobiTrace } from './models.js';
+import { Key, Label, NumericLab, OffScale, Shape, clipSegment, sci, tone } from './Charts.jsx';
+import { jacobiTrace, sensorCandidate } from './models.js';
 
 const PLANE = [0, 2];
 const style = {
@@ -52,7 +52,7 @@ function SolutionPlane({ trace, coupling, direct }) {
         {visible.length > 1 && <polyline points={path} fill="none" stroke={style.iterate.color} strokeWidth="1.6" strokeOpacity="0.8" />}
         {visible.map(([a, b], index) => <Shape key={index} x={x(a)} y={y(b)} color={style.iterate.color}
           size={index === 0 || index === visible.length - 1 ? 5 : 3.2} hollow={index === 0} />)}
-        <Label x={x(points[0][0]) - 5} y={y(points[0][1]) + 18} anchor="end" size={12.5} fill={style.iterate.color} mono>{direct ? 'first' : 'start'}</Label>
+        <Label x={x(points[0][0]) - 5} y={y(points[0][1]) + (coupling < 0.8 ? -12 : 18)} anchor="end" size={12.5} fill={style.iterate.color} mono>{direct ? 'guess' : 'start'}</Label>
         <Shape x={x(1)} y={y(1)} shape="diamond" color={tone.ink} size={5.5} />
         <Label x={x(1) + 10} y={y(1) - 10} anchor="start" size={12.5} mono>benchmark (1, 1)</Label>
         {edge && <>
@@ -65,28 +65,32 @@ function SolutionPlane({ trace, coupling, direct }) {
 }
 
 function History({ trace, sweeps }) {
+  const zero = -9;
   const series = [
     ['residual', 'relativeResidual'],
     ['error', 'error'],
-  ].map(([key, field]) => ({ key, ...style[key], data: trace.map(row => [row.sweep, logError(row[field])]) }));
+  ].map(([key, field]) => ({ key, ...style[key], data: trace.map(row => [row.sweep, row[field] === 0 ? zero : Math.log10(row[field])]) }));
   const ticks = Array.from({ length: 5 }, (_, index) => 8 * index);
   return <Trace label="Log₁₀ relative residual and relative forward error by Jacobi sweep"
-    xLabel="Completed sweeps" yLabel="log₁₀ relative norm" xRange={[0, 32]} yRange={[FLOOR, 2]}
-    xTicks={[...new Set(ticks)]} compactXTicks={[0,16,32]} yTicks={[-16, -12, -8, -4, 0]} height={290}
+    xLabel="Completed sweeps" yLabel="log₁₀ relative norm" xRange={[0, 32]} yRange={[zero, 2]}
+    xTicks={[...new Set(ticks)]} compactXTicks={[0,16,32]} yTicks={[-9, -6, -3, 0, 2]} height={290}
     cursor={sweeps}
     lines={series.map(({ data, color, pattern }) => ({ data, tone: color, pattern }))}
     overlay={(x, y, box) => <g>
-      <Floor y={y} left={box.left} right={box.right} />
+      {trace[0].residual === 0 && <Label x={box.right - 6} y={y(zero) - 15} anchor="end" fill={tone.blue}>zero</Label>}
       {series.map(({ key, data, shape, color }) => data
         .filter((_, index) => sweeps <= 16 || index % 2 === 0 || index === data.length - 1)
         .map(([n, value]) => <Shape key={key + n} x={x(n)} y={y(value)} shape={shape} color={color}
-          size={n === sweeps ? 5.2 : 3.5} hollow={value <= FLOOR} />))}
+          size={n === sweeps ? 5.2 : 3.5} hollow={value === zero} />))}
     </g>} />;
 }
 
 export default function Linear({ direct = false, initialCoupling = 0.6 }) {
   const [coupling, setCoupling] = useState(initialCoupling);
   const [sweeps, setSweeps] = useState(8);
+  const system = ['System', <Slider name="Coupling (dimensionless)" value={coupling} min={0.6} max={1.1} step={0.05}
+    format={value => value.toFixed(2)} onChange={setCoupling} />];
+  if (direct) return <DirectCheck coupling={coupling} system={system} />;
   const { trace, condition } = jacobiTrace(coupling, sweeps);
   const last = trace.at(-1);
   const singular = coupling === 1;
@@ -100,8 +104,7 @@ export default function Linear({ direct = false, initialCoupling = 0.6 }) {
       : `Each sweep multiplies the error by ${coupling.toFixed(2)}. After ${sweeps} sweeps the relative residual is ${sci(last.relativeResidual)} but the forward error is ${sci(last.error)}, ${condition.toFixed(1)} times larger: in this direction the residual understates the error by the condition number.`;
   return <NumericLab
     controls={[
-      ['System', <Slider name="Coupling (dimensionless)" value={coupling} min={0.6} max={1.1} step={0.05}
-        format={value => value.toFixed(2)} onChange={setCoupling} />],
+      system,
       ['Iteration', <Slider name="Sweeps" value={sweeps} min={4} max={32} onChange={setSweeps} />],
     ]}
     metrics={[
@@ -110,8 +113,8 @@ export default function Linear({ direct = false, initialCoupling = 0.6 }) {
       ['Final relative residual / error', `${last.relativeResidual.toExponential(2)} / ${last.error.toExponential(2)}`],
       ['Condition number (∞ norm)', Number.isFinite(condition) ? condition.toFixed(1) : 'Singular', singular ? 'danger' : undefined],
     ]}
-    takeaway={direct ? 'For the starting pair, the largest coordinate error is 0.5. The relative residual is ' + sci(trace[0].relativeResidual) + '. After ' + sweeps + ' rounds the coordinate error is ' + sci(last.error) + (singular ? '. Both equations describe the same line.' : '. Compare both gaps before accepting a candidate.') : takeaway}
-    notes="Both diagonal entries are 1 and both off-diagonal entries equal the coupling. The right-hand side is chosen to admit the benchmark (1, 1), with a starting estimate of (0.5, 1.5). Both plotted quantities are scaled by their reference infinity norms. At coupling 1, a zero residual allows infinitely many solutions. Values at or below 10⁻¹⁶ appear on the bottom line. Iterates beyond the plane are marked at its edge.">
+    takeaway={takeaway}
+    notes="Both diagonal entries are 1 and both off-diagonal entries equal the coupling. The right-hand side is chosen to admit the benchmark (1, 1), with a starting estimate of (0.5, 1.5). Both plotted quantities are scaled by their reference infinity norms. At coupling 1, a zero residual allows infinitely many solutions. Hollow markers at the bottom represent exact zeros. Iterates beyond the plane are marked at its edge.">
     <StagePair>
       <PlotStage formula={`[1 ${coupling.toFixed(2)}; ${coupling.toFixed(2)} 1] x = b`} status={state[0]} tone={state[1]}
         captionLeft="Candidates lie on x₁ + x₂ = 2" captionRight={`κ∞ ${Number.isFinite(condition) ? condition.toFixed(1) : '∞'}`}>
@@ -119,17 +122,59 @@ export default function Linear({ direct = false, initialCoupling = 0.6 }) {
         <Key label="Solution plane key" items={[
           { label: 'Row 1: x₁ + c x₂ = 1 + c', ...style.row1 },
           { label: 'Row 2: c x₁ + x₂ = 1 + c', ...style.row2 },
-          { label: direct ? 'Candidate pairs' : 'Jacobi iterates', ...style.iterate },
+          { label: 'Jacobi iterates', ...style.iterate },
           { label: 'Benchmark', color: tone.ink, shape: 'diamond' },
         ]} />
       </PlotStage>
       <PlotStage formula="‖b − Axₖ‖ / ‖b‖  vs  ‖x − xₖ‖ / ‖x‖" status={`RESIDUAL ${sci(last.relativeResidual)} · ERROR ${sci(last.error)}`}
         tone={singular || diverging ? 'danger' : 'primary'} captionLeft="Relative gaps from the largest absolute entries" captionRight={`k = ${sweeps}`}>
-         {direct ? <Trace label="Relative gaps for the candidate pairs" xLabel="Candidate round" yLabel="Relative gap (log₁₀)" xRange={[0,32]} yRange={[-16,2]} xTicks={[0,8,16,24,32]} yTicks={[-16,-12,-8,-4,0,2]} cursor={sweeps} lines={['relativeResidual','error'].map((key,i)=>({tone:i?tone.amber:tone.blue,pattern:i?'dashed':'solid',data:trace.map(r=>[r.sweep,logError(r[key])])}))} /> : <History trace={trace} sweeps={sweeps} /> }
+        <History trace={trace} sweeps={sweeps} />
         <Key label="Convergence key" items={[
           { label: 'Relative residual', ...style.residual },
           { label: 'Relative forward error', ...style.error },
         ]} />
+      </PlotStage>
+    </StagePair>
+  </NumericLab>;
+}
+
+function DirectCheck({ coupling, system }) {
+  const candidate = sensorCandidate(coupling);
+  const { condition, relativeResidual, error, pivot } = candidate;
+  const singular = coupling === 1;
+  return <NumericLab
+    controls={[system]}
+    metrics={[
+      ['Second pivot', pivot.toFixed(4)],
+      ['Condition number (∞ norm)', singular ? 'Singular' : condition.toFixed(1)],
+      ['Final relative residual / error', relativeResidual.toExponential(2) + ' / ' + error.toExponential(2)],
+    ]}
+    takeaway={'The relative residual is ' + relativeResidual.toFixed(4) + '. The largest coordinate error from (1, 1) stays at 0.5. ' +
+      (singular ? 'Both rows now describe the same line. Every point on it solves the system.' : 'A small miss in the equations can hide a large error in the answer.')}
+    notes="The fixed guess is (0.5, 1.5). Divide the largest absolute equation miss by the largest absolute right-hand side to find the relative residual.">
+    <StagePair>
+      <PlotStage formula="Sensor equations" status={singular?'Rows coincide':'Two rows'}>
+        <SolutionPlane trace={[candidate]} coupling={coupling} direct />
+        <Key label="Equation key" items={[
+          { label: 'Row 1: x₁ + c x₂ = 1 + c', ...style.row1 },
+          { label: 'Row 2: c x₁ + x₂ = 1 + c', ...style.row2 },
+        ]}/>
+      </PlotStage>
+      <PlotStage formula="Fixed guess" status={'c = '+coupling.toFixed(2)} captionLeft="A hollow marker means zero residual.">
+        <Trace label="Relative equation miss and relative error from the benchmark at each coupling"
+          xRange={[0.6,1.1]} yRange={[0,0.55]} xLabel="Coupling" yLabel="Relative size"
+          xTicks={[0.6,0.7,0.8,0.9,1,1.1]} compactXTicks={[0.6,0.8,1,1.1]} yTicks={[0,0.1,0.2,0.3,0.4,0.5]}
+          cursor={coupling} height={290}
+          lines={['relativeResidual','error'].map((field,i)=>({
+            tone:i?tone.amber:tone.blue,pattern:i?'dashed':'solid',
+            data:Array.from({length:51},(_,j)=>{const c=(60+j)/100;return [c,sensorCandidate(c)[field]];}),
+          }))}
+          overlay={(x,y)=><>
+            <Shape x={x(coupling)} y={y(error)} color={tone.amber} shape="square" size={5}/>
+            <Shape x={x(coupling)} y={y(relativeResidual)} color={tone.blue} hollow={singular} size={5}/>
+            <Label x={x(0.85)} y={y(0.41)} fill={tone.amber}>Forward error · 0.5</Label>
+            <Label x={x(0.85)} y={y(0.18)} fill={tone.blue}>{singular?'Zero residual':'Residual · '+relativeResidual.toFixed(4)}</Label>
+          </>} />
       </PlotStage>
     </StagePair>
   </NumericLab>;

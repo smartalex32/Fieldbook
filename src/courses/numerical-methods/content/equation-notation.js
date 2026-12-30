@@ -59,7 +59,7 @@ export default {
     "x_*": "Exact root.",
     "x_0": "Starting root estimate.",
     "x_k-1": "Previous estimate used to find the secant slope.",
-    "x_1": "First updated root estimate."
+    "x_1": "Second estimate. Newton computes it from x₀, while the secant method needs it as a second starting value."
   },
   "direct-linear-solvers": {
     "x": "Unknown vector, or the exact solution in the error bound.",
@@ -142,10 +142,10 @@ export default {
     "f": "Signal value as a function of time.",
     "h": "Spacing between samples, in the same units as the input.",
     "ε": "Bound on absolute reading error.",
-    "u": "Scale of reading uncertainty in the error estimate.",
+    "u": "Unit roundoff, the relative rounding error bound for a normally stored sample rounded to nearest.",
     "O": "Big-O notation for an asymptotic error bound.",
     "C": "Coefficient multiplying the truncation-error contribution.",
-    "D": "Coefficient multiplying the data-error contribution.",
+    "D": "Coefficient of the rounding-error contribution, in signal units.",
     "D_h": "Derivative estimated by the stated finite-difference rule at step h.",
     "f_2": "Second derivative of the signal at the centre of the stencil.",
     "f_3": "Third derivative of the signal at the centre of the stencil.",

@@ -11,7 +11,7 @@ import { createCatalog } from '../src/catalog.js';
 import { scoreAssessment } from '../src/learning.js';
 import definition from '../src/courses/numerical-methods/course.js';
 import {
-  compareRoots, decayComparison, differenceErrors, diffuseRod, jacobiTrace, makeInterpolants, rungeValue,
+  compareRoots, sensorCandidate, decayComparison, differenceErrors, diffuseRod, jacobiTrace, makeInterpolants, rungeValue,
 } from '../src/courses/numerical-methods/labs/models.js';
 
 const catalog = createCatalog([definition]);
@@ -261,4 +261,16 @@ test('equation pop-ups give complete definitions in the lesson context', () => {
   const matches = terms.filter(term => term.where === 'adaptive-time-stepping' && term.key === 'i');
   assert.ok(matches.length);
   for (const term of matches) assert.match(term.explanation, /state component/i);
+});
+
+test('the fixed sensor guess loses its residual as the second pivot vanishes', () => {
+  for (const c of [0.6, 0.9, 0.95, 0.99, 1, 1.1]) {
+    const check = sensorCandidate(c);
+    close(check.error, 0.5);
+    close(check.relativeResidual, Math.abs(1 + c - (0.5 + 1.5 * c)) / (1 + c));
+    close(check.pivot, 1 - c*c);
+    if (c === 1) assert.equal(check.condition, Infinity);
+    else close(check.condition * check.relativeResidual, 0.5);
+  }
+  assert.ok(jacobiTrace(0.6, 32).trace.at(-1).relativeResidual > 1e-9);
 });

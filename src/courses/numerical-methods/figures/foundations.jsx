@@ -17,29 +17,63 @@ export function offsets(e) {
     text(200, 192, 'Stored +' + offset + ' s · gap ' + gap + ' s', teal),
   );
 }
-function intercept(method) {
-  const row = compareRoots(1.5, 1).trace[1];
-  const secant = method === 'secant',
-    end = secant ? 2 : 1.55,
-    start = secant ? 1.35 : 1.38;
-  const jump = row[method];
+function tangent() {
+  const start = 2;
+  const { exact, trace } = compareRoots(start, 1);
+  const next = trace[1].newton;
   return chart(
     'Depth (m)',
-    secant ? [1.35, 1.5, 1.75, 2] : [1.38, 1.42, 1.5, 1.55],
+    [1, 1.25, 1.5, 1.75, 2],
     'Flow miss (m³/s)',
-    secant ? [-0.3, 0, 1, 2] : [-0.1, 0, 0.2, 0.4, 0.5],
-    (x, y, trace) =>
+    [-1, 0, 1, 2],
+    (x, y, draw) =>
       group(
-        trace(sample(residual, start, end)),
-        line(x(start), y(0), x(end), y(0)),
-        trace([[jump, 0], [1.5, 0.25], ...(secant ? [[2, 2]] : [])], orange, '5 3'),
-        dot(x(jump), y(0)),
-        dot(x(1.5), y(0.25), blue),
-        secant && dot(x(2), y(2), blue),
-        text(144, 65, secant ? 'Chord' : 'Tangent', orange),
-        text(146, 90, jump.toFixed(5) + ' m'),
-        text(323, secant ? 175 : 166, 'Miss', blue),
+        line(x(1), y(0), x(2), y(0)),
+        draw(sample(residual, 1, start)),
+        draw(
+          [
+            [next, 0],
+            [start, residual(start)],
+          ],
+          orange,
+          '6 3',
+        ),
+        arrow(x(next), y(0), x(next), y(residual(next)), teal),
+        dot(x(exact), y(0), blue, 4),
+        dot(x(next), y(0), orange, 4),
+        dot(x(next), y(residual(next)), teal, 4),
+        dot(x(start), y(residual(start)), blue),
+        text(139, 94, 'Flow miss', blue),
+        text(317, 170, 'Tangent', orange),
+        text(118, y(0) - 15, 'Root · 1.414 m', blue),
+        text(x(next) + 10, y(0) + 28, '1.5 m', orange, 'start'),
+        text(x(next) - 14, y(residual(next)) - 17, 'Next start', teal, 'end'),
       ),
+    260,
+  );
+}
+function chord() {
+  const jump = compareRoots(1.5, 1).trace[1].secant;
+  return chart('Depth (m)', [1.35, 1.5, 1.75, 2], 'Flow miss (m³/s)', [-0.3, 0, 1, 2], (x, y, trace) =>
+    group(
+      trace(sample(residual, 1.35, 2)),
+      line(x(1.35), y(0), x(2), y(0)),
+      trace(
+        [
+          [jump, 0],
+          [1.5, 0.25],
+          [2, 2],
+        ],
+        orange,
+        '5 3',
+      ),
+      dot(x(jump), y(0)),
+      dot(x(1.5), y(0.25), blue),
+      dot(x(2), y(2), blue),
+      text(144, 65, 'Chord', orange),
+      text(146, 90, jump.toFixed(5) + ' m'),
+      text(323, 175, 'Miss', blue),
+    ),
   );
 }
 function distance(sweeps) {
@@ -208,15 +242,15 @@ export default {
   ],
   'tangent-jump': [
     'One Newton step',
-    'At 1.5 m the miss is 0.25 m³/s and the slope is 3 m²/s. The tangent proposes 1.5 − 0.25/3 = 1.41667 m.',
-    270,
-    () => intercept('newton'),
+    'At 2 m the miss is 2 m³/s and the slope is 4 m²/s. The tangent lands at 2 − 2/4 = 1.5 m, just beyond the root. Move up to the curve at 1.5 m. The next tangent gives 1.41667 m.',
+    360,
+    tangent,
   ],
   'chord-jump': [
     'One secant step',
     'Two misses, 0.25 and 2 m³/s, give a slope of 3.5 m²/s. The chord extended to zero proposes 1.42857 m.',
     270,
-    () => intercept('secant'),
+    chord,
   ],
   'vanishing-pivot': [
     'The equations almost coincide',
@@ -243,9 +277,35 @@ export default {
         ),
       ),
   ],
+  'pivot-swap': [
+    'Swap whole rows to get a nonzero pivot',
+    'Each row lists the two coefficients and its right-hand side. The highlighted first pivot changes from 0 to 1. The second equation now reads x₂ = 1.',
+    203,
+    () =>
+      group(
+        [false, true].map((swapped) => {
+          const left = swapped ? 238 : 24;
+          const rows = [
+            [0, 1, 1],
+            [1, 1, 2],
+          ];
+          if (swapped) rows.reverse();
+          return group(
+            text(left + 64, 26, swapped ? 'After' : 'Before'),
+            ['x₁', 'x₂', 'Right'].map((label, j) => text(left + 16 + 53 * j, 64, label)),
+            box(left, 81, 32, 37, swapped ? teal : orange),
+            line(left + 92, 76, left + 92, 174),
+            rows.map((row, i) =>
+              row.map((v, j) => text(left + 16 + 53 * j, 105 + 50 * i, v, row[0] === 0 ? blue : teal)),
+            ),
+            !swapped && arrow(178, 123, 222, 123, grey),
+          );
+        }),
+      ),
+  ],
   'solution-distance': [
-    'Two solutions give zero residual',
-    'At coupling one any pair adding to two fits. The starting pair misses each target coordinate by 0.5 despite satisfying both equations.',
+    'Every point on the line gives zero residual',
+    'At coupling 1 both equations reduce to the same line. Any pair adding to two fits. The candidate differs from (1, 1) by 0.5 in each coordinate. The forward error bound no longer applies.',
     270,
     () => distance(0),
   ],

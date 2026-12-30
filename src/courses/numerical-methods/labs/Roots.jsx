@@ -27,7 +27,9 @@ function openSteps(method, start, trace) {
 }
 
 function ResidualCurve({ trace, start, method, iterations }) {
-  const steps = openSteps(method, start, trace).slice(0, Math.min(3, iterations));
+  const updates = openSteps(method, start, trace);
+  const leavesPlot = updates[0].next > X_RANGE[1];
+  const steps = updates.slice(0, leavesPlot ? 1 : Math.min(3, iterations));
   const last = trace.at(-1);
   const { color, shape } = style[method];
   const rowGap = Math.min(0.62, 4 / (trace.length));
@@ -72,8 +74,8 @@ function ResidualCurve({ trace, start, method, iterations }) {
           .filter((value, index, list) => Number.isFinite(value) && list.indexOf(value) === index && inside([value, 0]))
           .map((value, index) => <Shape key={index} x={x(value)} y={y(0)} shape={shape} color={color} size={4.6} hollow={index > 0} />)}
         {inside([start, 0]) && <Label x={x(start) + (start < 1.4 ? 0 : 16)} y={y(0) + (start < 1.4 ? -15 : 22)} size={12.5} fill={color} mono>x₀</Label>}
-        {offLabels.map(([[px, py], text], index) => <OffScale key={text} x={box.right - 7} y={y(py)} dir="right" color={color}
-          label={text} anchor="end" dx={-6} dy={index ? 20 : -12} />)}
+        {offLabels.map(([[, py], text]) => <OffScale key={text} x={box.right - 7} y={y(py)} dir="right" color={color}
+          label={text} anchor="end" dx={-6} dy={20} />)}
         <Label x={x(Math.SQRT2) + 5} y={box.bottom - 8} anchor="start" size={12} weight={550} fill={tone.muted} mono>root √2</Label>
       </g>;
     }} />;
@@ -102,7 +104,7 @@ function Convergence({ trace, exact, iterations }) {
 }
 
 export default function Roots({ bracketOnly = false, initialIterations = 4, initialMethod = 'newton' }) {
-  const [start, setStart] = useState(1.5);
+  const [start, setStart] = useState(2.5);
   const [iterations, setIterations] = useState(initialIterations);
   const [method, setMethod] = useState(initialMethod);
   const { exact, trace } = compareRoots(start, iterations);
@@ -139,7 +141,7 @@ export default function Roots({ bracketOnly = false, initialIterations = 4, init
       ['Secant final error', `${error(last.secant).toExponential(3)} m`],
     ]}
     takeaway={takeaway}
-    notes="The exact depth is √2 m for the ideal positive-depth calibration. Bisection always starts at [1, 2] m. The secant starts at the Newton start and 0.5 m above it. The curve view draws up to three open updates. Iterates beyond 3 m are marked at the edge with their values. Values at or below 10⁻¹⁶ m sit on the display floor as hollow markers.">
+    notes="The exact depth is √2 m for the ideal positive-depth calibration. Bisection always starts at [1, 2] m. The secant starts at the Newton start and 0.5 m above it. The curve view draws up to three open updates. If the first update goes beyond 3 m, the curve view stops at its edge arrow. The error plot continues. Values at or below 10⁻¹⁶ m sit on the display floor as hollow markers.">
     <StagePair>
       <PlotStage formula="f(x) = x² − 2" status={leaves ? `NEWTON x₁ ${firstNewton.toFixed(2)} m · OUTSIDE [1, 2]` : `BRACKET [${last.lower}, ${last.upper}] m`}
         tone={leaves ? 'signal' : 'primary'} captionLeft="Shaded: current bracket" captionRight={`midpoint ${last.midpoint.toFixed(4)} m`}>

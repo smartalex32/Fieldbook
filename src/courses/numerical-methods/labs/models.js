@@ -33,17 +33,23 @@ export function compareRoots(start, iterations) {
 
 // A = [[1,c],[c,1]] with x = (1,1). The start (0.5,1.5) has error along (1,-1).
 // In the supported range c > 0, the right-hand side has infinity norm 1 + c.
+export function sensorCandidate(coupling, first = 0.5) {
+  const error = Math.abs(1 - first);
+  const residual = Math.abs(1 - coupling) * error;
+  const relativeResidual = residual / (1 + coupling);
+  const condition = coupling === 1 ? Infinity : (1 + coupling) / Math.abs(1 - coupling);
+  return { first, residual, relativeResidual, error, condition, pivot: 1 - coupling ** 2 };
+}
+
 export function jacobiTrace(coupling, sweeps) {
   const rhs = 1 + coupling;
   let first = 0.5;
   const trace = [];
   for (let sweep = 0; sweep <= sweeps; sweep++) {
-    const error = Math.abs(1 - first);
-    const residual = Math.abs(1 - coupling) * error;
-    trace.push({ sweep, first, residual, relativeResidual: residual / rhs, error });
+    trace.push({ sweep, ...sensorCandidate(coupling, first) });
     first = rhs - coupling * (2 - first);
   }
-  return { trace, condition: coupling === 1 ? Infinity : (1 + coupling) / Math.abs(1 - coupling) };
+  return { trace, condition: trace[0].condition };
 }
 
 // Equally spaced nodes on [-1,1] and noiseless values of the Runge function.

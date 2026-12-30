@@ -19,8 +19,8 @@ export function Halvings({ trace, iterations, setIterations, exact }) {
       ]}
       metrics={[
         ['Centre', midpoint.toFixed(7) + ' m'],
-        ['Actual miss', sci(error, 4) + ' m'],
-        ['Half-width', sci(half, 4) + ' m'],
+        ['Actual miss', error.toFixed(error < 0.001 ? 7 : 4) + ' m'],
+        ['Half-width', half.toFixed(half < 0.001 ? 7 : 4) + ' m'],
       ]}
       takeaway={
         'After ' +
