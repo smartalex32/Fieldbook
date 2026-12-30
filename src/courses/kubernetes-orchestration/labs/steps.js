@@ -42,17 +42,24 @@ export function startRollout() {
     event: 'Revision v1 serves. Revision v2 is the new target.' };
 }
 
+export function occupiedSlots({ old, updated, candidate }) {
+  return old + updated + Number(candidate === 'Assigned' || candidate === 'Unready');
+}
+
 export function advanceRollout(state, { spare, unavailable, passesReadiness }) {
   const { old, updated, candidate, desired, available } = state;
   const floor = desired - unavailable;
+  // One unavailable new Pod contributes to the target count but cannot protect the floor.
+  if (candidate && old > 0 && available > floor) {
+    return { ...state, old: old - 1, available: available - 1,
+      event: occupiedSlots(state) === desired + spare
+        ? 'Controller retires one old Pod within the availability budget, freeing a slot.'
+        : 'Controller retires one old Pod within the availability budget.' };
+  }
   // A pending Pod object contributes to the surge budget, but consumes no physical slot.
   if (candidate === 'Pending') {
-    if (old + updated < desired + spare) {
+    if (occupiedSlots(state) < desired + spare) {
       return { ...state, candidate: 'Assigned', event: 'Scheduler assigns the v2 candidate to a free slot.' };
-    }
-    if (old && available > floor) {
-      return { ...state, old: old - 1, available: available - 1,
-        event: 'Controller retires one old Pod within the availability budget, freeing a slot.' };
     }
     return { ...state, event: 'Blocked by placement capacity. Retiring an old Pod would breach the availability floor.' };
   }
