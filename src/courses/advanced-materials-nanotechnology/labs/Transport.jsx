@@ -133,7 +133,7 @@ function StripPath({ length, result }) {
               strokeWidth={2}
               strokeDasharray="3 2"
             />
-            <Text x={barLeft + baseline * ratios[index] + 6} y={138} anchor="start" size={13}>
+            <Text x={barLeft + baseline * Math.max(1, ratios[index]) + 6} y={138} anchor="start" size={13}>
               {'×' + ratios[index].toFixed(2)}
             </Text>
             {parts.map(([key, , share, fill]) => {
@@ -255,8 +255,8 @@ export default function Transport() {
             Math.abs(contactShare - 0.5) < 1e-9
               ? 'Equal thermal shares'
               : contactShare > 0.5
-                ? 'Contacts dominate'
-                : 'Strip dominates'
+                ? 'Thermal · contacts dominate'
+                : 'Thermal · strip dominates'
           }
           tone={contactShare >= 0.5 ? 'signal' : 'primary'}
           captionLeft="Strip and contacts"

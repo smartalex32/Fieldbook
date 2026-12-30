@@ -7,7 +7,6 @@ import {
   PlaybackBar,
   PlotStage,
   Schematic,
-  Tag,
   Text,
   format,
   secondary,
@@ -101,7 +100,7 @@ function CubeCuts({ edge, divisions, spread }) {
         strokeWidth={1.3}
       />
       <Text
-        x={(left[0] + corner[0]) / 2 - 16}
+        x={Math.max(130, (left[0] + corner[0]) / 2 - 16)}
         y={(left[1] + corner[1]) / 2 + 30}
         anchor="end"
         size={13}
@@ -170,7 +169,7 @@ export default function SurfaceScaling() {
           )}
         </>
       }
-      scope="L is the original edge, n the number of pieces along each edge and A the area of all separated pieces. The total volume stays fixed. Touching faces are hidden. Any gap exposes all the cut faces in this model. The ring shows the current gain. The line and table predict the result after separation. The area gain after separation depends only on the pieces along each edge, while area per volume also depends on the piece edge."
+      scope="L is the original edge, n the number of pieces along each edge and A the area of all separated pieces. One piece means an intact cube with a gain of 1. The total volume stays fixed. Touching faces are hidden. Any gap exposes all the cut faces in this model. The ring shows the current gain. The line and table predict the result after separation. The area gain after separation depends only on the pieces along each edge, while area per volume also depends on the piece edge."
       metrics={[
         ['Pieces', result.pieces],
         ['Exposed area now', scientific(result.exposedArea) + ' nm²'],
@@ -245,9 +244,6 @@ export default function SurfaceScaling() {
                     fillOpacity={0.6}
                   />
                 ))}
-                <Tag x={x(1) + 8} y={y(1) + 16}>
-                  intact cube
-                </Tag>
               </>
             )}
           />

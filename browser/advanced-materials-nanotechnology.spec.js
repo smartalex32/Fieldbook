@@ -110,6 +110,9 @@ test.describe('Advanced Materials lab acceptance', () => {
     await expect(transport.getByText('30.0 mΩ')).toBeVisible();
     await expect(transport.getByText('×1.50')).toBeVisible();
     await expect(transport.getByText('×1.17')).toBeVisible();
+    await expect(transport.getByText('Thermal · strip dominates')).toBeVisible();
+    await expect(transport.getByText('Thermal resistance · contacts 29%')).toBeVisible();
+    await expect(transport.getByText('Electrical resistance · contacts 67%')).toBeVisible();
 
     await page.goto(base + '/composite-load-sharing');
     const composite = page.getByRole('region', { name: 'Compare composite load sharing' });
@@ -286,6 +289,13 @@ test('counting and phase steps keep the complete result distinct from the curren
     if (form === 'stack') {
       await expect(lab.locator('.lab-metrics dd').last()).toHaveText('3 shown');
       await expect(lab.getByText('3 sheets · 2 gaps to cross')).toBeVisible();
+      const gapToRowRatio = await lab.locator('svg.materials-schematic').first().evaluate(svg => {
+        const rows = [...new Set([...svg.querySelectorAll('circle')].map(site => site.getBoundingClientRect().y))]
+          .sort((a, b) => a - b);
+        const gaps = rows.slice(1).map((y, i) => y - rows[i]).sort((a, b) => b - a);
+        return gaps[1] / gaps[2];
+      });
+      expect(gapToRowRatio).toBeGreaterThanOrEqual(2);
     }
   }
 

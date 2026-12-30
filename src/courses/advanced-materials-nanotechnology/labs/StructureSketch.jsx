@@ -165,14 +165,14 @@ export function CarbonGeometry({ form }) {
   if (form === 'stack') {
     return (
       <g>
-        {[-62, 0, 62].map((offset) => (
-          <g key={offset} transform={`translate(32 ${offset + 89}) scale(.82 .30)`}>
-            <Honeycomb form="sheet" cx={180} cy={180} />
+        {[-78, 0, 78].map((offset) => (
+          <g key={offset} transform={`translate(32 ${offset + 150}) scale(.82 .25)`}>
+            <Honeycomb form="sheet" cx={180} cy={0} />
           </g>
         ))}
-        <path d="M326 81v124" stroke={tone.muted} strokeWidth={1.4} />
-        <path d="M320 81h12M320 143h12M320 205h12" stroke={tone.muted} strokeWidth={1.4} />
-        <Text x={320} y={272} anchor="end" size={13} fill={tone.muted}>
+        <path d="M326 72v156" stroke={tone.muted} strokeWidth={1.4} />
+        <path d="M320 72h12M320 150h12M320 228h12" stroke={tone.muted} strokeWidth={1.4} />
+        <Text x={320} y={282} anchor="end" size={13} fill={tone.muted}>
           gaps not to scale
         </Text>
         <Text x={20} y={30} anchor="start" size={13.5}>
@@ -210,7 +210,7 @@ export function CarbonGeometry({ form }) {
           const [gx, gy] = flat(oxideGroups[3]);
           return (
             <>
-              <Leader from={[gx + 16, gy - 12]} to={[302, 30]} label="oxygen group" anchor="end" fill={oxygen} />
+              <Leader from={[gx + 16, gy - 12]} to={[239, 30]} label="oxygen group" anchor="end" fill={oxygen} />
               <Text x={180} y={278} size={13.5}>
                 groups on the sheet surface
               </Text>
@@ -533,7 +533,7 @@ export function CarbonEdge({ form }) {
       {form === 'stack' && (
         <>
           {[78, 118, 158].map((y, index) => line(y, index))}
-          <Arrow x1={52} y1={78} x2={302} y2={78} color="var(--chart-primary)" width={2.6} />
+          <Arrow x1={52} y1={78} x2={302} y2={78} color="var(--chart-primary)" head={17} width={3.5} />
           <Arrow x1={180} y1={82} x2={180} y2={154} color="var(--chart-warning)" width={2} dashed="4 3" />
           <Text x={186} y={146} anchor="start" size={13} fill={tone.signal}>
             weak coupling
@@ -545,8 +545,8 @@ export function CarbonEdge({ form }) {
           {line(88, 'upper')}
           {line(148, 'lower')}
           <path d="M40 88V148M320 88V148" stroke={carbon} strokeDasharray="4 4" />
-          <Arrow x1={44} y1={88} x2={314} y2={88} color="var(--chart-primary)" width={3} />
-          <path d="M32 118H328" stroke={tone.muted} strokeDasharray="6 4" />
+          <Arrow x1={44} y1={88} x2={314} y2={88} color="var(--chart-primary)" head={17} width={3.5} />
+          <path d="M32 118H141M219 118H328" stroke={tone.muted} strokeDasharray="6 4" />
           <Text x={180} y={122}>
             tube axis
           </Text>
@@ -580,20 +580,20 @@ export function CarbonEdge({ form }) {
               [206, 259],
               [271, 312],
             ].map(([a, b]) => (
-              <Arrow key={a} x1={a} y1={sheetY} x2={b} y2={sheetY} color="var(--chart-primary)" width={2.4} />
+              <Arrow key={a} x1={a} y1={sheetY} x2={b} y2={sheetY} color="var(--chart-primary)" head={15} width={3.5} />
             ))
           ) : form === 'reduced' ? (
             <path
               d={`M48 ${sheetY}H92Q109 ${sheetY - 23} 126 ${sheetY}H180Q200 ${sheetY + 24} 220 ${sheetY}H300`}
               fill="none"
               stroke="var(--chart-primary)"
-              strokeWidth={2.6}
+              strokeWidth={3.5}
             />
           ) : (
-            <Arrow x1={48} y1={sheetY} x2={312} y2={sheetY} color="var(--chart-primary)" width={2.6} />
+            <Arrow x1={48} y1={sheetY} x2={312} y2={sheetY} color="var(--chart-primary)" head={17} width={3.5} />
           )}
           {form === 'reduced' && (
-            <Arrow x1={290} y1={sheetY} x2={312} y2={sheetY} color="var(--chart-primary)" width={2.6} />
+            <Arrow x1={290} y1={sheetY} x2={312} y2={sheetY} color="var(--chart-primary)" head={17} width={3.5} />
           )}
         </>
       )}

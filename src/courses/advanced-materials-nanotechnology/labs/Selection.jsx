@@ -184,12 +184,18 @@ function SelectionPlot({ candidates, floor, geometry, best }) {
               const cx = x(candidate.density),
                 cy = y(candidate.lower);
               const pass = candidate.failures.length === 0;
-              const left = candidate.id === 'polymer';
+              const polymer = candidate.id === 'polymer';
+              const laminate = candidate.id === 'laminate';
+              // Place the polymer below the possible guides and between the two lowest floor settings.
+              const labelX = polymer ? 114 : laminate ? 106 : 321;
+              const labelY = polymer ? 216 : laminate ? 101 : 126;
+              const baseline = Math.abs(y(floor) - labelY + 5) < 12 ? labelY - 26 : labelY;
               return (
                 <g key={candidate.id} data-candidate-result={candidate.label + (pass ? ' passes' : ' fails')}>
                   <Mark x={cx} y={cy} pass={pass} />
-                  <Text x={cx + (left ? -12 : 12)} y={cy + (left ? 13 : 5)} anchor={left ? 'end' : 'start'} size={15}>
-                    {left ? 'Polymer' : candidate.label}
+                  {polymer && <path d={`M${cx + 4} ${cy + 9}L112 197`} stroke={tone.muted} strokeWidth={1.5} />}
+                  <Text x={labelX} y={baseline} size={15}>
+                    {polymer ? 'Polymer' : candidate.label}
                   </Text>
                 </g>
               );

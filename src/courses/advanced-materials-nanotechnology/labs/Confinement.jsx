@@ -122,9 +122,14 @@ function Well({ width, levels, phase, top, reference }) {
         x2={right}
         y2={floor + 6}
         offset={14}
-        label={'L = ' + width + ' nm'}
+        label={width < 2 ? null : 'L = ' + width + ' nm'}
         size={13}
       />
+      {width < 2 && (
+        <Text x={right + 10} y={270} anchor="start" mono size={13}>
+          {'L = ' + width + ' nm'}
+        </Text>
+      )}
       <Text x={160} y={292} size={12.5} weight={500} fill={tone.muted}>
         {width > 4 ? 'Width capped above 4 nm' : 'Wave shapes · same width scale'}
       </Text>
