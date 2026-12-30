@@ -42,3 +42,9 @@ export const emptying = (time, squareRoot) =>
 
 export const powerLevel = (watts, reference) => 10 * Math.log10(watts / reference);
 export const cubeMeasures = (side) => ({ face: side ** 2, volume: side ** 3 });
+
+// Tangent to w + 4/w at a one-metre base.
+export const tangentLining = (w) => lining(1) - 3 * (w - 1);
+export const fadingFlow = (t) => 0.5 * Math.exp(-t / 60);
+export const collected = (t) => 60 * (fadingFlow(0) - fadingFlow(t));
+export const motion = (t) => pointer(360 * t, 3)[0];

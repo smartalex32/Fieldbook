@@ -9,6 +9,10 @@ import {
   samples,
   poolDepth,
   poolGradient,
+  tangentLining,
+  fadingFlow,
+  collected,
+  motion,
 } from '../labs/illustrations.js';
 export function slope(seconds) {
   const { start } = windowRate(seconds);
@@ -97,17 +101,93 @@ function volume(net) {
         ? group(
             line(x(0), y(0.2), x(300), y(0.2), ink, '7 4'),
             text(321, 96, 'Outlet · 0.2'),
+            line(339, 104, 339, y(0.2) - 3, ink),
+            text(111, 66, 'Inflow', blue),
             text(202, 143, 'Gain'),
             text(196, 195, 'Loss at both ends', orange),
           )
-        : group(text(139, 185, '36 m³'), text(255, 185, '54 m³')),
+        : group(
+            [35, 45, 55, 65, 75, 85].map((t) => line(x(t), y(0), x(t), y(storm(t)), blue, null, 1)),
+            box(x(55), y(0.3), x(65) - x(55), y(0) - y(0.3), orange, 0.55),
+            line(x(60), y(0.3), x(30), 86, orange),
+            text(106, 70, '10 s slice', orange),
+            text(164, 191, '36 m³'),
+            text(255, 185, '54 m³'),
+          ),
     ),
   );
 }
+function pairedCurves(rows, times, axis) {
+  return group(
+    rows.map(({ label, fn, ticks, mean }, i) => {
+      const colour = i ? teal : blue;
+      return chart(
+        i ? axis : '',
+        times,
+        label,
+        ticks,
+        (x, y, trace) =>
+          group(
+            trace(samples(fn, 0, times.at(-1)), colour),
+            mean !== undefined && line(x(0), y(mean), x(1), y(mean), orange, '6 4'),
+            dot(x(times[1]), y(fn(times[1]))),
+          ),
+        96,
+        44 + 184 * i,
+      );
+    }),
+  );
+}
 export default {
+  'lining-tangent': [
+    'The tangent underestimates the lining',
+    'At a width of 1.1 m the tangent predicts 4.70 m. The true length is about 4.736 m. The short vertical segment shows the extra 0.036 m.',
+    278,
+    () =>
+      chart('Bottom width (m)', [1, 1.05, 1.1, 1.15], 'Lining (m)', [4.5, 4.6, 4.7, 4.8, 4.9, 5], (x, y, trace) =>
+        group(
+          trace(samples(lining, 1, 1.15)),
+          trace(samples(tangentLining, 1, 1.15), teal, '6 4'),
+          line(x(1.1), y(lining(1.1)), x(1.1), y(tangentLining(1.1)), orange, null, 4),
+          dot(x(1), y(5)),
+          text(257, 76, 'Curve', blue),
+          text(123, 174, 'Tangent', teal),
+          line(284, 112, x(1.1), y(4.72), orange),
+          text(317, 104, '0.036 m', orange),
+        ),
+      ),
+  ],
+  'decaying-total': [
+    'Slower inflow still adds water',
+    'At 60 s the flow has fallen to 0.184 m³/s. The collected volume has grown to 18.96 m³. The total keeps rising because the flow stays positive.',
+    386,
+    () =>
+      pairedCurves(
+        [
+          { label: 'Inflow (m³/s)', fn: fadingFlow, ticks: [0, 0.25, 0.5] },
+          { label: 'Total volume (m³)', fn: collected, ticks: [0, 15, 30] },
+        ],
+        [0, 60, 120, 180],
+        'Time (s)',
+      ),
+  ],
+  'squared-motion': [
+    'Squaring keeps both halves of a vibration',
+    'For a 3 mm peak the signed mean is zero. The dashed lines mark the means. The square root of 4.5 mm² is about 2.12 mm.',
+    386,
+    () =>
+      pairedCurves(
+        [
+          { label: 'Displacement (mm)', fn: motion, ticks: [-3, 0, 3], mean: 0 },
+          { label: 'Squared displacement (mm²)', fn: (t) => motion(t) ** 2, ticks: [0, 4.5, 9], mean: 4.5 },
+        ],
+        [0, 0.25, 0.5, 0.75, 1],
+        'Time (s)',
+      ),
+  ],
   'rates-and-derivatives': [
     'The last 100 seconds or this instant?',
-    'The chord rises 0.2 m in 100 s, averaging 0.002 m/s. The dashed tangent at 100 s is twice as steep at 0.004 m/s.',
+    'The chord rises 0.2 m in 100 s, averaging 2 mm/s. The dashed tangent at 100 s is twice as steep at 4 mm/s.',
     270,
     () => slope(100),
   ],
@@ -151,15 +231,15 @@ export default {
               trace(
                 samples((w) => poolDepth(v, w), 4, 6),
                 [grey, blue, teal][i],
-                i === 1 ? null : '6 4',
+                i === 1 ? null : i === 0 ? '2 4' : '7 4',
               ),
             ),
             arrow(x(5), y(1), x(5 + a / 100), y(1 + b / 100), orange),
             dot(x(5), y(1)),
             text(301, 82, 'Gradient', orange),
-            text(133, 218, '40 m³', grey),
-            text(218, 218, '50 m³', blue),
-            text(303, 218, '60 m³', teal),
+            [40, 50, 60].map((v, i) =>
+              text(x(4.07), y(poolDepth(v, 4.07)) - 9, v + ' m³', [grey, blue, teal][i], 'start'),
+            ),
           );
         },
         184.8,
@@ -185,7 +265,7 @@ export default {
   ],
   'accumulation-and-balance': [
     'Two triangles of incoming water',
-    'Half the peak flow times 120 s gives 36 m³. The 180 s tail delivers 54 m³ at the same peak.',
+    'Near 60 s the highlighted slice contributes about 0.3 m³/s × 10 s = 3 m³. Half the peak flow times 120 s gives 36 m³. The 180 s tail delivers 54 m³ at the same peak.',
     270,
     () => volume(false),
   ],
@@ -219,7 +299,9 @@ export default {
           ),
         ),
         text(154, 97, 'Centre'),
-        text(151, 25, 'Height · 1 m'),
+        arrow(39, 103, 39, 39, ink),
+        arrow(39, 103, 39, 168, ink),
+        text(66, 99, '1 m'),
       ),
   ],
 };

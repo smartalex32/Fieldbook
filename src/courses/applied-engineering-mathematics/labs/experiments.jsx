@@ -9,7 +9,7 @@ export default {
       const { start, slope: average } = windowRate(seconds);
       return {
         title: 'Average rise',
-        status: average.toFixed(5) + ' m/s',
+        status: (1000 * average).toFixed(2) + ' mm/s',
         height: 374,
         view: group(
           slope(seconds),
@@ -24,10 +24,10 @@ export default {
           'From ' +
           start +
           ' to 100 s the chord gives ' +
-          average.toFixed(5) +
-          ' m/s. This is ' +
-          (0.004 - average).toFixed(5) +
-          ' m/s below the tangent, even with exact readings.',
+          (1000 * average).toFixed(2) +
+          ' mm/s. This is ' +
+          (4 - 1000 * average).toFixed(2) +
+          ' mm/s below the tangent, even with exact readings.',
       };
     },
   },

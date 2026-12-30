@@ -266,3 +266,14 @@ test('similar cubes and successive power losses keep the right factors', () => {
   close(powerLevel(2, 4) + powerLevel(1, 2), powerLevel(1, 4));
   close(powerLevel(0.1, 1), -10);
 });
+
+import { tangentLining, fadingFlow, collected, motion } from '../src/courses/applied-engineering-mathematics/labs/illustrations.js';
+
+test('the tangent, accumulated flow and mean square agree with the examples', () => {
+  close(lining(1.1) - tangentLining(1.1), 2/55);
+  close(fadingFlow(60), 0.5 / Math.E);
+  close(collected(60), 30 * (1 - 1 / Math.E));
+  const cycle = Array.from({ length: 100 }, (_, i) => motion(i / 100));
+  close(cycle.reduce((sum, x) => sum + x, 0), 0);
+  close(cycle.reduce((sum, x) => sum + x * x, 0) / cycle.length, 4.5);
+});

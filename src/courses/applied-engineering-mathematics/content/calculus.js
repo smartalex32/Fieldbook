@@ -24,11 +24,11 @@ export const calculusLessons = [
     concepts: [
       {
         title: 'Approach the tangent with shorter intervals',
-        text: math`Read Δ as the end reading minus the start. Compare the last 100 seconds with just the last 50 seconds. On a rising curve that gets steeper, the shorter window gives a faster rate. The slope between two samples is the depth change divided by the time change. A **limit** describes the value this ratio approaches as the two times approach one another. When the limit exists, it gives the **derivative**.
+        text: math`Read Δ as the end reading minus the start. Compare the last 100 seconds with just the last 50 seconds. On a rising curve that gets steeper, the shorter window gives a faster rate. The straight line joining two readings is called a chord. The slope between two samples is the depth change divided by the time change. A **limit** describes the value this ratio approaches as the two times approach one another. When the limit exists, it gives the **derivative**.
 
 $$h'(t)=\lim_{\Delta t\to0}\frac{h(t+\Delta t)-h(t)}{\Delta t}.$$
 
-Here $h$ is depth in metres, $t$ and the interval $\Delta t$ are in seconds, and $h'(t)$ is in $\mathrm{m/s}$. It is the slope of the tangent line at time $t$. A corner can have different slopes from the two sides, so a derivative may fail to exist even when depth is continuous. A slope computed from sampled measurements is an estimate over a finite window. More closely spaced samples can make noise in a difference easier to see.`,
+Here $h$ is depth in metres, $t$ and the interval $\Delta t$ are in seconds, and $h'(t)$ is in $\mathrm{m/s}$. It is the slope of the tangent line at time $t$. The formula starts its window at $t$. The drawing and lab use windows that end at $t$, with slope $[h(t)-h(t-\Delta t)]/\Delta t$. On this smooth curve both approach the same rate. A corner can have different slopes from the two sides, so a derivative may fail to exist even when depth is continuous. A slope computed from sampled measurements is an estimate over a finite window. More closely spaced samples can make noise in a difference easier to see.`,
       },
       {
         title: 'Differentiate the whole dependence',
@@ -64,8 +64,9 @@ The **chain rule** multiplies rates when one quantity changes through another. F
     prerequisites: ['rates-and-derivatives', 'vectors-and-projections'],
     intuition: 'How wide should a ditch be to use the least lining? Widening the bottom lets you shorten the sides while keeping the same area for water.',
     mainFigure: 'equal-area',
-    figureAfter: 'Hold other inputs fixed to isolate an effect',
+    figureAfter: 'Compare stationary points, corners and bounds',
     conceptFigures: {
+      'Use a tangent for a local estimate': 'lining-tangent',
       'Hold other inputs fixed to isolate an effect': 'pool-contours',
       'Compare stationary points, corners and bounds': 'lining-minimum',
     },
@@ -76,7 +77,9 @@ The **chain rule** multiplies rates when one quantity changes through another. F
     concepts: [
       {
         title: 'Use a tangent for a local estimate',
-        text: math`**Sensitivity** measures how much an output changes when an input changes. For a differentiable function $y=g(x)$, $\Delta y\approx g'(x)\Delta x$ for small $\Delta x$. The two factors have units of output per input and input, so their product has output units. Adding this change to $g(x)$ gives the first-order Taylor approximation, a tangent to the curve. Check an actual finite change when curvature is substantial or the change crosses a corner. For $x,y\ne0$, the dimensionless sensitivity $(x/y)g'(x)$ estimates percent output change per percent input change.`,
+        text: math`**Sensitivity** measures how much an output changes when an input changes. For a differentiable function $y=g(x)$, $\Delta y\approx g'(x)\Delta x$ for small $\Delta x$. The two factors have units of output per input and input, so their product has output units. Adding this change to $g(x)$ gives the first-order Taylor approximation, a tangent to the curve. Check an actual finite change when curvature is substantial or the change crosses a corner. For $x,y\ne0$, the dimensionless sensitivity $(x/y)g'(x)$ estimates percent output change per percent input change.
+
+A ditch carries 2 m² of water in cross-section. A bottom $w$ metres wide needs two walls of $2/w$ metres each, so the lining length in metres is $P=w+4/w$. At 1 m wide its slope is 1 − 4 = −3. A width increase of 0.1 m predicts a change of −0.30 m. The actual change is about 4.736 − 5 = −0.264 m. The curve bends away from the tangent by about 0.036 m.`,
       },
       {
         title: 'Hold other inputs fixed to isolate an effect',
@@ -86,11 +89,11 @@ Take a pool 10 m long, 5 m wide and 1 m deep. One extra centimetre of width adds
       },
       {
         title: 'Compare stationary points, corners and bounds',
-        text: math`A stationary point has a level tangent. It could be a high point, a low point or neither. Always compare the allowed ends too. An **objective function** describes what you want to minimise or maximise. A **constraint** limits the allowed values. For a continuous objective on a closed, bounded interval, test the endpoints and every interior candidate where the derivative is zero or undefined. A zero derivative gives a **stationary point**. A positive second derivative there identifies a strict local minimum for a twice differentiable objective. A negative one identifies a strict local maximum. A zero second derivative is inconclusive. Evaluate the actual objective at candidates to pick a global optimum on the feasible interval.`,
+        text: math`A stationary point has a level tangent. It could be a high point, a low point or neither. Always compare the allowed ends too. An **objective function** describes what you want to minimise or maximise. A **constraint** limits the allowed values. For a continuous objective on a closed, bounded interval, test the endpoints and every interior candidate where the derivative is zero or undefined. A zero derivative gives a **stationary point**. A positive second derivative there identifies a strict local minimum for a twice differentiable objective. A negative one identifies a strict local maximum. A zero second derivative is inconclusive. Evaluate the actual objective at candidates to pick a global optimum on the feasible interval. Both ditches below carry 2 m² of water in section, but one needs 1 m more lining.`,
       },
     ],
     examples: [
-      { title: 'Minimise a lined channel perimeter', text: math`A rectangular open channel needs cross-section $S=2\ \mathrm{m^2}$. Let its width $w$ range from 1 m to 3 m. Depth is $S/w$ and the lined perimeter is $P=w+2S/w$ in metres. Its derivative $dP/dw=1-2S/w^2$ is dimensionless. Setting it to zero gives $w=2\ \mathrm m$ and depth $1\ \mathrm m$. The perimeter there is $4\ \mathrm m$. The endpoints give $5\ \mathrm m$ at $1\ \mathrm m$ and about $4.33\ \mathrm m$ at $3\ \mathrm m$. Thus 2 m minimises liner width under this geometry and these constraints. Flow performance and constructability would require separate criteria.` },
+      { title: 'Minimise a lined channel perimeter', text: math`A rectangular open channel needs cross-section $S=2\ \mathrm{m^2}$. Let its width $w$ range from 1 m to 3 m. Depth is $S/w$ and the lined perimeter is $P=w+2S/w$ in metres. Its derivative $dP/dw=1-2S/w^2$ is dimensionless. Setting it to zero gives $w=2\ \mathrm m$ and depth $1\ \mathrm m$. The perimeter there is $4\ \mathrm m$. The endpoints give $5\ \mathrm m$ at $1\ \mathrm m$ and about $4.33\ \mathrm m$ at $3\ \mathrm m$. Thus a 2 m bottom needs the least lining, 4 m, under this geometry and these constraints. Flow performance and constructability would require separate criteria.` },
     ],
     questions: [
       { prompt: 'A 10 m long rectangular pool is 5 m wide and 1 m deep. Compare the first-order volumes added by a 0.2 m width increase and a 0.05 m depth increase.', answer: math`For $V=10wh$ with lengths in metres, $V_w=10h=10\ \mathrm{m^2}$ and $V_h=10w=50\ \mathrm{m^2}$. The separate effects are $2.0\ \mathrm{m^3}$ and $2.5\ \mathrm{m^3}$. Increasing depth adds more for these changes. If both changes occur together, the exact volume change also includes the product term $10(0.2)(0.05)=0.1\ \mathrm{m^3}$.` },
@@ -113,8 +116,9 @@ Take a pool 10 m long, 5 m wide and 1 m deep. One extra centimetre of width adds
     mainFigure: 'accumulation-and-balance',
     figureAfter: 'Total change comes from signed slices',
     conceptFigures: {
-      'Use an antiderivative when the rate is known': 'net-storm',
-      'Weight an integral to answer a different question': 'plate-strips',
+      'Total change comes from signed slices': 'net-storm',
+      'Use an antiderivative when the rate is known': 'decaying-total',
+      'Weight an integral to answer a different question': ['squared-motion', 'plate-strips'],
     },
     concepts: [
       {
@@ -127,7 +131,7 @@ $V$ is stored volume in $\mathrm{m^3}$, $t_0,t_1$ are time bounds in seconds and
       },
       {
         title: 'Use an antiderivative when the rate is known',
-        text: math`An **antiderivative** has the given rate as its derivative. The indefinite integral names the family of antiderivatives, differing by a constant. For a known rate law, evaluate an antiderivative at the upper bound and subtract its value at the lower bound. For example a flow $Q(t)=Q_0e^{-t/\tau}$ has antiderivative $-Q_0\tau e^{-t/\tau}$ in cubic metres with $Q_0$ in $\mathrm{m^3/s}$ and $t,\tau$ in seconds.
+        text: math`An **antiderivative** has the given rate as its derivative. The indefinite integral names the family of antiderivatives, differing by a constant. For a known rate law, evaluate an antiderivative at the upper bound and subtract its value at the lower bound. For example a flow $Q(t)=Q_0e^{-t/\tau}$ has antiderivative $-Q_0\tau e^{-t/\tau}$ in cubic metres with $Q_0$ in $\mathrm{m^3/s}$ and $t,\tau$ in seconds. For an initial 0.5 m³/s and a time constant of 60 s, the first minute delivers 0.5 × 60 × (1 − 1/e), about 18.96 m³.
 
 **Substitution** reverses the chain rule by changing the integration variable and transforming both differential and limits. **Integration by parts** reverses the product rule in the identity $\int f\,dg=fg-\int g\,df$. Use it to trade one product for a simpler one. **Partial fractions** split a rational expression into simpler fractions that may have familiar antiderivatives.`,
         derivation: math`For a dimensionless input $x\ge0$, write $1/[(x+1)(x+2)]=1/(x+1)-1/(x+2)$ by matching numerators. An antiderivative is $\ln[(x+1)/(x+2)]$. As an integration-by-parts example, for dimensionless $x$ take $f=x$ and $dg=e^{-x}dx$. With $g=-e^{-x}$, $\int xe^{-x}dx=-(x+1)e^{-x}+C$, where $C$ is an arbitrary constant. Differentiating either result recovers its integrand.`,
@@ -144,8 +148,8 @@ For a planar cross-section of area $S$ in $\mathrm{m^2}$, the vertical centroid 
     ],
     questions: [
       { prompt: 'A rectangular plate is 2 m wide and 1 m tall. What is its second moment of area about the horizontal base?', answer: math`At height $z$, a thin horizontal strip has $dS=(2\ \mathrm m)dz$. Integrate from zero to $1\ \mathrm m$: $(2\ \mathrm m)[z^3/3]_0^{1\,\mathrm m}=2/3\ \mathrm{m^4}$. The centroid height is halfway up by symmetry, or from the first area moment divided by area.` },
-      { prompt: 'A sine displacement has a 3 mm peak. What is its mean over an integer number of cycles?', answer: math`The positive and negative halves cancel, giving a mean of 0 mm.` },
-      { prompt: 'A sine displacement has a 3 mm peak. What is its root mean square over an integer number of cycles?', answer: math`The mean of the squared sine is $1/2$. Take the square root and multiply by the peak to get $3/\sqrt 2\approx 2.12\ \mathrm{mm}$.` },
+      { prompt: 'A sine displacement has a 4 mm peak. What is its mean over an integer number of cycles?', answer: math`The positive and negative halves cancel, giving a mean of 0 mm.` },
+      { prompt: 'A sine displacement has a 4 mm peak. What is its root mean square over an integer number of cycles?', answer: math`The mean of the squared sine is $1/2$. Take the square root and multiply by the peak to get $4/\sqrt 2\approx 2.83\ \mathrm{mm}$.` },
     ],
     knowledgeCheck: check('integration-check', 'Check accumulation and sign',
       item('interval-balance', 'Net inflow falls linearly from 0.30 to −0.10 m³/s over 100 s. How does volume change?',
