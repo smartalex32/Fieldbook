@@ -103,8 +103,7 @@ export const networks = [
     examples: [{ title: 'Augment and certify a depot-to-terminal flow', text: 'Capacities on S→A, S→B, A→T and B→T are 4, 2, 3 and 5 tonnes per hour. From zero, S→A→T can add min(4, 3) = 3 t/h. Now A→T has zero forward capacity. The unused path S→B→T can add min(2, 5) = 2 t/h. At that point only S and A are reachable from S in the residual network. Their cut crosses S→B and A→T in the original network, with total capacity 2 + 3 = 5 t/h. The two path updates give a feasible 5 t/h witness and the cut certifies it.' }],
     questions: [
       { prompt: 'Only B→T grows from 5 to 6. Does maximum throughput change? Give evidence.', answer: 'The maximum stays at 5 t/h. The cut capacity is unchanged and the old witness still delivers 5 within the new capacities.' },
-      { prompt: 'After cancelling one tonne per hour on A→B, the flows on S→A, S→B, A→B, A→T and B→T become 4, 1, 1, 3 and 2 t/h, delivering 5 t/h.' },
-      { prompt: 'In the same network, flows on S→A, S→B, A→B, A→T and B→T are 4, 1, 1, 3 and 2 t/h. What final augmentation reaches the 6 t/h source capacity?', answer: 'S→B→T has residual capacities of 1 and 3 t/h. Augment by 1 t/h to reach the source cut bound of 6 t/h.' },
+      { prompt: 'After cancelling one tonne per hour on A→B, the flows on S→A, S→B, A→B, A→T and B→T are 4, 1, 1, 3 and 2 t/h. What final augmentation reaches the 6 t/h source capacity?', answer: 'S→B→T has residual capacities of 1 and 3 t/h. Augment by 1 t/h to reach the source cut bound of 6 t/h.' },
     ],
     sources: [orLecture(16, '35–37', 'maximum flow formulation'), {
       label: 'MIT 6.046J (2012), L13 §§13.1.1 and 13.2, pp. 3–5, 7–8 · residual networks and cuts',
