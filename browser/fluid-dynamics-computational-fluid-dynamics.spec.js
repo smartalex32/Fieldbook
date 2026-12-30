@@ -108,12 +108,31 @@ test('external comparisons identify their point values, conditions and original 
   await page.goto(route + 'solver-benchmark-workflows');
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { name: 'Read the upper-surface pressure at 10°' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'digitised pressure file' })).toHaveAttribute('href',
+    'https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Gregory_expdata.dat');
   await expect(main.getByText(/0\.515284.*figure 4\(c\).*2\.88 million/)).toBeVisible();
   await expect(main.getByText(/0\.00153.*0\.00149.*\+0\.00004/)).toBeVisible();
   const references = main.getByRole('region', { name: 'Lesson references' });
   await expect(references.getByRole('link', { name: /turb_naca0012\.cfg/ })).toHaveAttribute('href', /turb_naca0012\.cfg$/);
   await expect(references.getByRole('link', { name: /WIND skin-friction output/ })).toHaveAttribute('href', /fplam01\/cf\.d$/);
   await expect(references.getByRole('link', { name: /Blasius skin-friction reference/ })).toHaveAttribute('href', /fplam\/cf\.blasius$/);
+});
+
+test('the thinnest plate profile keeps separate velocity arrows', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto(route + 'wall-layers-and-separation');
+  const lab = labAt(page, 'wall-layer');
+  await lab.getByRole('slider', { name: /Freestream speed/ }).press('End');
+  await lab.getByRole('slider', { name: /Plate station/ }).press('Home');
+  await expect(metric(lab, 'Approximate 99% thickness')).toContainText('0.559 mm');
+  const plate = lab.getByRole('img', { name: /Side view of a smooth plate/ });
+  const heads = await plate.locator('polygon[fill="var(--chart-secondary)"]').evaluateAll(arrows =>
+    arrows.map(arrow => {
+      const { top, bottom } = arrow.getBoundingClientRect();
+      return { top, bottom };
+    }).sort((a, b) => a.top - b.top));
+  expect(heads.length).toBeGreaterThan(1);
+  for (let i = 1; i < heads.length; i++) expect(heads[i].top).toBeGreaterThan(heads[i - 1].bottom);
 });
 
 test('known values appear in pressure and transport charts and all three methods refine', async ({ page }) => {

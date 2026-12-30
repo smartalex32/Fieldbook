@@ -8,7 +8,6 @@ import { blasiusSpeed, boundaryLayer, stagnationRatios } from './flow-models.js'
 const fluids = { water: 1e-6, air: 1.5e-5 };
 const fluidChoices = [['water', 'Teaching water'], ['air', 'Standard dry air']];
 const plateStations = samples(0, 0.5, 41);
-const probeHeights = samples(0.08, 1, 8);
 
 export default function WallLayerLab({ initialView = 'plate' }) {
   const [view, setView] = useState(initialView);
@@ -33,6 +32,9 @@ function PlateBench({ fluid, speed, distance, reynolds }) {
   const edge = x => wall - lift * 5 * Math.sqrt(nu * Math.max(x, 0) / speed);
   const station = px(distance);
   const thickness = wall - edge(distance);
+  // Keep adjacent arrowheads distinct even at the thinnest upstream station.
+  const count = Math.max(2, Math.min(8, Math.floor(thickness / 7)));
+  const probeHeights = samples(1 / count, 1, count);
   const transitionAt = 5e5 * nu / speed;
   const exaggeration = lift / ((right - left) / 0.5);
   return <Schematic height={250} label={'Side view of a smooth plate with the 99 percent layer edge growing downstream and the velocity profile at ' +
@@ -106,7 +108,7 @@ function PlateProfile() {
       ['Local skin-friction coefficient', skinFriction.toFixed(6)],
     ]} />
     <Takeaway>The slowed layer thickens with the square root of distance and thins as speed rises. Air has about 15 times the kinematic viscosity of water, so its layer is roughly four times thicker at the same speed and station.</Takeaway>
-    <p className="lab-caption">Height stays fixed at 0 to {maxHeight} mm for this fluid. Switching fluid changes the vertical scale in both views. Beyond eight similarity lengths the plot holds the outer speed at its last calculated value. This teaching profile assumes a steady laminar layer on a smooth aligned plate, with zero pressure gradient. A separated or turbulent layer requires different physics.</p>
+    <p className="lab-caption">Arrow length shows local speed relative to the incoming stream. Fewer arrows fit inside a thin layer. The chart covers 0 to {maxHeight} mm for this fluid. Switching fluid changes the vertical scale in both views. Beyond eight similarity lengths the plot holds the outer speed at its last calculated value. This teaching profile assumes a steady laminar layer on a smooth aligned plate, with zero pressure gradient. A separated or turbulent layer requires different physics.</p>
     <ExactValues label="Velocity samples in the plate model" columns={['Height (mm)', 'Speed (m/s)', 'Speed fraction u/U']}
       rows={[['Wall', 0], ['2 mm probe', 2], ['Approximate thickness', thicknessMm]].map(([name, height]) =>
         [name + ' · ' + height.toFixed(3), sampleSpeed(height).toFixed(5), (sampleSpeed(height) / speed).toFixed(5)])} />
