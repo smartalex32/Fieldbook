@@ -36,15 +36,17 @@ export function CableLab() {
     <Experiment
       title="Two cables per tree"
       status={winners.length === 1 ? 'One minimum' : 'Two minima'}
-      height={442}
+      height={489}
       controls={<Slider name="Cable AC (m)" value={ac} min={1} max={10} onChange={setAC} />}
       items={trees.map((t) => ['Without ' + t.unused, t.length + ' m'])}
       finding={finding}
-      note="Only three buildings. A dashed cable is omitted. The drawing shows connections. Use the numbers for cable lengths."
+      note="Only three buildings. A dashed cable is omitted. The drawing shows connections. Each full bar spans 16 m. The filled part shows the total length used."
     >
       {trees.map(({ unused, length }, i) => (
-        <g key={unused} transform={'translate(' + (i === 2 ? 100 : i * 200) + ' ' + (i === 2 ? 211 : 0) + ')'}>
+        <g key={unused} transform={'translate(' + (i === 2 ? 100 : i * 200) + ' ' + (i === 2 ? 241 : 0) + ')'}>
           <Triangle ac={ac} omit={unused} />
+          <rect x="20" y="218" width="160" height="11" rx="3" fill="var(--chart-primary)" opacity="0.14" />
+          <rect x="20" y="218" width={length * 10} height="11" rx="3" fill={length === minimum ? teal : 'var(--chart-primary)'} />
           {label(100, 202, (length === minimum ? 'Shortest · ' : '') + length + ' m', length === minimum ? teal : undefined)}
         </g>
       ))}

@@ -12,7 +12,7 @@ import {
   bridgesOfKonigsberg, centralityFixtures, dependencyGraph, hubBrokerCentre, twoClusterMesh, workerJobs,
 } from '../src/courses/graph-theory-network-science/labs/fixtures.js';
 import {
-  bfsDistances, bipartition, bridgesAndCutVertices, clustering, condensation, degreeAssortativity,
+  bfsDistances, shortestRoute, bipartition, bridgesAndCutVertices, clustering, condensation, degreeAssortativity,
   degrees, distanceSummary, eulerStatus, greedyColoring, laplacian, makeGraph, modularity, symmetricEigen,
 } from '../src/courses/graph-theory-network-science/labs/graph-core.js';
 import { orderParameter, processFixtures, processSeries } from '../src/courses/graph-theory-network-science/labs/process-model.js';
@@ -103,6 +103,11 @@ test('synthetic mesh conserves edge ends and confirms shortest paths, cut vertic
   const graph = makeGraph(twoClusterMesh.nodes, twoClusterMesh.edges);
   assert.equal(Object.values(degrees(graph)).reduce((sum, degree) => sum + degree.total, 0), 22);
   assert.equal(distanceSummary(graph).diameter, 5);
+  const shortcut = makeGraph(graph.nodes, [...graph.edges, ['A', 'H']]);
+  assert.deepEqual(shortestRoute(shortcut, 'A', 'H'), ['A', 'H']);
+  assert.deepEqual(shortestRoute(shortcut, 'B', 'G'), ['B', 'D', 'E', 'G']);
+  assert.equal(distanceSummary(shortcut).diameter, 3);
+  assert.deepEqual(shortestRoute({ ...shortcut, directed: true }, 'H', 'A'), []);
   assert.equal(bfsDistances(graph, 'A').H, 5);
   assert.deepEqual(bridgesAndCutVertices(graph), { bridges: [['D', 'E']], cutVertices: ['D', 'E'] });
   const joined = makeGraph(graph.nodes, [...graph.edges, ['A', 'H']]);
@@ -342,7 +347,7 @@ test('all graph drawings follow a named concept and the lesson keeps its own lab
       ids.push(...[figure].flat());
     }
   }
-  assert.equal(ids.length, 94);
+  assert.equal(ids.length, 96);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(lessons.filter(lesson => lesson.lab).length, 29);
   assert.deepEqual(lessons.filter(l => l.lab === 'process').map(l => l.labOptions.initialMode),

@@ -1,7 +1,7 @@
 import React from 'react';
 import { across, cableTrees, chain, cycle, pairs, ring, row } from '../labs/cases.js';
 import { bridgesOfKonigsberg } from '../labs/fixtures.js';
-import { degrees } from '../labs/graph-core.js';
+import { degrees, greedyColoring, makeGraph } from '../labs/graph-core.js';
 import { blue, grey, label, Net, orange, pair, teal } from './parts.jsx';
 
 function Rename({ extra = false, missing = false }) {
@@ -150,7 +150,42 @@ function Odd() {
   });
 }
 
+function Timetables() {
+  return ['ABCD', 'ADBC'].map((order, i) => {
+    const edges = chain('ABCD');
+    const { colour, count } = greedyColoring(makeGraph([...order], edges));
+    const y = i * 117;
+    return (
+      <g key={order}>
+        {label(200, y + 19, [...order].join(' then ') + ' · ' + count + ' slots')}
+        <Net pos={row('ABCD', y + 59)} edges={edges}
+          colours={Object.fromEntries([...order].map(v => [v, [blue, teal, orange][colour[v]]]))} />
+        {[...'ABCD'].map((v, j) => <g key={v}>{label(38 + j * 108, y + 94, 'Slot ' + (colour[v] + 1))}</g>)}
+      </g>
+    );
+  });
+}
+
 export default {
+  'splice-tour': [
+    'Join two closed walks at B',
+    'Walk A–B–C–A. At B, take the extra loop B–D–E–B before continuing to C. The numbers give the order of all six crossings.',
+    206,
+    () => (
+      <Net pos={{ A: [49, 41], B: [200, 103], C: [49, 165], D: [351, 41], E: [351, 165] }}
+        edges={chain('ABDEBCA')}
+        style={(_, __, i) => ({
+          text: i + 1, tone: i > 0 && i < 4 ? teal : blue, bold: true,
+          dx: [0, 0, 24, 0, 0, -24][i], dy: [-19, -19, 0, 19, 19, 0][i],
+        })} />
+    ),
+  ],
+  'greedy-order': [
+    'Change the booking order',
+    'Use the first available slot for each exam. Booking A and D first puts both in slot 1. B takes slot 2, so C needs a third slot even though two would do.',
+    231,
+    Timetables,
+  ],
   'map-rename': [
     'The middle station survives',
     'Each map gives 1 + 2 + 1 = 4 link ends. B and 9 are the only stations with two neighbours. The bend changes no connections.',

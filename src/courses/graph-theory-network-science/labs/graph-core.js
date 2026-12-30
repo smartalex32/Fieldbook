@@ -46,6 +46,19 @@ export function bfsDistances(graph, source, { out } = adjacency(graph)) {
   return distance;
 }
 
+// Follow one descending sequence of breadth-first levels back to the source.
+export function shortestRoute(graph, source, target) {
+  const distance = bfsDistances(graph, source);
+  if (!Number.isFinite(distance[target])) return [];
+  const incoming = adjacency(graph).in;
+  const route = [target];
+  while (route.at(-1) !== source) {
+    const end = route.at(-1);
+    route.push(incoming.get(end).find(([u]) => distance[u] === distance[end] - 1)[0]);
+  }
+  return route.reverse();
+}
+
 // Components of the undirected reading (weak components for a directed graph).
 export function components(graph) {
   const undirected = { ...graph, directed: false };

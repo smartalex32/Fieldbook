@@ -10,7 +10,7 @@ export const structure = [
     conceptFigures: { 'What counts as evidence?': 'loop-witness' },
     ideas: [
       ['Find what survives relabelling', 'On a three-stop line, only the middle station touches two tracks. That stays true when the map turns sideways. An **invariant** is a property that stays the same when vertex names change. Edge count and the sorted list of degrees stay the same. Matching counts can leave room for different wiring, so a complete match pairs each vertex and checks every edge.'],
-      ['What counts as evidence?', 'A **certificate** is evidence that can be checked against the graph. The order of vertices on a cycle is a certificate that the cycle exists. A **counterexample** is one valid case where a general claim fails. A single graph with matching degree lists and different wiring defeats “degree lists identify every graph”.'],
+      ['What counts as evidence?', 'A **certificate** is evidence that can be checked against the graph. The order of vertices on a cycle is a certificate that the cycle exists. A **counterexample** is one valid case where a general claim fails. A pair of graphs with the same degree list but different numbers of connected components defeats “degree lists identify every graph”.'],
       ['Expect different kinds of tests', 'Some properties have quick tests that settle every case. Others admit rules that prove only some cases. The class **nondeterministic polynomial time (NP)** contains decision problems whose yes answers have certificates that can be checked in polynomial time. A problem is **NP-hard** if solving it efficiently would give efficient solutions to every problem in NP through polynomial-time reductions. When the course uses that label, the difficulty is about the worst case as graphs grow.'],
     ],
     sources: [mit('§§12.4, 12.9–12.11')],
@@ -65,9 +65,9 @@ export const structure = [
     prerequisites: ['isomorphism-invariants'],
     intuition: 'A road sweeper must cover every street. A courier must stop at every address once. These tasks ask for different routes.',
     mainFigure: 'euler-and-hamilton', figureAfter: 'Euler routes use every edge',
-    conceptFigures: { 'Hamilton cycles visit vertices': 'vertex-tour' },
+    conceptFigures: { 'Why parity settles it': 'splice-tour', 'Hamilton cycles visit vertices': 'vertex-tour' },
     ideas: [
-      ['Euler routes use every edge', 'Pair each arrival with a departure. The start and finish are the only places that can have a spare end. An **Euler trail** uses each edge once. An **Euler tour** is a closed Euler trail. In an undirected graph whose vertices with edges are connected, a tour exists exactly when all degrees are even. An open Euler trail exists exactly when two vertices have odd degree. They must be the ends of the trail.'],
+      ['Euler routes use every edge', 'Pair each arrival with a departure. The start and finish are the only places that can have a spare end. An **Euler trail** uses each edge once. An **Euler tour** is a closed Euler trail. In an undirected graph whose vertices with edges are connected, a tour exists exactly when all degrees are even. Under the same connectivity condition, an open Euler trail exists exactly when two vertices have odd degree. They must be the ends of the trail.'],
       ['Why parity settles it', 'At every intermediate visit, the entering and leaving edges form a pair. Only trail ends can leave unpaired edges. For sufficiency in the even case, follow unused edges until stuck. Parity forces a return to the start. If edges remain, begin another closed walk at a vertex of the current tour incident to an unused edge and splice it in. For two odd vertices, add a temporary edge between them, construct a tour, then delete the temporary edge.'],
       ['Hamilton cycles visit vertices', math`A **Hamiltonian cycle** visits each vertex exactly once before closing. In a simple undirected graph with $n\ge3$ vertices, Dirac’s theorem guarantees such a cycle if every degree is at least $n/2$. Here $n$ is a count. This condition is sufficient. For example, a cycle on six vertices is Hamiltonian even though each degree is 2. A proposed cycle can be checked in polynomial time, so this decision problem belongs to nondeterministic polynomial time (NP). The problem is **NP-complete** because every problem in NP can be reduced to it in polynomial time.`],
     ],
@@ -109,7 +109,7 @@ export const structure = [
     prerequisites: ['planarity'],
     intuition: 'Courses sharing a student cannot run in the same slot. Join each conflicting pair and give adjacent courses different slot labels.',
     mainFigure: 'exam-triangle', figureAfter: 'Find bounds on the number of slots',
-    conceptFigures: { 'Two colours and odd cycles': 'odd-loop' },
+    conceptFigures: { 'Two colours and odd cycles': 'odd-loop', 'Know what general bounds say': 'greedy-order' },
     ideas: [
       ['Find bounds on the number of slots', math`If you can show a valid timetable in three slots, you know three are enough. That is an upper bound. To show three are necessary, find three exams that all conflict. A proper **vertex colouring** assigns different colours to adjacent vertices. The **chromatic number** $\chi(G)$ is the minimum number needed. A set of $q$ mutually adjacent vertices needs $q$ colours. A **greedy colouring** assigns each vertex the first colour absent from its already coloured neighbours. If $\Delta$ is maximum degree, at most $\Delta+1$ colours suffice for a simple graph.`],
       ['Two colours and odd cycles', 'A graph is bipartite exactly when it has no odd cycle. Two colours must alternate around every cycle, which fails for odd length. In the other direction, colour each vertex by even or odd distance from a component root. An edge between equal parities, together with the two root paths after their last shared vertex, would give an odd cycle.'],
