@@ -47,7 +47,7 @@ export const glossary = [
   [['Normal direction', 'constraint normals', 'equality normals'], 'A direction at right angles to a boundary. A nonzero gradient of the rule points along one such direction.'],
   [['Relative interior'], 'The inside of a set when you measure within the smallest flat space containing it. For a segment it means all points except its ends.'],
   [['Slater’s condition'], 'A condition for convex optimisation. A point in the relative interior of the domain satisfies the equalities and has room to spare on all the inequalities.'],
-  [['Constraint qualification'], 'A regularity condition on the rules that lets us deduce the multiplier conditions at a local optimum.'],
+  [['Constraint qualification'], 'A check that the slopes of the active constraints describe the allowed directions well enough for the KKT conditions to hold at a local optimum of a differentiable problem.'],
   [['Stationary point'], 'For a differentiable objective on an open domain, a point with zero gradient. It can be a minimum, maximum or saddle point.'],
   [['Analytical oracle'], 'An independent exact calculation used to check a computational result.'],
   [['Lagrangian'], 'The objective plus multiplier-weighted constraint functions.'],
