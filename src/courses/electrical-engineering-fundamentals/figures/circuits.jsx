@@ -36,7 +36,7 @@ function Plates({ work = false }) {
     {label(60,24,'+4 V')}{label(341,24,'0 V')}
     {repeat(4,i=><>{label(39,65+28*i,'+',blue)}{label(361,65+28*i,'−',green)}</>)}
     {work ? <>
-      {arrow(200,96,-134,0,green)}{arrow(200,96,99,0,blue)}
+      {arrow(187,96,-121,0,green)}{arrow(213,96,86,0,blue)}
       {dot(200,96,axis,13)}{label(200,102,'+')}
       {label(130,72,'Move +1 µC',green)}{label(261,72,'Force',blue)}
       {label(200,137,'Energy rises by 4 µJ')}

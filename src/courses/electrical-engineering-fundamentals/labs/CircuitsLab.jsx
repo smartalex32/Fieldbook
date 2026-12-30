@@ -65,8 +65,8 @@ export function OhmLab() {
             { name: '2,000 Ω', data: line(2000), tone: tone.muted, pattern: 'dotted', width: 1.8 },
           ]}
           overlay={(x,y)=><>
-            <Label x={x(3.4)} y={y(6.8)-21} size={13}>500 Ω</Label>
-            <Label x={x(3.4)} y={y(1.7)+18} size={13}>2,000 Ω</Label>
+            <Label x={x(3.5)} y={y(9)+4} size={13}>500 Ω</Label>
+            <Label x={x(3.5)} y={y(.8)+4} size={13}>2 kΩ</Label>
           </>}
           cursor={voltage}
           markers={[{ at: [voltage, current * 1000], tone: tone.amber }]} />

@@ -415,7 +415,7 @@ export function FrequencyLab({ initialMode = 'rc', initialRatio = 1, ratioOnly =
             {!ratioOnly && <>
               <Arrow x1={x(1)} x2={x(1)} y1={y(-20.04)} y2={y(-40)} doubleEnded color={tone.blue} />
               <line x1={x(1)} x2={x(2)} y1={y(-40)} y2={y(-40)} stroke={tone.blue} strokeDasharray="5 4" />
-              <Label x={x(.88)} y={y(-30)+4} size={13} anchor="end" fill={tone.blue}>≈ 20 dB</Label>
+              <Label x={x(.92)} y={y(-35)+4} size={13} anchor="end" fill={tone.blue}>≈ 20 dB</Label>
             </>}
           </> : undefined}
           markers={[

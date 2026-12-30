@@ -84,7 +84,7 @@ export default {
     {line('M103 38L299 196',green,2,'6 4')}
     {dot(201,117)}{dot(272,174,green)}
     {line('M201 174H272V117',green,1.6,'3 4')}
-    {label(152,139,'Bias')}{label(300,56,'Tangent',green)}{line('M255 51h-39',green,2,'6 4')}{label(201,108,'0')}{label(274,106,'+10')}{label(173,180,'−40',green)}
+    {label(152,139,'Bias')}{label(300,56,'Tangent',green)}{line('M255 51h-39',green,2,'6 4')}{label(220,108,'0')}{label(274,106,'+10')}{label(173,180,'−40',green)}
     {label(204,228,'Gate change (mV)')}
   </>, 'Use the tangent for small changes near bias', 'The dashed tangent represents a gain of −2 mS × 2 kΩ = −4. A +10 mV gate change predicts about −40 mV at the output. The solid curve is illustrative. The local slope alone cannot predict the response to large signals.'],
 };

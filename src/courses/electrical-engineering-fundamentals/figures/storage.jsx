@@ -84,7 +84,7 @@ export default {
       {label(102,23,i?'Just after':'Just before')}
       <Switch from={[46,66]} to={[160,66]} closed={!!i} />
       <Capacitor from={[42,106]} to={[162,106]} plate={36} color={blue}/>
-      {label(68,111,'+')}{label(135,111,'−')}
+      {label(78,94,'+')}{label(126,94,'−')}
       {label(102,147,'100 µF · 5 V',blue)}
       {arrow(63,177,80,0,green)}
       <Inductor from={[35,211]} to={[169,211]} radius={10} color={green}/>
@@ -97,7 +97,7 @@ export default {
       {line('M67 182H218V112',green,2,'5 4')}
       {dot(x(.1),y(.2))}
       {label(153,69,'2 V/ms',blue)}{label(278,148,'0.20 V',green)}
-      {label(142,171,'0.10 ms',green)}
+      {label(168,171,'0.10 ms',green)}
     </>}
   </Scope>, 'Starting current sets the first slope', 'This straight line is the tangent at the switch, extended to show its slope. At 0.20 A into 100 µF it rises 0.20 V per 0.10 ms. The actual voltage bends as the current changes.'],
   'switch-state': [224,SeriesLoop,'Close a switch on an uncharged capacitor', 'The capacitor starts at zero volts, leaving all 5 V across 10 kΩ. The current starts at 0.50 mA. When the capacitor reaches 5 V no voltage remains across the resistor.'],
