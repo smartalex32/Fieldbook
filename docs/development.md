@@ -47,6 +47,19 @@ The [published IDs fixture](../test/fixtures/published-catalog-ids.json) records
 - Exercise the interface that learners or authors use. Use [Node tests](../test/) for catalog behavior, numeric benchmarks and edge cases. Use [browser tests](../browser/) for routes, responsive layout, score or completion persistence, and controls. New course tests should verify the manifest, actual model outputs and the published learner flow.
 - When moving files, update imports, lazy asset paths, test fixtures and documentation links together. Validate the production build as well as the dev browser. Node tests alone do not compile lazy JSX.
 
+## Write browser tests that stay reliable
+
+Lesson drawings load separately and can arrive in any order. These habits prevented failures that looked random.
+
+- Find a drawing or its enlarge button by its title. `.first()` can point to a different one a moment later.
+- Wait for the drawings a lesson registers before measuring labels or page width.
+- After closing an enlarged drawing, wait for the expanded view to disappear before checking focus or pressing another key.
+- After opening a lesson by its address, let the page move focus to the heading before using the keyboard elsewhere.
+- Use the shared [label check](../browser/fixtures/label-problems.js) for text and the [axis check](../browser/fixtures/outside-axes.js) for marks outside a plot.
+- Set `FIELDBOOK_BROWSER_PORT` to a free port when another checkout is running tests. Add `--workers=1` to limit the load on your machine.
+
+Look for the cause before calling a failure random. One test that failed now and then had found a real fault in `usePlayback`, where a late animation frame stopped playback short of the end.
+
 ## Completion checks
 
 For every change, review the full integrated diff against its target branch. Finish these checks before requesting review or handing off the change.

@@ -75,21 +75,8 @@ The [Security+ coverage and study guide](docs/security-plus-coverage.md) links t
 - [Domains 1–2](docs/security-plus-coverage-domains-1-2.md), [Domains 3–4](docs/security-plus-coverage-domains-3-4.md), and [Domain 5](docs/security-plus-coverage-domain-5.md) map the detailed blueprint topics to the concepts that teach them.
 - The [version crossover and glossary audit](docs/security-plus-crossover-and-glossary-audit.md) maps terminology and identifies changes for learners who have used SY0-701 material.
 
+## All courses
 
-## More courses
+Fieldbook has 90 published courses in 15 domains. The [course roadmap](docs/course-roadmap.md) lists each course with its plan and review status. It also links to the record of each development batch, with suggested study sequences and validation results.
 
-The [Containerization course plan](docs/containerization-course-plan.md) covers the Pages delivery and recovery workflow. The [course roadmap](docs/course-roadmap.md) links to plans and review status for Applied Engineering Mathematics, Probability, Statistics & Data Analysis, Digital Signal Processing, Modeling & Simulation, and Systems Engineering.
-
-Batch 2 adds Electro-Optical & Infrared Engineering, Sensor Fusion & State Estimation, Software Architecture & System Design, Verification, Validation & Accreditation, and RF & Electromagnetic Engineering. Find their curriculum plans, prerequisite agreements and validation results in the [Batch 2 integration record](docs/course-roadmap.md#batch-2-integration).
-
-Batch 3 adds Coordinate Systems & Transformations, Numerical Methods, Computer Networking, DevSecOps & CI/CD, and Digital Engineering & Model-Based Systems Engineering. The [Batch 3 integration record](docs/course-roadmap.md#batch-3-integration) lists course plans, lab coverage and review status.
-
-Batch 4 adds Orbital Mechanics & Space Systems, Guidance, Navigation & Control, Distributed Simulation, Software Testing & Quality Engineering, and Distributed Systems. See their plans, review records and suggested study sequences in the [Batch 4 integration record](docs/course-roadmap.md#batch-4-integration).
-
-Batch 5 adds Concurrency & Parallel Programming, Database Engineering, Software Design Patterns, and UX Design & Human-Computer Interaction under Software Architecture & Development. Find Requirements Engineering under Systems Lifecycle, Process & Assurance. The [Batch 5 integration record](docs/course-roadmap.md#batch-5-integration) links to each course plan, suggested study sequences and validation results.
-
-Batch 6 adds Computer Graphics & Visualization, Embedded & Real-Time Systems, GIS, Remote Sensing & Geospatial Engineering, Scientific & High-Performance Computing, and Linux & Operating Systems. The [Batch 6 implementation record](docs/batch-06/README.md) links to course plans, review findings and validation.
-
-Batch 7 adds Electrical Engineering Fundamentals, Robotics & Autonomous Systems, Software Performance Engineering, Optimization & Operations Research, and Data Engineering. Find their curriculum plans, verification evidence and cross-course preparation in the [Batch 7 integration record](docs/batch-07/README.md).
-
-Batch 8 adds Power Systems Engineering, Renewable Energy & Energy Storage, Applied Cryptography, Observability & Reliability Engineering, and Generative AI & Agentic Systems. The [Batch 8 integration record](docs/batch-08/README.md) links their curriculum plans, lab evidence, review findings and validation.
+The [visual refresh record](docs/visual-refresh.md) gives the current counts for each domain, the open follow-ups and the way courses are reviewed.

@@ -1,5 +1,7 @@
 # Physics and cloud lab and illustration review
 
+> This records the first pass, merged in [#112](https://github.com/smartalex32/Fieldbook/pull/112). The full rebuild in [#149](https://github.com/smartalex32/Fieldbook/pull/149) replaced many of these drawings and labs. See the [current counts](visual-refresh.md#where-things-stand).
+
 The design reference is the Space Systems course set, including the paired orbit and ground track views and the spacecraft engineering diagrams. The lesson plans, model assumptions, controls, defaults, and published IDs remain the contract for this pass.
 
 ## Visual direction

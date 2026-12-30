@@ -18,15 +18,15 @@ Use SI units and international English. Record every default you apply in the co
 
 ## Provider roles and handoff
 
-Use this workflow for authorised course development. [Future backlog entries](course-roadmap.md#future-technical-course-backlog) reserve IDs and outline scope while awaiting authorization.
+Use this workflow for authorised work on new and published courses. The [visual refresh record](visual-refresh.md) shows what is finished and what still needs the owner's approval.
 
 | Provider | Responsibilities |
 | --- | --- |
-| Codex | Lead orchestration, repository integration, and final validation. Share implementation with Claude. |
-| Gemini | Lead UI/UX, visual direction, technical illustrations, and interactive lab design. Contribute to research. |
-| Claude | Lead software and curriculum architecture and instructional design. Contribute to implementation, research, and independent review. |
+| Claude | Lead planning, design, integration, review and release. Share the building work. |
+| Codex | Build courses in separate worktrees, combine finished branches and run the full checks. |
+| Gemini | Give an extra opinion or help with a small, separate task. No work should depend on it. |
 
-Assign UI design to Gemini, then Claude, then Codex as availability requires. Assign curriculum architecture to Claude, then Gemini, then Codex. Use Gemini or Claude for research when available. Codex is the fallback for every responsibility. Continue with the available provider when access or usage limits interrupt a workstream. Keep review independent of authorship by using a separate reviewer or session.
+A reviewer must not have built the work they review. Use a separate session or a different provider. When a usage limit stops one provider, another can continue from the plan, the branch and the pull request.
 
 Use the [visualisation design language](visualization-design-language.md) for new and revised visuals, including work on existing lessons. Keep visual decisions, illustration and lab specifications, and open design questions in the course plan or a linked repository artifact. When ownership changes, pass that artifact and the current work to the incoming provider so they can continue from the established design.
 
