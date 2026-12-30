@@ -5,6 +5,7 @@ import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/observability-reliability-engineering/course.js';
 import { meetsStationObjective, replay, replayRequest, sampleStationResources } from '../src/courses/observability-reliability-engineering/capstone/station-model.mjs';
 import {
+  seriesCount, pooled, exportQueue, offlineQueue, capacity, clocks, callGap,
   cascade, cycleAvailability, fastBurn, histogram, observedShare, serviceLevel,
 } from '../src/courses/observability-reliability-engineering/labs/models.js';
 
@@ -204,4 +205,56 @@ test('one failure either side of the objective stays visible', () => {
   const display = bad => observedShare(serviceLevel(50_000, bad, 999_000).goodShare);
   assert.deepEqual([49, 50, 51].map(display), ['99.902%', '99.900%', '99.898%']);
   assert.equal(observedShare(serviceLevel(0, 0, 999_000).goodShare), 'No measurement');
+});
+
+test('label combinations and incomplete samples keep scope explicit', () => {
+  assert.equal(seriesCount(4, 3, 5, 1).total, 60);
+  assert.equal(seriesCount(4, 3, 5, 200).total, 12000);
+  assert.equal(seriesCount(8, 5, 10, 200).total, 80000);
+  assert.equal(pooled(37, 'Complete').full, 94);
+  assert.equal(pooled(37, 'Missing').observed, 95);
+  assert.equal(pooled(37, 'Missing').full, null);
+  assert.equal(pooled(37, 'Idle').full, 95);
+  assert.equal(pooled(0, 'Complete').full, 57);
+  assert.equal(pooled(40, 'Complete').full, 97);
+});
+
+test('a resumed exporter must outpace arrivals to empty a non-empty queue', () => {
+  const equal = exportQueue(12, 2000);
+  assert.deepEqual([equal.depth(10), equal.depth(40), equal.losses(40), equal.clear], [20000, 20000, 4000, null]);
+  assert.equal(exportQueue(12, 4000).clear, 10);
+  assert.equal(exportQueue(5, 4000).clear, 5);
+  assert.equal(exportQueue(0, 0).losses(40), 60000);
+  assert.equal(exportQueue(0, 2000).clear, 0);
+  const offline = offlineQueue(20, 72, 60);
+  assert.deepEqual([offline.depth(10), offline.depth(90), offline.losses(90), offline.drain], [36, 72, 0, 0]);
+  assert.equal(offlineQueue(20, 72, 120).clear, 20);
+  assert.equal(offlineQueue(30, 72, 120).lost, 36);
+  for (const minutes of [0, 10, 20, 30]) {
+    for (let size = 36; size <= 108; size += 6) {
+      for (let rate = 0; rate <= 180; rate += 30) {
+        const queue = offlineQueue(minutes, size, rate);
+        for (const t of [0, minutes, 45, 90]) {
+          assert.ok(queue.depth(t) >= 0 && queue.depth(t) <= size);
+          const sent = Math.min(queue.outgoing * Math.max(0, t - minutes), t * queue.incoming - queue.losses(t));
+          assert.ok(Math.abs(queue.depth(t) + sent + queue.losses(t) - t * 3.6) < 1e-9);
+        }
+      }
+    }
+  }
+});
+
+test('replicas, recovery targets and nested call boundaries are independent constraints', () => {
+  assert.equal(capacity(2, 240, 150).spare, 10);
+  assert.equal(capacity(2, 140, 150).spare, -10);
+  assert.equal(capacity(3, 140, 150).spare, -10);
+  for (const [point, verified, ageFits, timeFits] of [
+    [0, 20, false, true], [3, 23, true, true], [5, 24, true, false], [0, 30, false, false],
+  ]) {
+    const result = clocks(point, verified);
+    assert.deepEqual([result.ageFits, result.timeFits], [ageFits, timeFits]);
+  }
+  assert.equal(callGap(260, 40).gap, 220);
+  assert.equal(callGap(260, 240).gap, 20);
+  assert.equal(callGap(260, 260).gap, 0);
 });
