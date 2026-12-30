@@ -33,6 +33,7 @@ function RecoveryTimeline({ interval, linkRate, result }) {
       const zero = x(0);
       const backups = [];
       for (let t = -copyLagMinutes; t > leftEdge; t -= interval) backups.push(t);
+      const copyWidth = Math.min(8, (x(interval) - zero) * 0.7);
       const rpoTone = result.meetsPoint ? success : danger;
       const rtoTone = result.meetsTime ? success : danger;
       const transferEnd = transfer === null ? rightEdge : Math.min(rightEdge, result.restoreMinutes);
@@ -55,19 +56,19 @@ function RecoveryTimeline({ interval, linkRate, result }) {
         <T x={right} y={axisY + 36} anchor="end" size={11} tone={ink} weight={600}>minutes from the disruption</T>
 
         {/* Worst case: the newest copy is still in its 5 min lag, so the one before it is the restore point. */}
-        {backups.map((t, index) => <rect key={t} x={x(t) - 4} y={axisY - 30} width="8" height="18" rx="1.5"
+        {backups.map((t, index) => <rect key={t} x={x(t) - copyWidth / 2} y={axisY - 30} width={copyWidth} height="18" rx="1.5"
           fill={secondary} fillOpacity={index === 0 ? 0 : 0.3} stroke={secondary} strokeWidth="1.3" strokeDasharray={index === 0 ? '2 2' : undefined} />)}
         <T x={left} y={axisY - 38} size={11} tone={secondary} weight={600}>{width < 420 ? 'copies' : `copies every ${interval} min`}</T>
 
         {/* Data lost: writes since the last recoverable copy. */}
         <rect x={x(-result.dataAgeMinutes)} y={axisY - 70} width={zero - x(-result.dataAgeMinutes)} height="22" fill={`url(#${hatch})`} fillOpacity=".55" stroke={danger} strokeWidth="1.2" />
         <T x={Math.max(44, (x(-result.dataAgeMinutes) + zero) / 2)} y={axisY - 78} anchor="middle" tone={danger} weight={650}>age {result.dataAgeMinutes} min</T>
-        <line x1={x(-recoveryObjectives.pointMinutes)} x2={x(-recoveryObjectives.pointMinutes)} y1={axisY - 73} y2={axisY} stroke={rpoTone} strokeWidth="2" strokeDasharray="5 3" />
+        <line x1={x(-recoveryObjectives.pointMinutes)} x2={x(-recoveryObjectives.pointMinutes)} y1={axisY - 73} y2={axisY - 46} stroke={rpoTone} strokeWidth="2" strokeDasharray="5 3" />
         <T x={Math.max(52, x(-recoveryObjectives.pointMinutes) - 4)} y={axisY - 104} anchor="end" tone={rpoTone} weight={650}>RPO {recoveryObjectives.pointMinutes}</T>
 
         {/* Restoration critical path. */}
         <rect x={zero} y={axisY - 70} width={x(Math.min(fixedMinutes, rightEdge)) - zero} height="22" rx="2" fill={muted} fillOpacity=".22" stroke={muted} />
-        <T x={(zero + x(fixedMinutes)) / 2} y={axisY - 55} anchor="middle" tone={ink} size={11} weight={600}>{width < 680 ? '45 min' : 'Fixed 45 min'}</T>
+        <T x={(zero + x(fixedMinutes)) / 2} y={axisY - 55} anchor="middle" tone={ink} size={11} weight={600}>{width < 320 ? '45' : width < 680 ? '45 min' : 'Fixed 45 min'}</T>
         <rect x={x(fixedMinutes)} y={axisY - 70} width={Math.max(2, x(transferEnd) - x(fixedMinutes))} height="22" rx="2"
           fill={transfer === null ? `url(#${hatch})` : wave} fillOpacity={transfer === null ? 0.5 : 0.3} stroke={transfer === null ? danger : wave} />
         <T {...transferLabel} y={axisY - 34} tone={transfer === null ? danger : wave} size={11} weight={650}>{transferText}</T>
@@ -79,7 +80,7 @@ function RecoveryTimeline({ interval, linkRate, result }) {
         <T {...rtoLabel} y={axisY - 104} tone={rtoTone} weight={650}>RTO {recoveryObjectives.timeMinutes}</T>
 
         <line x1={zero} x2={zero} y1={103} y2={axisY + 6} stroke={danger} strokeWidth="2.6" />
-        <path d={`M${zero - 7} 12l7 9 7-9`} fill={danger} />
+        <path d={`M${zero - 6} 17l6 7 6-7`} fill={danger} />
         <T x={zero} y={14} anchor="middle" tone={danger} weight={700}>site lost</T>
         <T x={zero - 5} y={32} anchor="end" size={11}>{zero < 84 ? '← age' : '← data age'}</T>
         <T x={zero + 8} y={32} size={11}>restore time →</T>
@@ -139,7 +140,7 @@ function PoolCapacity({ scenario, pools, result }) {
             <T x={x(index * poolRate + poolRate / 2)} y={barY + 33} anchor="middle" tone={lost ? danger : ink} weight={650}>{lost ? 'lost' : `pool ${index + 1}`}</T>
           </g>;
         })}
-        <line x1={x(offeredLoad)} x2={x(offeredLoad)} y1={barY - 22} y2={barY + 72} stroke={signal} strokeWidth="2.4" strokeDasharray="6 3" />
+        <path d={`M${x(offeredLoad)} ${barY - 22}V${barY + 17}M${x(offeredLoad)} ${barY + 40}V${barY + 72}`} stroke={signal} strokeWidth="2.4" strokeDasharray="6 3" />
         <T x={x(offeredLoad) + 5} y={barY - 10} tone={signal} weight={650}>offered {offeredLoad}</T>
         {result.shortfall > 0 && <g>
           <rect x={x(result.survivingCapacity)} y={barY + 62} width={x(offeredLoad) - x(result.survivingCapacity)} height="8" fill={danger} />

@@ -10,7 +10,7 @@ const quantity = (value, unit) => fixed(value, Number.isInteger(value) ? 0 : 2) 
 const sizes = Array.from({ length: 41 }, (_, index) => 2 ** (index * 8 / 40));
 const compact = value => value === 1000000 ? '1M' : value >= 1000 ? +(value / 1000).toFixed(1) + 'k' : value >= 1 ? fixed(value, 0) : fixed(value, value >= 0.1 ? 1 : 2);
 const sizeTicks = [1, 4, 16, 64, 256].map(value => [value, value + ' kB']);
-const narrowSizeTicks = [1, 4, 16, 64, 256].map(value => [value, value === 256 ? '256 kB' : String(value)]);
+const narrowSizeTicks = [1, 4, 16, 64, 256].map(value => [value, String(value)]);
 
 const limitNames = {
   ops: 'Device operation rate',
@@ -39,7 +39,7 @@ function CeilingPlot({ fixture, inFlight, requestKB, result, bytes }) {
     {width => {
       const { frame, sx, sy, box } = chartFrame({
         width, height: 238, left: 46,
-        x: { domain: [1, 256], log: true, ticks: width < 420 ? narrowSizeTicks : sizeTicks, title: 'Request size (log scale)' },
+        x: { domain: [1, 256], log: true, ticks: width < 420 ? narrowSizeTicks : sizeTicks, title: width < 420 ? 'Size in kB (log scale)' : 'Request size (log scale)' },
         y: { domain: yDomain, log: true, ticks: yTicks, title: unit + ' (log scale)' },
       });
       const clamp = value => Math.min(box.bottom, Math.max(box.top, value));
