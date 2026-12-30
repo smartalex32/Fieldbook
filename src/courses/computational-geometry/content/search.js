@@ -46,7 +46,7 @@ export const queries = [
     outcome: 'Prune with lower bounds and retain equidistant results.',
     minutes: 17, prerequisites: ['spatial-indexes', 'voronoi-cells'],
     lab: 'query',
-    labPrompt: 'Keep the query at (0, 0) m. Switch from Nearest to Closed range. Shrink the half-width from 2 m to 1 m and count the remaining sensors.',
+    labPrompt: 'Keep the query at (0, 0) m. Why can the search skip the box headed by S5? Switch from Nearest to Closed range. Shrink the half-width from 2 m to 1 m and count the remaining sensors.',
     mainFigure: 'equal-bound', figureAfter: 'Use lower bounds to visit fewer nodes',
     conceptFigures: { 'Range comparisons preserve closed boundaries': 'closed-window' },
     ideas: [

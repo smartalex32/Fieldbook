@@ -123,7 +123,7 @@ function Boxes({ project = false }) {
       {label(200, 22, 'Along the short axis (m)')}
       {intervalsMetres.map(([lo, hi], i) => (
         <g key={i}>
-          {r.box(lo, 0, hi - lo, 0.15, i ? teal : blue, 0.25, !!i)}
+          {r.box(lo, 0, hi - lo, 0.15, i ? teal : blue, 0.25)}
           {r.text([(lo + hi) / 2, 0.075], i ? 'B' : 'A')}
           {r.text([lo, 0], lo, 0, 22)}
           {r.text([hi, 0], hi, 0, 22)}
@@ -154,19 +154,11 @@ function Boxes({ project = false }) {
           </g>
         );
       })}
-      {p.text([0, 0], 'A')}
-      {p.text([-0.8, 0.6], 'B')}
+      {p.line([[.64,-.48],[-1.92,1.44]],grey,true,1.3)}
+      {p.text([0, 0], 'A',-9,15)}
+      {p.text([-0.8, 0.6], 'B',10,-15)}
       {p.arrow([-0.2, 0.15], [-0.6, 0.45], orange)}
-      {label(316, 61, 'Short axis')}
-      {p.line(
-        [
-          [-0.4, 0.3],
-          [0.55, 1],
-        ],
-        grey,
-        true,
-        1.3,
-      )}
+      {label(77, 16, 'Short axis')}
     </>
   );
 }

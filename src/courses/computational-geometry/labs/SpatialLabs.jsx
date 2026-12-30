@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { svgColors as c } from '../../../components/lab/FigureKit.jsx';
+import { HaloLabel, svgColors as c } from '../../../components/lab/FigureKit.jsx';
 import { Axes } from '../../../components/lab/PlotKit.jsx';
 import { SectionPlot, T } from '../../../components/lab/SystemPlot.jsx';
 import { Lab, Mark, Plane, Segment, Select, Slider, polygonPoints } from './GeometryLab.jsx';
@@ -82,13 +82,14 @@ export function QueryLab() {
   const nearest = mode === 'nearest';
   const matches = nearest ? result.nearest : result.hits;
   const visited = nearest ? result.nearestVisited : result.rangeVisited;
+  const skipped = nearest ? result.nearestSkipped : result.rangeSkipped;
   const direct = scanSensors(sensorPoints, point, nearest ? null : halfWidth);
   const tied = nearest && matches.length > 1;
   return <Lab formula={nearest ? 'Nearest sensors' : 'Closed range'} status={tied ? 'Nearest tie' : matches.length + ' found'}
-    finding={tied ? 'The dashed distances are equal. A nearest search must keep every sensor at that distance.'
+    finding={'S8 is tested first because it sits at the top of the tree. ' + (tied ? 'The dashed distances are equal. A nearest search must keep every sensor at that distance.'
       : nearest ? (result.squaredDistance === 0 ? 'The square query lies directly on the nearest sensor.' : 'The nearest sensor is joined to the square query by a dashed line.')
-        : 'Every sensor on or inside the square counts. ' + (matches.length ? 'Rings show the returned sensors.' : 'The search found no matches.')}
-    legend={[['Tested', c.primary, 'dot'], ['Skipped', c.muted, 'dot']]}
+        : 'Every sensor on or inside the square counts. ' + (matches.length ? 'Rings show the returned sensors.' : 'The search found no matches.'))}
+    legend={[['Tested', c.primary, 'dot'], ['Skipped', c.muted, 'open'], ['Match', c.accent, 'open']]}
     controls={<>
       <Select name="Query type" value={mode} onChange={setMode}
         options={ [['nearest', 'Nearest'], ['range', 'Closed range']] } />
@@ -98,11 +99,12 @@ export function QueryLab() {
     </>}
     items={[
       ['Matching sensors', matches.map(id => 'S' + (id + 1)).join(', ') || 'None'],
+      ...skipped.map(({node,lower,best})=>['Skip S'+(node.id+1)+' box',nearest ? lower+' m² > '+best+' m²' : 'Outside the square']),
       ['Tested nodes', visited.length + ' / ' + sensorPoints.length],
       ['Direct scan of all eight', direct.map(id => 'S' + (id + 1)).join(', ') || 'None'],
       ...(nearest ? [['Nearest squared distance', result.squaredDistance + ' m²']] : []),
     ]}
-    note="This integer point k-d tree keeps all nearest ties and includes the boundary of its square range. The square marks the query. Hollow dots are skipped sensors and rings identify matches."
+    note="This integer point k-d tree keeps all nearest ties and includes the boundary of its square range. The square marks the query. Dashes outline skipped groups. A box around one point is enlarged for visibility. Compare its squared distance with the best value when skipped."
   >
     <Plane label={(nearest ? 'Nearest query' : 'Closed range query') + ' returns ' + matches.length + ' sensors'}
       domain={[-7, 7]} ticks={[-6, -3, 0, 3, 6]}>
@@ -110,6 +112,9 @@ export function QueryLab() {
         {!nearest && <rect x={x(px - halfWidth)} y={y(py + halfWidth)} width={x(px + halfWidth) - x(px - halfWidth)}
           height={y(py - halfWidth) - y(py + halfWidth)} fill={c.secondary} fillOpacity=".15" stroke={c.secondary} strokeWidth="2" />}
         {nearest && matches.map(id => <Segment key={id} points={[point, sensorPoints[id]]} x={x} y={y} tone={c.secondary} dashed />)}
+        {skipped.map(({node})=><rect key={node.id} x={x(node.min[0])-6} y={y(node.max[1])-6}
+          width={x(node.max[0])-x(node.min[0])+12} height={y(node.min[1])-y(node.max[1])+12}
+          stroke={c.muted} strokeDasharray="3 2" fill={c.muted} fillOpacity=".05"/>)}
         {sensorPoints.map((sensor, id) => <g key={id}>
           <Mark point={sensor} x={x} y={y} label={'S' + (id + 1)}
             below={sensor[1] < py}
@@ -146,7 +151,7 @@ function Projection({ result }) {
         {result.intervalsMetres.map(([start, end], i) => <g key={i}>
           <T x={10} y={41 + i * 24}>{i ? 'B' : 'A'}</T>
           <rect x={x(start)} y={30 + i * 24} width={x(end) - x(start)} height={14} fill={i ? c.secondary : c.primary}
-            fillOpacity=".25" stroke={i ? c.secondary : c.primary} strokeWidth="2" strokeDasharray={i ? '5 3' : undefined} />
+            fillOpacity=".25" stroke={i ? c.secondary : c.primary} strokeWidth="2" />
         </g>)}
         <path d={`M${x(a[1])} 26V76M${x(b[0])} 26V76`} stroke={c.accent} strokeDasharray="3 2" strokeWidth={1.5} />
         <line x1={x(-1)} x2={x(4.5)} y1={78} y2={78} stroke={c.muted} />
@@ -155,6 +160,22 @@ function Projection({ result }) {
       </>;
     }}
   </SectionPlot>;
+}
+
+function TestAxis({result,offset,x,y}){
+ const rotated=result.axis==='Short axis'
+ const along=d=>rotated?[-.8*d,.6*d]:[d,0]
+ const [a,b]=result.intervalsMetres
+ const axisLabel=rotated?along(3.9):along(-1)
+ return <>
+ <Segment points={[along(-1.45),along(4.55)]} x={x} y={y} tone={c.ink} width={1.25} dashed/>
+ {[a[1],b[0]].map((d,i)=><Mark key={i} point={along(d)} x={x} y={y} tone={c.accent}/>)}
+ <HaloLabel x={x(axisLabel[0])} y={y(axisLabel[1])-18} className="geometry-label">{result.axis}</HaloLabel>
+ {[0,offset].map((d,i)=>{
+ const [u,v]=along(d)
+ return <HaloLabel key={i} x={x(u)+(rotated?(i?12:-12):0)} y={y(v)+(rotated?14:i?-12:18)} className="geometry-label">{i?'B':'A'}</HaloLabel>
+ })}
+ </>
 }
 
 export function CollisionLab() {
@@ -180,10 +201,10 @@ export function CollisionLab() {
     items={[
       ['AABB candidate', result.candidate ? 'Yes' : 'No'],
       ['Exact narrow phase', result.kind],
-      ['Largest projected gap', result.gapMetres.toFixed(2) + ' m'],
-      ['Gap axis', result.axis],
+      [result.gapMetres < 0 ? 'Overlap' : 'Gap', Math.abs(result.gapMetres).toFixed(2) + ' m'],
+      ['Axis shown', result.axis],
     ]}
-    note="Box A stays fixed and dashed box B moves. Fine dashed rectangles show axis-aligned bounding boxes (AABBs). Each preset has its own fixed scale. The separating-axis test (SAT) uses integer centimetres and shared box axes in each preset. A positive gap proves separation; zero with no positive gap is contact. The offset is along x or, for rotated boxes, along their short axis."
+    note="Box A stays fixed and box B moves. The thin line and orange marks show the axis and interval ends used below. Fine dashed rectangles show axis-aligned bounding boxes (AABBs). Each preset has its own fixed scale. The separating-axis test (SAT) uses integer centimetres and shared box axes in each preset. A positive gap proves separation; zero with no positive gap is contact. The offset is along x or, for rotated boxes, along their short axis."
   >
     <Axes square fitContainer {...axes} xLabel="x (m)" yUnit="y (m)"
       label={'Box comparison. Broad-phase candidate: ' + (result.candidate ? 'yes' : 'no') + '. Narrow phase: ' + result.kind}>
@@ -193,7 +214,8 @@ export function CollisionLab() {
         <polygon points={polygonPoints(result.first, x, y)} fill={c.primary} fillOpacity=".16"
           stroke={c.primary} strokeWidth="2" />
         <polygon points={polygonPoints(result.second, x, y)} fill={c.secondary} fillOpacity=".16"
-          stroke={c.secondary} strokeWidth="2" strokeDasharray="7 2" />
+          stroke={c.secondary} strokeWidth="2" />
+        <TestAxis result={result} offset={offset/10} x={x} y={y} />
       </g>}
     </Axes>
     <Projection result={result} />

@@ -278,6 +278,20 @@ test('k-d tree results match an independent direct scan for ranges, ties and dup
   assert.equal(queryPointTree(tree, [0, 0], -1), null);
 });
 
+test('a skip records the outer box and its bound before descending into children', () => {
+  const sensors = [[-2,0],[2,0],[-3,2],[3,3],[0,-3],[-4,-4],[4,-3],[1,4]];
+  const tree = buildPointTree(sensors);
+  const result = queryPointTree(tree,[0,0],2);
+  assert.equal(result.nearestVisited[0],7);
+  const group = result.nearestSkipped.find(({node}) => node.id === 4);
+  assert.equal(group.lower,9);
+  assert.equal(group.best,4);
+  for (const skipped of [result.nearestSkipped,result.rangeSkipped]) {
+    assert.ok(skipped.some(({node}) => node.id === 4));
+    assert.ok(!skipped.some(({node}) => node.id === 5));
+  }
+});
+
 test('rotated bounding boxes can be candidates with an exact half-metre gap', () => {
   assert.equal(collisionFixture('aligned', 19).kind, 'overlap');
   assert.equal(collisionFixture('aligned', 20).kind, 'touch');
