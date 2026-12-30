@@ -43,10 +43,10 @@ export function MessageLab() {
         ['B after scaling', output[1].toFixed(3)],
         ['Plain mean at B', ((end + 2) / 3).toFixed(3)],
       ]}
-      finding={'B receives ' + output[1].toFixed(3) + ' in total. A stays at 1 because C is two links away.'}
+      finding={'B receives ' + output[1].toFixed(3) + ' in total. The bars show the three outputs. Changing C leaves A at 1 because C is two links away.'}
       note="Arrows show incoming messages to B. Each relay also includes itself once. Divide each reading by the square root of the product of both input counts. Add the results and replace any negative sum by zero. No weights are trained."
     >
-      <Layer end={end} />
+      <Layer end={end} compare />
     </Experiment>
   );
 }

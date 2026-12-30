@@ -96,7 +96,9 @@ export function Net({
             <HaloLabel x={x} y={y} size={15} weight={700} baseline="middle" strokeWidth={0}>
               {marks[v] ?? v}
             </HaloLabel>
-            {ghost.includes(v) && line([x - r, y + r], [x + r, y - r], orange)}
+            {ghost.includes(v) && <g stroke={orange} strokeWidth={2.5} transform={`translate(${x+r} ${y-r})`}>
+              <path d="M-5 -5L5 5M-5 5L5 -5" />
+            </g>}
           </g>
         );
       })}

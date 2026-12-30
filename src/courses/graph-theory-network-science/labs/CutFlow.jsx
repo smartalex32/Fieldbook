@@ -26,8 +26,10 @@ function Flow() {
           edges={result.flow.map(([u, v, capacity, flow]) => [u, v, `${flow}/${capacity}`])}
           edgeStyle={(u, v) => ({
             ...(crossing(u, v) && { stroke: 'var(--chart-primary)', strokeDasharray: '8 5', strokeWidth: 4 }),
-            ...(u === 'A' && v === 'B' && { labelX: -27, labelY: 8 }),
-            ...(u === 'B' && v === 'T' && { bend: 100, labelY: 23 }),
+            labelY: u === 'S' && v === 'B' ? 36 : -24,
+            ...(u === 'A' && v === 'B' && { labelX: -34, labelY: 8 }),
+            ...(u === 'B' && v === 'C' && { labelX: 12, labelY: 28 }),
+            ...(u === 'B' && v === 'T' && { bend: 102, labelY: 36 }),
           })} />
       </PlotStage>
       <PlotStage formula="Crates per hour" status={result.minimum ? 'Minimum cut' : 'Gap · ' + (result.capacity - result.value)}

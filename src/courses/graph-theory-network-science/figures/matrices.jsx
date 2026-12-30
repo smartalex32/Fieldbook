@@ -31,8 +31,7 @@ function Minor() {
   return (
     <>
       <Matrix {...{ rows }} x={173} y={54} step={31} columns={nodes} names={nodes} />
-      {line([128, 116], [258, 116], orange)}
-      {line([235, 15], [235, 135], orange)}
+      <rect x={158} y={39} width={62} height={62} stroke={orange} strokeWidth={3} fill="none" />
       {[0, 1, 2].map((i) => (
         <g key={i} transform={'translate(' + 133 * i + ' 0)'}>
           <Net
@@ -264,7 +263,7 @@ export default {
   ],
   'tree-minor': [
     'Three choices of a link to leave out',
-    'Strike row C and column C from the triangle’s Laplacian. The remaining determinant is 2 × 2 − (−1) × (−1) = 3. The solid links show each possible tree.',
+    'Keep the outlined square after removing row C and column C from the triangle’s Laplacian. The remaining determinant is 2 × 2 − (−1) × (−1) = 3. The solid links show each possible tree.',
     310,
     Minor,
   ],

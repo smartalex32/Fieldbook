@@ -3,10 +3,10 @@ import { messages, onwardContacts, packageSnapshot, row } from '../labs/cases.js
 import { Mesh, Net, Path, Plot, blue, dot, grey, label, line, orange, teal } from './parts.jsx';
 
 function Loops({ xs }) {
-  return xs.map((x) => <circle key={x} cx={x} cy={48} r={19} fill="none" stroke={blue} strokeWidth={2.5} />);
+  return xs.map((x) => <circle key={x} cx={x} cy={44} r={18} fill="none" stroke={blue} strokeWidth={2.5} />);
 }
 
-export function Layer({ end }) {
+export function Layer({ end, compare = false }) {
   const { input, output } = messages(end);
   const xs = [54, 200, 346];
   return (
@@ -21,8 +21,9 @@ export function Layer({ end }) {
           {label(x, 226, output[i].toFixed(3), teal)}
         </g>
       ))}
+      {compare && line([177, 204 - 13 * (end + 2) / 3], [223, 204 - 13 * (end + 2) / 3], orange, true, 3)}
       {line([22, 204], [378, 204])}
-      {label(200, 256, 'Output at each relay', teal)}
+      {label(200, 256, compare ? 'Dashed mark · plain mean at B' : 'Output at each relay', compare ? orange : teal)}
       {label(200, 285, 'B = ' + (2 + end) + ' / √6 ≈ ' + output[1].toFixed(3))}
     </>
   );
@@ -116,7 +117,7 @@ export default {
   ],
   'weighted-message': [
     'Weight the two ends of each link',
-    'Count a self-link once in each row. A and C each have weight sum 2 before scaling, B has 3. B gets (2 + 4)/√6, about 2.449. A plain three-way average gives 2.',
+    'The arrows show the messages arriving at B. Count a self-link once in each row. A and C each have weight sum 2 before scaling, B has 3. B gets (2 + 4)/√6, about 2.449. A plain three-way average gives 2.',
     306,
     () => <Layer end={4} />,
   ],
