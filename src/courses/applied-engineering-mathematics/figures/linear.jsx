@@ -3,6 +3,7 @@ import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, path, group
 import { sensorFit } from '../labs/models.js';
 import { force, arc } from '../labs/illustrations.js';
 
+const signed = (n) => String(n).replace('-', '−');
 function decks(u, v, y, free = false) {
   const spring = (a, b) =>
     path(
@@ -22,10 +23,10 @@ function decks(u, v, y, free = false) {
       group(
         box(x - 24, y - 14, 48, 28, i ? teal : blue),
         line(i ? 296 : 104, y - 22, i ? 296 : 104, y + 24, grey, '3 4'),
-        text(x, y + 43, [u, v][i] + ' mm'),
+        text(x, y + 43, signed([u, v][i]) + ' mm'),
       ),
     ),
-    text(200, y - 28, 'Spring change · ' + (v - u) + ' mm'),
+    text(200, y - 28, 'Link change · ' + signed(v - u) + ' mm'),
   );
 }
 const { points } = sensorFit(30);
@@ -76,7 +77,10 @@ export default {
       group(
         decks(1, 0, 126),
         force(1, 0).map((v, i) =>
-          group(arrow(98 + 200 * i, 49, 98 + 200 * i + v * 22, 49, orange), text(120 + 170 * i, 30, v + ' kN')),
+          group(
+            arrow(98 + 200 * i, 49, 98 + 200 * i + v * 22, 49, orange),
+            text(120 + 170 * i, 30, signed(v) + ' kN'),
+          ),
         ),
       ),
   ],
@@ -128,6 +132,63 @@ export default {
         ),
       ),
   ],
+  'reading-plane': [
+    'Where can the prediction land?',
+    'Each point on the sheet gives three readings that one straight line can predict. The shortest path from the observations meets this sheet at right angles. The axes and the size of the gap are schematic.',
+    275,
+    () => {
+      const values = (fn) => '(' + points.map((p) => signed(fn(p))).join(', ') + ') mm';
+      return group(
+        path(
+          [
+            [24, 178],
+            [122, 129],
+            [379, 129],
+            [281, 178],
+            [24, 178],
+          ],
+          teal,
+          null,
+          teal,
+        ),
+        text(221, 115, 'Readings a line can produce', teal),
+        line(61, 155, 176, 155, teal, '4 4'),
+        path(
+          [
+            [106, 155],
+            [106, 142],
+            [93, 142],
+          ],
+          ink,
+          null,
+          'none',
+          2,
+        ),
+        arrow(93, 155, 93, 41, orange),
+        dot(93, 41, blue),
+        dot(93, 155, teal),
+        text(109, 25, 'Actual readings', blue, 'start'),
+        text(
+          109,
+          47,
+          values((p) => p.reading),
+          blue,
+          'start',
+        ),
+        text(109, 82, 'Leftover ' + values((p) => p.residual), orange, 'start'),
+        line(93, 163, 93, 208, teal, '4 4'),
+        text(108, 211, 'Fitted readings', teal, 'start'),
+        text(
+          108,
+          234,
+          values((p) => p.reading - p.residual),
+          teal,
+          'start',
+        ),
+        text(200, 261, 'Schematic axes', grey),
+      );
+    },
+  ],
   'residual-squares': [
     'Square each vertical miss',
     'The adjusted line leaves +5, −10 and +5 mm. The three square areas total 150 mm². The ideal line leaves one 30 mm miss with area 900 mm².',
@@ -168,7 +229,7 @@ export default {
   ],
   'eigenvectors-and-modes': [
     'Opposite movements compress the link',
-    'Together the two decks leave the connector unchanged. Opposite movements compress it by 2 mm, raising the stiffness factor from 2 to 4 kN/mm.',
+    'Together the two decks leave the link unchanged. Opposite movements compress it by 2 mm, raising the stiffness factor from 2 to 4 kN/mm.',
     300,
     () =>
       group(
@@ -180,7 +241,7 @@ export default {
   ],
   'free-pair': [
     'Remove both ground springs',
-    'Both decks move 1 mm to the right. Their spacing stays fixed, so the only remaining spring exerts no force.',
+    'Both decks move 1 mm to the right. Their spacing stays fixed, so the link exerts no force.',
     167,
     () =>
       group(

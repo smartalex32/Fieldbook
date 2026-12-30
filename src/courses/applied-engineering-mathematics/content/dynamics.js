@@ -109,7 +109,7 @@ For the plotted bridge, all three traces start at the same displacement with zer
 
 $$Z=\frac{F_p}{k_s-m\omega^2+ic\omega}.$$
 
-Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequency in rad/s, and $Z$ is a displacement phasor in metres. The denominator is a complex stiffness in $\mathrm{N/m}$, obtained because differentiating the rotating term contributes $i\omega$ each time. Near the natural frequency, weak damping can permit a large response. At exactly $\omega_n$ with $c=0$, the denominator vanishes and this bounded steady sinusoidal formula fails. The ideal undamped response at that frequency grows with time.`,
+Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequency in rad/s, and $Z$ is a displacement phasor in metres. The denominator is a complex stiffness in $\mathrm{N/m}$, obtained because differentiating the rotating term contributes $i\omega$ each time. Near the natural frequency, weak damping can permit a large response. As the drive gets faster, the damping term grows. The smallest denominator and the largest displacement therefore occur below the undamped natural frequency. For $0<\zeta<1/\sqrt{2}$ the peak occurs at $\omega_n\sqrt{1-2\zeta^2}$. For this bridge that gives √(40 − 8) ≈ 5.66 rad/s, compared with 6.0 rad/s for free ringing and 6.32 rad/s without damping. At or above that damping threshold the largest deflection is at zero frequency. At exactly $\omega_n$ with $c=0$, the denominator vanishes and this bounded steady sinusoidal formula fails. The ideal undamped response at that frequency grows with time.`,
       },
     ],
     examples: [

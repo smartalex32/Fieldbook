@@ -22,9 +22,10 @@ export function response(w) {
   return chart('Drive (rad/s)', [0, 2, 4, 6, 8, 10], 'Peak (mm)', [0, 1, 2, 3, 4, 5], (x, y, trace) =>
     group(
       trace(samples(drive, 0, 10)),
-      line(x(Math.sqrt(32)), y(0), x(Math.sqrt(32)), y(drive(Math.sqrt(32))), teal, '4 4'),
+      w >= Math.sqrt(32) - 0.1 &&
+        line(x(Math.sqrt(32)), y(0), x(Math.sqrt(32)), y(drive(Math.sqrt(32))), teal, '4 4'),
       dot(x(w), y(drive(w)), orange, 8),
-      text(139, 191, 'Peak at 5.66', teal),
+      w >= Math.sqrt(32) - 0.1 && text(139, 191, 'Peak at 5.66', teal),
     ),
   );
 }
@@ -108,7 +109,7 @@ export default {
   ],
   'driven-lag': [
     'The motion lags the force',
-    'At 4 rad/s the two stiffness terms combine to 28 844 N/m. Dividing 100 N by that length gives 3.47 mm. The displacement angle is −33.69°.',
+    'At 4 rad/s the two stiffness terms combine to 28 844 N/m. Dividing 100 N by that length gives 3.47 mm. Dividing the force by a stiffness at +33.69° turns the motion to −33.69°, so it peaks later than the force.',
     262,
     () =>
       group(
@@ -121,7 +122,8 @@ export default {
         text(303, 86, '16 000 N/m', teal),
         text(164, 122, '24 000 N/m', blue),
         text(127, 31, 'Stiffness', violet),
-        text(211, 180, '−33.69°'),
+        text(284, 158, 'Force direction (0°)'),
+        text(213, 185, '−33.69°'),
         text(237, 242, 'Motion direction', orange),
       ),
   ],
@@ -145,7 +147,7 @@ export default {
       ),
   ],
   'switch-detail': [
-    'What happens just after the valve stops opening?',
+    'What happens just after the flow cap starts?',
     'At 277.26 s the depth reaches 0.8 m. The capped case then rises at 0.001 m/s to 0.82274 m. The linear case reaches 0.82150 m.',
     270,
     () =>

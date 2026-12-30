@@ -66,9 +66,11 @@ export default {
           ' mm. ' +
           (!w
             ? 'A constant force produces a fixed deflection.'
-            : w < Math.sqrt(32)
-              ? 'The response rises towards 4.167 mm at about 5.66 rad/s.'
-              : 'The drive has passed the largest response at about 5.66 rad/s.'),
+            : Math.abs(w - Math.sqrt(32)) <= 0.1
+              ? 'The movement is near its largest value.'
+              : w < Math.sqrt(32)
+                ? 'The movement is still growing as the drive rises.'
+                : 'The movement is now shrinking as the drive rises.'),
       };
     },
   },
