@@ -151,3 +151,47 @@ test('cost comparison marks all and only the lowest totals', () => {
   assert.deepEqual(lowestCostOptions(estimateMonthlyCost(320, 1100)), ['owned', 'hybrid']);
   assert.deepEqual(lowestCostOptions(estimateMonthlyCost(60, 2000)), ['cloud']);
 });
+
+import {
+  backlogAt, buffer, guestFit, poolMargin, race, reviewPlan, storm, tileRate, transferMinutes, zoneWork,
+} from '../src/courses/infrastructure-cloud-architecture/labs/models.js';
+
+test('Alder input, memory and queue dependencies limit useful work', () => {
+  assert.deepEqual([100, 160, 200].map(rate => tileRate(rate, 8).rate), [5, 8, 8]);
+  assert.equal(tileRate(200, 12).rate, 10);
+  assert.deepEqual([guestFit(4, 8), guestFit(5, 8), guestFit(5, 4)].map(x => x.spare), [8, -4, 0]);
+  for (const [lost, resilient, expected] of [['A', false, 0], ['A', true, 3], ['B', false, 3], ['None', true, 6]]) {
+    assert.equal(zoneWork(lost, resilient).working, expected);
+  }
+  for (const route of ['Old', 'New']) {
+    assert.equal(reviewPlan(route, true, false).tiles, 0);
+    assert.equal(reviewPlan(route, false, false).tiles, 12);
+    assert.equal(reviewPlan(route, true, true).tiles, 12);
+  }
+});
+
+test('backlog and spare capacity before and after a change', () => {
+  const normal = estimateCapacity(140, 30, 4);
+  assert.deepEqual([0, 30, 50, 60].map(t => backlogAt(t, 140, 30, normal)), [0, 1200, 0, 0]);
+  assert.equal(backlogAt(60, 140, 30, estimateCapacity(140, 30, 2)), 2400);
+  assert.equal(backlogAt(60, 150, 30, estimateCapacity(150, 30, 3)), 1500);
+  assert.equal(poolMargin(1, true, 180).margin, -180);
+  assert.equal(poolMargin(3, true, 120).margin, 0);
+  assert.deepEqual([2, 3].map(n => poolMargin(n, true, 90).margin), [-30, 30]);
+});
+
+test('remote finish, raw buffer and location rules stay separate', () => {
+  assert.equal(transferMinutes(90, 0), null);
+  assert.equal(race(0.4, 0).finish, 40);
+  assert.equal(race(0.5, 0).finish, 34);
+  assert.equal(race(0.5, 1).margin, 0);
+  assert.equal(race(0.1, 20).finish, 150);
+  assert.deepEqual([180, 210, 300].map(t => buffer(t, 720).unmet), [0, 120, 480]);
+  assert.equal(buffer(210, 840).unmet, 0);
+  for (const connected of [true, false]) for (const canWait of [true, false]) {
+    assert.equal(storm('Owned', connected, canWait).passes, true);
+    assert.equal(storm('Cloud', connected, canWait).passes, false);
+    assert.equal(storm('Hybrid', connected, canWait).passes, connected || canWait);
+  }
+  assert.equal(storm('Hybrid', false, true).delayed, 4);
+});

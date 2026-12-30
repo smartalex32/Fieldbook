@@ -1,14 +1,12 @@
 import React, { useId, useState } from 'react';
 import { Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import { ControlGroup, PlaybackBar, PlotStage, usePlayback } from '../../../components/lab/LabBench.jsx';
-import { estimateCapacity, queueOutcome } from './models.js';
+import { estimateCapacity, queueOutcome, backlogAt, initialWorkers, workerRate } from './models.js';
 import {
   axis, chartFrame, danger, SystemLab, ink, muted, plotFill, SectionPlot, signal, T, Takeaway, violet, wave,
 } from '../../../components/lab/SystemPlot.jsx';
 
 const quantity = (value, unit) => fixed(value, Number.isInteger(value) ? 0 : 2) + ' ' + unit;
-const initialWorkers = 2;
-const workerRate = 50;
 const maxWorkers = 12;
 
 function niceStep(span, count) {
@@ -21,14 +19,6 @@ function niceStep(span, count) {
 function ticks(max, count = 4) {
   const step = niceStep(Math.max(1e-9, max), count);
   return Array.from({ length: Math.ceil(max / step - 1e-9) + 1 }, (_, index) => index * step);
-}
-
-/** Queue length under the lab's constant-rate assumptions. */
-function backlogAt(t, demand, startup, result) {
-  const growth = Math.max(0, demand - initialWorkers * workerRate);
-  if (t <= startup) return growth * t;
-  const net = demand - result.capacity;
-  return Math.max(0, result.backlog + net * (t - startup));
 }
 
 function horizonFor(startup, result) {
