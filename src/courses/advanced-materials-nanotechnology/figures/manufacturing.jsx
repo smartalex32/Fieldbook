@@ -1,17 +1,17 @@
 import React from 'react';
 import { blue, teal, warm, ink, label, path, arrow, bar, span, dot, guide, repeat, Compare, Chart } from './parts.jsx';
+import { Loop } from './responses.jsx';
+import { Overlap, Pattern, Slice } from './process.jsx';
 import { filterTest } from '../labs/models.js';
 
-function rays(x, y, tilt, internal = false) {
+function rays(x, y, tilt) {
   const dx = tilt ? 57 / Math.sqrt(3) : 0;
   return (
     <g transform={'translate(' + x + ' ' + y + ')'}>
-      {internal
-        ? repeat(5, (j) => bar(-76, j * 11.4, 152, 11.4, j % 2 ? blue : teal, j % 2 ? 0.5 : 0.2))
-        : bar(-76, 0, 152, 12, teal, 0.5)}
+      {bar(-76, 0, 152, 12, teal, 0.5)}
       {guide('M0 -62V74')}
       {arrow(-dx, -57, 0, 0, blue)}
-      {internal ? path('M0 0L' + dx + ' 57', warm, 4) : arrow(0, 12, dx, 69, blue)}
+      {arrow(0, 12, dx, 69, blue)}
       {tilt && path('M0 -37A37 37 0 0 0 -18.5 -32.043', ink, 2)}
       {label(40, -30, tilt ? '30°' : '0°')}
     </g>
@@ -47,17 +47,36 @@ function Latch({ start = 0 }) {
   );
 }
 function Layers() {
+  // Internal angle 30°. The segment from the entry point to the foot of
+  // the perpendicular on the first reflected ray removes the advance in air.
   return (
     <>
-      {rays(100, 107, false, true)}
-      {rays(298, 107, true, true)}
-      {label(200, 24, 'Angle inside the layers')}
-      {label(100, 212, 'Thickness d', warm)}
-      {label(298, 212, 'Path 1.155d', warm)}
+      {label(200, 25, 'Reflections from two boundaries')}
+      {bar(36, 139, 327, 72, teal, 0.16)}
+      {path('M36 139H363 M36 211H363', ink, 2)}
+      {span(48, 139, 48, 211)}
+      {label(27, 180, 'd')}
+      {guide('M159 45V210')}
+      {arrow(57, 49, 159, 139, ink)}
+      {arrow(159, 139, 261, 49, blue)}
+      {arrow(159, 139, 200.57, 211, warm)}
+      {arrow(200.57, 211, 242.14, 139, warm)}
+      {arrow(242.14, 139, 344.14, 49, warm)}
+      {path('M205.766 97.756L242.14 139', ink, 2, '4 4')}
+      {label(45, 50, 'In', ink, 'end')}
+      {label(233, 51, 'Top', blue)}
+      {label(349, 57, 'Bottom', warm)}
+      {label(318, 125, 'Wavefront')}
+      {path('M266 121L233 128', ink, 1.4)}
+      {path('M159 174A35 35 0 0 0 176.5 169.31', ink)}
+      {label(150, 194, '30°')}
+      {label(314, 183, 'n = 1.5')}
+      {label(200, 249, 'Extra optical path')}
+      {label(200, 279, '0° inside · 2 × n × d')}
+      {label(200, 307, '30° inside · 0.866 × as much', warm)}
     </>
   );
 }
-
 export function FilterPlot({ angle }) {
   return (
     <>
@@ -70,12 +89,12 @@ export function FilterPlot({ angle }) {
       )}
       <g transform={'translate(0 ' + (angle !== undefined ? 156 : 0) + ')'}>
         {repeat(2, (j) => {
-          const y = 51 + 103 * j,
+          const y = 83 + 119 * j,
             limit = j ? 80 : 10;
           return (
             <>
-              {label(30, y - 29, j ? 'Signal · 550 nm' : 'Glare · 470 nm', ink, 'start')}
-              {label(374, y - 29, (j ? 'Minimum ' : 'Maximum ') + limit + '%', warm, 'end')}
+              {label(30, y - 58, j ? 'Signal · 550 nm' : 'Glare · 470 nm', ink, 'start')}
+              {label(374, y - 58, (j ? 'Minimum ' : 'Maximum ') + limit + '%', warm, 'end')}
               {path('M46 ' + y + 'H354', ink, 2)}
               {path('M' + (46 + 3.08 * limit) + ' ' + (y - 17) + 'v34', warm, 3, '5 3')}
               {repeat(2, (i) => {
@@ -87,10 +106,10 @@ export function FilterPlot({ angle }) {
                       46 + 3.08 * v,
                       y,
                       i ? teal : blue,
-                      selected ? 4 : 3.5,
+                      selected ? 5.5 : 5,
                       selected ? (i ? teal : blue) : 'var(--plot)',
                     )}
-                    {label(93 + 213 * i, y + 35, (i ? '30° · ' : '0° · ') + v + '%', i ? teal : blue)}
+                    {label(46 + 3.08 * v, y + (i ? 37 : -24), (i ? '30° · ' : '0° · ') + v + '%', i ? teal : blue)}
                   </>
                 );
               })}
@@ -99,7 +118,7 @@ export function FilterPlot({ angle }) {
             </>
           );
         })}
-        {label(200, 217, 'Transmission (%)')}
+        {label(200, 277, 'Transmission (%)')}
       </g>
     </>
   );
@@ -121,7 +140,7 @@ function Repair() {
             ['Repaired', 1, teal, '1.0'],
           ]}
           max={1.6}
-          unit="Test units"
+          unit="test units"
           limit={1.2}
           limitName="Minimum"
         />
@@ -226,18 +245,6 @@ function Process() {
   );
 }
 
-function Pattern() {
-  return repeat(3, (i) => (
-    <g transform={'translate(0 ' + i * 83 + ')'}>
-      {label(18, 51, ['Film', 'Mask', 'Etched'][i], ink, 'start')}
-      {bar(101, 52, 270, 15, ink, 0.3)}
-      {i < 2 && bar(101, 30, 270, 22, teal)}
-      {i > 0 && repeat(3, (j) => bar(101 + 96 * j, i === 1 ? 17 : 30, 78, i === 1 ? 13 : 22, i === 1 ? warm : teal))}
-      {i === 1 && repeat(2, (j) => arrow(188 + 96 * j, 4, 188 + 96 * j, 28, blue, 2))}
-    </g>
-  ));
-}
-
 function Transfer() {
   return (
     <>
@@ -249,19 +256,6 @@ function Transfer() {
       {label(93, 149, 'Film', teal)}
       {label(290, 209, 'Final support', blue)}
       {label(290, 232, 'Below 100 °C', blue)}
-    </>
-  );
-}
-
-function Slice() {
-  return (
-    <>
-      {repeat(10, (i) => bar(66, 43 + 16 * i, 224, 14, i % 2 ? teal : blue, 0.63))}
-      {arrow(40, 202, 40, 42, ink)}
-      {label(182, 25, '10 layers · 0.2 mm each')}
-      {span(319, 43, 319, 201)}
-      {label(358, 127, '2 mm')}
-      {label(168, 231, 'Build upwards')}
     </>
   );
 }
@@ -343,25 +337,25 @@ export default {
     240,
     Latch,
     'Measure the change in position',
-    'The indicator moves from 0 to 2 mm for a 20 K rise in this example. That averages 2 ÷ 20 = 0.1 mm per kelvin over this interval.',
+    'The indicator moves from 0 to 2 mm for a 20 K rise in this example. That averages 2 ÷ 20 = 0.1 mm per kelvin over this interval. A real shape-memory latch moves mainly over a limited temperature range.',
   ],
   'photonic-and-metamaterials': [
-    238,
+    324,
     Layers,
-    'Follow a ray through the same thickness',
-    'The highlighted path through thickness d at a 30° internal angle measures d ÷ cos 30° ≈ 1.155d in this simplified geometry. That changes how reflected waves line up. The diagram uses one internal angle throughout and omits bending between layers.',
+    'Compare both reflections at one wavefront',
+    'The bottom reflection travels farther in the layer, but the top reflection has already advanced to the dashed wavefront. For thickness d and refractive index n, the extra optical path is twice n times d times the cosine of the inside angle. Here n is an illustrative 1.5. At 30° inside the layer the difference shrinks, shifting the blocked band to shorter wavelengths. The lab measures 30° outside in air.',
   ],
   'filter-points': [
-    236,
+    296,
     FilterPlot,
     'Test glare separately from useful light',
-    'At 550 nm both readings exceed 80%. At 470 nm the unwanted share rises from 8% to 23%, missing the 10% maximum by 13 percentage points. The ticks mark the two separate requirements.',
+    'In this teaching example at 550 nm both readings exceed 80%. At 470 nm the unwanted share rises from 8% to 23%, missing the 10% maximum by 13 percentage points. The ticks mark the two separate requirements.',
   ],
   'latch-motion': [
-    244,
-    () => <Latch start={1} />,
-    'Compare the two latch positions',
-    'In this second example the marker starts at 1 mm and ends at 3 mm. The latch moves 2 mm towards the stop on the right. Its position after cooling also matters.',
+    384,
+    Loop,
+    'Can the latch cool enough to reset?',
+    'Follow heating to the right and cooling to the left. This example alloy moves from 1 to 3 mm on heating. In a 40 °C enclosure the spring-loaded latch cannot cool to about 25 °C for full reset without extra cooling.',
   ],
   'repair-load': [
     290,
@@ -388,16 +382,22 @@ export default {
     'One tear leaves only the two outer tracks continuous. A photograph suggests where to look. Test each path electrically to check the connection.',
   ],
   'process-window': [
+    240,
+    Overlap,
+    'Where can both requirements hold?',
+    'In this teaching case the film meets its thickness target from 80 to 140 °C. The support tolerates up to 120 °C. The overlap from 80 to 120 °C is the process window.',
+  ],
+  'growth-heat': [
     230,
     Process,
     'Screen the final support for heat damage',
     'The support must stay below 120 °C. Direct deposition at 180 °C is 60 K too hot. Transfer below 100 °C leaves more than 20 K of headroom in this example.',
   ],
   'pattern-cut': [
-    252,
+    354,
     Pattern,
     'Remove material between protected stripes',
-    'Read downwards. Start with a continuous film, cover three stripes with a protective mask, then remove the film in the two exposed gaps. Take off the mask to uncover the three tracks.',
+    'Read downwards. Coat the film with a light-sensitive resist. Light passes through gaps in the mask. Wash away the lit resist, etch the exposed film and strip the remaining resist to leave three tracks.',
   ],
   'growth-patterning-and-films': [
     252,
@@ -409,7 +409,7 @@ export default {
     251,
     Slice,
     'Measure the build height',
-    'Ten layers of 0.2 mm make 2 mm. An outside measurement can confirm that height while missing weak bonds between layers.',
+    'Ten example layers of 0.05 mm make 0.50 mm. The flat gap and round pore are enlarged. An outside measurement can confirm that height while missing weak bonds between layers.',
   ],
   'print-axes': [
     292,
@@ -421,7 +421,7 @@ export default {
     199,
     Flakes,
     'Keep the same twelve flakes',
-    'Three groups of four leave gaps elsewhere in the film. Count alone cannot establish whether a path reaches the contacts at both ends.',
+    'Three groups of four leave gaps elsewhere in the film. Neither film here has a complete path. Count alone cannot establish whether a path reaches the contacts at both ends.',
   ],
   'film-spread': [
     226,

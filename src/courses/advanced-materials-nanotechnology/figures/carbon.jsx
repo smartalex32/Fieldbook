@@ -64,9 +64,9 @@ function Pull() {
       <Honeycomb form="sheet" cx={151} cy={145} scale={1.28} />
       {span(62, 145, 241, 145)}
       {span(151, 56, 151, 234)}
-      {label(151, 32, 'Test B · 121 GPa', ink)}
-      {label(306, 134, 'Test A')}
-      {label(306, 158, '110 GPa')}
+      {label(151, 32, 'Along bonds · 110 GPa', ink)}
+      {label(306, 134, 'Across bonds')}
+      {label(306, 158, '121 GPa')}
     </>
   );
 }
@@ -105,7 +105,7 @@ export function Convention({ thickness = 0.335 }) {
         return (
           <g key={key}>
             {label(18, y, i ? 'Breaking stress' : 'Elastic modulus', ink, 'start')}
-            {label(382, y, r[key].toFixed(2) + ' GPa', blue, 'end')}
+            {label(382, y, r[key].toFixed(0) + ' GPa', blue, 'end')}
             {bar(19, y + 12, 360, 14, ink, 0.1)}
             {bar(19, y + 12, (360 * r[key]) / 1200, 14, blue)}
             {path('M' + (19 + (360 * ref) / 1200) + ' ' + (y + 6) + 'v26', warm, 3, '4 3')}
@@ -113,7 +113,9 @@ export function Convention({ thickness = 0.335 }) {
         );
       })}
       {label(19, 263, 0, ink, 'start')}
-      {label(200, 263, 'At 0.335 nm', warm)}
+      {label(200, 263, 600)}
+      {path('M86 285h35', warm, 3, '4 3')}
+      {label(217, 291, 'Reference · 0.335 nm', warm)}
       {label(381, 263, '1,200 GPa', ink, 'end')}
     </>
   );
@@ -122,19 +124,28 @@ export function Convention({ thickness = 0.335 }) {
 function Roll() {
   return (
     <>
-      <Honeycomb cx={86} cy={111} scale={1.13} form="sheet" />
-      {path('M20 43V179M152 43V179', warm, 4)}
-      {arrow(164, 111, 219, 111)}
-      <g transform="translate(310 108) scale(.85)">
-        <Honeycomb cx={0} cy={0} form="tube" />
-      </g>
-      {path('M310 52V189', warm, 3, '5 4')}
-      {label(86, 227, '2 free edges', warm)}
-      {label(304, 227, 'Joined seam', warm)}
+      {repeat(3, (i) => (
+        <g transform={'translate(' + (70 + i * 130) + ' 0)'}>
+          {repeat(2, (j) => (
+            <g transform={'translate(0 ' + j * 85 + ')'}>
+              {path(['M-49 57H49', 'M-28 76A43 30 0 1 1 28 76', 'M0 86A43 30 0 1 1 0.1 86'][i], teal, 4)}
+            </g>
+          ))}
+          {repeat(2, (j) =>
+            path(
+              'M' + (j ? 1 : -1) * [49, 28, 0][i] + ' ' + [57, 76, 86][i] + 'v85',
+              warm,
+              4,
+              i === 2 ? '5 4' : undefined,
+            ),
+          )}
+          {repeat(2, (j) => path('M' + (j ? 1 : -1) * [24, 43, 43][i] + ' 57v85', teal, 2))}
+          {label(0, 218, ['Free edges', 'Curl inward', 'Joined seam'][i], warm)}
+        </g>
+      ))}
     </>
   );
 }
-
 function Oxide() {
   return repeat(2, (i) => (
     <>
@@ -166,25 +177,32 @@ function Gap() {
   return (
     <>
       {repeat(2, (i) => (
-        <g transform={'translate(' + (24 + i * 191) + ' 0)'}>
-          {label(83, 24, i ? 'Indirect' : 'Direct')}
-          {arrow(8, 158, 8, 39, ink, 2)}
-          {arrow(8, 158, 170, 158, ink, 2)}
-          {path('M18 43Q' + (i ? '119 113 163 43' : '91 113 163 43'), blue, 3)}
-          {path(i ? 'M17 145Q58 97 101 145' : 'M18 145Q91 97 163 145', teal, 3)}
-          {arrow(i ? 105 : 91, 79, i ? 105 : 91, 120, warm)}
-          {i === 1 && arrow(105, 121, 59, 121, warm, 2)}
-          {dot(i ? 105 : 91, 78, blue)}
-          {dot(i ? 59 : 91, 121, teal, 5, c.plot)}
+        <g transform={'translate(' + (i * 196 + 4) + ' 0)'}>
+          {label(96, 22, i ? 'Stack · indirect' : 'One layer · direct')}
+          {label(96, 49, 'Upper band', blue)}
+          {arrow(12, 227, 12, 49, ink, 2)}
+          {arrow(12, 227, 184, 227, ink, 2)}
+          {path(i ? 'M75 60Q130 134 185 60' : 'M35 60Q100 134 165 60', blue, 3)}
+          {path(i ? 'M24 207Q64 141 104 207' : 'M35 207Q100 141 165 207', teal, 3)}
+          {dot(i ? 130 : 100, 97, blue)}
+          {dot(i ? 64 : 100, 174, teal, 6, c.plot)}
+          {arrow(i ? 130 : 100, 105, i ? 130 : 100, 166, warm)}
+          {i === 1 && arrow(130, 174, 72, 174, warm, 2)}
+          {label(i ? 94 : 145, 137, 'Light', warm)}
+          {label(98, 214, 'Lower band', teal)}
+          {label(98, 250, 'Momentum →')}
         </g>
       ))}
-      {label(200, 186, '↑ Energy   ·   Crystal momentum →')}
-      {label(200, 221, 'Monolayer emission · 1.90 eV', blue)}
-      {path('M38 308H362')}
-      {path('M43 307C154 307 162 304 176 269S211 234 224 269S245 307 357 307', blue, 3)}
-      {span(176, 269, 224, 269)}
-      {label(303, 269, '0.050 eV')}
-      {label(200, 334, 'Photon energy (eV) →')}
+      {label(200, 278, '↑ Energy     ● Electron     ○ Hole')}
+      {label(200, 303, '← Lattice vibration in the stack', warm)}
+      <g transform="translate(0 110)">
+        {label(200, 221, 'Monolayer emission · 1.90 eV', blue)}
+        {path('M38 308H362')}
+        {path('M43 307C154 307 162 304 176 269S211 234 224 269S245 307 357 307', blue, 3)}
+        {span(176, 269, 224, 269)}
+        {label(303, 269, '0.050 eV')}
+        {label(200, 334, 'Photon energy (eV) →')}
+      </g>
     </>
   );
 }
@@ -252,26 +270,41 @@ function Handle() {
 function Fibres() {
   return (
     <>
-      {bar(44, 37, 297, 159, ink, 0.13)}
-      {label(192, 24, 'Resin transfers the pull')}
+      {label(200, 24, 'Resin pulls along each fibre')}
+      {bar(65, 64, 270, 172, blue, 0.14)}
+      {arrow(65, 150, 10, 150, ink)}
+      {arrow(335, 150, 390, 150, ink)}
+      {label(34, 133, '100 N')}
+      {label(365, 133, '100 N')}
       {repeat(4, (i) => (
-        <>
-          {path('M67 ' + (60 + 37 * i) + 'h234', teal, 7)}
-          {arrow(301, 60 + 37 * i, 343, 60 + 37 * i)}
-          {label(370, 66 + i * 37, '25 N', blue)}
-        </>
+        <g transform={'translate(0 ' + (93 + 42 * i) + ')'}>
+          {bar(82, -4, 236, 8, teal, 0.23)}
+          {repeat(5, (j) => (
+            <>
+              {bar(82 + j * 12, -4, 12, 8, teal, j / 5)}
+              {bar(306 - j * 12, -4, 12, 8, teal, j / 5)}
+            </>
+          ))}
+          {bar(142, -4, 116, 8, teal, 1)}
+          {arrow(136, -13, 86, -13, blue, 2.5)}
+          {arrow(264, -13, 314, -13, blue, 2.5)}
+          {label(200, -9, '25 N', teal)}
+        </g>
       ))}
-      {label(196, 225, '4 fibres carry 100 N together', teal)}
+      {label(82, 55, '0 N at tip')}
+      {label(288, 55, 'Surface force', blue)}
+      {label(200, 264, 'Centre · 4 × 25 N = 100 N')}
     </>
   );
 }
-
 function Sharing() {
   return repeat(2, (i) => (
     <g transform={'translate(0 ' + i * 125 + ')'}>
       {label(200, 25, i ? 'Equal stress · 4.918 GPa' : 'Equal strain · 49.8 GPa')}
-      {bar(70, 42, 260, 56, teal, 0.4)}
-      {bar(70, 42, i ? 104 : 260, i ? 56 : 22.4, blue, 1)}
+      {bar(70, 42, 260, 56, blue, 0.21)}
+      {bar(70, 42, i ? 104 : 260, i ? 56 : 22.4, teal, 0.8)}
+      {label(i ? 122 : 200, i ? 75 : 59, 'Fibre 40%')}
+      {label(i ? 252 : 200, i ? 75 : 87, 'Matrix 60%')}
       {bar(64, 37, 6, 66, ink)}
       {bar(330, 37, 6, 66, ink)}
       {arrow(64, 70, 13, 70)}
@@ -283,9 +316,9 @@ function Sharing() {
 function Solid() {
   return (
     <>
-      <Grid x={17} y={22} size={20} colour={(i) => (i % 10 === 9 ? c.axis : i < 40 ? blue : teal)} />
-      {label(300, 67, '36 fibre', blue)}
-      {label(300, 121, '54 matrix', teal)}
+      <Grid x={17} y={22} size={20} colour={(i) => (i % 10 === 9 ? c.axis : i < 40 ? teal : blue)} />
+      {label(300, 67, '36 fibre', teal)}
+      {label(300, 121, '54 matrix', blue)}
       {label(300, 177, '10 empty')}
     </>
   );
@@ -357,9 +390,9 @@ function Alloy() {
   const colours = [blue, warm, teal, ink, 'var(--chart-rose)'];
   return repeat(2, (i) => (
     <g transform={'translate(' + (23 + 198 * i) + ' 0)'}>
-      {label(80, 27, i ? 'Clustered' : 'Mixed')}
+      {label(80, 27, i ? 'Clustered' : 'Randomly mixed')}
       {repeat(20, (j) => {
-        const k = i ? j % 5 : (j + 2 * Math.floor(j / 5)) % 5,
+        const k = i ? j % 5 : [0, 3, 3, 2, 1, 4, 1, 2, 0, 4, 3, 0, 4, 1, 2, 1, 2, 4, 3, 0][j],
           x = 16 + (j % 5) * 32,
           y = 61 + Math.floor(j / 5) * 39;
         return (
@@ -405,7 +438,7 @@ export default {
     247,
     Pull,
     'Turn the pull through a right angle',
-    'The arrows show two separate pulls on a perfect sheet at 0 K. Liu and colleagues calculated a difference of 121 − 110 = 11 GPa between instability stresses. These values depend on the model.',
+    'The arrows show two separate pulls on a perfect sheet at 0 K. Liu and colleagues found 110 GPa along vertical bonds and 121 GPa across them, a difference of 121 − 110 = 11 GPa between instability stresses. These values depend on the model.',
   ],
   'graphene-mechanics-evidence': [
     236,
@@ -414,22 +447,22 @@ export default {
     'A diamond tip pushes a clamped membrane into each well. Halving diameters of 1.0 and 1.5 micrometres (µm) gives radii of 0.50 and 0.75 µm. The instrument records force and movement. Inferring stiffness needs a model.',
   ],
   'thickness-choice': [
-    284,
-    () => <Convention thickness={0.5} />,
+    305,
+    () => <Convention thickness={0.4} />,
     'Change the reported thickness only',
-    'The dashed ticks use 0.335 nm. Divide 340 N/m by that thickness to obtain 1.015 TPa. The same sheet reported at 0.50 nm gives 0.680 TPa. One terapascal (TPa) is 1,000 GPa.',
+    'The dashed ticks use 0.335 nm. Divide 340 N/m by that thickness to obtain 1.015 TPa. The same sheet reported at 0.40 nm gives 850 GPa for modulus and 105 GPa for breaking stress. One terapascal (TPa) is 1,000 GPa.',
   ],
   'wrap-seam': [
     248,
     Roll,
     'Roll a single honeycomb into one wall',
-    'Imagine joining the two highlighted side edges. No free side edges remain along the dashed seam. The open ends of the tube remain. Only a patch of the wall is drawn.',
+    'Imagine joining the two highlighted side edges. No free side edges remain along the dashed seam. The open ends of the tube remain. These end views follow the same two edges as the sheet bends.',
   ],
   'oxygen-groups': [
     232,
     Oxide,
     'Compare attached groups with missing sites',
-    'Squares represent groups containing oxygen. Four become one when three are removed in this illustration. The dotted circle marks a remaining vacancy. Actual group counts depend on processing.',
+    'Squares represent groups containing oxygen. Four become one when three are removed in this illustration. The dotted circle marks a missing carbon atom left by processing. Actual group counts depend on processing.',
   ],
   'layer-sandwich': [
     242,
@@ -438,10 +471,10 @@ export default {
     'One layer of molybdenum disulfide contains a molybdenum plane between two sulfur planes. The dashed outline encloses all three.',
   ],
   'gap-arrows': [
-    351,
+    462,
     Gap,
     'Compare the transition with the light it produces',
-    'In the upper sketches the vertical arrow shows release of energy. The extra horizontal step needs lattice motion. Below, the monolayer emission peak sits near 1.90 eV. Its width is about 50 millielectronvolts, or 0.050 eV. The curve illustrates the reported width.',
+    'The electron falls from the upper to the lower band and emits light. Only the single layer has a direct gap. The extra horizontal step needs lattice motion. Below, the monolayer emission peak sits near 1.90 eV. Its width is about 50 millielectronvolts, or 0.050 eV. The curve illustrates the reported width.',
   ],
   'from-flakes-to-film': [
     235,
@@ -462,10 +495,10 @@ export default {
     'The hand pulls up on a light, symmetric handle. The two mounts pull down on it. If the load is steady and centred, each carries 100 ÷ 2 = 50 N.',
   ],
   'matrix-transfer': [
-    243,
+    285,
     Fibres,
     'Follow load from resin into fibres',
-    'Suppose four identical fibres receive 100 N between them through the surrounding resin. Equal sharing gives 25 N per fibre. Poor bonding can change that split.',
+    'The resin grips each fibre along its sides. The shading deepens as the load builds from zero at each tip to 25 N at the centre. This example ignores the small share still carried by the resin there. Poor bonding can change that split.',
   ],
   'composite-load-sharing': [
     245,
@@ -501,7 +534,7 @@ export default {
     213,
     Alloy,
     'Keep the composition and rearrange the atoms',
-    'Each letter represents an element. Count four of each among 20 sites in both sketches. Each supplies 20% of the atoms, even where neighbouring atoms cluster together.',
+    'Each letter represents an element. Count four of each among 20 sites in both sketches. Each supplies 20% of the atoms, even where neighbouring atoms cluster together. Many other mixed arrangements are possible.',
   ],
   'hinge-test': [
     177,

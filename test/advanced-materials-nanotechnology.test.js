@@ -81,6 +81,7 @@ test('each assessment has a usable key and a lesson to revisit', () => {
 
 test('structure views expose specific counts for geometric models', () => {
   assert.equal(atomicStructures.body.share, '2 atoms per conventional cell');
+  assert.equal(atomicStructures.graphene.share, '2 atoms per primitive cell');
   assert.equal(atomicStructures.face.share, '4 atoms per conventional cell');
   assert.equal(carbonForms.tube.layers, '1 wall');
   assert.notEqual(carbonForms.oxide.topology, carbonForms.reduced.topology);
@@ -190,7 +191,7 @@ test('each materials figure has one named concept and one stable drawing ID', ()
       ids.add(id);
     }
   }
-  assert.equal(ids.size, 71);
+  assert.equal(ids.size, 87);
   assert.equal(lessons.filter(lesson => lesson.lab).length, 13);
 });
 
@@ -202,6 +203,8 @@ test('thickness changes the bulk equivalents while force per width stays fixed',
     near(result.strength * t, 42);
   }
   near(sheetConvention(0.335).strength, 125.37313433);
+  near(sheetConvention(0.4).strength, 105);
+  near(sheetConvention(0.4).modulus, 850);
   near(sheetConvention(0.5).strength, 84);
   near(sheetConvention(0.5).modulus, 680);
   assert.throws(() => sheetConvention(0), RangeError);

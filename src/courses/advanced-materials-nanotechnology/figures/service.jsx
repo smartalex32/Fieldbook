@@ -18,8 +18,9 @@ import {
   Curve,
   samples,
 } from './parts.jsx';
+import Index from './index-map.jsx';
 import { Camera } from './foundations.jsx';
-import { electrodeCapacity, panelEnergy, candidates, screenEnclosures, stiffnessIndex } from '../labs/models.js';
+import { electrodeCapacity, panelEnergy, candidates, screenEnclosures } from '../labs/models.js';
 
 function Season({ drift = false }) {
   return (
@@ -72,6 +73,7 @@ function Particles() {
         {label(x, 22, i ? '0.5 µm radius' : '1 µm radius', blue)}
         {label(x, 204, i ? '6 µm⁻¹' : '3 µm⁻¹', teal)}
         {label(x, 229, 'Area ÷ volume', teal)}
+        {label(x, 262, i ? 'Time × ¼' : 'Time × 1')}
       </>
     );
   });
@@ -210,8 +212,8 @@ function Lots() {
               {label(x(i + 1) + 29, y(v) + 6, v)}
             </g>
           ))}
-          {path('M54 ' + y(41) + 'H370', warm, 1.8, '5 4')}
-          {label(270, y(41) - 9, 'Lower check · 41', warm)}
+          {path('M64 ' + y(41) + 'H149', warm, 1.8, '5 4')}
+          {label(264, y(41) + 5, 'Lot 1 reading − 1 = 41', warm)}
         </>
       )}
     </Chart>
@@ -288,46 +290,6 @@ function Wet() {
       })}
       {label(200, 235, 'Polymer still falls short on stiffness', warm)}
     </>
-  );
-}
-
-function Index() {
-  const { density, lower } = candidates[0],
-    log = Math.log10;
-  const point = [log(density), log(lower)];
-  return (
-    <Chart
-      xLabel="log₁₀ density (Mg/m³)"
-      yLabel="log₁₀ modulus (GPa)"
-      xDomain={[0, 0.5]}
-      xTicks={[0, 0.1, 0.2, 0.3, 0.4, 0.5]}
-      yDomain={[1, 2.2]}
-      yTicks={[1, 1.4, 1.8, 2.2]}
-    >
-      {(x, y) => (
-        <>
-          {['panel', 'tie'].map((kind, i) => {
-            const slope = i ? 1 : 3,
-              b = slope * log(stiffnessIndex(lower, density, kind)),
-              end = Math.min(0.5, (2.2 - b) / slope);
-            return (
-              <g key={kind}>
-                {path(
-                  'M' + x(0) + ' ' + y(b) + 'L' + x(end) + ' ' + y(slope * end + b),
-                  i ? teal : blue,
-                  3,
-                  i ? '6 4' : undefined,
-                )}
-              </g>
-            );
-          })}
-          {dot(x(point[0]), y(point[1]), warm, 6)}
-          {label(126, 61, 'Panel · 3', blue)}
-          {label(302, 162, 'Tie · 1', teal)}
-          {label(214, 144, 'Laminate', warm)}
-        </>
-      )}
-    </Chart>
   );
 }
 
@@ -426,10 +388,10 @@ export default {
     'Allow a rise of 20% above 180 Ω. That gives a limit of 180 × 1.20 = 216 Ω. The damp reading exceeds it by 9 Ω.',
   ],
   'nanostructured-energy-storage': [
-    250,
+    283,
     Particles,
     'Halve the route to the centre',
-    'Each arrow is one radius. For a smooth sphere the area divided by volume is three divided by the radius. Halving the radius from 1 to 0.5 micrometres doubles this ratio from 3 to 6 per micrometre.',
+    'Each arrow is one radius. For a smooth sphere the area divided by volume is three divided by the radius. Halving the radius from 1 to 0.5 micrometres doubles this ratio from 3 to 6 per micrometre. Relative diffusion time scales with the square of the radius for the same material. Half the radius takes a quarter of the time if diffusion alone sets the rate. These are illustrative ratios.',
   ],
   'electrode-mass': [
     204,
@@ -441,25 +403,13 @@ export default {
     256,
     Contact,
     'A meter sees the whole path',
-    'Two contacts of 22.5 Ω in series with an unchanged 180 Ω film would also give 225 Ω. This possible explanation needs a separate contact measurement.',
-  ],
-  'drift-line': [
-    241,
-    () => <Season drift />,
-    'Divide by the initial reading',
-    'The increase is 45 ÷ 180 = 25%. This exceeds the 20% limit by five percentage points. The dashed line is the resistance at that limit.',
+    'Two contacts of 22.5 Ω in series with an unchanged 180 Ω film would also give 225 Ω. This assumes negligible contact resistance when dry. This possible explanation needs a separate contact measurement.',
   ],
   'panel-timeline': [
     257,
     Years,
     'Compare the same six years',
     'Make three panels at 18 MJ each, or make one at 42 MJ and spend 6 MJ on repairs. The second option uses 48 MJ, saving 6 MJ within this partial account.',
-  ],
-  'break-even': [
-    243,
-    BreakEven,
-    'Find the repair allowance',
-    'Both options use 54 MJ when repairs reach 54 − 42 = 12 MJ. Below this crossing the longer-lived panel uses less energy. Above it, replacement uses less.',
   ],
   'job-section': [
     248,
@@ -486,7 +436,7 @@ export default {
     243,
     Lots,
     'Separate measurement uncertainty from lot differences',
-    'Each dot is one wet coupon. Whiskers show the reported ±1 GPa. The simple lower check is 42 − 1 = 41 GPa. The dots span 49 − 42 = 7 GPa. None tells us the spread within its lot.',
+    'Each dot represents one synthetic wet coupon. Whiskers show ±1 GPa at about 95% measurement coverage. The simple lower check is 42 − 1 = 41 GPa. The dots span 49 − 42 = 7 GPa. None tells us the spread within its lot.',
   ],
   'coupon-full': [
     235,
@@ -497,7 +447,7 @@ export default {
   'lower-dots': [
     246,
     Lower,
-    'Use the supplied lower stiffness values',
+    'Use the supplied lower dry stiffness values',
     'Arrows lead from the nominal ring to the solid lower point. Laminate drops from 50 to 40 GPa, metal from 70 to 60 and filled polymer from 32 to 24. The polymer misses 35 GPa.',
   ],
   'wet-switch': [
@@ -507,10 +457,10 @@ export default {
     'The 88% laminate clears 85% but falls two points short of 90%. Metal clears both. The polymer reaches 90% exactly, yet its lower modulus remains below 35 GPa.',
   ],
   'index-tilt': [
-    245,
+    297,
     Index,
     'Change what the design can resize',
-    'The lines pass through the laminate at 40 GPa and 1.55 Mg/m³. A panel guide has slope 3 and a tie guide slope 1 on these logarithmic axes. The indices are ∛40 ÷ 1.55 ≈ 2.21 for the panel and 40 ÷ 1.55 ≈ 25.81 for the tie. Compare only within one geometry.',
+    'Equal steps on each axis mean equal multiples. The lines pass through the example laminate at 40 GPa and 1.55 Mg/m³. A panel guide has slope 3 and a tie guide slope 1 on these logarithmic axes. The indices are ∛40 ÷ 1.55 ≈ 2.21 for the panel and 40 ÷ 1.55 ≈ 25.81 for the tie. Compare only within one geometry.',
   ],
   'window-trial': [
     288,

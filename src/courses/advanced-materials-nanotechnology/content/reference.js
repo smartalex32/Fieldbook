@@ -16,10 +16,15 @@ export const glossary = [
   entry('Configurational entropy', 'The contribution to entropy associated with the number of ways constituents can be arranged, such as atoms on lattice sites.'),
   entry('Coupon', 'A small test specimen made to represent selected properties of a material or part.'),
   entry('Covalent bond', 'A bond in which neighbouring atoms share electrons.'),
+  entry('Conventional cell', 'The repeat cell chosen to show the crystal symmetry, here the full cube even if a smaller repeat exists.'),
   entry('Crystal', 'A solid whose atoms or groups form a pattern that repeats through space.'),
   entry('Delamination', 'Separation between layers of a laminate.'),
   entry('Diffusion', 'Spreading caused by random motion, with net transport towards lower concentration in simple cases.'),
-  entry('Dispersion', 'How evenly particles or fibres are distributed through a surrounding medium.'),
+  entry('Contact angle', 'The angle through a liquid between the solid and the liquid surface at the edge of a drop.'),
+  entry('Direct gap', 'The upper band minimum and lower band maximum have the same crystal momentum. A single layer of molybdenum disulfide has this kind of gap.'),
+  entry('Distribution', 'How evenly the filler is spread through the part.'),
+  entry('Indirect gap', 'The band edges differ in crystal momentum. In multilayer molybdenum disulfide a lattice vibration usually helps the transition.'),
+  entry('Dispersion', 'How well clumps break up into separate particles or fibres.'),
   entry('Dislocation', 'A line defect along which the arrangement of atoms in a crystal is distorted.'),
   entry('Elastic modulus', 'The ratio of stress to elastic strain in the linear region for the stated loading direction.'),
   entry('Epitaxy', 'Growth of a crystal on a substrate that guides the orientation of the grown crystal.'),
@@ -68,9 +73,10 @@ export const glossary = [
 
 export const reference = {
   sheet: [
-    { title: 'Read the evidence level', lessonId: 'graphene-mechanics-evidence', text: 'Carry the evidence level, specimen geometry, method, conditions, units and uncertainty with each number. Use production evidence to qualify a manufactured part.' },
+    { title: 'Read the evidence level', lessonId: 'graphene-mechanics-evidence', text: 'Liu’s ideal graphene calculation gives 110 GPa along a set of carbon bonds and 121 GPa at right angles to them. Carry the evidence level, specimen geometry, method, conditions, units and uncertainty with each number. Use production evidence to qualify a manufactured part.' },
     { title: 'Distinguish area and accessible area', lessonId: 'surface-area-at-small-scales', text: 'At conserved volume, smaller separated objects expose more area. Contact between pieces can hide faces.' },
     { title: 'Check the battery denominator', lessonId: 'nanostructured-energy-storage', text: 'Compare active-material, electrode and cell values only on matched bases. For a field energy budget, use finished-cell energy at the current, temperature and age required.' },
+    { title: 'Compare both reflected waves', lessonId: 'photonic-and-metamaterials', text: 'Measure the angle inside a layer from the perpendicular when comparing optical paths. Tilting the example filter moves the blocked band to shorter wavelengths. Test the finished window at the required external angles.' },
     { title: 'Filter before ranking', lessonId: 'screen-material-options', text: 'A candidate must meet each hard gate before its mass or another preference can determine rank.' },
   ],
   equations: [

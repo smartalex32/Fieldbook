@@ -13,7 +13,6 @@ import {
   dot,
   guide,
   repeat,
-  Grid,
   Chart,
   Curve,
   samples,
@@ -23,7 +22,8 @@ import { cubeScaling, wellLevels, wellProfile, stripTransport } from '../labs/mo
 export function Camera({ cell = false }) {
   return (
     <>
-      {path('M93 62H335V171H93V142H115V91H93Z', ink, 3, undefined, ink, 0.08)}
+      {bar(93, 62, 242, 109, ink, 0.08)}
+      {path('M93 91V62H335V171H93V142', ink, 3)}
       {bar(88, 83, 20, 67, teal, 0.55)}
       {bar(81, 74, 34, 10, warm)}
       {bar(81, 149, 34, 10, warm)}
@@ -100,12 +100,19 @@ function Cell() {
     <>
       {repeat(2, (d) => (
         <>
-          {path('M' + xy(0, 0, d) + 'h112v-112h-112Z', ink, 2, d ? '4 4' : undefined)}
+          {d ? (
+            <>
+              {path('M87 38H199V150')}
+              {guide('M87 38V150H199')}
+            </>
+          ) : (
+            path('M43 187h112v-112h-112Z')
+          )}
           {repeat(4, (j) => {
             const [x, y] = xy(j % 2, j >> 1, d);
             return (
               <>
-                {!d && path('M' + x + ' ' + y + 'l44 -37', ink)}
+                {!d && path('M' + x + ' ' + y + 'l44 -37', ink, 2, j === 0 ? '4 4' : undefined)}
                 {dot(x, y, teal, 6)}
               </>
             );
@@ -141,7 +148,7 @@ function Grains() {
       {bar(45, 40, 310, 12, ink, 0.3)}
       {path('M146 20h64v24h-64Z', warm)}
       {guide('M146 44L25 86M210 44L375 86')}
-      {label(256, 75, 'Enlarged section')}
+      {label(175, 75, 'Enlarged section')}
       {repeat(3, (i) => (
         <g transform={'translate(' + (83 + 117 * i) + ' 144) rotate(' + [0, 22, -13][i] + ')'}>
           {repeat(25, (j) => dot(((j % 5) - 2) * 17, (Math.floor(j / 5) - 2) * 17, [blue, teal, blue][i], 3.8))}
@@ -221,7 +228,7 @@ function Joint() {
       {cube(31, 57, 82)}
       {cube(261, 57, 82)}
       {path('M113 57l27 -22v82l-27 22Z', warm, 2, undefined, warm, 0.85)}
-      {path('M261 57l27 -22v82l-27 22Z', warm, 2, undefined, warm, 0.85)}
+      {path('M261 139V57l27 -22', warm, 4)}
       {arrow(150, 87, 192, 87, warm)}
       {arrow(251, 87, 209, 87, warm)}
       {label(200, 164, 'Two matching faces · 50 nm each', warm)}
@@ -236,11 +243,21 @@ function Joint() {
 function Border() {
   return (
     <>
-      <Grid x={22} y={20} size={19} colour={(i) => (i < 10 || i >= 90 || i % 10 === 0 || i % 10 === 9 ? warm : teal)} />
-      {label(305, 66, '36 outside', warm)}
-      {path('M207 58H250', warm)}
-      {label(305, 144, '64 inside', teal)}
-      {path('M163 140H248', teal, 3)}
+      {repeat(2, (i) => (
+        <g transform={'translate(' + (22 + i * 190) + ' 0)'}>
+          {repeat(i ? 40 : 100, (j) =>
+            bar(
+              (j % 10) * 16,
+              16 + Math.floor(j / 10) * 16,
+              14,
+              14,
+              j < 10 || j >= (i ? 30 : 90) || j % 10 === 0 || j % 10 === 9 ? warm : teal,
+            ),
+          )}
+          {label(80, 196, i ? '24 outside · 60%' : '36 outside · 36%', warm)}
+          {label(80, 220, i ? '16 inside' : '64 inside', teal)}
+        </g>
+      ))}
     </>
   );
 }
@@ -270,10 +287,10 @@ function Patterns({ density = false }) {
   return (
     <>
       {repeat(2, (i) => {
-        const cy = 71 + 113 * i;
+        const cy = 62 + 110 * i;
         return (
           <>
-            {label(15, cy - 38, 'Mode ' + (i + 1), ink, 'start')}
+            {label(15, cy - 38, 'Level ' + (i + 1), ink, 'start')}
             {path('M94 ' + (cy - 40) + 'v80 M370 ' + (cy - 40) + 'v80', ink, 4)}
             {guide('M94 ' + cy + 'H370')}
             {density &&
@@ -299,7 +316,8 @@ function Patterns({ density = false }) {
               width={3}
             />
             {repeat(i + 2, (j) => dot(94 + (j * 276) / (i + 1), cy, warm, 4))}
-            {!density && label(44, cy + 5, i ? '2 nm' : '4 nm', blue)}
+            {label(44, cy - 12, 'n = ' + (i + 1))}
+            {!density && label(232, cy + 54, i ? 'Wavelength 2 nm' : 'Wavelength 4 nm', blue)}
           </>
         );
       })}
@@ -482,13 +500,13 @@ export default {
     329,
     Joint,
     'Close a joint and lose two surfaces',
-    'Slide the two cubes together. Liquid can no longer reach two faces of 50 × 50 nm each. That removes 5,000 nm² from the exposed area.',
+    'The highlighted edges mark the hidden face on the right cube. Slide the two cubes together. Liquid can no longer reach two faces of 50 × 50 nm each. That removes 5,000 nm² from the exposed area.',
   ],
   'sensor-face': [
     230,
     Border,
     'How many sites touch the outside?',
-    'In this flat example 10 × 10 gives 100 sites. Only 8 × 8 = 64 are inside, leaving 36 on the edge. Count each corner once.',
+    'In this flat example 10 × 10 gives 100 sites. Only 8 × 8 = 64 are inside, leaving 36 on the edge. The thinner grid has 40 sites with 16 inside and 24 on the edge. The outside share rises from 36% to 60%. Count each corner once.',
   ],
   'edge-trip': [
     258,
