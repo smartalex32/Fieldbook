@@ -80,6 +80,7 @@ export default {
     'F_x': 'Signed component of the force along x, in the same force units as the applied load.',
     'F_y': 'Signed component of the force along y, in the same force units as the applied load.',
     'F_z': 'Signed component of the force along z, in the same force units as the applied load.',
+    'F_∥': 'Signed force along the unit direction, in newtons. A negative value means the force points against that direction.',
   },
   'matrix-models': {
     d: 'Lower-right element of the two-by-two matrix.',
