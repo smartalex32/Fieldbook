@@ -383,3 +383,16 @@ test('the gas lesson opens its own experiment without plate controls', async ({ 
   await expect(lab.getByRole('slider')).toHaveCount(1);
   await expect(lab.getByRole('combobox')).toHaveCount(0);
 });
+
+test('flow speed changes the paused velocity arrows without changing the pressure coefficient', async ({ page }) => {
+  await page.goto(route + 'pressure-drag-and-lift');
+  const speed = page.getByRole('slider', { name: /Cylinder freestream speed/ });
+  const vector = page.locator('[data-vector="1"] polygon');
+  const curve = series(page, 'Cylinder pressure coefficient');
+  await speed.press('Home');
+  const start = await vector.getAttribute('points');
+  const profile = await curve.getAttribute('points');
+  await speed.press('End');
+  await expect(vector).not.toHaveAttribute('points', start);
+  await expect(curve).toHaveAttribute('points', profile);
+});

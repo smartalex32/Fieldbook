@@ -41,7 +41,7 @@ const startParticles = () => seeds.map(y => [-4.1, y]);
 function FieldBench({ speed, angle, particles }) {
   const radians = angle * Math.PI / 180;
   const surface = angles.filter(value => value % 15 === 0 && value < 360);
-  return <Schematic height={300} label={'Potential-flow streamlines around the cylinder with surface pressure arrows, tracer parcels and the selected surface angle ' + angle + ' degrees'}>
+  return <Schematic height={300} label={'Cylinder in a stream at ' + speed + ' m/s, with numbered velocity arrows, pressure arrows, tracers and surface angle ' + angle + ' degrees'}>
     {streamlines.flatMap((line, index) => [1, -1].map(sign => <polyline key={index + ':' + sign}
       points={line.map(([x, y]) => toX(x).toFixed(1) + ',' + toY(sign * y).toFixed(1)).join(' ')}
       fill="none" stroke={ink.fluid} strokeWidth="1.5" strokeOpacity="0.55" />))}
@@ -66,9 +66,9 @@ function FieldBench({ speed, angle, particles }) {
       r="6" fill="var(--chart-secondary)" stroke={ink.plot} strokeWidth="2" />
     {particles.map(([x, y], index) => <circle key={index} cx={toX(x)} cy={toY(y)} r="3.4" fill="var(--chart-violet)" stroke={ink.plot} strokeWidth="1" />)}
     {fieldSamples.map(([x, y], index) => {
-      const { u, v } = cylinderField(x, y, 1);
-      return <g key={index}>
-        <Arrow x1={toX(x)} y1={toY(y)} x2={toX(x + 0.55 * u)} y2={toY(y + 0.55 * v)} color={ink.text} width={2} head={7} />
+      const { u, v } = cylinderField(x, y, speed);
+      return <g key={index} data-vector={index + 1}>
+        <Arrow x1={toX(x)} y1={toY(y)} x2={toX(x + u)} y2={toY(y + v)} color={ink.text} width={2} head={Math.min(7, radius * Math.hypot(u,v) * .6)} />
         <Tag x={toX(x) - 4} y={toY(y) - 9} size={13} mono>{String(index + 1)}</Tag>
       </g>;
     })}
@@ -99,7 +99,7 @@ export default function CylinderLab() {
   const field = useMemo(() => fieldSamples.map(([x, y]) => cylinderField(x, y, speed)), [speed]);
   return <CfdLab>
     <DualStage>
-      <PlotStage formula="ψ = U y (1 − R²/r²)" status={'Cp ' + coefficient.toFixed(2)} tone={coefficient < 0 ? 'signal' : 'success'}>
+      <PlotStage formula="Surface speed = 2U |sin θ|" status={'Cp ' + coefficient.toFixed(2)} tone={coefficient < 0 ? 'signal' : 'success'}>
         <FieldBench speed={speed} angle={angle} particles={particles} />
         <div className="cfd-stage-foot">
           <PlaybackBar playing={playing} onTogglePlay={() => setPlaying(on => !on)}
@@ -136,7 +136,7 @@ export default function CylinderLab() {
       ['Water Reynolds number · context', (water.density * speed * 2 * cylinderRadius / water.viscosity).toFixed(0)],
     ]} />
     <Takeaway>Flow stops at the front and back (Cp = 1) and reaches twice the freestream speed over the shoulders (Cp = −3). The pressure pattern is mirror-symmetric front to back, so this ideal model predicts no drag. Real water separates behind the body and leaves a low-pressure wake.</Takeaway>
-    <p className="lab-caption">Water flows from left to right with no wake in this model. Exact potential-flow teaching field around a 0.10 m diameter cylinder in nominal water. Surface arrows point outwards for suction and inwards for pressure above freestream, scaled by |Cp|. Numbered arrows match the field table. The slip-wall model omits wall shear, separation and the wake. Its zero net force is an ideal symmetry result.</p>
+    <p className="lab-caption">Water flows from left to right with no wake in this model. Exact potential-flow teaching field around a 0.10 m diameter cylinder in nominal water. Surface arrows point outwards for suction and inwards for pressure above freestream, scaled by |Cp|. The numbered velocity arrows use a fixed scale and match the field table. Their lengths grow with freestream speed while the pressure coefficients stay the same. The slip-wall model omits wall shear, separation and the wake. Its zero net force is an ideal symmetry result.</p>
     <ExactValues label="Selected vectors outside the cylinder" columns={['Field position', 'x (m)', 'y (m)', 'x velocity (m/s)', 'y velocity (m/s)']}
       rows={fieldSamples.map(([x, y], index) => [index + 1, (x * cylinderRadius).toFixed(3), (y * cylinderRadius).toFixed(3),
         field[index].u.toFixed(4), field[index].v.toFixed(4)])} />
