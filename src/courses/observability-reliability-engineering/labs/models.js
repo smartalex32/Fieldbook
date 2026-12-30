@@ -119,3 +119,9 @@ export function clocks(point, verified) {
 export function callGap(client, handler) {
   return { client, handler, gap: client - handler };
 }
+
+// Steady demand. A 2.4% error rate for the first 45 minutes, zero either side.
+export function incidentBurn(minute, windowMinutes) {
+  const affected = Math.max(0, Math.min(45, minute) - Math.max(0, minute - windowMinutes));
+  return 24 * affected / windowMinutes;
+}

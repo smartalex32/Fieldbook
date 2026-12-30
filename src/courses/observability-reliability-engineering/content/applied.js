@@ -153,7 +153,7 @@ export const serviceLevels = [
     conceptFigures: {
       'Express error rate relative to budget': 'budget-pace',
       'Compare windows with unequal traffic': 'uneven-demand',
-      'Pair windows to check that impact persists': 'nested-burn',
+      'Pair windows to check that impact persists': ['nested-burn','page-window'],
     },
     lab: 'burn',
     labPrompt: 'Reduce recent failures from 20 to 14. Does the hour still cross the line? Does anyone get paged?',
@@ -163,12 +163,12 @@ export const serviceLevels = [
 
 | Window | Eligible requests | Failures | Failure share | Allowance (0.1%) | Burn multiple | Period contribution |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Busy hour, 20 requests/s | 72,000 | 1,200 | 1.67% | 72 | 16.7× | 1,200 ÷ 25,920 = 4.63% |
-| Quiet hour, 2 requests/s | 7,200 | 120 | 1.67% | 7.2 | 16.7× | 120 ÷ 25,920 = 0.46% |
+| Busy hour, 20 requests/s | 72,000 | 1,200 | 1.67% | 72 | 16.67× | 1,200 ÷ 25,920 = 4.63% |
+| Quiet hour, 2 requests/s | 7,200 | 120 | 1.67% | 7.2 | 16.67× | 120 ÷ 25,920 = 0.46% |
 | Latest 5 min, 2 requests/s | 600 | 12 | 2.00% | 0.6 | 20× | 12 ÷ 25,920 = 0.05% |
 
-Read across each row. Allowance is the window’s eligible requests times 0.001, and burn multiple is failures divided by that allowance. The busy and quiet hours have the same burn multiple but the busy hour spends ten times as much of the period budget, because it carried ten times as many requests. The contribution equals the burn multiple times the window’s share of the period’s requests: 16.7 × (72,000 ÷ 25,920,000) = 4.63%. The short window’s contribution is tiny. Its job is to confirm that the burn is still happening, while the long window shows how much budget has been spent.` },
-      { title: 'Pair windows to check that impact persists', text: 'A **page** asks someone to act immediately. In a separate example, a fast page uses burn strictly above 14.4 in both the most recent 1 h and most recent 5 min. The most recent five minutes are already inside the hour. The long window captures substantial impact and the short window checks that it continues. A separate slower pair can detect a persistent low burn. A low-volume service can page on only a few events, so evaluate traffic volume, synthetic confirmation and the cost of delayed detection. If a window has no data, distinguish absence from low burn and notify about measurement loss as appropriate.' },
+Read across each row. Allowance is the window’s eligible requests times 0.001, and burn multiple is failures divided by that allowance. The busy and quiet hours have the same burn multiple but the busy hour spends ten times as much of the period budget, because it carried ten times as many requests. The contribution equals the burn multiple times the window’s share of the period’s requests: 16.67 × (72,000 ÷ 25,920,000) ≈ 4.63%. The short window’s contribution is tiny. Its job is to confirm that the burn is still happening, while the long window shows how much budget has been spent.` },
+      { title: 'Pair windows to check that impact persists', text: 'A **page** asks someone to act immediately. In a separate example, a fast page uses burn strictly above 14.4 in both the most recent 1 h and most recent 5 min. The most recent five minutes are already inside the hour. The long window captures substantial impact and the short window checks that it continues. Google’s example also pages when both 6 hours and 30 minutes exceed 6×. It opens a ticket for a slower investigation when both 3 days and 6 hours exceed 1×. A low-volume service can page on only a few events, so evaluate traffic volume, synthetic confirmation and the cost of delayed detection. If a window has no data, distinguish absence from low burn and notify about measurement loss as appropriate.' },
       { title: 'Assign an action to every alert', text: 'A page interrupts a responder and should name an immediate action, an owner and an impact boundary. A ticket captures slower investigation. A statistical **anomaly** is a departure from a baseline, not a severity rating. Compare seasonality, rollout and traffic mix before acting. Group duplicate alerts, route to an owner, suppress known secondary symptoms during a diagnosed outage where justified, and review precision, detection delay and reset behaviour. **Alert fatigue** is declining attention after repeated low-value notifications.' },
     ],
     questions: [

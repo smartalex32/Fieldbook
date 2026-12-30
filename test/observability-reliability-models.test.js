@@ -6,7 +6,7 @@ import course from '../src/courses/observability-reliability-engineering/course.
 import { isCriticalSpan, meetsStationObjective, replay, replayRequest, sampleStationResources } from '../src/courses/observability-reliability-engineering/capstone/station-model.mjs';
 import {
   seriesCount, pooled, exportQueue, offlineQueue, capacity, clocks, callGap,
-  cascade, cycleAvailability, fastBurn, histogram, observedShare, serviceLevel,
+  cascade, cycleAvailability, fastBurn, incidentBurn, histogram, observedShare, serviceLevel,
 } from '../src/courses/observability-reliability-engineering/labs/models.js';
 
 const oracle = JSON.parse(readFileSync(new URL('../src/courses/observability-reliability-engineering/capstone/station-oracle-v1.json', import.meta.url), 'utf8'));
@@ -297,4 +297,12 @@ test('nested work follows its client and fallback preserves the handler failure'
   assert.deepEqual(after.events.map(e => [e.eventName, after.spans.find(s => s.spanId === e.spanId).key, e.timestampMs]),
     [['metadata_failed', 'handler', 25], ['overlay_unavailable', 'api', 60]]);
   assert.deepEqual(sampleStationResources('dependency', true), sampleStationResources('dependency'));
+});
+
+test('the fast page clears when recent burn reaches the threshold after the fault ends', () => {
+  const { threshold } = fastBurn(0, 0);
+  const pageAt = minute => [5, 60].every(w => incidentBurn(minute, w) > threshold);
+  assert.deepEqual([36, 37, 45, 46, 47].map(pageAt), [false, true, true, true, false]);
+  assert.equal(incidentBurn(47, 60), 18);
+  assert.equal(incidentBurn(47, 5), threshold);
 });

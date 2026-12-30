@@ -1,6 +1,6 @@
 import React from 'react';
 import { Axis, Bar, c, Clock, Cross, Dot, Label, Line, Tick } from './parts.jsx';
-import { cycleAvailability, fastBurn, serviceLevel } from '../labs/models.js';
+import { cycleAvailability, fastBurn, incidentBurn, serviceLevel } from '../labs/models.js';
 
 export function Shift() {
   return (
@@ -55,42 +55,33 @@ export function Diagnosis() {
 }
 export function Fraction() {
   return (
-    <Axis
-      xMax={48}
-      yMax={100}
-      xTicks={[0, 12, 24, 36, 48]}
-      yTicks={[0, 25, 50, 75, 100]}
-      xTitle="Restoration time in hours"
-      yTitle="Available time (%) · 99 h operating"
-    >
-      {(x, y) => (
-        <>
+    <>
+      {[1, 3].map((down, i) => (
+        <g key={down} transform={`translate(0 ${i * 112})`}>
+          <Label x={12} y={19} anchor="start">
+            99 h operating · {99 + down} h cycle
+          </Label>
+          <Label x={388} y={19} anchor="end" tone={c.secondary}>
+            {Number((cycleAvailability(99, down) * 100).toFixed(2))}%
+          </Label>
+          <Bar x={14} y={32} w={99 * 3.6} h={20} tone={c.secondary} />
+          <Bar x={370.4} y={32} w={down * 3.6} h={20} tone={c.danger} fill={0.8} />
           <Line
-            d={Array.from(
-              { length: 49 },
-              (_, i) => `${i ? 'L' : 'M'}${x(i)} ${y(100 * cycleAvailability(99, i))}`,
-            ).join(' ')}
-            tone={c.primary}
-            width={3}
+            d={`M370.4 54L205 76M${370.4 + down * 3.6} 54L${205 + down * 56} 76`}
+            tone={c.danger}
+            dash="4 3"
+            width={1.3}
           />
-          {[1, 3].map((n) => (
-            <Dot
-              key={n}
-              x={x(n)}
-              y={y(100 * cycleAvailability(99, n))}
-              r={4}
-              tone={n === 1 ? c.primary : c.secondary}
-            />
-          ))}
-          <Label x={86} y={106} anchor="start">
-            1 h · 99%
+          <Label x={14} y={95} anchor="start">
+            Restoring · {down} h
           </Label>
-          <Label x={86} y={133} anchor="start">
-            3 h · 97.06%
-          </Label>
-        </>
-      )}
-    </Axis>
+          <Bar x={205} y={78} w={down * 56} h={20} tone={c.danger} fill={0.55} />
+        </g>
+      ))}
+      <Label x={200} y={234}>
+        Lower strips enlarge the repair time
+      </Label>
+    </>
   );
 }
 export function Qualify() {
@@ -190,10 +181,10 @@ export function Uneven() {
       ].map(([n, f], i) => (
         <g key={n} transform={`translate(0 ${i * 91})`}>
           <Label x={12} y={20} anchor="start">
-            {f} failures in {n} attempts
+            {f.toLocaleString('en')} failures in {n.toLocaleString('en')}
           </Label>
           <Label x={388} y={20} anchor="end">
-            16.67×
+            Burn 16.67×
           </Label>
           <Bar y={34} w={(376 * f) / 1200} tone={c.danger} />
           <Label x={12} y={77} anchor="start">
@@ -230,6 +221,58 @@ export function NestedBurn() {
       <Line d="M258.8 91V187" tone={c.danger} dash="3 4" />
       <Label x={259} y={207}>
         14.4×
+      </Label>
+    </>
+  );
+}
+
+export function PageWindow() {
+  const x = (t) => 52 + t * 4;
+  const y = (burn) => 228 - burn * 6;
+  const { threshold } = fastBurn(0, 0);
+  const minutes = Array.from({ length: 81 }, (_, i) => i);
+  const active = minutes.filter((t) => incidentBurn(t, 5) > threshold && incidentBurn(t, 60) > threshold);
+  const start = x(active[0] - 1),
+    end = x(active.at(-1) + 1);
+  return (
+    <>
+      <Label x={14} y={20} anchor="start">
+        Fault · 0 to 45 min
+      </Label>
+      <Label x={386} y={20} anchor="end" tone={c.danger}>
+        Page · 36 to 47 min
+      </Label>
+      <Bar x={x(0)} y={32} w={x(45) - x(0)} h={12} tone={c.axis} />
+      <Bar x={start} y={52} w={end - start} h={176} tone={c.danger} fill={0.12} />
+      {[0, 14.4, 24].map((n) => (
+        <g key={n}>
+          <Label x={45} y={y(n) + 5} anchor="end" size={14}>
+            {n}×
+          </Label>
+          <Line d={`M52 ${y(n)}H372`} tone={n === threshold ? c.danger : c.axis} dash={n ? '5 4' : undefined} />
+        </g>
+      ))}
+      {[5, 60].map((window, i) => (
+        <Line
+          key={window}
+          d={minutes.map((t) => `${t ? 'L' : 'M'}${x(t)} ${y(incidentBurn(t, window))}`).join(' ')}
+          tone={i ? c.secondary : c.primary}
+          width={3.5}
+        />
+      ))}
+      <Label x={118} y={71} tone={c.primary}>
+        5 minutes
+      </Label>
+      <Label x={298} y={107} tone={c.secondary}>
+        1 hour
+      </Label>
+      {[0, 20, 40, 60, 80].map((t) => (
+        <Label key={t} x={x(t)} y={250}>
+          {t}
+        </Label>
+      ))}
+      <Label x={200} y={275}>
+        Minutes since the fault began
       </Label>
     </>
   );

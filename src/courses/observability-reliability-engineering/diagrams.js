@@ -121,11 +121,15 @@ export const diagrams = {
   },
   'uneven-demand': {
     title: 'Same burn, different cost',
-    caption: 'Both hours have one failure per 60 attempts. The busier hour uses ten times as much of the 25,920 allowed failures.',
+    caption: 'Bar length shows failures. Both hours have one failure per 60 attempts. The busier hour uses ten times as much of the 25,920 allowed failures.',
   },
   'nested-burn': {
     title: 'The recent five minutes also count in the hour',
     caption: 'Twenty failures use twenty times the recent allowance of one. All 180 use fifteen times the hourly allowance of twelve. Both bars cross the dashed threshold.',
+  },
+  'page-window': {
+    title: 'The short window clears the page first',
+    caption: 'At steady traffic, a 2.4% error rate gives 24 times the allowed rate. The shaded band starts as hourly burn crosses 14.4 at minute 36. The fault ends at minute 45. At minute 47 the five-minute burn falls to 14.4, clearing the page while hourly burn is still 18.',
   },
   'waiting-room': {
     title: 'Four places to wait',

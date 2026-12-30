@@ -18,7 +18,16 @@ import {
   Parallel,
   Shifted,
 } from './figures/signals.jsx';
-import { Pipeline, Sampling, Exemplar, BufferPlot, Bias, Sources, Absent, Retention } from './figures/collection.jsx';
+import {
+  Pipeline,
+  Sampling,
+  Exemplar,
+  BufferPlot,
+  Bias,
+  Sources,
+  Absent,
+  Retention,
+} from './figures/collection.jsx';
 import {
   Shift,
   Diagnosis,
@@ -29,6 +38,7 @@ import {
   Pace,
   Uneven,
   NestedBurn,
+  PageWindow,
 } from './figures/levels.jsx';
 import {
   Waiting,
@@ -93,6 +103,7 @@ const figures = {
   'budget-pace': [Pace, 201],
   'uneven-demand': [Uneven, 180],
   'nested-burn': [NestedBurn, 221],
+  'page-window': [PageWindow, 288],
   'waiting-room': [Waiting, 214],
   'retry-wave': [Retry, 214],
   'stable-work': [Steady, 241],

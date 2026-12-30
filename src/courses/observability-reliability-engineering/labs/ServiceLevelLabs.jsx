@@ -23,64 +23,75 @@ const requests = (value) => `${value} ${value === 1 ? 'request' : 'requests'}`;
 
 function Cycle({ up, down, availability }) {
   const total = up + down;
-  if (!total) return <Takeaway>Set at least one duration above zero to draw a cycle.</Takeaway>;
   return (
     <SectionPlot
-      height={180}
-      label={`Mean cycle of ${total} hours. Operating for ${up} hours, restoring for ${down} hours. Available ${percent(availability)}.`}
+      height={239}
+      label={
+        total
+          ? `Operating for ${up} hours, restoring for ${down} of ${total} hours. Available ${percent(availability)}. Lower strip enlarges restoration to a 48 hour scale.`
+          : 'No operating or restoration time. Availability is undefined.'
+      }
     >
       {(width) => {
-        const left = 16;
-        const right = width - left;
-        const x = (h) => left + ((right - left) * h) / 248;
-        const failure = x(up);
-        const finish = x(total);
+        const left = 16,
+          span = width - 32;
+        const failure = left + (span * up) / 248,
+          finish = left + (span * total) / 248;
+        const zoomEnd = left + (span * down) / 48;
+        const mid = (left + finish) / 2;
         return (
           <>
-            <T x={left} y={22} tone={success} weight={700}>
-              Operating · {hours(up)}
-            </T>
-            <T x={right} y={48} anchor="end" tone={danger} weight={700}>
-              Restoring · {hours(down)}
-            </T>
-            <rect x={left} y={60} width={failure - left} height={65} fill={success} fillOpacity=".12" />
-            <rect x={failure} y={60} width={finish - failure} height={65} fill={danger} fillOpacity=".13" />
-            {up > 0 && <path d={`M${left} 72 H${failure}`} fill="none" stroke={success} strokeWidth={4} />}
-            {down > 0 && (
-              <path d={`M${failure} 114 H${finish}`} stroke={danger} strokeDasharray="6 3" strokeWidth={4} />
-            )}
-            {up > 0 && down > 0 && (
-              <line x1={failure} x2={failure} y1={72} y2={114} stroke={axis} strokeWidth={2} />
-            )}
-            <path d={`M${left} 129 v8 H${finish} v-8`} fill="none" stroke={axis} strokeWidth={1.5} />
-            <path d={`M${x(100)} 54V142`} stroke={ink} strokeDasharray="4 3" />
-            <T x={width / 2} y={161} anchor="middle" tone={ink}>
+            <T x={Math.max(71, mid)} y={20} anchor="middle" tone={ink} weight={650}>
               Mean cycle · {hours(total)}
+            </T>
+            {total > 0 && <path d={`M${left} 39v-9H${finish}v9`} stroke={axis} fill="none" strokeWidth={1.6} />}
+            <rect x={left} y={47} width={span} height={27} fill={grid} fillOpacity=".35" />
+            <rect x={left} y={47} width={failure - left} height={27} fill={success} fillOpacity=".7" />
+            <rect x={failure} y={47} width={finish - failure} height={27} fill={danger} />
+            {down > 0 && (
+              <path
+                d={`M${failure} 76L${left} 130M${finish} 76L${zoomEnd} 130`}
+                stroke={danger}
+                strokeDasharray="4 3"
+                strokeWidth={1.5}
+              />
+            )}
+            <rect x={left} y={132} width={span} height={24} fill={grid} fillOpacity=".35" />
+            <rect x={left} y={132} width={zoomEnd - left} height={24} fill={danger} fillOpacity=".8" />
+            {[0, 12, 24, 36, 48].map((t) => (
+              <T key={t} x={left + (span * t) / 48} y={175} anchor="middle" size={11}>
+                {t} h
+              </T>
+            ))}
+            <T x={left} y={199} tone={danger} weight={650}>
+              Restoring · {hours(down)} (enlarged)
+            </T>
+            <T x={left} y={222} tone={success} weight={650}>
+              Operating · {hours(up)} (top strip)
             </T>
           </>
         );
       }}
     </SectionPlot>
   );
-}
-
-// Keep a common scale across rows and reserve a separate line for each numeric readout.
-function Comparison({ rows, limit, limitLabel, format, label, max }) {
+} // Keep a common scale across rows and reserve a separate line for each numeric readout.
+function Comparison({ rows, limit, limitLabel, format, label, max, burn = false }) {
   return (
     <SectionPlot height={206} label={label}>
       {(width) => {
-        const x = (value) => 14 + ((width - 28) * value) / max;
+        const x = (value) => 14 + ((width - 28) * Math.min(max, value)) / max;
         return (
           <>
             {rows.map(({ name, value, tone }, index) => {
               const top = 34 + 76 * index;
               return (
                 <g key={name}>
-                  <T x={14} y={top - 10} tone={ink} weight={600}>
+                  <T x={14} y={top - 10} tone={ink} size={12} weight={600}>
                     {name}
                   </T>
-                  <T x={width - 14} y={top - 10} anchor="end" tone={tone} weight={700}>
+                  <T x={width - 14} y={top - 10} anchor="end" tone={tone} size={12} weight={700}>
                     {format(value)}
+                    {burn && (value > limit ? ' above' : ' below')}
                   </T>
                   <rect
                     x={14}
@@ -114,6 +125,9 @@ function Comparison({ rows, limit, limitLabel, format, label, max }) {
                       strokeDasharray="4 2"
                     />
                   )}
+                  {value > max && (
+                    <path d={`M${width - 34} ${top + 27}l7 -28m1 28l7 -28`} stroke={ink} strokeWidth={3} />
+                  )}
                   <path d={`M${x(limit)} ${top - 4}v34`} stroke={signal} strokeWidth={3} />
                 </g>
               );
@@ -123,7 +137,7 @@ function Comparison({ rows, limit, limitLabel, format, label, max }) {
               {limitLabel} · {format(limit)}
             </T>
             <T x={14} y={198} tone={muted} size={11}>
-              Excess dashed · max {format(max)}
+              {burn ? '0–30× · double slash above 30×' : `Excess dashed · max ${format(max)}`}
             </T>
           </>
         );
@@ -142,7 +156,7 @@ export function AvailabilityLab() {
         formula="available time ÷ cycle time"
         status={availability === null ? 'No cycle' : percent(availability) + ' available'}
         captionLeft="One representative cycle"
-        captionRight="0 to 248 h · dotted line at 100 h"
+        captionRight="Top scale · 0 to 248 h"
       >
         <Cycle up={up} down={down} availability={availability} />
       </PlotStage>
@@ -259,19 +273,20 @@ export function BurnLab() {
       <PlotStage
         formula="burn = bad share ÷ 0.1%"
         status={page ? 'Both above · page' : 'No page'}
-        tone={page ? 'danger' : 'success'}
+        tone={page ? 'danger' : short > threshold || long > threshold ? 'signal' : 'success'}
         captionLeft="Two overlapping windows"
         captionRight="99.9% objective"
       >
         <Comparison
-          max={100}
+          max={30}
+          burn
           limit={threshold}
           limitLabel="Page above"
           format={ratio}
           label={`Recent five minutes: ${ratio(short)}. Full hour: ${ratio(long)}. Both must exceed ${ratio(threshold)}. Page ${page ? 'firing' : 'clear'}.`}
           rows={[
-            { name: 'Recent 5 min', value: short, tone: wave },
-            { name: 'Full hour', value: long, tone: wave },
+            { name: 'Recent 5 min', value: short, tone: short > threshold ? danger : wave },
+            { name: 'Full hour', value: long, tone: long > threshold ? danger : wave },
           ]}
         />
       </PlotStage>
