@@ -64,7 +64,7 @@ function PullDrawing({ schedule, rate, time, total }) {
           <rect x={hostX} y={layer.y} width={blockW} height={layer.height - 2} rx="3" fill="none" stroke={layer.cached ? secondary : axis}
             strokeWidth="1.4" strokeDasharray={layer.cached || layer.fetched >= layer.sizeMiB ? undefined : '4 3'} />
           {layer.cached
-            ? <rect x={hostX} y={layer.y} width={blockW} height={layer.height - 2} rx="3" fill={`url(#${hatch})`} />
+            ? <rect x={hostX} y={layer.y} width={blockW} height={layer.height - 2} rx="3" fill={secondary} fillOpacity="0.16" />
             : <rect x={hostX} y={layer.y} width={blockW * layer.fetched / layer.sizeMiB} height={layer.height - 2} rx="3" fill={wave} fillOpacity="0.32" />}
           <T x={hostX + blockW / 2} y={layer.y + layer.height / 2 + 3} anchor="middle" tone={layer.cached ? secondary : ink} weight={650}>
             {layer.cached ? 'cached' : layer.fetched >= layer.sizeMiB ? 'fetched' : layer === active ? `${Math.round(layer.fetched)} MiB` : 'missing'}
@@ -76,7 +76,7 @@ function PullDrawing({ schedule, rate, time, total }) {
         <T x={(12 + blockW + hostX) / 2} y={pipeY - pipeWidth / 2 - 7} anchor="middle" tone={wave} weight={700} size={12}>{rate} MiB/s</T>
         <T x={12} y={bottom + 16} size={11.5}>{narrow ? 'Base ↓' : 'Base layer at the bottom'}</T>
         <T x={width - 12} y={bottom + 16} anchor="end" size={11.5} tone={active ? wave : done ? secondary : ink} weight={650}>
-          {active ? `Fetching ${active.name}` : done ? 'pull complete' : 'ready to pull'}
+          {active ? `Fetching ${active.name}` : done ? 'pull complete' : time > 0 ? 'layer complete' : 'ready to pull'}
         </T>
 
         <T x={left} y={timelineTop - 6} tone={ink} size={11.5} weight={700}>TRANSFER TIMELINE</T>
@@ -167,7 +167,7 @@ export default function PullLab() {
       ['Estimated transfer time', `${seconds.toFixed(1)} s`, seconds ? undefined : 'success'],
       ['Layers reused', `${cached} of ${layersMiB.length}`],
     ]} />
-    <p className="lab-caption"><strong>Takeaway.</strong> A host downloads only the layers it does not already have. Each reused layer removes its whole size from the transfer, so the 40 MiB base saves the most time. Doubling the delivery rate halves the time for every layer still to fetch.</p>
+    <p className="lab-caption"><strong>Takeaway.</strong> A host downloads only the layers it does not already have. {cached ? `Reusing ${totalMiB - remainingMiB} MiB saves ${((totalMiB - remainingMiB) / rate).toFixed(2)} s at this rate.` : 'With an empty store the host needs all three layers.'} {remainingMiB ? 'Doubling the delivery rate halves the time for the remaining layers.' : 'No transfer time remains.'}</p>
     <Scope>Layers are cached in order from base to application, at sizes of {layersMiB.join(', ')} MiB. Time is uncached compressed size divided by a steady effective transfer rate. Connection setup, verification, parallel downloads and unpacking are left out.</Scope>
   </ContainerLab>;
 }

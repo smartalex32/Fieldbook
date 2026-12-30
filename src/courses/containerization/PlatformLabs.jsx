@@ -7,17 +7,23 @@ export function TrustLab() {
   return (
     <Experiment
       Drawing={Evidence}
-      height={192}
-      controls={['Inventory', 'Signature', 'Build record'].map((s, i) =>
-        choice(s, i === 2 ? 'E' : 'D', 'D', 'E', 'Missing'),
-      )}
+      height={245}
+      controls={[
+        ...['Inventory', 'Signature', 'Build record'].map((s, i) =>
+          choice(s, i === 2 ? 'E' : 'D', 'D', 'E', 'Missing'),
+        ),
+        {
+          ...choice('Signed by', 'Pages CI', 'Pages CI', 'Unknown'),
+          enabled: ([, signature]) => signature !== 'Missing',
+        },
+      ]}
       calculate={evidence}
-      reading={({ matches, missing, mismatch }) =>
-        matches === 3
+      reading={({ matches, missing, mismatch, allowed, trusted }) =>
+        allowed
           ? 'All three records match D. This release may proceed.'
-          : `Block D. Matches: ${matches}. Wrong release: ${mismatch}. Missing: ${missing}.`
+          : `Block D. ${trusted ? '' : 'Unexpected signer. '}Digest matches: ${matches}. Wrong release: ${mismatch}. Missing: ${missing}.`
       }
-      note="D and E are short names for different digests. This exercise assumes the records have already been verified and all three must refer to D."
+      note="D and E are short names for different digests. All three records must refer to D. Assume signatures are valid, but only Pages CI is trusted to sign this release."
     />
   );
 }
@@ -35,7 +41,7 @@ export function DriftLab() {
       reading={({ beforeGap, afterGap, after }) =>
         `Target minus live: ${beforeGap} before the check and ${afterGap} afterwards. The live count ends at ${after}.`
       }
-      note="One successful comparison with no competing changes, retries or delay. A hollow point shows the alternative without repair."
+      note="One successful comparison with no competing changes, retries or delay. The dashed line marks the reviewed target. A hollow point appears when a repair changes the outcome."
     />
   );
 }
@@ -57,7 +63,7 @@ export function RestoreLab() {
   return (
     <Experiment
       Drawing={Recovery}
-      height={185}
+      height={238}
       controls={[
         range('Backup interval', 30, 5, 60, 'min', 5),
         range('Provisioning', 20, 0, 30, 'min'),
@@ -65,9 +71,9 @@ export function RestoreLab() {
       ]}
       calculate={restore}
       reading={({ age, ageFits, time, timeFits }) =>
-        `Data age ${age} min ${ageFits ? 'fits' : 'exceeds'} the 15 min limit. Recovery takes at least ${time} min, ${timeFits ? 'within' : 'beyond'} the 30 min limit before checks.`
+        `Data could be up to ${age} min old. ${ageFits ? 'That fits' : 'That exceeds'} the 15 min limit. Recovery takes at least ${time} min, ${timeFits ? 'within' : 'beyond'} the 30 min limit before checks.`
       }
-      note="Dotted lines show the two limits. Backups run on schedule with no delay. Detection and verification add time in practice."
+      note="Dashed lines show the two limits. Backups run on schedule with no delay. Detection and verification add time in practice."
     />
   );
 }
@@ -75,7 +81,7 @@ export function ColdLab() {
   return (
     <Experiment
       Drawing={Cold}
-      height={205}
+      height={233}
       controls={[range('Warm copies', 0, 0, 1), range('Cold start', 7, 0, 10, 's'), range('Work', 1, 1, 4, 's')]}
       calculate={firstRequest}
       reading={({ delay, work, total }) =>
@@ -89,13 +95,13 @@ export function QueueLab() {
   return (
     <Experiment
       Drawing={Queue}
-      height={259}
+      height={285}
       controls={[range('Workers', 3, 1, 6), range('Arrivals', 15, 0, 60, '/min', 5)]}
       calculate={queue}
       reading={({ net, finish, remaining }) =>
         `${net > 0 ? `The pile shrinks by ${net} per minute and clears after ${Number(finish.toFixed(2))} min.` : net === 0 ? 'The pile stays at 300 indefinitely.' : `The pile grows by ${-net} per minute and never clears.`} After 30 minutes: ${remaining(30)} documents.`
       }
-      note="The vertical scale reaches 1,800 documents to include growth. Begin with 300. Each worker finishes ten per minute at a steady rate. Ignore warm-up, contention and failures."
+      note="The vertical scale goes to 600 documents, or 1,800 when the pile exceeds 600 by minute 30. When arrivals change from 15 per minute, the dashed line shows that earlier rate with the same workers. Begin with 300. Each worker finishes ten per minute at a steady rate. Ignore warm-up, contention and failures."
     />
   );
 }

@@ -124,7 +124,7 @@ test('recovery and queue feedback change at the exact limits', async ({ page }) 
   await expect(status).toContainText('beyond');
   const period = page.getByRole('slider', { name: 'Backup interval' });
   for (let i = 0; i < 3; i++) await period.press('ArrowLeft');
-  await expect(status).toContainText('15 min fits');
+  await expect(status).toContainText('15 min old. That fits');
   await expect(status).toContainText('beyond');
   await page.goto(base + '/choose-a-stack');
   const arrivals = page.getByRole('slider', { name: 'Arrivals' });

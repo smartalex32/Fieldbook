@@ -70,7 +70,7 @@ function Trajectory({ plan, index, replicas }) {
   const last = Math.max(1, steps.length - 1);
   const xTicks = Array.from({ length: last + 1 }, (_, value) => value).filter(value => last <= 8 || value % 2 === 0 || value === last);
   return <Axes fitContainer height={248} yUnit="Replicas" xLabel="Step" yLabel="Replicas"
-    label={`Replicas over ${steps.length - 1} steps: old replicas fall and new replicas rise while availability stays at or above ${floor}. ${complete ? 'The update completes.' : 'The update stalls.'}`}
+    label={`${complete ? `Over ${steps.length - 1} steps old replicas fall and new replicas rise. Availability stays at or above ${floor}.` : 'The update stalls. No replica changes version.'}`}
     xDomain={[0, last]} yDomain={[0, replicas + 1]} xTicks={xTicks} compactXTicks={[0, Math.round(last / 2), last]}
     yTicks={Array.from({ length: replicas + 2 }, (_, value) => value)}>
     {(x, y, top, bottom, left, right) => {
@@ -159,7 +159,7 @@ export default function RolloutLab() {
       ['Possible first move', firstMoves || 'No progress', firstMoves ? 'success' : 'danger'],
       ['Steps to finish', rollout.complete ? String(last) : 'Stalled', rollout.complete ? undefined : 'danger'],
     ]} />
-    <p className="lab-caption"><strong>Takeaway.</strong> An update needs room to move. A spare slot lets a new replica start before an old one leaves. An unavailable budget lets an old one leave first. With neither, the update cannot begin.</p>
+    <p className="lab-caption"><strong>Takeaway.</strong> {plan.canAddFirst && 'A spare slot lets a new replica start before an old one leaves. '}{plan.canRemoveFirst && 'The unavailability budget lets an old replica leave first.'}{!firstMoves && 'There is no spare slot and no replica may become unavailable. The update cannot begin.'}</p>
     <Scope>All old replicas start healthy, each replica takes one slot and the rollout may surge by one replica. New replicas count as ready as soon as they start. Real termination, scheduling and readiness can delay an update.</Scope>
   </ContainerLab>;
 }

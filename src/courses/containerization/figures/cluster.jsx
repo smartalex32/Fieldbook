@@ -315,7 +315,7 @@ export function Placement() {
   return (
     <>
       <Label x={200} y={20}>
-        Dotted requests · 500 m and 256 MiB
+        Dashed requests · 500 m and 256 MiB
       </Label>
       {checkPlacement(500, 256, '').map(({ name, cpu, memory, reasons }, i) => (
         <g key={name} transform={`translate(0 ${50 + 80 * i})`}>

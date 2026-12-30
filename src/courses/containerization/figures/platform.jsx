@@ -1,10 +1,9 @@
 import React from 'react';
-import { Cross, Device, exchangeTone } from '../../../components/lab/SystemFigure.jsx';
+import { Cross, exchangeTone } from '../../../components/lab/SystemFigure.jsx';
 import {
   Bar,
   Box,
   c,
-  Copies,
   data,
   Dot,
   Drum,
@@ -26,34 +25,64 @@ import { attempts, drift, evidence, firstRequest, queue, restore } from '../mode
 export function Delivery() {
   return (
     <>
-      <Label x={200} y={22}>
-        Source commit a1b2c3d
-      </Label>
+      <Sheet x={10} y={19} w={175}>
+        Commit a1b2c3d
+      </Sheet>
       <Route
         points={[
-          [200, 30],
-          [200, 58],
+          [185, 41],
+          [241, 41],
         ]}
-        dash="4 3"
       />
-      <Sheet x={73} w={254} y={55}>
-        Built once · 4f9a…c21
-      </Sheet>
-      {['Staging', 'Production'].map((n, i) => (
-        <g key={n}>
-          <Route
-            points={[
-              [200, 98],
-              [100 + i * 200, 132],
-            ]}
-          />
-          <Frame x={8 + i * 200} y={136} w={184} h={117} label={n} />
-          <Copies x={i ? 235 : 83} y={166} n={i ? 3 : 1} step={47} />
-          <Label x={100 + i * 200} y={233}>
-            {i ? 'Live database' : 'Test database'}
+      <Label x={213} y={30} size={14}>
+        Build
+      </Label>
+      <Drum x={242} y={5} w={148} h={72} lines={['Registry', '4f9a…c21']} />
+      <Route
+        points={[
+          [316, 78],
+          [316, 106],
+        ]}
+      />
+      {['Staging', 'Production'].map((s, i) => (
+        <g key={s} transform={`translate(0 ${i * 155})`}>
+          <Frame x={12} y={108} w={376} h={93} label={s} />
+          <Label x={25} y={156} anchor="start">
+            4f9a…c21
           </Label>
+          <Label x={25} y={184} anchor="start">
+            {i ? 'Live' : 'Test'} database
+          </Label>
+          {Array.from({ length: i ? 3 : 1 }, (_, j) => (
+            <g key={j}>
+              <rect
+                x={191 + 62 * j}
+                y={135}
+                width={54}
+                height={44}
+                rx={14}
+                fill={run}
+                fillOpacity={0.1}
+                stroke={run}
+              />
+              <Label x={218 + 62 * j} y={162} size={14}>
+                Pages
+              </Label>
+            </g>
+          ))}
         </g>
       ))}
+      <Route
+        points={[
+          [200, 202],
+          [200, 262],
+        ]}
+        tone={run}
+      />
+      <Mark x={200} y={231} kind="ok" />
+      <Label x={219} y={236} anchor="start">
+        Tests pass
+      </Label>
     </>
   );
 }
@@ -88,39 +117,99 @@ export function Advisory() {
 export function Evidence({ model = evidence('D', 'D', 'E') }) {
   return (
     <>
-      {['Inventory', 'Signer', 'Build record'].map((s, i) => {
-        const ref = model.records[i];
-        const x = 70 + i * 130;
+      {['Inventory', 'Signature', 'Build record'].map((s, i) => {
+        const ref = model.records[i],
+          x = 70 + 130 * i;
+        const matches = ref === 'D' && (i !== 1 || model.trusted);
         return (
           <g key={s}>
-            <Label x={x} y={22}>
+            <Label x={x} y={20}>
               {s}
             </Label>
-            <Label x={x} y={48} tone={ref === 'D' ? run : fault}>
+            <Label x={x} y={47} tone={matches ? run : fault}>
               {ref}
             </Label>
+            {i === 1 && ref !== 'Missing' && (
+              <Label x={x} y={70} size={14} tone={model.trusted ? run : fault}>
+                by {model.signer}
+              </Label>
+            )}
             {ref === 'Missing' ? (
-              <Dot x={x} y={72} open tone={neutral} />
+              <Dot x={x} y={97} open tone={neutral} />
             ) : (
               <Route
                 points={[
-                  [x, 62],
-                  [x, 88],
-                  [ref === 'D' ? 102 : 300, 142],
+                  [x, 82],
+                  [x, 100],
+                  [ref === 'D' ? 102 : 300, 157],
                 ]}
-                tone={ref === 'D' ? run : fault}
+                tone={matches ? run : fault}
                 dash={ref === 'E' ? '6 4' : undefined}
               />
             )}
           </g>
         );
       })}
-      <Sheet x={16} y={137} w={170} tone={run}>
+      <Sheet x={16} y={156} w={170} tone={run}>
         Candidate D
       </Sheet>
-      <Sheet x={214} y={137} w={170} tone={fault}>
+      <Sheet x={214} y={156} w={170} tone={fault}>
         Other image E
       </Sheet>
+      <Mark x={116} y={224} kind={model.allowed ? 'ok' : 'no'} />
+      <Label x={136} y={229} anchor="start">
+        {model.allowed ? 'Release D' : !model.trusted ? 'Block D · unexpected signer' : 'Block D · check records'}
+      </Label>
+    </>
+  );
+}
+export function Grants() {
+  return (
+    <>
+      <Frame x={9} y={8} w={382} h={247} label="Namespace · pages" />
+      <Box x={22} y={45} w={142} h={58} lines={['Pages', 'Service account']} tone={kernel} />
+      <Box x={233} y={45} w={141} h={58} lines={['Role', 'Read config']} />
+      <Route
+        points={[
+          [165, 74],
+          [232, 74],
+        ]}
+        tone={kernel}
+      />
+      <Label x={200} y={128}>
+        RoleBinding
+      </Label>
+      <path d="M200 78V109" stroke={kernel} strokeWidth={1.5} />
+      <Route
+        points={[
+          [93, 104],
+          [93, 157],
+        ]}
+        tone={run}
+      />
+      <Route
+        points={[
+          [93, 139],
+          [303, 139],
+          [303, 157],
+        ]}
+        tone={fault}
+        dash="4 3"
+      />
+      <Sheet x={26} y={155} w={151} tone={run}>
+        ConfigMap
+      </Sheet>
+      <Sheet x={234} y={155} w={151} tone={fault}>
+        Secret
+      </Sheet>
+      <Mark x={54} y={223} kind="ok" />
+      <Label x={115} y={228}>
+        Read allowed
+      </Label>
+      <Mark x={254} y={223} kind="no" />
+      <Label x={318} y={228}>
+        Read denied
+      </Label>
     </>
   );
 }
@@ -188,7 +277,10 @@ export function Drift({ model = drift(3, 2, true) }) {
   return (
     <>
       <Label x={12} y={18} anchor="start">
-        Copies · dotted target {desired}
+        Copies · dashed target {desired}
+      </Label>
+      <Label x={388} y={18} anchor="end">
+        Repair {model.repair ? 'on' : 'off'}
       </Label>
       {[1, 2, 3, 4, 5].map((n) => (
         <g key={n}>
@@ -219,64 +311,144 @@ export function Drift({ model = drift(3, 2, true) }) {
 export function Loops() {
   return (
     <>
-      <Box x={113} y={12} w={174} h={40} lines={['Delivery agent']} />
+      <Sheet x={64} y={6} w={284}>
+        Git · approved commit asks for 3
+      </Sheet>
       <Route
         points={[
-          [132, 53],
-          [65, 53],
-          [65, 119],
-          [104, 119],
+          [200, 48],
+          [200, 86],
+        ]}
+      />
+      <Label x={213} y={72} anchor="start">
+        Pull
+      </Label>
+      <Box x={113} y={87} w={174} h={40} lines={['Delivery agent']} />
+      <Route
+        points={[
+          [112, 107],
+          [34, 107],
+          [34, 197],
+          [104, 197],
         ]}
         dash="5 4"
       />
-      <Label x={78} y={89}>
+      <Label x={46} y={153} anchor="start">
         Set 3
       </Label>
       <Route
         points={[
-          [295, 119],
-          [337, 119],
-          [337, 52],
-          [288, 52],
+          [296, 197],
+          [366, 197],
+          [366, 107],
+          [288, 107],
         ]}
         tone={run}
       />
-      <Label x={329} y={89}>
+      <Label x={353} y={153} anchor="end">
         Read
       </Label>
-      <Box x={105} y={99} w={190} h={56} lines={['Database object', '3 wanted · 2 live']} />
+      <Box x={105} y={176} w={190} h={62} lines={['Database object', '3 wanted · 2 live']} />
       <Route
         points={[
-          [214, 156],
-          [214, 208],
+          [200, 239],
+          [200, 290],
         ]}
       />
-      <Label x={221} y={184} anchor="start">
+      <Label x={212} y={268} anchor="start">
         Observe
       </Label>
-      <Box x={114} y={209} w={172} h={42} lines={['Operator']} />
+      <Box x={114} y={291} w={172} h={42} lines={['Operator']} />
       <Route
         points={[
-          [113, 230],
-          [52, 230],
-          [52, 143],
-          [104, 143],
+          [113, 312],
+          [34, 312],
+          [34, 224],
+          [104, 224],
         ]}
         tone={run}
       />
-      <Label x={58} y={194}>
+      <Label x={46} y={272} anchor="start">
         Status
       </Label>
       <Route
         points={[
-          [200, 252],
-          [200, 286],
+          [200, 334],
+          [200, 366],
         ]}
         dash="5 4"
       />
-      <Copies x={136} y={287} n={3} filled={2} />
-      <Label x={273} y={310} anchor="start">
-        Add 1
+      {[125, 200, 275].map((x, i) => (
+        <Drum
+          key={x}
+          x={x - 29}
+          y={367}
+          w={58}
+          h={48}
+          tone={i === 2 ? data : run}
+          lines={[i === 2 ? 'New' : 'Live']}
+        />
+      ))}
+      <Label x={200} y={442}>
+        Copy data, then join as standby
+      </Label>
+    </>
+  );
+}
+export function Trace() {
+  return (
+    <>
+      <Label x={200} y={20}>
+        One request · 1,000 milliseconds
+      </Label>
+      {['Pages', 'Renderer', 'Database'].map((s, i) => (
+        <g key={s}>
+          <Label x={9} y={61 + 47 * i} anchor="start">
+            {s}
+          </Label>
+          <Bar x={100 + 28 * i} y={42 + 47 * i} w={280 - 56 * i} h={28} tone={[image, kernel, data][i]} />
+          <Label x={240} y={61 + 47 * i}>
+            {1000 - 200 * i} ms
+          </Label>
+          {i < 2 && (
+            <>
+              <Route
+                points={[
+                  [128 + 28 * i, 71 + i * 47],
+                  [128 + 28 * i, 88 + i * 47],
+                ]}
+              />
+              <Route
+                points={[
+                  [352 - 28 * i, 88 + i * 47],
+                  [352 - 28 * i, 71 + i * 47],
+                ]}
+                tone={run}
+              />
+            </>
+          )}
+        </g>
+      ))}
+      <path d="M100 190H380" stroke={neutral} strokeWidth={2} />
+      {[0, 200, 400, 600, 800, 1000].map((v) => (
+        <g key={v}>
+          <path d={`M${100 + v * 0.28} 183v12`} stroke={neutral} />
+          <Label x={100 + v * 0.28} y={212} size={13}>
+            {v}
+          </Label>
+        </g>
+      ))}
+      <Label x={240} y={235}>
+        Milliseconds since start
+      </Label>
+      <Label x={9} y={269} anchor="start" size={14}>
+        Critical path
+      </Label>
+      {[image, kernel, data, kernel, image].map((tone, i) => (
+        <Bar key={i} x={[100, 128, 156, 324, 352][i]} y={253} w={i === 2 ? 168 : 28} h={23} tone={tone} />
+      ))}
+      <Label x={240} y={270} size={14}>
+        Database · 600 ms
       </Label>
     </>
   );
@@ -416,12 +588,42 @@ export function Spread() {
 }
 export function Supervisor() {
   return (
-    <Loss
-      hosts={[
-        [3, 0, 0],
-        [1, 1, 1],
-      ]}
-    />
+    <>
+      <Frame x={10} y={6} w={380} h={98} label="One host · A lost" tone={fault} />
+      <Box x={26} y={42} w={145} lines={['Supervisor']} tone={neutral} />
+      <Cross x={165} y={47} />
+      {[224, 284, 344].map((x) => (
+        <g key={x}>
+          <Dot x={x} y={64} r={16} open tone={neutral} />
+          <Cross x={x} y={64} />
+        </g>
+      ))}
+      <Box x={29} y={130} w={176} h={58} lines={['Cluster manager', 'Sees 2 of 3 running']} tone={kernel} />
+      <Route
+        points={[
+          [206, 159],
+          [238, 159],
+          [238, 203],
+          [228, 203],
+          [228, 267],
+        ]}
+        tone={run}
+        dash="4 4"
+      />
+      <Label x={250} y={165} anchor="start">
+        Replace
+      </Label>
+      {['A lost', 'B', 'C'].map((s, i) => (
+        <g key={s} transform={`translate(${130 * i} 0)`}>
+          <Frame x={10} y={218} w={118} h={104} label={'Host ' + s} tone={i ? run : fault} />
+          <Dot x={i === 1 ? 43 : 69} y={285} r={15} open={!i} tone={i ? run : neutral} />
+          {!i && <Cross x={69} y={285} />}
+          {i === 1 && (
+            <circle cx={98} cy={285} r={15} stroke={run} strokeDasharray="4 3" strokeWidth={2} fill="none" />
+          )}
+        </g>
+      ))}
+    </>
   );
 }
 export function Recovery({ model = restore(30, 20, 12) }) {
@@ -431,26 +633,38 @@ export function Recovery({ model = restore(30, 20, 12) }) {
       <Label x={200} y={19}>
         Minutes before and after loss
       </Label>
-      <Bar x={200 - 3 * age} y={49} w={3 * age} tone={data} />
-      <Bar x={200} y={49} w={3 * provision} />
-      <Bar x={200 + 3 * provision} y={49} w={3 * load} tone={run} />
+      <Label x={155} y={48} tone={fault}>
+        RPO 15
+      </Label>
+      <Label x={290} y={48} tone={fault}>
+        RTO 30
+      </Label>
+      <Bar x={200 - 3 * age} y={72} w={3 * age} tone={data} />
+      <Bar x={200} y={72} w={3 * provision} />
+      <Bar x={200 + 3 * provision} y={72} w={3 * load} tone={run} />
       {[-15, 30].map((v) => (
-        <path key={v} d={`M${200 + v * 3} 34v51`} stroke={fault} strokeWidth="2" strokeDasharray="4 3" />
+        <path key={v} d={`M${200 + v * 3} 56v53`} stroke={fault} strokeWidth={2} strokeDasharray="4 3" />
       ))}
-      <path d="M200 32V86" stroke={c.ink} strokeWidth="2" />
+      <path d="M200 56V109" stroke={c.ink} strokeWidth={2} />
       {[-60, -15, 0, 30, 60].map((t) => (
-        <Label key={t} x={200 + t * 3} y={104} size={14}>
+        <Label key={t} x={200 + 3 * t} y={129} size={14}>
           {t}
         </Label>
       ))}
-      <Label x={12} y={136} anchor="start" tone={c.ink}>
-        Backup age · {age} min
+      <Bar x={14} y={148} w={18} h={16} tone={data} />
+      <Label x={40} y={161} anchor="start">
+        Oldest backup age · {age} min
       </Label>
-      <Label x={388} y={136} anchor="end">
-        Return ≥ {time} min
+      <Bar x={14} y={178} w={18} h={16} />
+      <Label x={40} y={191} anchor="start">
+        Provision · {provision} min
       </Label>
-      <Label x={200} y={166}>
-        Provision {provision} min + restore {load} min
+      <Bar x={212} y={178} w={18} h={16} tone={run} />
+      <Label x={238} y={191} anchor="start">
+        Restore · {load} min
+      </Label>
+      <Label x={200} y={222}>
+        Return in at least {time} min
       </Label>
     </>
   );
@@ -459,7 +673,7 @@ export function Isolation() {
   return (
     <>
       {['Shared', 'Mediated', 'Guest'].map((s, i) => (
-        <g key={s} transform={`translate(${i * 131} 0)`}>
+        <g key={s} transform={`translate(${131 * i} 0)`}>
           <Label x={69} y={21}>
             {s}
           </Label>
@@ -467,58 +681,89 @@ export function Isolation() {
           <Route
             points={[
               [69, 75],
-              [69, i ? 102 : 196],
+              [69, i ? 102 : 265],
             ]}
             tone={exchangeTone.request}
           />
           {i > 0 && (
+            <Box x={10} y={103} w={118} h={42} lines={[i === 1 ? 'gVisor kernel' : 'Guest kernel']} tone={kernel} />
+          )}
+          {i === 1 && (
             <>
-              <Box x={10} y={103} w={118} h={42} lines={[i === 1 ? 'Mediator' : 'Guest kernel']} tone={kernel} />
+              <Route
+                points={[
+                  [29, 146],
+                  [29, 265],
+                ]}
+                dash="5 4"
+                tone={kernel}
+              />
+              <Label x={39} y={201} size={14} anchor="start">
+                Own calls
+              </Label>
+            </>
+          )}
+          {i === 2 && (
+            <>
               <Route
                 points={[
                   [69, 146],
-                  [69, 196],
+                  [69, 175],
                 ]}
-                tone={exchangeTone.request}
+              />
+              <Box x={8} y={176} w={122} h={54} lines={['Virtual device', 'VM monitor']} tone={data} />
+              <Route
+                points={[
+                  [69, 231],
+                  [69, 265],
+                ]}
               />
             </>
           )}
-          <Box x={10} y={197} w={118} h={38} lines={[i === 2 ? 'Virtual device' : 'Host kernel']} tone={neutral} />
-          <Label x={69} y={267} size={14}>
-            {i === 2 ? '1 guest kernel' : '0 guest kernels'}
-          </Label>
         </g>
       ))}
+      <Box x={10} y={266} w={380} h={38} lines={['Host kernel']} tone={neutral} />
     </>
   );
 }
 export function Module() {
   return (
     <>
-      <Label x={200} y={21}>
+      <Frame x={10} y={9} w={380} h={130} label="WebAssembly engine" />
+      <Sheet x={73} y={43} w={254}>
         WebAssembly module
+      </Sheet>
+      <Label x={81} y={113}>
+        Read file
       </Label>
-      {['Read file', 'Open socket'].map((s, i) => (
-        <g key={s}>
-          <Label x={100 + i * 200} y={57}>
-            {s}
-          </Label>
-          <Route
-            points={[
-              [100 + i * 200, 67],
-              [100 + i * 200, i ? 111 : 149],
-            ]}
-            tone={exchangeTone.request}
-          />
-        </g>
-      ))}
-      <path d="M9 112H84M116 112H390" stroke={kernel} strokeWidth="3" />
-      <Cross x={300} y={112} />
-      <Label x={100} y={173}>
+      <Label x={319} y={113}>
+        Open socket
+      </Label>
+      <Route
+        points={[
+          [38, 121],
+          [38, 208],
+        ]}
+      />
+      <Route
+        points={[
+          [362, 121],
+          [362, 178],
+        ]}
+      />
+      <path d="M9 180H22M54 180H390" stroke={kernel} strokeWidth={3} />
+      <Label x={200} y={166}>
+        Interfaces the host supplies (WASI)
+      </Label>
+      <Cross x={362} y={180} />
+      <Label x={200} y={205}>
+        Host
+      </Label>
+      <Label x={89} y={232}>
         File supplied
       </Label>
-      <Label x={300} y={173}>
-        No interface
+      <Label x={295} y={232}>
+        Socket not supplied
       </Label>
     </>
   );
@@ -526,70 +771,106 @@ export function Module() {
 export function Move() {
   return (
     <>
-      <Label x={80} y={20}>
-        Scheduler A
+      <Label x={83} y={20}>
+        ECS
       </Label>
-      <Label x={320} y={20}>
-        Scheduler B
+      <Label x={309} y={20}>
+        Kubernetes
       </Label>
-      <Sheet x={9} y={38} w={147}>
+      <Sheet x={12} y={37} w={147}>
         Image
       </Sheet>
       <Route
         points={[
-          [157, 65],
-          [239, 65],
+          [160, 62],
+          [228, 62],
         ]}
       />
-      <Sheet x={241} y={38} w={147}>
+      <Sheet x={230} y={37} w={158}>
         Same image
       </Sheet>
-      {['Discovery', 'Credentials', 'Storage'].map((s, i) => (
-        <g key={s}>
-          <path
-            d={`M314 81V106H${67 + i * 133}V135`}
-            stroke={neutral}
-            strokeWidth="2"
-            fill="none"
-            strokeDasharray="5 4"
+      {['Load balancer', 'Task role', 'Task volume'].map((s, i) => (
+        <g key={s} transform={`translate(0 ${i * 66})`}>
+          <Box x={9} y={105} w={136} h={51} lines={i ? [s] : [s, 'target']} />
+          <Route
+            points={[
+              [146, 137],
+              [222, 137],
+            ]}
+            dash="4 3"
+            tone={kernel}
           />
-          <Dot x={67 + i * 133} y={141} open tone={neutral} />
-          <Label x={67 + i * 133} y={176}>
-            {s}
+          <Label x={184} y={126} size={14}>
+            Rebuild
           </Label>
+          <Box
+            x={223}
+            y={105}
+            w={168}
+            h={51}
+            lines={
+              i === 0
+                ? ['Service']
+                : i === 1
+                  ? ['Service account', '+ cloud permissions']
+                  : ['Storage claim', 'PVC']
+            }
+            tone={kernel}
+          />
         </g>
       ))}
     </>
   );
 }
 export function Owners() {
+  const rows = [
+    ['App and data', 'Team', 'Team', 'Team'],
+    ['Permissions', 'Team', 'Team', 'Team'],
+    ['Add-ons', 'Team', 'Varies', 'N/A'],
+    ['Node patches', 'Team', 'Varies', 'Provider'],
+    ['Control plane', 'Team', 'Provider', 'Provider'],
+  ];
   return (
     <>
-      <Bar y={12} w={376} h={44} tone={kernel} hatched />
-      <Label x={200} y={40}>
-        Provider · cluster control plane
-      </Label>
-      {[69, 200, 331].map((x, i) => (
-        <g key={x}>
-          <Route
-            points={[
-              [x, 56],
-              [x, 97],
-            ]}
-            dash="5 4"
-            tone={kernel}
-          />
-          <Device kind="server" x={x} y={123} label={`Node ${i + 1}`} />
-          <Label x={x} y={180} size={13.5} tone={c.muted}>
-            Patches?
+      {['Self-run', 'Managed', 'Managed'].map((s, i) => (
+        <g key={i}>
+          <Label x={160 + i * 93} y={20} size={14}>
+            {s}
+          </Label>
+          <Label x={160 + i * 93} y={39} size={14}>
+            {['cluster', 'cluster', 'execution'][i]}
           </Label>
         </g>
       ))}
+      {rows.map(([name, ...owners], i) => (
+        <g key={name} transform={`translate(0 ${i * 42})`}>
+          <Label x={7} y={74} anchor="start" size={14}>
+            {name}
+          </Label>
+          {owners.map((s, j) => (
+            <g key={j}>
+              <Bar
+                x={116 + 93 * j}
+                y={51}
+                w={88}
+                h={36}
+                tone={s === 'Team' ? image : s === 'Provider' ? run : s === 'Varies' ? data : neutral}
+              />
+              <Label x={160 + 93 * j} y={74} size={14}>
+                {s}
+              </Label>
+            </g>
+          ))}
+        </g>
+      ))}
+      <Label x={200} y={282}>
+        Varies by mode · N/A means no cluster add-ons
+      </Label>
     </>
   );
 }
-export function Cold({ model = firstRequest(false, 7, 1) }) {
-  const { delay, start, work, total } = model;
+export function Cold({ model }) {
+  const { delay, start, work, total, warm } = model ?? firstRequest(false, 7, 1);
   return (
     <>
       <Label x={12} y={20} anchor="start">
@@ -599,25 +880,28 @@ export function Cold({ model = firstRequest(false, 7, 1) }) {
         Limit 2 s
       </Label>
       {[
-        [delay, 'Selected'],
-        [0, 'Warm'],
+        [delay, model ? 'Your setting' : 'No warm copy'],
+        [0, model ? 'Warm copy' : 'One warm copy'],
       ].map(([v, s], i) => (
         <g key={s} transform={`translate(0 ${48 + 55 * i})`}>
-          <Label x={10} y={16} anchor="start">
+          <Label x={8} y={16} anchor="start" size={14}>
             {s}
           </Label>
-          <Bar x={95} y={0} w={20 * v} tone={data} hatched />
-          <Bar x={95 + 20 * v} y={0} w={20 * work} tone={run} />
+          <Bar x={129} y={0} w={18 * v} tone={data} hatched />
+          <Bar x={129 + 18 * v} y={0} w={18 * work} tone={run} />
         </g>
       ))}
-      <path d="M135 34V139" stroke={fault} strokeWidth="2" strokeDasharray="4 3" />
+      <path d="M165 34V139" stroke={fault} strokeWidth={2} strokeDasharray="4 3" />
       {[0, 2, 5, 10, 14].map((t) => (
-        <Label key={t} x={95 + t * 20} y={156}>
+        <Label key={t} x={129 + 18 * t} y={156}>
           {t}
         </Label>
       ))}
-      <Label x={200} y={187}>
-        Cold start {start} s · work {work} s
+      <Label x={256} y={181}>
+        Seconds after the request
+      </Label>
+      <Label x={200} y={214}>
+        {warm ? 'Skipped cold start' : 'Cold start'} {start} s · work {work} s
       </Label>
     </>
   );
@@ -625,96 +909,192 @@ export function Cold({ model = firstRequest(false, 7, 1) }) {
 export function Pilot() {
   return (
     <>
-      <Frame x={10} y={64} w={240} h={216} label="Pilot host · lost" tone={fault} />
-      <Label x={71} y={21}>
+      <Frame x={10} y={45} w={380} h={203} tone={fault} />
+      <Label x={55} y={24}>
         Release
       </Label>
-      <Route
-        points={[
-          [71, 31],
-          [71, 103],
-        ]}
-        dash="4 4"
-      />
-      <Label x={192} y={21}>
+      <Label x={162} y={24}>
         Request
       </Label>
       <Route
         points={[
-          [192, 31],
-          [192, 91],
-          [108, 91],
-          [108, 103],
+          [55, 31],
+          [55, 78],
+        ]}
+        dash="4 4"
+      />
+      <Route
+        points={[
+          [162, 31],
+          [162, 62],
+          [104, 62],
+          [104, 78],
         ]}
         tone={exchangeTone.request}
       />
-      <Box x={23} y={105} w={102} h={45} lines={['Web']} />
-      <Cross x={116} y={113} />
-      <Box x={136} y={105} w={103} h={45} lines={['Renderer']} />
-      <Cross x={230} y={113} />
-      <Drum x={43} y={188} w={173} h={64} lines={['Named volume']} />
-      <Cross x={198} y={206} />
-      <Drum x={270} y={85} w={120} h={66} lines={['Separate', 'backup']} />
+      <Box x={22} y={79} w={119} lines={['Web']} />
       <Route
         points={[
-          [330, 151],
-          [330, 215],
+          [142, 101],
+          [235, 101],
+        ]}
+      />
+      <Box x={236} y={79} w={137} lines={['Renderer']} />
+      <Route
+        points={[
+          [81, 124],
+          [81, 161],
+        ]}
+        tone={data}
+      />
+      <Drum x={20} y={162} w={156} h={65} lines={['Named volume']} />
+      <Label x={294} y={201} tone={fault}>
+        Pilot host · lost
+      </Label>
+      <Route
+        points={[
+          [99, 229],
+          [99, 314],
+        ]}
+        tone={data}
+      />
+      <Label x={112} y={286} anchor="start">
+        Copy · at most 4 h old
+      </Label>
+      <Drum x={20} y={315} w={163} h={63} lines={['Separate backup']} />
+      <Route
+        points={[
+          [184, 348],
+          [286, 348],
         ]}
         tone={run}
       />
-      <Label x={331} y={186}>
+      <Label x={235} y={336}>
         Restore
       </Label>
-      <Label x={330} y={241}>
+      <Frame x={287} y={317} w={105} h={60} tone={run} />
+      <Label x={339} y={353}>
         New host
       </Label>
     </>
   );
 }
+export function Options() {
+  return (
+    <>
+      {['Pilot · one host', 'Public · managed services', 'Regulated · two zones'].map((s, i) => (
+        <g key={s} transform={`translate(0 ${i * 155})`}>
+          <Frame x={10} y={6} w={380} h={143} label={s} />
+          {(i === 2 ? ['Zone A', 'Zone B'] : i ? ['Endpoint', 'Queue worker'] : ['Host', 'Same host']).map(
+            (site, j) => (
+              <g key={site} transform={`translate(${j * 183} 0)`}>
+                <Box
+                  x={19}
+                  y={36}
+                  w={178}
+                  h={53}
+                  lines={[site, i === 2 ? 'Web + renderer' : j ? 'Renderer' : 'Web']}
+                  tone={run}
+                />
+                <Label x={108} y={110} size={14}>
+                  {i === 2 ? 'Data replica' : j ? 'Separate backup' : i ? 'Managed database' : 'Local volume'}
+                </Label>
+              </g>
+            ),
+          )}
+          <Label x={200} y={136} size={14}>
+            {
+              [
+                'Host lost · restore the backup',
+                'Host lost · platform replaces work',
+                'Zone lost · peer and backup remain',
+              ][i]
+            }
+          </Label>
+        </g>
+      ))}
+    </>
+  );
+}
 export function Queue({ model }) {
-  const lines = model ? [model] : [queue(3, 0), queue(3, 15)];
-  const max = model ? 1800 : 300;
+  const reference = queue(model?.workers ?? 3, 15);
+  const lines = model ? [model, ...(model.arrivals === 15 ? [] : [reference])] : [queue(3, 0), reference];
+  const max = model?.maximum ?? 300;
+  const y = (n) => 190 - (n * 150) / max;
   return (
     <>
       <Label x={12} y={19} anchor="start">
         Documents waiting
       </Label>
-      {[0, max / 2, max].map((v) => (
+      {model && (
+        <Label x={388} y={19} anchor="end">
+          Scale · 0 to {max}
+        </Label>
+      )}
+      {(max === 1800 ? [0, 300, 900, 1800] : [0, max / 2, max]).map((v) => (
         <g key={v}>
-          <Label x={49} y={195 - (v * 150) / max} anchor="end" size={14}>
+          <Label x={49} y={y(v) + 5} anchor="end" size={14}>
             {v}
           </Label>
-          <path d={`M60 ${190 - (v * 150) / max}h315`} stroke={c.grid} />
+          <path d={`M60 ${y(v)}h315`} stroke={c.grid} />
         </g>
       ))}
-      {lines.map(({ arrivals, finish, remaining }, i) => {
+      {lines.map(({ finish, remaining }, i) => {
         const end = Math.min(finish ?? 30, 30);
+        const tone = i ? run : image;
         return (
           <g key={i}>
             <path
-              d={`M60 ${190 - (300 * 150) / max}L${60 + 10.5 * end} ${190 - (remaining(end) * 150) / max}H375`}
+              d={`M60 ${y(300)}L${60 + 10.5 * end} ${y(remaining(end))}`}
               fill="none"
-              stroke={i ? run : image}
+              stroke={tone}
               strokeDasharray={i ? '6 4' : undefined}
-              strokeWidth="3"
+              strokeWidth={3}
+              opacity={i && model ? 0.7 : 1}
             />
-            <Dot x={60 + 10.5 * end} y={190 - (remaining(end) * 150) / max} tone={i ? run : image} />
-            {!model && (
-              <Label x={i ? 210 : 90} y={i ? 89 : 141}>
-                {arrivals}/min
-              </Label>
-            )}
+            <Dot x={60 + 10.5 * end} y={y(remaining(end))} tone={tone} />
           </g>
         );
       })}
+      {!model && (
+        <>
+          <Label x={205} y={84} tone={run}>
+            15 arrive/min
+          </Label>
+          <Route
+            points={[
+              [195, 90],
+              [164, 112],
+            ]}
+            tone={run}
+            size={6}
+          />
+          <Label x={42} y={168} anchor="start" size={13} tone={image}>
+            No new work
+          </Label>
+          <Route
+            points={[
+              [107, 151],
+              [118, 128],
+            ]}
+            size={6}
+          />
+        </>
+      )}
       {[0, 10, 20, 30].map((v) => (
         <Label key={v} x={60 + v * 10.5} y={216}>
           {v}
         </Label>
       ))}
-      <Label x={216} y={242}>
+      <Label x={216} y={241}>
         Minutes after delivery
       </Label>
+      {model && (
+        <Label x={200} y={270} size={14}>
+          {model.workers} {model.workers === 1 ? 'worker' : 'workers'} · {model.arrivals} arrive/min
+          {lines.length > 1 ? ' · dashed 15/min' : ''}
+        </Label>
+      )}
     </>
   );
 }
@@ -745,8 +1125,8 @@ export function ServiceMesh() {
         points={[
           [250, 58],
           [250, 80],
-          [304, 80],
-          [304, 124],
+          [326, 80],
+          [326, 124],
         ]}
         tone={kernel}
         dash="4 3"
@@ -755,12 +1135,12 @@ export function ServiceMesh() {
       <Label x={200} y={94} size={13} tone={c.muted} weight={550}>
         config + certs
       </Label>
-      <Frame x={6} y={100} w={180} h={174} tone={image} label="PAGES POD" />
-      <Frame x={214} y={100} w={180} h={174} tone={run} label="RENDERER POD" />
-      <Box x={18} y={126} w={156} h={50} lines={['Sidecar proxy', 'identity, policy']} tone={kernel} />
-      <Box x={226} y={126} w={156} h={50} lines={['Sidecar proxy', 'identity, policy']} tone={kernel} />
-      <Box x={18} y={216} w={156} h={44} lines={['pages app', 'calls renderer']} strong />
-      <Box x={226} y={216} w={156} h={44} lines={['renderer app']} tone={run} strong />
+      <Frame x={6} y={100} w={166} h={174} tone={image} label="PAGES" />
+      <Frame x={228} y={100} w={166} h={174} tone={run} label="RENDERER" />
+      <Box x={18} y={126} w={142} h={50} lines={['Sidecar proxy', 'identity, policy']} tone={kernel} />
+      <Box x={240} y={126} w={142} h={50} lines={['Sidecar proxy', 'identity, policy']} tone={kernel} />
+      <Box x={18} y={216} w={142} h={44} lines={['pages app', 'calls renderer']} strong />
+      <Box x={240} y={216} w={142} h={44} lines={['renderer app']} tone={run} strong />
       <Route
         points={[
           [96, 216],
@@ -772,8 +1152,8 @@ export function ServiceMesh() {
       </Label>
       <Route
         points={[
-          [174, 151],
-          [226, 151],
+          [161, 151],
+          [239, 151],
         ]}
         tone={run}
         width={3}

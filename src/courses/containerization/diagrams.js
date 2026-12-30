@@ -133,7 +133,7 @@ export const diagrams = {
   },
   'placement-pair': {
     title: 'Which machines pass both tests?',
-    caption: 'Each pair shows free processor time above free memory. A and C reach both dotted marks. B has 400 millicores and needs another 100.',
+    caption: 'Each pair shows free processor time above free memory. A and C reach both dashed marks. B has 400 millicores and needs another 100.',
   },
   'fragmented-room': {
     title: 'Spare capacity on separate nodes',
@@ -209,7 +209,7 @@ export const diagrams = {
   },
   'delivery-pipeline': {
     title: 'One tested image in both environments',
-    caption: 'Commit a1b2c3d led to the build shown by its shortened digest. One test copy and three production copies share the image. Their database settings differ.',
+    caption: 'Commit a1b2c3d led to the build shown by its shortened digest. Once the staging copy passes its tests, three production copies use that same digest. Their database settings differ.',
   },
   'incomplete-release': {
     title: 'Only two checks have passed',
@@ -221,11 +221,15 @@ export const diagrams = {
   },
   'artifact-trust': {
     title: 'Which release does the record describe?',
-    caption: 'The inventory and signer refer to D. The dashed line takes the build record to E. Two matches out of three block D under this policy.',
+    caption: 'The inventory and the signature from Pages CI both refer to D. The dashed line takes the build record to E. Two matches out of three block D under this policy.',
   },
   'write-boundary': {
     title: 'A writable area inside a read-only tree',
     caption: 'Only the scratch write succeeds. The viewer can save previews without changing the installed program.',
+  },
+  'role-grant': {
+    title: 'What can Pages read?',
+    caption: 'In the pages namespace the RoleBinding links the service account to a role that permits reading the ConfigMap. No other permissions apply here, so the Secret stays private.',
   },
   'two-sided-policy': {
     title: 'A database with one incoming grant',
@@ -233,15 +237,19 @@ export const diagrams = {
   },
   'desired-drift': {
     title: 'One missing copy until repair',
-    caption: 'The live count falls from three to two. With automatic repair it returns to three at the next successful check. The hollow point shows where it would stay without repair.',
+    caption: 'The dashed target stays at three. The live count falls from three to two. With automatic repair it returns to three at the next successful check. The hollow point shows where it would stay without repair.',
   },
   'operators-and-gitops': {
     title: 'Two controllers share one record',
-    caption: 'Delivery writes a target of three and reads the object back. The operator observes two live copies, requests one more and reports status.',
+    caption: 'The delivery agent pulls the approved target from Git and compares it with the cluster object. With two copies live, the operator copies data to a third, joins it as a standby and reports status.',
   },
   'pending-split': {
     title: 'Two Pending Pods, two stopping points',
     caption: 'A has no node. B has one but cannot fetch its image. Hollow dots show stages each Pod has yet to reach.',
+  },
+  'request-spans': {
+    title: 'Which work holds up the response?',
+    caption: 'Read down the arrows as Pages calls the renderer and the renderer calls the database. Follow the replies back up. The bottom strip counts each millisecond once. The database occupies 600 of the 1,000 ms on this critical path.',
   },
   'error-window': {
     title: 'A burst after the release',
@@ -261,11 +269,11 @@ export const diagrams = {
   },
   'recovery-interval': {
     title: 'Two limits measured from the loss',
-    caption: 'At minute zero the backup can be 30 minutes old, 15 beyond the age limit. Provisioning and restoration alone take 32 minutes, two beyond the recovery limit. Dotted lines mark both targets.',
+    caption: 'At minute zero the backup can be 30 minutes old, 15 beyond the age limit. Provisioning and restoration alone take 32 minutes, two beyond the recovery limit. Dashed lines mark both targets.',
   },
   'isolation-options': {
     title: 'Three paths for a system call',
-    caption: 'Follow a device request. A mediator can handle or forward it. Only the guest path adds a separate guest kernel and virtual hardware.',
+    caption: 'In the middle, gVisor answers the app’s call in its own user-space kernel. It makes a smaller, restricted set of its own calls to the host. The guest path adds a kernel and virtual hardware above the host kernel.',
   },
   'module-host': {
     title: 'Which operations does the host supply?',
@@ -273,19 +281,23 @@ export const diagrams = {
   },
   'supervisor-loss': {
     title: 'What can still run immediately?',
-    caption: 'The local supervisor disappears with host A. With one process on each host, two survive. Replacing the third needs a working controller and spare capacity.',
+    caption: 'The local supervisor disappears with host A. With one process on each host, two survive. The surviving manager schedules a replacement on B using spare capacity. The dashed circle shows the planned copy.',
   },
   'workflow-move': {
     title: 'What moves with the image?',
-    caption: 'The image moves between compatible schedulers. The three hollow connectors show integrations the team must check again.',
+    caption: 'A compatible image can move unchanged. The dashed arrows show work to rebuild for Kubernetes. A service account still needs a link to cloud permissions. A storage claim alone moves no data.',
   },
   'ownership-cut': {
     title: 'Who patches the workers?',
-    caption: 'The provider runs cluster management. That fact alone settles none of the three node patching responsibilities. Check the service mode.',
+    caption: 'In this example the team controls its app, data and permissions in all three cases. For managed Kubernetes, check the service mode for node patches and add-ons. The managed execution example exposes no cluster add-ons.',
   },
   'cold-request': {
     title: 'The first visitor after an idle night',
     caption: 'A seven-second start alone runs five seconds past the deadline. With one second of work the total is eight. A warm copy can finish in one second here.',
+  },
+  'platform-choices': {
+    title: 'What survives a failure?',
+    caption: 'The pilot depends on a separate backup. A public service can replace a failed instance if durable work survives. The regulated design keeps web, renderer and data in both zones. Test the remaining capacity and recovery from a separate backup.',
   },
   'pilot-paths': {
     title: 'Three paths through the pilot',

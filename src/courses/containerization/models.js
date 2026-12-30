@@ -119,7 +119,14 @@ export function packing(cpu, memory) {
 }
 export function waves(jobs, workers) {
   const rounds = Math.ceil(jobs / workers);
-  return { jobs, workers, rounds, referenceRounds: Math.ceil(jobs / 3), seconds: 30 * rounds, empty: rounds * workers - jobs };
+  return {
+    jobs,
+    workers,
+    rounds,
+    referenceRounds: Math.ceil(jobs / 3),
+    seconds: 30 * rounds,
+    empty: rounds * workers - jobs,
+  };
 }
 // Minutes 1, 2 and 3 stand for projection, reload and Pod replacement.
 export function setting(source, minute) {
@@ -140,18 +147,23 @@ export function scale(current, use, target, slots) {
   return { current, use, target, slots, suggested, waiting: Math.max(0, suggested - slots) };
 }
 
-export function evidence(...records) {
+export function evidence(inventory, signature, build, signer = 'Pages CI') {
+  const records = [inventory, signature, build];
+  const trusted = signature === 'Missing' || signer === 'Pages CI';
   const matches = records.filter((v) => v === 'D').length;
   return {
     records,
     matches,
+    trusted,
+    signer,
+    allowed: trusted && matches === 3,
     missing: records.filter((v) => v === 'Missing').length,
     mismatch: records.filter((v) => v === 'E').length,
   };
 }
 export function drift(desired, manual, repair) {
   const after = repair ? desired : manual;
-  return { desired, manual, after, beforeGap: desired - manual, afterGap: desired - after };
+  return { desired, manual, repair, after, beforeGap: desired - manual, afterGap: desired - after };
 }
 export function attempts(client, mesh) {
   return { clients: client + 1, sends: mesh + 1, total: (client + 1) * (mesh + 1) };
@@ -169,5 +181,6 @@ export function firstRequest(warm, start, work) {
 export function queue(workers, arrivals) {
   const net = workers * 10 - arrivals;
   const finish = net > 0 ? 300 / net : null;
-  return { workers, arrivals, net, finish, remaining: (t) => Math.max(0, 300 - net * t) };
+  const remaining = (t) => Math.max(0, 300 - net * t);
+  return { workers, arrivals, net, finish, remaining, maximum: remaining(30) <= 600 ? 600 : 1800 };
 }

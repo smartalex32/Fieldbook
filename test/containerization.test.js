@@ -170,6 +170,9 @@ test('release gates, retry fan-out and independent recovery limits', async () =>
   );
   assert.equal(evidence('D', 'D', 'E').matches, 2);
   assert.equal(evidence('D', 'D', 'D').matches, 3);
+  assert.equal(evidence('D', 'D', 'D', 'Unknown').allowed, false);
+  assert.equal(evidence('D', 'D', 'D', 'Pages CI').allowed, true);
+  assert.equal(evidence('D', 'Missing', 'D', 'Pages CI').allowed, false);
   assert.equal(evidence('Missing', 'D', 'D').missing, 1);
   assert.equal(drift(3, 4, true).beforeGap, -1);
   assert.equal(drift(3, 4, false).afterGap, -1);
@@ -190,6 +193,12 @@ test('release gates, retry fan-out and independent recovery limits', async () =>
     [10, 20, null, null],
   );
   assert.equal(queue(1, 60).remaining(30), 1800);
+  for (let workers = 1; workers <= 6; workers++)
+    for (let a = 0; a <= 60; a += 5) {
+      const q = queue(workers, a);
+      assert.equal(q.maximum, q.remaining(30) > 600 ? 1800 : 600);
+      assert.ok(q.maximum >= q.remaining(30));
+    }
   assert.equal(queue(6, 0).remaining(30), 0);
 });
 
@@ -218,7 +227,17 @@ test('each planned visual occurs once after its concept and every lesson has an 
     'api-watch',
     'Carry out the work on the node',
   ]);
+  for (const [before, id, concept] of [
+    ['two-sided-policy', 'role-grant', 'Constrain API actions and workload admission'],
+    ['error-window', 'request-spans', 'Ask different signals different questions'],
+    ['pilot-paths', 'platform-choices', 'Start with a workload and constraints'],
+  ])
+    planned.splice(
+      planned.findIndex(([name]) => name === before),
+      0,
+      [id, concept],
+    );
   assert.deepEqual(seen, planned);
-  assert.equal(Object.keys(diagrams).length, 74);
+  assert.equal(Object.keys(diagrams).length, 77);
   assert.equal(lessons.filter((l) => l.lab).length, 20);
 });

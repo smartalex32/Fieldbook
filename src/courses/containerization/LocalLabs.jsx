@@ -70,7 +70,7 @@ export function TunnelLab() {
           ? `The packet exceeds the limit by ${-spare} bytes.`
           : `The packet fits with ${spare} bytes spare.`
       }
-      note="The dotted line marks the outer limit. The four headers use 50 bytes. No options, tags, fragmentation or automatic size discovery."
+      note="The dashed line marks the outer limit. The four headers use 50 bytes. No options, tags, fragmentation or automatic size discovery."
     />
   );
 }

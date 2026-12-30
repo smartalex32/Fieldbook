@@ -159,7 +159,7 @@ export default function PlacementLab() {
         {node.cpu} m CPU and {node.memory} MiB free. {node.reasons.length ? `Blocked by ${shortfall(node, cpu, memory)}.` : 'Eligible.'}
       </li>)}
     </ul>
-    <p className="lab-caption"><strong>Takeaway.</strong> The sum of spare CPU can be far larger than the request while no single node has room. The CPU, the memory and the zone rule must all fit on the same node.</p>
+    <p className="lab-caption"><strong>Takeaway.</strong> {eligible.length ? `${eligible.join(', ')} ${eligible.length===1?'passes':'pass'} all three checks.` : 'The cluster has enough spare CPU in total, but no single node passes all three checks.'} The CPU, the memory and the zone rule must all fit on the same node.</p>
     <Scope>This snapshot filters on CPU, memory and the selected zone. Real scheduling also applies other placement rules, changing node state and scoring among the nodes that pass.</Scope>
   </ContainerLab>;
 }
