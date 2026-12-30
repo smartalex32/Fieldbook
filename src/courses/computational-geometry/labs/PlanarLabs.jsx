@@ -3,6 +3,7 @@ import { Arrow, HaloLabel, svgColors as c } from '../../../components/lab/Figure
 import { PlaybackBar, usePlayback } from '../../../components/lab/LabBench.jsx';
 import { Label, Schematic } from '../../../components/lab/Apparatus.jsx';
 import { Lab, Mark, Plane, Segment, Select, Slider, polygonPoints } from './GeometryLab.jsx';
+import { minus } from '../figures/parts.jsx';
 import { floor, hole, square } from './constructions.js';
 import { containmentTrace, hullFixture, orientation, segmentIntersection, triangulateEars, twiceArea } from './planar.js';
 
@@ -17,36 +18,38 @@ export function PredicateLab() {
   const result = orientation(baselineStart, baselineEnd, point, band * 1e-9);
   const nearScale = Math.abs(result.distance) < 4e-9;
   const value = result.distance * (nearScale ? 1e9 : 1);
-  const scale = nearScale ? 4 : 2;
   const unit = nearScale ? 'nm' : 'm';
+  const distance = minus(value.toFixed(3)) + ' ' + unit;
+  const exact = minus(result.exact) + ' m²';
+  const scale = nearScale ? 4 : 2;
   const y = d => 130 - 80 * d / scale;
   const ticks = [-1, -0.5, 0, 0.5, 1].map(t => t * scale);
   const turn = result.sign > 0 ? 'Counterclockwise' : result.sign < 0 ? 'Clockwise' : 'Collinear';
   return <Lab formula="d = det / |AB|" status={result.near ? 'Near' : 'Outside band'}
     finding={nearScale
-      ? 'The rounded products cancel. The exact determinant is ' + result.exact.toString() + ' m². '
+      ? 'The rounded products cancel. The exact determinant is ' + exact + '. '
         + (result.near ? 'C lies inside the band but the turn is still clockwise.' : 'Widen the band to include C without changing the clockwise turn.')
       : 'The sign puts C on the ' + turn.toLowerCase() + ' side of AB. Set Move C north to 0 m, then compare Near band at 0 and 1 nm.'}
     controls={<>
-      <Slider name="Move C north (m)" value={offset} min={-2} max={2} onChange={setOffset} />
+      <Slider name="Move C north (m)" format={minus} value={offset} min={-2} max={2} onChange={setOffset} />
       <Slider name="Near band (nm)" value={band} min={0} max={3} onChange={setBand} />
     </>}
     items={[
       ['Band on each side', band + ' nm'],
-      ['Exact determinant', result.exact.toString() + ' m²'],
-      ['Number determinant', result.ordinary.toString() + ' m²'],
+      ['Exact determinant', exact],
+      ['Number determinant', minus(result.ordinary) + ' m²'],
       ['Exact turn', turn],
-      ['Signed distance', value.toFixed(3).replace('-', '−') + ' ' + unit],
+      ['Signed distance', distance],
       ['Distance report', result.near ? 'Near' : 'Outside band'],
     ]}
     note="The baseline and query use integer coordinates. Exact products determine the turn. The distance and near-band comparison use approximate metre values. AB is rotated and shortened. Only the perpendicular distance is to scale. The nanometre band is too thin to see on the metre scale."
   >
-    <Schematic width={340} height={266} label={turn + ' turn. C lies ' + value.toFixed(3) + ' ' + unit + ' along the signed normal.'}>
+    <Schematic width={340} height={266} label={turn + ' turn. C lies ' + distance + ' along the signed normal.'}>
       <Label x={12} y={21} anchor="start">Signed distance ({unit})</Label>
       <Label x={324} y={21} anchor="end">Band ±{band} nm</Label>
       {ticks.map(d => <g key={d}>
         <line x1={44} x2={316} y1={y(d)} y2={y(d)} stroke={c.grid} />
-        <Label x={35} y={y(d) + 5} anchor="end" mono>{d}</Label>
+        <Label x={35} y={y(d) + 5} anchor="end" mono>{minus(d)}</Label>
       </g>)}
       {band > 0 && nearScale && <rect x={44} y={y(band)} width={272} height={y(-band) - y(band)}
         fill={c.secondary} fillOpacity=".15" stroke={c.secondary} strokeDasharray="5 4" />}
@@ -220,8 +223,8 @@ export function EarsLab() {
   return <Lab formula="n − 2 triangles" status={!triangles ? 'Invalid ring' : step + ' / ' + triangles.length}
     tone={triangles ? 'primary' : 'signal'}
     finding={!triangles ? 'The ring crosses itself, so there is no valid ear sequence.'
-      : step === 0 ? 'This corner is not an ear. The notch corner lies on the cut.'
-      : 'The signed input area is ' + signedArea + ' m². After winding is normalised, the triangles cover ' + coveredArea + ' of ' + Math.abs(signedArea) + ' m².'}
+      : step === 0 ? 'The corner at (0, 0) is not an ear. The ringed notch corner lies on the dashed cut.'
+      : 'The signed input area is ' + minus(signedArea) + ' m². After winding is normalised, the triangles cover ' + coveredArea + ' of ' + Math.abs(signedArea) + ' m².'}
     controls={<>
       <Select name="Floor winding" value={mode} onChange={value => { setMode(value); seek(1); }}
         options={ [['forward', 'Counterclockwise'], ['reverse', 'Clockwise'], ['invalid', 'Invalid bow tie']] } />
@@ -239,6 +242,7 @@ export function EarsLab() {
         <polygon points={polygonPoints(outline, x, y)} fill="none" stroke={triangles ? c.muted : c.accent} strokeWidth="2" />
         {triangles && step === 0 && <>
           <polygon points={polygonPoints([[0,4],[0,0],[4,0]],x,y)} fill="none" stroke={c.accent} strokeDasharray="5 4" strokeWidth="2.5"/>
+          <Mark point={[0, 0]} x={x} y={y} square tone={c.accent} />
           <circle cx={x(2)} cy={y(2)} r="8" stroke={c.accent} strokeWidth="2" fill="none"/>
         </>}
         {visible.map((triangle, i) => {

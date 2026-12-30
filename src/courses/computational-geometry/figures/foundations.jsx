@@ -592,7 +592,7 @@ export default {
   ],
   'rounded-products': [
     'One square metre between products',
-    'At n = 10⁹ the first product N is 999999998000000000 m². Stored numbers here are 128 m² apart. The second product N + 1 rounds to N, so their difference reads 0.',
+    'N is 999,999,998,000,000,000 m². The blue marks are 128 m² apart. The orange mark is just 1 m² to the right of N. The enlarged view shows why it rounds back to N.',
     273,
     Rounded,
   ],

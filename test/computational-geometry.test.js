@@ -104,6 +104,19 @@ test('capstone scores agree with an independent portal and terrain calculation',
   assert.equal(keyed.height, '3.5 m');
 });
 
+test('the first rounding example pairs exact cancellation with two products that round to the same value', () => {
+  const { courses: [indexed] } = indexCatalog([course]);
+  const lesson = indexed.lessonsById.get('numbers-and-decisions');
+  assert.equal(lesson.mainFigure, 'close-products');
+  assert.equal(lesson.conceptFigures[lesson.figureAfter], 'rounded-products');
+  const n = 1_000_000_000n;
+  const product = n * (n - 2n);
+  assert.equal((n - 1n) ** 2n, product + 1n);
+  assert.equal(product % 128n, 0n);
+  assert.equal(2 ** (Math.floor(Math.log2(Number(product))) - 52), 128);
+  assert.equal(Number(product + 1n), Number(product));
+});
+
 test('exact clockwise turn survives cancellation and a 1 nm near band', () => {
   const n = 1_000_000_000;
   const a = [0, 0];
@@ -406,10 +419,10 @@ import { scanSensors } from '../src/courses/computational-geometry/labs/spatial.
 test('all inline drawings have unique names and attach to an actual concept', () => {
   const ids = [];
   for (const lesson of course.curriculum.flatMap(g => g.units.flatMap(u => u.lessons))) {
-    const anchors = { [lesson.figureAfter]:lesson.mainFigure, ...lesson.conceptFigures };
-    for (const [title, id] of Object.entries(anchors)) {
+    const anchors = [[lesson.figureAfter, lesson.mainFigure], ...Object.entries(lesson.conceptFigures)];
+    for (const [title, id] of anchors) {
       assert.ok(lesson.concepts.some(c => c.title === title), lesson.id+' '+title);
-      ids.push(id);
+      ids.push(...[id].flat());
     }
   }
   assert.equal(ids.length,86);

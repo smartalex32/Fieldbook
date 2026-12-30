@@ -424,7 +424,7 @@ export default {
   ],
   'reflected-triangle': [
     'When the nose touches P',
-    'Track R. The nose reaches P one metre east of R. Turn the footprint half a turn about R and place its origin at P. The new tip gives R one metre west of P. The whole turned triangle gives all positions that hit P.',
+    'P is a point on the obstacle and R is the robot’s reference point. The nose touches P when R is one metre west of it. Turn the footprint half a turn about R, then place R at P. The turned triangle covers every position of R that makes the robot hit P.',
     188,
     Reflected,
   ],
