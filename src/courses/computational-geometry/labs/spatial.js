@@ -113,3 +113,11 @@ export function collisionFixture(mode, offsetSteps) {
     axis: (rotated ? ['Long axis', 'Short axis'] : ['x axis', 'y axis'])[index],
   };
 }
+
+// Exhaustive comparison with the tree. A null half-width requests all nearest ties.
+export function scanSensors(sensors, [x,y], halfWidth) {
+  const distances = sensors.map(([u,v]) => halfWidth === null
+    ? Math.hypot(u-x,v-y) : Math.max(Math.abs(u-x),Math.abs(v-y)));
+  const limit = halfWidth ?? Math.min(...distances);
+  return distances.flatMap((distance,i) => distance <= limit ? [i] : []);
+}

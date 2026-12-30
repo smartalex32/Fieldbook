@@ -3,8 +3,9 @@ import { svgColors as c } from '../../../components/lab/FigureKit.jsx';
 import { Axes } from '../../../components/lab/PlotKit.jsx';
 import { SectionPlot, T } from '../../../components/lab/SystemPlot.jsx';
 import { Lab, Mark, Plane, Segment, Select, Slider, polygonPoints } from './GeometryLab.jsx';
+import { sitesAt } from './constructions.js';
 import { quadrilateralDelaunay, voronoiCells } from './planar.js';
-import { buildPointTree, collisionFixture, queryPointTree } from './spatial.js';
+import { scanSensors, buildPointTree, collisionFixture, queryPointTree } from './spatial.js';
 
 const names = ['A', 'B', 'C', 'D'];
 const diagonalName = diagonal => diagonal.map(id => names[id]).join('–');
@@ -12,14 +13,17 @@ const diagonalName = diagonal => diagonal.map(id => names[id]).join('–');
 export function ProximityLab({ initialView = 'both' }) {
   const [view, setView] = useState(initialView);
   const [height, setHeight] = useState(1);
-  const sites = [[-2, -2], [2, -2], [2, 2], [-2, height]];
+  const sites = sitesAt(height);
+  const squared = 4 + height ** 2;
+  const owners = squared < 8 ? 'D' : squared === 8 ? 'A, B, C, D' : 'A, B, C';
+  const cellsOnly = view === 'cells';
   const cells = voronoiCells(sites, -4, 4);
   const result = quadrilateralDelaunay(sites);
   const tie = result.choices.length > 1;
   const chosen = diagonalName(result.diagonal);
   return <Lab formula={view === 'cells' ? 'Voronoi cells' : 'Delaunay mesh'}
-    status={tie ? 'Four-site tie' : 'Unique diagonal'}
-    finding={tie
+    status={cellsOnly ? (squared < 8 ? 'D nearest' : 'Centre tie') : tie ? 'Four-site tie' : 'Unique diagonal'}
+    finding={cellsOnly ? "At the origin A, B and C each give 8 m². D gives " + squared + " m². Closest at the centre: " + owners + "." : tie
       ? 'The four sites lie on one empty circle. The cells meet at its centre. Either diagonal works, but only ' + chosen + ' enters the mesh.'
       : 'Moving D changes the closest site in part of the square. Only ' + chosen + ' passes the empty-circle test.'}
     legend={view === 'cells' ? null : [['Chosen ' + chosen, c.primary, 'dashed'],
@@ -29,20 +33,20 @@ export function ProximityLab({ initialView = 'both' }) {
         options={ [['cells', 'Voronoi cells'], ['triangles', 'Delaunay edges'], ['both', 'Both']] } />
       <Slider name="Site D y (m)" value={height} min={0} max={3} onChange={setHeight} />
     </>}
-    items={[
-      ['Chosen diagonal', diagonalName(result.diagonal)],
+    items={[['Squared distance to D from centre', squared + ' m²'], ['Closest at centre', owners],
+      ...(!cellsOnly ? [['Chosen diagonal', diagonalName(result.diagonal)],
       ['Exact admissible diagonals', result.choices.map(diagonalName).join(', ')],
-      ['Triangles in chosen mesh', result.faces.length],
+      ['Triangles in chosen mesh', result.faces.length]] : []),
       ['Cell clipping window', '−4 to 4 m'],
     ]}
-    note="Four distinct convex integer sites. Voronoi edges are rounded, clipped constructions. The Delaunay diagonal uses exact in-circle signs. At a tie it selects the diagonal beginning at the lexicographically smallest hull site."
+    note={cellsOnly ? 'The ring marks the origin. Distances use four distinct sites on a flat map. Edges stop at the window even when the cells continue.' : "Four distinct convex integer sites. Voronoi edges are rounded, clipped constructions. The Delaunay diagonal uses exact in-circle signs. At a tie it selects the diagonal beginning at the lexicographically smallest hull site."}
   >
-    <Plane label={'Spatial diagram. One chosen diagonal ' + diagonalName(result.diagonal)}
+    <Plane label={cellsOnly ? 'Nearest to the origin: ' + owners : 'Chosen diagonal ' + chosen}
       domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]}>
       {(x, y) => <g>
         {view !== 'triangles' && cells.map((cell, id) => <polygon key={id} points={polygonPoints(cell, x, y)}
           fill={c.secondary} fillOpacity={id % 2 ? .17 : .04} stroke={c.secondary} strokeWidth="1.5" />)}
-        {tie && <>
+        {!cellsOnly && <>
           <circle cx={x(0)} cy={y(0)} r={x(Math.hypot(...sites[0])) - x(0)}
             fill="none" stroke={c.muted} strokeWidth="1.5" />
           <circle cx={x(0)} cy={y(0)} r="6" fill={c.plot} stroke={c.ink} strokeWidth="2" />
@@ -54,6 +58,7 @@ export function ProximityLab({ initialView = 'both' }) {
             fill="none" stroke={c.accent} strokeWidth="2.5" strokeDasharray="2 3" />}
           <Segment points={result.diagonal.map(id => sites[id])} x={x} y={y} width={3} dashed />
         </>}
+        {cellsOnly && <circle cx={x(0)} cy={y(0)} r="6" stroke={c.ink} strokeWidth="2" fill={c.plot} />}
         {sites.map((site, i) => <Mark key={i} point={site} x={x} y={y} label={names[i]} square={i === 3} />)}
       </g>}
     </Plane>
@@ -73,9 +78,10 @@ export function QueryLab() {
   const nearest = mode === 'nearest';
   const matches = nearest ? result.nearest : result.hits;
   const visited = nearest ? result.nearestVisited : result.rangeVisited;
+  const direct = scanSensors(sensorPoints, point, nearest ? null : halfWidth);
   const tied = nearest && matches.length > 1;
   return <Lab formula={nearest ? 'Nearest sensors' : 'Closed range'} status={tied ? 'Nearest tie' : matches.length + ' found'}
-    finding={tied ? 'The dashed distances are equal. A nearest search must keep every sensor at that distance.'
+    finding={cellsOnly ? "At the origin A, B and C each give 8 m². D gives " + squared + " m². Closest at the centre: " + owners + "." : tied ? 'The dashed distances are equal. A nearest search must keep every sensor at that distance.'
       : nearest ? (result.squaredDistance === 0 ? 'The square query lies directly on the nearest sensor.' : 'The nearest sensor is joined to the square query by a dashed line.')
         : 'Every sensor on or inside the square counts. ' + (matches.length ? 'Rings show the returned sensors.' : 'The search found no matches.')}
     legend={[['Tested', c.primary, 'dot'], ['Skipped', c.muted, 'dot']]}
@@ -84,12 +90,13 @@ export function QueryLab() {
         options={ [['nearest', 'Nearest'], ['range', 'Closed range']] } />
       <Slider name="Query x (m)" value={px} min={-4} max={4} onChange={setX} />
       <Slider name="Query y (m)" value={py} min={-4} max={4} onChange={setY} />
-      <Slider name="Range half-width (m)" value={halfWidth} min={0} max={3} onChange={setHalfWidth} />
+      {!nearest && <Slider name="Range half-width (m)" value={halfWidth} min={0} max={3} onChange={setHalfWidth} />}
     </>}
     items={[
       ['Matching sensors', matches.map(id => 'S' + (id + 1)).join(', ') || 'None'],
       ['Tested nodes', visited.length + ' / ' + sensorPoints.length],
-      ['Nearest squared distance', result.squaredDistance + ' m²'],
+      ['Direct scan of all eight', direct.map(id => 'S' + (id + 1)).join(', ') || 'None'],
+      ...(nearest ? [['Nearest squared distance', result.squaredDistance + ' m²']] : []),
     ]}
     note="This integer point k-d tree keeps all nearest ties and includes the boundary of its square range. The square marks the query. Hollow dots are skipped sensors and rings identify matches."
   >

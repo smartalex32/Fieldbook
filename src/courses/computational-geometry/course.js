@@ -71,6 +71,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    overlay: { title: 'Slide one plot past another', Component: lazy(() => import('./labs/OverlayLab.jsx')) },
     rail: { title: 'Find the closest fixing', Component: lazy(() => import('./labs/RailLab.jsx')) },
     predicate: {
       title: 'Exact turn and near-band distance',
