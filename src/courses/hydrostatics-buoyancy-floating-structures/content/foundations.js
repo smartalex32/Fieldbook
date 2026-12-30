@@ -38,7 +38,7 @@ export const waterAtRest = [
     ],
     check: ['With both liquid surfaces exposed to the same air, compare gauge pressure at the same depth in fresh water and in model seawater with specific gravity 1.025.', ['It is the same in both liquids.', 'It is 2.5% higher in the seawater.', 'It is 2.5 kPa higher in the seawater.'], 1, 'At fixed depth and gravity the gauge pressure scales with density, so multiplying density by 1.025 multiplies pressure by 1.025.'],
     sources: [density, gauges, pascal],
-    lab: 'pressure-panel', labPrompt: 'Lower the top from 0 to 1 m. Compare the pressure increase at each end.',
+    lab: 'pressure-panel', settings: { mode: 'depth' }, labPrompt: 'Lower the top from 0 to 1 m. Compare the pressure increase at each end.',
   }),
   lesson({
     id: 'loads-on-plane-surfaces',
@@ -47,7 +47,7 @@ export const waterAtRest = [
     prerequisites: ['density-and-depth'],
     intuition: 'Does tilting a hatch change the load?',
     figureId: 'loads-on-plane-surfaces', figureAfter: 'Add the small pushes',
-    conceptFigures: { 'Keep slope and depth distinct': 'tilt-hatch' },
+    conceptFigures: { 'Keep slope and depth distinct': 'tilt-hatch', 'When the face curves': 'gate-arc' },
     concepts: [
       ['Add the small pushes', 'Pressure times a patch area gives a force. On a flat face these forces all point in the same direction, perpendicular to the face. Add their magnitudes to get the **resultant**, a single force that represents their combined push. This lesson uses water on one side and air at surface pressure on the other.'],
       ['Use the centre of area', 'The **area centroid** is the balance point of a thin, uniform copy of the hatch. Each patch counts in proportion to its area. In uniform water the pressure changes linearly with vertical depth. Averaging that pressure over the area gives the pressure at the centroid. The resultant is $F=\\rho g h_c A$. Here $F$ is force in newtons, $\\rho$ is density in kg/m³, $g$ is gravitational acceleration in m/s², $h_c$ is the centroid’s vertical depth in metres and $A$ is wetted area in m².'],
@@ -61,7 +61,7 @@ export const waterAtRest = [
     ],
     check: ['Which depth gives the mean net pressure on a fully submerged flat face in constant-density water with atmospheric air on the far side?', ['The shallowest point of the face', 'The deepest point of the face', 'The vertical depth of the area centroid'], 2, 'Pressure varies in proportion to vertical depth, so the area-weighted mean pressure occurs at the area-weighted mean depth.'],
     sources: [density, pressure, curvedPressure],
-    lab: 'pressure-panel', labPrompt: 'Shorten the vertical panel to 1 m with its top at the surface. What happens to force?',
+    lab: 'pressure-panel', settings: { mode: 'force' }, labPrompt: 'Shorten the vertical panel to 1 m with its top at the surface. What happens to force?',
   }),
   lesson({
     id: 'centre-of-pressure',
@@ -76,7 +76,7 @@ export const waterAtRest = [
       ['Find the turning effect', 'A **moment** is the turning effect of a force about a point or axis. Match the turn about the top hinge as well as the push. The size of the moment is the force times the perpendicular distance to its line of action. Forces acting on a deep patch can have both a larger push and a longer distance to the hinge.'],
       ['Match total force and moment', 'The **centre of pressure** is where one resultant force gives the same turning effect as the spread-out pressure. For a vertical plate with a horizontal top hinge, multiply each small patch force by its distance below the hinge. Add those moments, then divide by the total force to get the centre’s distance below the hinge. With zero force there is no unique centre of pressure.'],
       ['A triangle of pressure', 'For a constant-width face starting at the surface, pressure grows from zero at the top to its maximum at the bottom. The force follows the area of a triangle in a plot of pressure against depth. Its line of action passes two-thirds of the way down. A deeper top adds a uniform rectangular part to the diagram. That part acts at mid-height, moving the centre of pressure towards the area centroid.',
-        'For a plane face in uniform water, the vertical offset below the centroid is $I_c\\sin^2\\alpha/(h_c A)$. Here $I_c$ is the face area’s second moment in m⁴ about the horizontal axis through its centroid, $\\alpha$ is tilt above horizontal, $h_c$ is centroid depth in metres and $A$ is wet area in m². To obtain the result, write local depth as centroid depth plus distance down the face times the sine of tilt. The uniform part contributes zero moment about the centroid, and the linear part contributes an integral of distance squared. Divide by the resultant and project the along-face offset onto the vertical. For a 1 m by 2 m vertical panel with its top at the surface, $I_c=1\\times2^3/12=2/3$ m⁴. The offset is $(2/3)/(1\\times2)=1/3$ m.'],
+        'Divide the face into small patches. Multiply each patch area by the square of its distance along the face from the horizontal middle axis. The sum is the second moment of area. For a rectangle, multiply the width by the cube of the length down the face and divide by 12. For a plane face in uniform water, the vertical offset below the centroid is $I_c\\sin^2\\alpha/(h_c A)$. Here $I_c$ is the face area’s second moment in m⁴ about the horizontal axis through its centroid, $\\alpha$ is tilt above horizontal, $h_c$ is centroid depth in metres and $A$ is wet area in m². On a rectangle you can also find the force line by combining the middle of the uniform pressure block with the two-thirds point of the triangle, weighting each by its force. For a 1 m by 2 m vertical panel with its top at the surface, $I_c=1\\times2^3/12=2/3$ m⁴. The offset is $(2/3)/(1\\times2)=1/3$ m.'],
     ],
     example: ['The 2 m hatch with a top hinge', 'The 1 m wide freshwater hatch carries 19.62 kN. The triangular pressure distribution places its centre $2\\times2/3\\approx1.333$ m below the hinge. The hinge moment is $19.62\\times(4/3)=26.16$ kN·m. Putting the force at the 1 m area centroid would give 19.62 kN·m and understate the moment.'],
     practice: [
@@ -84,7 +84,7 @@ export const waterAtRest = [
     ],
     check: ['For a constant-width vertical plate starting at the water surface, where is the centre of pressure measured down from the top?', ['At one-third of the height', 'At one-half of the height', 'At two-thirds of the height'], 2, 'The centre of pressure follows the centroid of the triangular pressure diagram, towards the high-pressure bottom.'],
     sources: [pressure],
-    lab: 'pressure-panel', labPrompt: 'Lower the top to 3 m. Does the gap between the centre marks reach zero? Check the offset on the graph.',
+    lab: 'pressure-panel', settings: { mode: 'centre' }, labPrompt: 'Lower the top to 3 m. Does the gap between the centre marks reach zero? Check the offset on the graph.',
   }),
 ];
 
@@ -150,10 +150,10 @@ export const equilibrium = [
     relevance: 'Further study. [What can you learn from moving water?](#course/fluid-dynamics-computational-fluid-dynamics/flow-case-briefing) starts with questions about flow around a submerged instrument and what to measure.',
     intuition: 'Will a sealed camera sink in the lake?',
     figureId: 'submerged-equilibrium', figureAfter: 'A fully wet body displaces its outside volume',
-    conceptFigures: { 'Forces a tether can supply': 'tether-pull' },
+    conceptFigures: { 'Forces a tether can supply': 'tether-pull', 'A separate orientation check': 'camera-turn' },
     concepts: [
       ['A fully wet body displaces its outside volume', 'For a rigid sealed object fully underwater in uniform water, moving deeper raises pressure but leaves buoyant force unchanged. The extra pressure acts in all directions. A body has **neutral buoyancy** if its weight equals the weight of the fluid it displaces. It is then **neutrally buoyant**. If it is heavier it tends to sink, and if it is lighter it tends to rise.'],
-      ['A separate orientation check', 'Even with zero net force, two forces on different vertical lines can turn the camera. Once the net vertical force is zero, tilt the instrument a little and look at the lines of action of the two forces. In uniform water the centre of buoyancy is fixed relative to the rigid body. With the centre of gravity below the centre of buoyancy, the two vertical forces tend to restore the upright position. If the two points coincide, these forces give no restoring moment.'],
+      ['A separate orientation check', 'Even with zero net force, two forces on different vertical lines can turn the camera. Once the net vertical force is zero, tilt the instrument a little and look at the lines of action of the two forces. In uniform water the centre of buoyancy is fixed relative to the rigid body. With the centre of gravity below the centre of buoyancy, the two vertical forces tend to restore the upright position. With gravity above buoyancy, the same tilt grows. If the two points coincide, these forces give no restoring moment.'],
       ['Forces a tether can supply', 'A taut tether adds another force at its attachment. An instrument that would sink can be held from above by upward tension. A buoyant instrument can be held down by a tether anchored below. Include the tether in both balances.'],
     ],
     example: ['One instrument in two uniform liquids', 'The sealed instrument displaces 0.100 m³ and has mass 101.25 kg. The instrument displaces 100 kg of fresh water, so the net upward force is $(100-101.25)\\times9.81=-12.26$ N. In the 1,025 kg/m³ water, the displaced mass is 102.5 kg and net upward force is +12.26 N. A mount or tether carrying that difference can hold the instrument vertically in place if it also balances the moments.'],
@@ -162,7 +162,7 @@ export const equilibrium = [
     ],
     check: ['A rigid sealed instrument is fully submerged in uniform water. Which change leaves its buoyant force the same?', ['Lower it by 1 m.', 'Increase its sealed volume.', 'Increase the surrounding density.'], 0, 'A depth change within a uniform liquid leaves both displaced volume and density unchanged.'],
     sources: [buoyancy, submerged],
-    lab: 'instrument', labPrompt: 'Set lower-layer density to 1,000 kg/m³. Lower the camera by 0.5 m. Compare the pressure readings and the net force before and after the move.',
+    lab: 'instrument', settings: { mode: 'pressure' }, labPrompt: 'Set lower-layer density to 1,000 kg/m³. Lower the camera by 0.5 m. Compare the pressure readings and the net force before and after the move.',
     labModelNote: 'With both layers set to the same density the boundary has no physical effect. This lab keeps the instrument vertical and does not solve for its orientation.',
   }),
 ];

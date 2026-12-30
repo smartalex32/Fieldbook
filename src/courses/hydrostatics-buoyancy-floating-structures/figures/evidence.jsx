@@ -72,14 +72,15 @@ function Layers({volume=false}){
 
 function Basin(){
   return <>
-    <Label x={185} y={29}>Reading 0.51 ± 0.02 m</Label>
-    <Box x={106} y={53} w={208} h={40} color={c.secondary}/>
-    <Dot x={210} y={73}/>
-    <Line d="M54 116H366M158 53V125" color={c.axis} dash="4 4"/>
-    <Dot x={158} y={116} color={c.accent}/>
-    <Label x={151} y={163}>Prediction 0.50 m</Label>
-    {[0.48,0.50,0.52,0.54].map((v,i)=><Label key={v} x={54+104*i} y={139}>{v.toFixed(2)}</Label>)}
-    <Label x={210} y={193}>Draft (m)</Label>
+    <Label x={200} y={23}>Prediction · 0.500 m</Label>
+    <Line d="M158 34V195" color={c.accent} dash="4 4"/>
+    <Label x={210} y={60}>A agrees · 0.510 ± 0.020 m</Label>
+    <Box x={106} y={73} w={208} h={18} color={c.secondary}/><Dot x={210} y={82}/>
+    <Label x={210} y={121}>B falls outside · 0.520 ± 0.005 m</Label>
+    <Box x={236} y={133} w={52} h={18} color={c.violet}/><Dot x={262} y={142} color={c.violet}/>
+    <Line d="M54 177H366"/>
+    {[.48,.5,.52,.54].map((v,i)=><Label key={v} x={54+104*i} y={205}>{v.toFixed(2)}</Label>)}
+    <Label x={210} y={235}>Draft (m)</Label>
   </>;
 }
 
@@ -98,38 +99,66 @@ function Criteria(){
 }
 
 function Leak({both=false}){
-  const draw=(x,open)=><g transform={`translate(${x} 0)`}>
-    <Water x={-94} w={188} y={82} h={114}/>
-    <Box x={-67} y={53} w={134} h={122}/>
-    <Box x={-67} y={107} w={134} h={68} color={c.primary} opacity={.32}/>
-    {!both&&<Hatch x={33.5} y={107} w={33.5} h={68} color={c.axis}/>}
-    {open&&<>
-      <Line d="M-67 129V152" width={6} color={c.plot}/>
-      <Push x={-90} y={141} dx={45} color={c.primary}/>
+  const draw=(x,added)=><g transform={'translate('+x+' 0)'}>
+    <Water x={-94} w={188} y={108} h={91}/>
+    <Box x={-67} y={46.33} w={134} h={120}/>
+    <Box x={-67} y={121} w={134} h={45.33} color={c.primary} opacity={.32}/>
+    <Hatch x={33.5} y={121} w={33.5} h={45.33} color={c.axis}/>
+    <Line d="M-67 129V152" width={6} color={c.plot}/>
+    <Push x={-90} y={141} dx={36} color={c.primary}/>
+    <Label x={0} y={28}>{!both?'Open breach':added?'Added weight':'Lost buoyancy'}</Label>
+    <Label x={-8} y={148}>1.5 m³</Label>
+    {both && <>
+      <Label x={0} y={83}>Draft 0.583 m</Label>
+      <Label x={0} y={223}>{added?'18T = 9 + 1.5':'18T − 1.5 = 9'}</Label>
+      <Label x={0} y={251}>{added?'1,500 kg added':'14,715 N lost'}</Label>
     </>}
-    <Label x={0} y={29}>{open?'Open breach':'Trapped water'}</Label>
-    <Label x={0} y={147}>1.5 m³</Label>
-    <Label x={0} y={226}>{both?(open?'14,715 N lost':'1,500 kg added'):'2 m³ space'}</Label>
   </g>;
-  return both?<>{draw(100,true)}{draw(300,false)}</>:<>
-    {draw(119,true)}
+  return both?<>{draw(100,false)}{draw(300,true)}</>:<>
+    {draw(119,false)}
+    <Label x={119} y={225}>2 m³ space</Label>
     <Line d="M174 134L253 96" dash="4 4"/>
     <Label x={302} y={74}>Solid contents</Label><Label x={302} y={98}>0.5 m³</Label>
   </>;
 }
 
-function Supports({spacing=false}){
+function Platforms(){
+  return <>
+    <Water y={103} h={190}/>
+    <Label x={68} y={25}>Pontoon</Label><Label x={208} y={25}>Semisubmersible</Label><Label x={345} y={25}>Spar</Label>
+    <Box x={20} y={65} w={99} h={70}/>
+    <Box x={143} y={45} w={126} h={15}/>
+    {[154,238].map(x=><g key={x}>
+      <Box x={x} y={60} w={20} h={116}/>
+      <Box x={x-14} y={176} w={48} h={32}/>
+    </g>)}
+    <Box x={326} y={53} w={37} h={218}/>
+    <Hatch x={327} y={232} w={35} h={38} color={c.accent}/>
+    <Line d="M20 103H119M154 103H174M238 103H258M326 103H363" color={c.primary} width={6}/>
+    {[[70,84,119],[206,79,170],[344,213,187]].map(([x,g,b])=><g key={x}>
+      <Dot x={x} y={g} color={c.accent}/><Label x={x-17} y={g+5}>G</Label>
+      <Dot x={x} y={b}/><Label x={x+17} y={b+5}>B</Label>
+    </g>)}
+    <Label x={70} y={165}>Waterplane</Label>
+    <Line d="M30 148L34 106" color={c.primary}/>
+    <Line d="M183 227L165 202M257 247L329 249"/>
+    <Label x={151} y={243}>Submerged pontoons</Label>
+    <Label x={269} y={269}>Low ballast</Label>
+  </>;
+}
+
+function Supports(){
   return <Pair>{i=>{
     const d=i?3:2;
     return <>
-      <Label x={0} y={28}>{spacing?d+' m each side':i?'Two columns':'Broad raft'}</Label>
+      <Label x={0} y={28}>{d} m each side</Label>
       <Line d="M0 46V183" dash="4 4"/>
-      {i||spacing?[-1,1].map(sign=><g key={sign}>
+      {[-1,1].map(sign=><g key={sign}>
         <Box x={sign*d*20-20} y={88} w={40} h={40} color={c.primary}/>
         <Dot x={sign*d*20} y={108}/>
         <Label x={sign*d*20} y={155}>4 m²</Label>
-      </g>):<Box x={-80} y={70} w={160} h={80} color={c.primary}/>}
-      <Label x={0} y={210}>{spacing?'Offset '+(8*d*d)+' m⁴':i?'8 m² total':'One waterplane'}</Label>
+      </g>)}
+      <Label x={0} y={210}>Offset {8*d*d} m⁴</Label>
     </>;
   }}</Pair>;
 }
@@ -140,11 +169,11 @@ export default {
   'trapezoid-plan':[277,Quadrature,'Straight joins miss two curved strips','The dashed joins lie below the true area curve. The two equal intervals give 2 × 3 m × (1 + 1.5)/2 m² = 7.50 m³.'],
   'simpson-plan':[277,()=> <Quadrature curved/>,'Use the middle section four times','The curve through these three samples follows this hull exactly. Multiply the weighted sum by one third of the spacing to get 3 × (1 + 4 × 1.5 + 1)/3 = 8 m³.'],
   'layer-taps':[248,Layers,'Pressure rises faster below the boundary','The first 3 m add 29.43 kPa. Pressure stays continuous as the density changes. The last half metre adds 1,025 × 9.81 × 0.5 ≈ 5,028 Pa. At 3.5 m the gauge reads about 34.458 kPa.'],
-  'split-volume':[245,()=> <Layers volume/>,'Equal volumes displace unequal masses','Each half of the camera excludes 0.05 m³. Multiply each half by its own water density. The displaced masses add to 50 + 51.25 = 101.25 kg. The boundary region is enlarged.'],
-  'observed-draft':[210,Basin,'The prediction falls inside this measurement range','Assume a reading of 0.51 ± 0.02 m at the same keel reference and load. The gap of 0.01 m fits inside the uncertainty. One match leaves other loads untested.'],
+  'split-volume':[245,()=> <Layers volume/>,'Equal volumes displace unequal masses','Each half of the instrument excludes 0.05 m³. Multiply each half by its own water density. The displaced masses add to 50 + 51.25 = 101.25 kg. The boundary region is enlarged.'],
+  'observed-draft':[250,Basin,'Compare two separate draft readings','At the same nominal load and keel reference, the predicted 0.500 m lies inside range A but below range B. Each dot marks a synthetic reading. The bars show its uncertainty.'],
   'rule-curve':[259,Criteria,'Two different lengths to check','The box starts 0.90 − 0.15 = 0.75 m above the example initial-height criterion. At 30° its sealed arm is 0.425 m. The separate arm criterion asks for 0.20 m at some angle of at least 30°. These comparisons cannot establish compliance.'],
   'flooding-and-compartments':[244,Leak,'How much space can water reach?','At this waterline solid contents occupy a quarter of the 2 m³ compartment. Water entering through the breach can fill 2 × 0.75 = 1.5 m³.'],
-  'lost-volume':[244,()=> <Leak both/>,'Two ways to account for water','At the original position, 1.5 m³ open to fresh water loses 1.5 × 9,810 = 14,715 N of support. If trapped instead, it adds 1,500 kg aboard. Never count the same water twice.'],
-  'offshore-platform-tradeoffs':[230,Supports,'Look down at the surface cuts','The raft has a continuous cut. Separate supports contribute just the two areas where they meet the water, here 4 + 4 = 8 m². The dashed line is the roll axis.'],
-  'column-spacing':[230,()=> <Supports spacing/>,'The same columns farther apart','Moving each centre from 2 to 3 m raises the offset contribution from 32 to 72 m⁴. Divide the 40 m⁴ gain by 100 m³ displaced to find a 0.40 m gain in initial height if both centres keep their heights.'],
+  'lost-volume':[269,()=> <Leak both/>,'One breach, one final draft','The same 1.50 m³ fills in both views. Subtract that volume from the support or include its mass aboard. Either way the full 18 m² base encloses 10.50 m³ below the surface. The draft T is 10.50 / 18 ≈ 0.583 m.'],
+  'offshore-platform-tradeoffs':[307,Platforms,'Three ways to float at one waterline','Thick blue segments mark the waterplane in each side view. A broad box spreads support. Narrow columns lead down to submerged pontoons. Low ballast in this spar puts G below B. The shapes and centres are illustrative.'],
+  'column-spacing':[230,Supports,'The same columns farther apart','Moving each centre from 2 to 3 m raises the offset contribution from 32 to 72 m⁴. Divide the 40 m⁴ gain by 100 m³ displaced to find a 0.40 m gain in initial height if both centres keep their heights.'],
 };

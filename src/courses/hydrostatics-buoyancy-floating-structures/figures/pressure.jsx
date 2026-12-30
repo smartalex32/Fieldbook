@@ -84,7 +84,9 @@ function Triangle({ hinge = false }) {
 
 function Slope() {
   return <>
-    <Line d="M14 30H83V115L230.22 200H386V260H14Z" color={c.primary} fill={c.primary} opacity={0.10} />
+    <Line d="M14 30H83V115L230.22 200H386V260H14Z" color={c.axis} fill={c.primary} opacity={0.10} />
+    <Line d="M83 30H344" dash="5 5" color={c.primary}/>
+    <Label x={209} y={24}>Water level</Label>
     <Line d="M14 30H83" color={c.primary} width={3}/>
     {[0.15, 0.39, 0.63, 0.87].map(t => {
       // Wet side below the slope, as in the pressure bench.

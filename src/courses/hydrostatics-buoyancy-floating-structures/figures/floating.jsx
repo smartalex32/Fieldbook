@@ -33,15 +33,15 @@ function Forces() {
 function Draft() {
   return <Pair>{i => {
     const {draft} = pontoonLoading({...loadingDefaults, density:i?1025:1000});
-    const y = 178 + (draft - 0.5)*5000;
+    const y = 178 + (draft - 0.5)*6000;
     return <>
       <Label x={0} y={25}>{i?'Salt water':'Fresh water'}</Label>
-      <Water x={-91} y={58} w={182} h={139}/>
-      <Label x={0} y={76}>0.480 m</Label>
-      <Line d={`M-65 40V${y}H65V40`} color={c.ink} width={3} />
-      <Line d="M-76 178H76" dash="3 4" />
-      <Line d="M-91 58h182" dash="3 4" />
-      <Label x={0} y={211}>{draft.toFixed(3)} m</Label>
+      <rect x="-91" y="33" width="182" height="182" fill={c.primary} opacity=".10"/>
+      <Line d={'M-65 33V40l-5 4 10 4-5 4V'+y+'H65V52l5-4-10-4 5-4V33'} color={c.ink} width={3} />
+      <Line d="M-91 58h182M-91 178h182" dash="3 4" />
+      <Label x={0} y={63}>0.480 m</Label>
+      <Label x={0} y={i?y-10:166}>{draft.toFixed(3)} m</Label>
+      {i && <Label x={0} y={184}>0.500 m</Label>}
     </>;
   }}</Pair>;
 }
@@ -63,6 +63,6 @@ function Reserve(){
 export default {
   'balance-and-displacement': [240, Displacement, 'What would fill the gap?', 'Imagine lifting out a box 6 m long, 3 m across and 0.5 m under water. Fresh water fills the striped space. Its volume is 6 × 3 × 0.5 = 9 m³ and its mass is 9,000 kg.'],
   'float-lines': [234, Forces, 'Equal forces can still turn the hull', 'Buoyancy pushes up through B and weight pulls down through G. Each is 88.29 kN. Move G 0.10 m right and the turn is 88.29 × 0.10 = 8.829 kN·m. The gap is enlarged.'],
-  'raft-depth': [230, Draft, 'The same mass needs less salt water', 'Divide 9,000 kg by density and then by the 18 m² base. Draft falls from 0.500 to 0.488 m. To magnify the 12 mm rise, the enlarged view starts 0.48 m below the surface. The lower dashed line marks the old bottom.'],
+  'raft-depth': [230, Draft, 'The same mass needs less salt water', 'Divide 9,000 kg by density and then by the 18 m² base. Draft falls from 0.500 to 0.488 m. To magnify the 12 mm rise, compare the solid hull bottoms between the two dashed depth marks. The surface lies above this enlarged view.'],
   'reserve-slice': [220, Reserve, 'How much sealed space remains?', 'The dry strip stands 1.2 − 0.5 = 0.7 m high. Multiply by the 18 m² base to find 12.6 m³ in reserve. With another 900 kg aboard, 0.05 m of this strip goes under and 11.7 m³ remains.'],
 };

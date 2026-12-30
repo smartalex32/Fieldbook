@@ -1,4 +1,5 @@
 import React from 'react';
+import geometry from './figures/geometry.jsx';
 import StaticFigure from '../../components/StaticFigure.jsx';
 import pressure from './figures/pressure.jsx';
 import floating from './figures/floating.jsx';
@@ -8,9 +9,9 @@ import heel from './figures/heel.jsx';
 import TwoSections from './figures/restoring.jsx';
 
 const drawings = {
-  ...pressure, ...floating, ...loading, ...heel, ...evidence,
-  'why-a-float-returns': [222, TwoSections, 'How a small tilt moves the upward push',
-    'The keel K and gravity centre G move with the box. Buoyancy acts through the wet centre B, now at B′. Its vertical line meets the tilted centreline near M. The gap from G to this vertical, marked GZ, lets the upward push turn the hull back.', 560],
+  ...geometry, ...pressure, ...floating, ...loading, ...heel, ...evidence,
+  'why-a-float-returns': [448, TwoSections, 'How a small tilt moves the upward push',
+    'The hatched wedges show equal volumes leaving and entering the water at 14°. Weight acts down through G. K marks the keel. Buoyancy acts through the wet centre B, now at B′. Its vertical line meets the tilted centreline near M. The gap from G to this vertical, marked GZ, lets the upward push turn the hull back.', 400],
 };
 
 export default function Illustration({ lesson, figure = lesson.figureId }) {

@@ -34,7 +34,7 @@ test('the course manifest follows the approved plan and has complete learning ro
     for (const heading of Object.keys(lesson.conceptFigures)) assert.ok(headings.includes(heading));
     return [lesson.figureId, ...Object.values(lesson.conceptFigures).flat()];
   });
-  assert.equal(drawings.length, 52);
+  assert.equal(drawings.length, 55);
   assert.equal(new Set(drawings).size, drawings.length);
   assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 18);
 });
