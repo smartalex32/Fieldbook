@@ -1,6 +1,6 @@
 import React from 'react';
 import { across, cycle, degreeGrowth, pairs, ring } from '../labs/cases.js';
-import { erdosRenyi, wattsStrogatz } from '../labs/random-model.js';
+import { erdosRenyi, expressRing } from '../labs/random-model.js';
 import { components } from '../labs/graph-core.js';
 import { blue, dot, grey, label, line, Net, orange, pair, Plot, teal } from './parts.jsx';
 
@@ -60,16 +60,30 @@ function Giant() {
 }
 
 function Lattice({ shortcut = false }) {
-  const { nodes, edges } = wattsStrogatz(40, 4, 0, 12),
-    pos = ring(nodes, 154, 155, 113);
+  const { nodes, links, detail } = expressRing(shortcut);
+  const pos = ring(nodes, 154, 155, 113);
+  const close = { v38: [35, 431], v39: [111, 431], v0: [200, 341], v1: [289, 431], v2: [365, 431] };
   return (
     <>
-      {edges.map(([a, b]) => {
-        const replace = shortcut && a === 'v0' && b === 'v2';
+      {links.map(([a, b]) => {
+        const express = a === 'v0' && b === 'v20';
         const near = a === 'v0' || b === 'v0';
+        const next = (Number(b.slice(1)) - Number(a.slice(1)) + nodes.length) % nodes.length;
+        // Bow the two-stop links into the ring so the intervening stop stays distinct.
+        const midpoint = [(pos[a][0] + pos[b][0]) / 2, (pos[a][1] + pos[b][1]) / 2];
+        const control = [154 + 0.66 * (midpoint[0] - 154), 155 + 0.66 * (midpoint[1] - 155)];
         return (
           <g key={a + b}>
-            {line(pos[a], pos[replace ? 'v20' : b], replace ? orange : near ? blue : grey, false, near ? 3.5 : 1.3)}
+            {next === 2 ? (
+              <path
+                d={'M' + pos[a] + ' Q' + control + ' ' + pos[b]}
+                fill="none"
+                stroke={near ? blue : grey}
+                strokeWidth={near ? 4 : 1.5}
+              />
+            ) : (
+              line(pos[a], pos[b], express ? orange : near ? blue : grey, false, near ? 4 : 1.5)
+            )}
           </g>
         );
       })}
@@ -80,10 +94,18 @@ function Lattice({ shortcut = false }) {
       {label(154, 293, '20')}
       {line(pos.v2, [205, 32], grey)}
       {label(216, 25, '2')}
-      {label(332, 99, shortcut ? '0 to 20' : 'At site 0')}
-      {label(332, 128, shortcut ? '1 hop' : '4 links')}
-      {label(332, 157, shortcut ? 'was 10' : '3 pairs')}
-      {label(332, 186, shortcut ? 'hops' : 'of 6')}
+      {label(332, 94, shortcut ? '0 to 20' : 'At site 0')}
+      {label(332, 124, shortcut ? '1 hop' : '4 links')}
+      {label(332, 154, shortcut ? 'was 10' : '3 pairs')}
+      {label(332, 184, shortcut ? 'hops' : 'of 6')}
+      <Net
+        pos={close}
+        edges={detail}
+        r={19}
+        marks={{ v38: '38', v39: '39', v0: '0', v1: '1', v2: '2' }}
+        style={(a, b) => ([a, b].includes('v0') ? { tone: blue, bold: true } : { tone: teal, dashed: true })}
+      />
+      {label(200, 481, shortcut ? 'The link from 0 to 2 has gone' : 'Three links between neighbours', teal)}
     </>
   );
 }
@@ -167,14 +189,14 @@ export default {
   ],
   'ring-lattice': [
     'Two neighbours on either side',
-    'Forty stops with four links each give 80 links. Around stop 0 the four neighbours are 38, 39, 1 and 2. Three of their six possible pairs are joined, so clustering is 0.5.',
-    316,
+    'Forty stops with four links each give 80 links. The close-up shows stop 0 and its neighbours. Its four neighbours are 38, 39, 1 and 2. Dashed lines join three of their six possible pairs, so clustering is 0.5.',
+    506,
     Lattice,
   ],
   'ring-shortcut': [
     'Replace a local link with an express route',
-    'Replace 0–2 by 0–20. Previously the fastest route covered 20 positions in jumps of two. Now it takes one hop. The count stays at 80 links.',
-    316,
+    'Replace 0–2 by 0–20. Previously the fastest route covered 20 positions in jumps of two. Now it takes one hop. The count stays at 80 links. The close-up shows which local link was lost.',
+    506,
     () => <Lattice shortcut />,
   ],
   'growing-seed': [

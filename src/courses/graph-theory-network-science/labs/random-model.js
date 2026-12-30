@@ -166,3 +166,12 @@ export function poissonCcdf(mean, maxK) {
   }
   return result;
 }
+
+// Keep the neighbourhood of stop zero visible when a single link is replaced.
+export function expressRing(shortcut = false) {
+  const { nodes, edges } = wattsStrogatz(40, 4, 0, 12);
+  const local = new Set(['v38', 'v39', 'v0', 'v1', 'v2']);
+  const links = edges.map(([a, b]) => [a, shortcut && a === 'v0' && b === 'v2' ? 'v20' : b]);
+  const detail = links.filter(([a, b]) => local.has(a) && local.has(b));
+  return { nodes, links, detail };
+}

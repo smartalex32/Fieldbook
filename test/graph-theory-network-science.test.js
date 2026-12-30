@@ -17,7 +17,7 @@ import {
 } from '../src/courses/graph-theory-network-science/labs/graph-core.js';
 import { orderParameter, processFixtures, processSeries } from '../src/courses/graph-theory-network-science/labs/process-model.js';
 import {
-  barabasiAlbert, ccdf, erdosRenyi, erSweep, expectedEdges, measure, ringLatticeClustering, wattsStrogatz,
+  barabasiAlbert, ccdf, erdosRenyi, erSweep, expectedEdges, expressRing, measure, ringLatticeClustering, wattsStrogatz,
 } from '../src/courses/graph-theory-network-science/labs/random-model.js';
 import { resilienceExperiment, survivors } from '../src/courses/graph-theory-network-science/labs/resilience-model.js';
 import { spectralGraph, spectralSummary } from '../src/courses/graph-theory-network-science/labs/spectral-model.js';
@@ -416,4 +416,16 @@ test('seeded draws match the claims at both ends of each comparison', () => {
   assert.deepEqual([6,7].map(seed => community(seed).triangles), [85,88]);
   assert.equal(community(6,.65,2).detectedCount,22);
   near(community(6,.65).agreement,.55862,.00001);
+});
+
+test('the express route replaces just one of eighty links and the close-up shows three neighbour pairs', () => {
+  for (const shortcut of [false, true]) {
+    const { nodes, links, detail } = expressRing(shortcut);
+    const graph = makeGraph(nodes, links);
+    assert.equal(links.length, 80);
+    assert.equal(detail.filter(edge => !edge.includes('v0')).length, 3);
+    assert.equal(detail.some(([a, b]) => a === 'v0' && b === 'v2'), !shortcut);
+    assert.equal(bfsDistances(graph, 'v0').v20, shortcut ? 1 : 10);
+    if (!shortcut) near(clustering(graph).local.v0, 0.5);
+  }
 });

@@ -153,9 +153,9 @@ export function Matrix({ rows, x, y, columns, names, activeRow, activeColumn, st
                   height={step}
                   stroke={c.grid}
                   fill={active ? orange : blue}
-                  fillOpacity={active ? 0.2 : 0.035}
+                  fillOpacity={active ? (v ? 0.32 : 0.12) : 0.035}
                 />
-                {label(x + j * step, y + i * step, v, active && v ? orange : ink)}
+                {label(x + j * step, y + i * step, v, ink)}
               </g>
             );
           })}
