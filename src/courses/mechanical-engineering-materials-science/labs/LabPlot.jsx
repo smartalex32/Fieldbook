@@ -51,11 +51,14 @@ function Marker({ shape, x, y, tone, hollow }) {
 // Inside a PlotStage the chart fits its container (one viewBox unit per CSS pixel) and puts the
 // y unit above the axis, so tick labels stay legible at 320 px.
 export default function LabPlot({ label, series = [], points = [], vlines = [], hlines = [], bands = [], xTicks, yTicks, compactXTicks, xTickLabels, yTickLabels, lastTickOffset = 0,
-  xLabel, yLabel, height = 262, overlay, extraLegend = [], shortTicks = false }) {
+  xLabel, yLabel, height = 262, overlay, extraLegend = [], shortTicks = false, yTickWidth }) {
+  // Axes sizes its gutter by character count. Reserve the same space on
+  // stacked plots even when only one needs long labels. Domains stay numeric.
+  const axisTicks = yTickWidth ? yTicks.map(tick => String(tick).padStart(yTickWidth)) : yTicks;
   const named = series.filter(line => line.name);
   const legend = [...named.map(line => [line.name + (line.dash ? ' (dashed)' : ''), line.tone, line.dash ? 'dashed' : 'solid']), ...extraLegend];
   return <>
-    <Axes fitContainer height={height} label={label} xTicks={xTickLabels ? [] : xTicks} compactXTicks={xTickLabels ? [] : compactXTicks} yTicks={yTickLabels ? [] : yTicks}
+    <Axes fitContainer height={height} label={label} xTicks={xTickLabels ? [] : xTicks} compactXTicks={xTickLabels ? [] : compactXTicks} yTicks={yTickLabels ? [] : axisTicks}
       xDomain={[xTicks[0], xTicks.at(-1)]} yDomain={[yTicks[0], yTicks.at(-1)]} xLabel={xLabel} yUnit={yLabel}>
       {(x, y, top, bottom, left, right) => <>
         {bands.map((band, index) => {

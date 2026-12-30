@@ -371,7 +371,7 @@ export function BeamLab({ kind: initialKind = 'ss-point', section: initialSectio
     : stations.map(x => [x, summary.shear(x)]);
   const moment = stations.map(x => [x, summary.moment(x)]);
   const deflection = stations.map(x => [x, summary.deflection(x) * 1000]);
-  const xTicks = [0, 1, 2, 3, 4].map(index => Number((span * index / 4).toFixed(3)));
+  const { xTicks } = view;
   const range = data => {
     const values = data.map(point => point[1]);
     return niceTicks(Math.min(0, ...values) * 1.05, Math.max(0, ...values) * 1.05, 4);
@@ -384,7 +384,13 @@ export function BeamLab({ kind: initialKind = 'ss-point', section: initialSectio
   });
   const outside = summary.safetyFactor <= 1 || summary.spanRatio < 20;
   const probePoint = (value, toneValue) => [{ x: probeX, y: value, tone: toneValue, shape: 'circle' }];
-  const common = { xLabel: 'Position x (m)', xTicks, compactXTicks: [xTicks[0], xTicks[2], xTicks[4]], vlines: [{ x: probeX, tone: tone.blue }], height: 186 };
+  const shearTicks = range(shear);
+  const momentTicks = range(moment);
+  const common = {
+    xLabel: 'Position x (m)', xTicks, compactXTicks: [0, view.extent / 2, view.extent],
+    yTickWidth: Math.max(...[...shearTicks, ...momentTicks, ...view.yTicks].map(tick => String(tick).length)),
+    vlines: [{ x: probeX, tone: tone.blue }], height: 186,
+  };
   return <MechLab
     controls={<>
       <Select name="Support and load case" value={kind} onChange={setKind} choices={Object.entries(loadCases)} />
@@ -434,12 +440,12 @@ export function BeamLab({ kind: initialKind = 'ss-point', section: initialSectio
     </DualStage>
     <PlotStage formula="dM/dx = V · dV/dx = −q" status={`x = ${probeX.toFixed(2)} m`} captionLeft={view.rescaled ? 'Sag rescaled to fit both curves. Dashed curve · 4 m start.' : 'Fixed sag scale. The dashed curve shows the starting shape after a change.'} captionRight="Deflection is positive downward">
       <div className="mech-stack">
-        <LabPlot label={`Shear force along the beam in kilonewtons. At the probe, ${summary.shear(probeX).toFixed(2)} kilonewtons.`} yLabel="Shear V (kN)" yTicks={range(shear)}
+        <LabPlot label={`Shear force along the beam in kilonewtons. At the probe, ${summary.shear(probeX).toFixed(2)} kilonewtons.`} yLabel="Shear V (kN)" yTicks={shearTicks}
           series={[{ data: shear, tone: tone.blue }]} points={probePoint(summary.shear(probeX), tone.blue)} {...common} />
-        <LabPlot label={`Bending moment along the beam in kilonewton-metres. At the probe, ${summary.moment(probeX).toFixed(2)} kilonewton-metres. Maximum magnitude ${summary.maxMoment.toFixed(2)}.`} yLabel="Moment M (kN·m)" yTicks={range(moment)}
+        <LabPlot label={`Bending moment along the beam in kilonewton-metres. At the probe, ${summary.moment(probeX).toFixed(2)} kilonewton-metres. Maximum magnitude ${summary.maxMoment.toFixed(2)}.`} yLabel="Moment M (kN·m)" yTicks={momentTicks}
           series={[{ data: moment, tone: tone.lime }]} points={probePoint(summary.moment(probeX), tone.lime)} {...common} />
         <LabPlot label={`Deflection along the beam in millimetres, downward positive. At the probe, ${(summary.deflection(probeX) * 1000).toFixed(2)} millimetres. Maximum ${summary.maxDeflectionMm.toFixed(2)}.`} yLabel="Deflection w (mm, down)" yTicks={view.yTicks}
-          series={[...(reference.length ?[{data:reference,tone:tone.muted,dash:'6 4'}]:[]),{ data: deflection, tone: tone.teal }]} points={probePoint(summary.deflection(probeX) * 1000, tone.teal)} {...common} xTicks={view.xTicks} compactXTicks={[0, view.extent / 2, view.extent]} />
+          series={[...(reference.length ?[{data:reference,tone:tone.muted,dash:'6 4'}]:[]),{ data: deflection, tone: tone.teal }]} points={probePoint(summary.deflection(probeX) * 1000, tone.teal)} {...common} />
       </div>
     </PlotStage>
   </MechLab>;

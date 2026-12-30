@@ -162,6 +162,21 @@ test('beam separates material stiffness, section stress and the probe readout', 
   for (let i = 0; i < 4; i++) await span.press('ArrowLeft');
   expect(await sag()).toBeCloseTo(start / 8, 1);
   await expect(elevation.getByText(/^B 5/)).toHaveAttribute('x', '200');
+  const plots = lab.locator('.mech-stack svg[role="img"]');
+  const probePositions = () => plots.evaluateAll(charts => charts.map(chart =>
+    chart.querySelector('circle').getBoundingClientRect().x));
+  await expect(plots).toHaveCount(3);
+  expect(new Set(await probePositions()).size).toBe(1);
+  for (const plot of await plots.all()) {
+    const [probe, end] = await plot.evaluate(chart => {
+      const axis = chart.querySelector('.axisline').getBBox();
+      const curve = chart.querySelector('polyline:not([stroke-dasharray])');
+      return [(chart.querySelector('circle').cx.baseVal.value - axis.x) / axis.width,
+        curve.getBBox().width / axis.width];
+    });
+    expect(probe).toBeCloseTo(0.25);
+    expect(end).toBeCloseTo(0.5);
+  }
   await lab.getByRole('button', { name: 'Reset lab parameters' }).click();
   const load = lab.getByRole('slider', { name: 'Point load P' });
   for (let i = 0; i < 5; i++) await load.press('ArrowRight');
@@ -175,6 +190,7 @@ test('beam separates material stiffness, section stress and the probe readout', 
   await expect(metrics.getByText('48.8 MPa', { exact: true })).toBeVisible();
   await lab.getByRole('combobox', { name: /Cross-section/ }).selectOption('square');
   await expect(elevation).toContainText('Sag rescaled');
+  expect(new Set(await probePositions()).size).toBe(1);
   await expect(lab.getByText(/peak stress reaches or exceeds the preset yield strength/)).toBeVisible();
   await expect(lab.getByText(/sag exceeds one twentieth of the span/)).toBeVisible();
   const probe = lab.getByRole('slider', { name: 'Probe position x/L' });
