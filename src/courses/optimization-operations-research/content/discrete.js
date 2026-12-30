@@ -127,7 +127,7 @@ export const networks = [
       { title: 'Check the feasible matching before interpreting cost', text: 'The cheapest worker for each task may be the same person. A greedy choice can block a later assignment even when a full matching exists. If the solver declares infeasibility, check each position’s allowed workers and groups of positions that together have too few qualified workers.' },
     ],
     examples: [{ title: 'Meet demand from two stores', text: 'Store A has 3 tonnes and B has 2. Market X needs 2 and Y needs 3. Costs A→X, A→Y, B→X, B→Y are 1, 4, 3, 2 credits per tonne. Send 2 A→X, 1 A→Y and 2 B→Y for 10 credits. Diverting a tonne from A→X and B→Y to A→Y and B→X preserves the balances and adds (4 + 3) − (1 + 2) = 4 credits. Every alternative makes some of this exchange, so the shown plan is optimal.' }],
-    questions: [{ prompt: 'Workers A and B have costs (1, 2) and (1, 8) for positions X and Y. Which matching wins?', answer: 'Assign A to Y and B to X for 3. Assigning A to X first would leave B on Y for 9. Both plans satisfy the same unit supply and demand rows, so comparing the two exhausts the feasible assignments.' }],
+    questions: [{ prompt: 'In a new assignment, workers A and B have costs (1, 2) and (1, 8) for positions X and Y. Which matching wins?', answer: 'Assign A to Y and B to X for 3. Assigning A to X first would leave B on Y for 9. Both plans satisfy the same unit supply and demand rows, so comparing the two exhausts the feasible assignments.' }],
     sources: [orLecture(16, '14–18', 'transportation'), orLecture(16, '30–32', 'flow integrality'), orLecture(16, '38–41', 'assignment')],
   },
   {

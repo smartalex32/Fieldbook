@@ -27,7 +27,7 @@ export const continuous = [
     questions: [{ prompt: 'A planner requires x² + y² ≥ 1. Show that the feasible set can fail to be convex even though the squared norm is convex.', answer: 'The points (−1, 0) and (1, 0) both satisfy it. Their midpoint (0, 0) violates it. The required superlevel set of this convex function has a hole.' }],
     lab: 'objective-search',
     labOptions: { initialSurface: 'bowl' },
-    labPrompt: 'Remove the load rule. Set the budget to one step. Compare the starting pair (−1.2, 0.5) with (1.2, −0.5), then allow 20 steps.',
+    labPrompt: 'Here the load rule has already been removed. Both settings can be negative. Set the step budget to one. Compare the starting pair (−1.2, 0.5) with (1.2, −0.5), then allow 20 steps.',
     labModelNote: 'The plotted domain is a window on an unconstrained normalised objective. The plotted grid is sampled. The exact optimum follows from the stated equation.',
     sources: [convexBook('2.1.4', '23–24', 'convex sets'), convexBook('3.1', '67–72', 'convex functions and the Hessian'), convexBook('4.2', '136–139', 'convex optimization and global optimality')],
   },

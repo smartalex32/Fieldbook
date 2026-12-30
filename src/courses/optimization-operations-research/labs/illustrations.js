@@ -117,6 +117,18 @@ export function queue(rate) {
     service = 60 / rate;
   return { total, service, wait: total - service };
 }
+// Hours saved per job. The optional Python example supplies the paired estimate and its standard error.
+export function queueComparison(estimate, standardError) {
+  const exact = (queue(10).total - queue(12).total) / 60;
+  return {
+    exact,
+    estimate,
+    low: estimate - standardError,
+    high: estimate + standardError,
+    distance: (estimate - exact) / standardError,
+  };
+}
+
 export function serviceTrace(arrivals, duration) {
   let free = 0;
   return arrivals.map((arrival) => {

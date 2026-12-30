@@ -117,7 +117,7 @@ export default {
             undefined,
             blue,
           ),
-          candidates.map((p) => dot(x(p.x), y(p.y), p.units > 3 ? red : teal, 7)),
+          candidates.map((p) => dot(x(p.x), y(p.y), p.units > 3 ? red : teal, 5)),
           dot(x(1), y(0.5), orange, 7),
           text(249, 145, 'Relaxed · 5.5'),
           text(133, 81, 'Allowed'),

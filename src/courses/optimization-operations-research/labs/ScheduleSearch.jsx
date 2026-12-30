@@ -2,6 +2,7 @@ import React from 'react';
 import { useState } from 'react';
 import { Axes, color, Slider } from '../../../components/lab/PlotKit.jsx';
 import { ControlGroup } from '../../../components/lab/LabBench.jsx';
+import { Schematic } from '../../../components/lab/Apparatus.jsx';
 import { jobs, searchSchedule } from './schedule-model.js';
 import { Arrow, OptLab, Tag } from './OptLab.jsx';
 
@@ -64,6 +65,7 @@ export default function ScheduleSearch() {
     caption="Whole-hour starts · rooms are interchangeable"
     legend={[
       ...jobs.map(({ id, name, duration }) => [`${id} · ${name}, ${duration} h${id === 'B' ? ' (dashed)' : id === 'C' ? ' (dotted)' : ''}`, tones[id], 'band']),
+      ...(best && best.finish !== deadline ? [['Finish (solid)', 'var(--text)']] : []),
       ['Deadline (dashed)', color.amber, 'dashed'],
       ['B release (dotted)', color.teal, 'dotted'],
       ...(gap > 0 ? [['Lower bound to finish gap', color.rose, 'band']] : []),
@@ -119,10 +121,19 @@ export default function ScheduleSearch() {
           <Tag x={x(deadline) + (deadline >= 6 ? -5 : 5)} y={top + 12} anchor={deadline >= 6 ? 'end' : 'start'} tone={color.amber} size={11}>
             {best?.finish === deadline ? `finish = deadline ${deadline}` : `deadline ${deadline}`}
           </Tag>
-          {best && best.finish !== deadline && <Tag x={x(best.finish) - 5} y={top + 26} anchor="end" size={11}>finish {best.finish}</Tag>}
           {best && gap > 0 && <Tag x={(x(certifiedBound) + x(best.finish)) / 2} y={bottom - 6} tone={color.rose} size={11}>gap {gap} h</Tag>}
         </>;
       }}
     </Axes>
+    <Schematic width={332} height={100} label={`Budget ${budget} candidates. Checked ${checked} of ${candidateCount} possible start combinations.`}>
+      <Tag x={10} y={14} anchor="start" size={13}>Start combinations · scale 0 to 450</Tag>
+      {[['Possible', candidateCount, color.blue], ['Budget', budget, color.teal], ['Checked', checked, color.lime]].map(([name, count, colour], i) =>
+        <g key={name} transform={`translate(0 ${33 + i * 25})`}>
+          <Tag x={10} y={5} anchor="start" size={13}>{name}</Tag>
+          <rect x={82} y={-5} width={200} height={10} fill="var(--muted)" opacity={0.12} />
+          <rect x={82} y={-5} width={200 * count / 450} height={10} fill={colour} />
+          <Tag x={322} y={5} anchor="end" size={13}>{count}</Tag>
+        </g>)}
+    </Schematic>
   </OptLab>;
 }

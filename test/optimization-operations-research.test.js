@@ -245,3 +245,29 @@ test('desk stability and uphill thresholds include both endpoints', () => {
   assert.ok(acceptChance(.5)<.4 && acceptChance(8)>.4);
   assert.equal(orders(4),24);
 });
+
+test('the last instrument kink has zero inspections and four binding rules', () => {
+  const mix = evaluateMix({ capacity: 16, minimum: 0, inspectionValue: 3 });
+  assert.deepEqual(mix.maximizers, [[0, 8]]);
+  assert.deepEqual(bindingRows(mix.rows, mix.maximizers[0]), [
+    'inspection-domain', 'operator', 'instrument', 'repair-limit',
+  ]);
+});
+
+test('the schedule prompt separates a proof from a short search', () => {
+  const run = (deadline, budget) => searchSchedule({ roomCount: 2, releaseB: 4, deadline, budget });
+  assert.equal(run(5, 450).status, 'Infeasible by lower bound');
+  assert.equal(run(7, 450).best.finish, 6);
+  assert.equal(run(7, 10).status, 'Budget reached without a witness');
+  assert.equal(run(7, 10).candidateCount, 60);
+});
+
+import { queueComparison } from '../src/courses/optimization-operations-research/labs/illustrations.js';
+
+test('the paired saving measures hours in the system including service', () => {
+  const { exact, distance, low, high } = queueComparison(0.25643, 0.00525);
+  near(exact, 1 / (10 - 8) - 1 / (12 - 8));
+  near(distance, 1.22476, 0.00001);
+  near(low, 0.25118);
+  near(high, 0.26168);
+});

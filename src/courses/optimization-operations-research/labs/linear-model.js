@@ -52,9 +52,9 @@ export function regionShape(vertices) {
   return collinear ? 'segment' : 'polygon';
 }
 
-// Rows that hold with equality at a point, excluding the sign rows.
+// Include nonnegativity whenever an optimal quantity is zero.
 export function bindingRows(rows, [x, y]) {
-  return rows.filter(({ id, a, b, limit }) => !id.endsWith('-domain') && Math.abs(a * x + b * y - limit) <= 1e-7)
+  return rows.filter(({ a, b, limit }) => Math.abs(a * x + b * y - limit) <= 1e-7)
     .map(({ id }) => id);
 }
 

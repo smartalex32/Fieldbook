@@ -1,3 +1,4 @@
+import { HaloLabel } from '../../../components/lab/FigureKit.jsx';
 import React from 'react';
 import { blue, teal, orange, grey, text, dot, line, arrow, box, path, group, chart } from './parts.jsx';
 
@@ -64,8 +65,12 @@ export default {
           </svg>,
           arrow(...stride.flatMap(([a, b]) => [x(a), y(b)]), blue),
           stride.map(([a, b]) => dot(x(a), y(b))),
-          text(151, 106, 'Start'),
-          text(264, 183, 'After one'),
+          <HaloLabel x={151} y={106} size={16} strokeWidth={6}>
+            Start
+          </HaloLabel>,
+          <HaloLabel x={264} y={183} size={16} strokeWidth={6}>
+            After one
+          </HaloLabel>,
         ),
       ),
   ],
@@ -114,7 +119,7 @@ export default {
         text(323, 24, 'Cost (4, 4)', blue),
         text(91, 247, 'Rule (−4, −4)', orange),
         text(83, 130, 'x + y = 3'),
-        text(281, 253, 'Load units'),
+        text(231, 249, 'Load units'),
       ),
   ],
 };

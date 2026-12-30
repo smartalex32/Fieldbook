@@ -134,7 +134,7 @@ export default {
   ],
   'unit-matching': [
     'Use each endpoint once',
-    'One unit travels on each selected lane. Direct matching costs 1 + 2 = 3 credits. Crossing costs 4 + 3 = 7 credits.',
+    'Keep the store prices above and send one tonne along each selected lane. Direct matching costs 1 + 2 = 3 credits. Crossing costs 4 + 3 = 7 credits.',
     252,
     () => group(lanes(0, 'direct'), lanes(196, 'cross'), text(100, 234, '3 credits'), text(298, 234, '7 credits')),
   ],

@@ -24,7 +24,7 @@ const shapeStatus = {
 };
 
 function names(ids) {
-  const words = ids.map(id => rowStyles[id]?.name ?? id);
+  const words = ids.map(id => rowStyles[id]?.name ?? (id === 'inspection-domain' ? 'x ≥ 0' : 'y ≥ 0'));
   return words.length > 2 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words.join(' and ');
 }
 
@@ -75,7 +75,7 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
         : '';
     const best = edge
       ? `Every point on the edge from ${point(maximizers[0])} to ${point(maximizers[1])} scores ${num(score)}, because the score contour lies along ${names(bindingRows(rows, maximizers[0]).filter(id => bindingRows(rows, maximizers[1]).includes(id)))}. The entire edge is optimal.`
-      : `The best score, ${num(score)}, is at ${point(maximizers[0])}${binding.length ? `, where ${names(binding)} ${binding.length > 1 ? 'are' : 'is'} binding` : ''}. Moving along the arrow raises the score but leaves the region.`;
+      : `The best score, ${num(score)}, is at ${point(maximizers[0])}${binding.length ? `, where ${names(binding)} ${binding.length > 1 ? 'are' : 'is'} binding` : ''}. Moving from this point in the arrow’s direction raises the score but leaves the region.`;
     const degenerate = binding.length > 2
       ? ` ${binding.length} constraints bind at this vertex. Compare the changes on each side separately.`
       : '';
@@ -121,7 +121,7 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
         <Slider name="Value of one inspection batch" min={1} max={6} step={0.5} value={inspectionValue} onChange={setInspectionValue} />
       </ControlGroup>}
     </>}
-    after={price && <Axes fitContainer label="Best score by instrument capacity, enlarged from hour 12 onward" xLabel="Instrument hours (detail)" yUnit={magnify ? "Score (points, enlarged)" : "Score (points, full range)"}
+    after={price && <Axes fitContainer label={`Best score from hour 12 to 18. ${capacity < 12 ? 'The selected capacity lies below this range.' : 'The selected capacity is marked when feasible.'}`} xLabel={capacity < 12 ? 'Hours (selection below 12)' : 'Instrument hours (detail)'} yUnit={magnify ? "Score (points, enlarged)" : "Score (points, full range)"}
       xDomain={[12,18]} xTicks={[12,14,16,18]} yDomain={magnify?[14,17]:[0,24]} yTicks={magnify?[14,15,16,17]:[0,8,16,24]}>
       {(x,y) => {
         return <>
@@ -137,7 +137,7 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
       ...(fit ? [['Largest total (batches)', num(maximumTotal)]] : [
       ['Best score (points)', score === null ? '—' : num(score)],
       ['Best vertices', maximizers.length ? maximizers.map(point).join(' and ') : '—', edge ? 'signal' : undefined],
-      ['Binding rows', maximizers.length === 1 ? names(binding) || 'Sign rows only' : edge ? 'Tie along an edge' : '—'],
+      ['Binding rows', maximizers.length === 1 ? names(binding) : edge ? 'Tie along an edge' : '—'],
       ...(price ? [['Score change for −1 h / +1 h instrument', score === null ? '—' : `${marginal[0]} / ${marginal[1]}`]] : []),
       ]),
     ]}>
@@ -156,10 +156,14 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
         const arrowStart = room >= 24 ? [x(optimum[0]), y(optimum[1])] : [right - 96, top + 66];
         const arrowLength = room >= 24 ? room : 40;
         const arrowEnd = [arrowStart[0] + arrowLength * ux, arrowStart[1] + arrowLength * uy];
-        const place = plotLabels(left, right, top, bottom, maximizers.map(([a, b]) => [x(a), y(b)]));
+        const obstacles = drawn.map(row => clipLine(row.a, row.b, row.limit, domain, domain))
+          .concat([contour]).filter(Boolean)
+          .map(line => line.map(([a, b]) => [x(a), y(b)]));
+        if (optimum) obstacles.push([arrowStart, arrowEnd]);
+        const place = plotLabels(left, right, top, bottom, vertices.map(([a, b]) => [x(a), y(b)]), obstacles);
         const message = shape === 'empty' ? 'Empty set' : shape === 'point' ? 'Only one feasible point'
           : shape === 'segment' ? 'Feasible segment' : null;
-        const messageLabel = message && place(message, [[x(4.6), y(7.2)], [x(4), y(7)]]);
+        const messageLabel = message && place(message, [[x(4.6), y(7.2)], [x(4), y(7)], [x(4.5), y(1.5)]]);
         const rowLabels = drawn.flatMap(row => {
           const line = clipLine(row.a, row.b, row.limit, domain, domain);
           if (!line) return [];
@@ -171,7 +175,10 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
             [x(a) + 5, y(b) + 17, 'start'], [x(c) - 4, y(d) + 17, 'end'],
           ];
           if (row.id === 'operator') candidates.unshift([x(1.25) + 8, y(5.5), 'start']);
-          if (row.id === 'instrument' && row.limit >= 7.1) candidates.unshift([x(7.1) + 8, y((row.limit - 7.1) / 2) - 9, 'end']);
+          if (row.id === 'instrument' && row.limit >= 7.1) {
+            candidates.unshift([x(7.5), y((row.limit - 7.1) / 2) + 21, 'end'],
+              [x(7.5), y((row.limit - 7.1) / 2) - 48, 'end']);
+          }
           return [{ id: row.id, line, ...style, label: place(style.name, candidates) }];
         });
         const [ax, ay] = arrowEnd;

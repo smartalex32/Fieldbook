@@ -121,7 +121,7 @@ export default function ObjectiveSearch({ initialSurface = 'wells' }) {
       xTicks={[-1.5, -1, -0.5, 0, 0.5, 1, 1.5]} compactXTicks={[-1.5, -0.5, 0.5, 1.5]} yTicks={[-1, -0.5, 0, 0.5, 1]}>
       {(x, y, top, bottom, left, right) => {
         const pixels = result.path.map(([a, b]) => [x(a), y(b)]);
-        const place = plotLabels(left, right, top, bottom);
+        const place = plotLabels(left, right, top, bottom, pixels, pixels.slice(1).map((p, i) => [pixels[i], p]));
         const stationary = model.stationary.map(({ point: [a, b], kind }) => {
           const { label, tone, dx, dy, anchor } = stationaryStyle[kind];
           const tag = place(label, [[x(a) + dx, y(b) + dy, anchor], [x(a), y(b) + dy], [x(a), y(b) - 13]]);
@@ -133,8 +133,8 @@ export default function ObjectiveSearch({ initialSurface = 'wells' }) {
           if (i !== 0 && i !== pixels.length - 1 && i % 5) return;
           if (numbered.some(mark => Math.hypot(px - mark.px, py - mark.py) < 20)) return;
           const label = i === 0 ? 'start' : i;
-          const tag = place(label, [[px - 7, py - 8, 'end'], [px + 7, py - 8, 'start'],
-            [px - 7, py + 18, 'end'], [px + 7, py + 18, 'start']]);
+          const tag = place(label, [[px - 11, py - 8, 'end'], [px + 11, py - 8, 'start'],
+            [px - 11, py + 18, 'end'], [px + 11, py + 18, 'start']]);
           if (tag) numbered.push({ label, tag, px, py });
         });
         return <>

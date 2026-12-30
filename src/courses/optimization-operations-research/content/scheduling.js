@@ -55,7 +55,7 @@ export const scheduling = [
     ],
     questions: [{ prompt: 'With two rooms and B released at hour 4, what is the earliest finish for the schedule in the worked example?', answer: 'B cannot finish before 4 + 2 = 6. Schedule A at 0, C at 3 in the first room and B at 4 in the second. The feasible makespan is 6, matching the lower bound.' }],
     lab: 'schedule-search',
-    labPrompt: 'Remove one room, then restore it. Delay B until hour 4 and reduce the deadline to 5. Try a smaller search budget and inspect the status.',
+    labPrompt: 'Remove one room, then restore it. Delay B until hour 4 and reduce the deadline to 5. Restore the deadline to 7, then set the budget to 10 candidates. What can the search prove?',
     labModelNote: 'Starts occur on whole hours. Rooms are interchangeable, every job uses one room, and the enumeration counts only start tuples within release and deadline bounds.',
     sources: [jobShop, cpSat],
   },

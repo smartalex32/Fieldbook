@@ -6,6 +6,7 @@ import {
   curve,
   kits,
   queue,
+  queueComparison,
   serviceTrace,
   tour,
   acceptChance,
@@ -62,8 +63,8 @@ export function bills(p) {
           '6 4',
         ),
         line(x(p), y(kits(p).small), x(p), y(kits(p).large), grey, '3 3'),
-        dot(x(p), y(kits(p).large), teal, 8),
-        dot(x(p), y(kits(p).small), blue, 5),
+        dot(x(p), y(kits(p).large), teal, 5.5),
+        dot(x(p), y(kits(p).small), blue, 3.5),
         text(300, 22, '4 kits · solid', blue),
         text(283, 186, '8 kits · dash', teal),
       ),
@@ -183,6 +184,27 @@ export default {
     'At eight arrivals per hour, a desk serving ten takes 24 + 6 = 30 minutes per job including the queue. Serving twelve cuts that to 10 + 5 = 15. Only the second wait meets the target.',
     255,
     () => waits([10, 12]),
+  ],
+  'paired-queue-error': [
+    'How far did the simulation miss by?',
+    'The 24 pairs give a mean saving of 0.25643 h per job. The short bar extends one standard error (0.00525 h) each way. The exact saving is about 1.22 standard errors below the estimate.',
+    220,
+    () => {
+      const { exact, estimate, low, high } = queueComparison(0.25643, 0.00525);
+      const x = (hours) => 38 + 10800 * (hours - 0.24);
+      return group(
+        text(200, 24, 'Time saved per job (hours)'),
+        text(x(exact), 57, 'Exact · 0.25', teal),
+        line(x(exact), 67, x(exact), 176, teal, '5 4'),
+        dot(x(exact), 78, teal),
+        text(x(estimate) + 25, 109, '24 pairs · 0.25643', blue),
+        line(x(low), 132, x(high), 132, blue, undefined, 4),
+        [low, high].map((v) => line(x(v), 122, x(v), 142, blue)),
+        dot(x(estimate), 132, blue, 7),
+        line(x(0.24), 176, x(0.27), 176),
+        [0.24, 0.25, 0.26, 0.27].map((v) => group(line(x(v), 176, x(v), 183), text(x(v), 205, v))),
+      );
+    },
   ],
   'desk-queue': [
     'The second arrival must wait',
