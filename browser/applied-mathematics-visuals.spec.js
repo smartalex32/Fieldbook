@@ -158,11 +158,11 @@ test('a singular system can show zero residual with nonzero forward error',
 test('the expanded quadrature diagram owns its shading and returns focus on close',
   { tag: '@course:numerical-methods' }, async ({ page }) => {
     await page.goto('/#course/numerical-methods/numerical-quadrature');
-    const trigger = page.getByRole('button', { name: 'Expand diagram' });
+    const trigger = page.locator('.static-illustration').first().getByRole('button', { name: 'Expand diagram' });
     await trigger.press('Enter');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Zoom in on diagram' }).press('Enter');
-    const panels = page.locator('.static-illustration svg[role="img"]');
+    const panels = page.locator('.static-illustration').first().locator('svg[role="img"]');
     await expect(panels).toHaveCount(2);
     const patterns = panels.locator('pattern');
     await expect(patterns).toHaveCount(2);

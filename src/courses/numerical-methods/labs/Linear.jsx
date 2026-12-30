@@ -85,7 +85,7 @@ function History({ trace, sweeps, singular }) {
     </g>} />;
 }
 
-export default function Linear({ initialCoupling = 0.6 }) {
+export default function Linear({ direct = false, initialCoupling = 0.6 }) {
   const [coupling, setCoupling] = useState(initialCoupling);
   const [sweeps, setSweeps] = useState(8);
   const { trace, condition } = jacobiTrace(coupling, sweeps);
@@ -111,7 +111,7 @@ export default function Linear({ initialCoupling = 0.6 }) {
       ['Final relative residual / error', `${last.relativeResidual.toExponential(2)} / ${last.error.toExponential(2)}`],
       ['Condition number (∞ norm)', Number.isFinite(condition) ? condition.toFixed(1) : 'Singular', singular ? 'danger' : undefined],
     ]}
-    takeaway={takeaway}
+    takeaway={direct ? 'For the starting pair, the largest coordinate error is 0.5. The relative residual is ' + sci(trace[0].relativeResidual) + '. After ' + sweeps + ' rounds the coordinate error is ' + sci(last.error) + (singular ? '. Both equations describe the same line.' : '. Compare both gaps before accepting a candidate.') : takeaway}
     notes="Both diagonal entries are 1 and both off-diagonal entries equal the coupling. The right-hand side is chosen to admit the benchmark (1, 1), while Jacobi starts at (0.5, 1.5). Both plotted quantities are scaled by their reference infinity norms. At coupling 1, a zero residual allows infinitely many solutions. Zero and values below 10⁻¹⁶ appear at the plot floor as hollow markers. Iterates beyond the plane are marked at its edge.">
     <StagePair>
       <PlotStage formula={`[1 ${coupling.toFixed(2)}; ${coupling.toFixed(2)} 1] x = b`} status={state[0]} tone={state[1]}
@@ -125,8 +125,8 @@ export default function Linear({ initialCoupling = 0.6 }) {
         ]} />
       </PlotStage>
       <PlotStage formula="‖b − Axₖ‖ / ‖b‖  vs  ‖x − xₖ‖ / ‖x‖" status={`RESIDUAL ${sci(last.relativeResidual)} · ERROR ${sci(last.error)}`}
-        tone={singular || diverging ? 'danger' : 'primary'} captionLeft="Infinity norms" captionRight={`k = ${sweeps}`}>
-        <History trace={trace} sweeps={sweeps} singular={singular} />
+        tone={singular || diverging ? 'danger' : 'primary'} captionLeft="Largest absolute entries" captionRight={`k = ${sweeps}`}>
+         {direct ? <Trace label="Relative gaps for the candidate pairs" xLabel="Candidate round" yLabel="Relative gap (log₁₀)" xRange={[0,32]} yRange={[-16,2]} xTicks={[0,8,16,24,32]} yTicks={[-16,-12,-8,-4,0,2]} cursor={sweeps} lines={['relativeResidual','error'].map((key,i)=>({tone:i?tone.amber:tone.blue,pattern:i?'dashed':'solid',data:trace.map(r=>[r.sweep,logError(r[key])])}))} /> : <History trace={trace} sweeps={sweeps} singular={singular} /> }
         <Key label="Convergence key" items={[
           { label: 'Relative residual', ...style.residual },
           { label: 'Relative forward error', ...style.error },

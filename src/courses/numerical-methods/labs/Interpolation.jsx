@@ -29,17 +29,18 @@ export default function Interpolation() {
   }, [intervals]);
   const maxima = Object.fromEntries(methods.map(([key]) => [key, worst(profile, key)]));
   const poly = maxima.polynomial;
+  const edge = makeInterpolants(intervals).sample(0.9);
   const best = methods.reduce((a, b) => maxima[a[0]].value <= maxima[b[0]].value ? a : b);
   const polyOff = profile.filter(row => row.polynomial > Y_RANGE[1] || row.polynomial < Y_RANGE[0]);
   const extremes = [Math.max(...profile.map(row => row.polynomial)), Math.min(...profile.map(row => row.polynomial))];
-  const takeaway = `With ${intervals} intervals the global polynomial's worst error is ${poly.value.toFixed(3)} at x = ${poly.x.toFixed(2)}, `
+  const takeaway = `With ${intervals} intervals the global polynomial's largest sampled error is ${poly.value.toFixed(3)} at x = ${poly.x.toFixed(2)}, `
     + `${Math.abs(poly.x) > 0.6 ? 'near the ends of the interval' : 'between central nodes'}. `
     + `The ${best[1].toLowerCase()} is most accurate here (${sci(maxima[best[0]].value)}). Every method matches the samples exactly at the nodes, so the error curves dip to the floor there.`;
 
   return <NumericLab
     controls={[['Sampling', <Slider name="Sample intervals" value={intervals} min={2} max={14} step={2} onChange={setIntervals} />]]}
-    metrics={methods.map(([key, label]) => [`${label} maximum error`, maxima[key].value.toExponential(2),
-      key === 'polynomial' && maxima[key].value > 1 ? 'danger' : undefined])}
+    metrics={[['At x = 0.9 · exact / spline / polynomial', [rungeValue(0.9), edge.spline, edge.polynomial].map(v => v.toFixed(5)).join(' / ')], ...methods.map(([key, label]) => [`${label} maximum error`, maxima[key].value.toExponential(2),
+      key === 'polynomial' && maxima[key].value > 1 ? 'danger' : undefined])]}
     takeaway={takeaway}
     notes="The values come from 1/(1 + 25x²) at equally spaced nodes. The natural spline has zero endpoint curvatures. Maxima are estimates from 401 evenly spaced positions. The curve view keeps a fixed amplitude scale; polynomial swings beyond it are marked at the edge with their extreme value. Pointwise errors below 10⁻⁶ sit on the floor. Actual observations may contain noise or gaps.">
     <StagePair>
@@ -51,7 +52,7 @@ export default function Interpolation() {
             { data: profile.map(row => [row.x, row.exact]), tone: tone.ink, width: 3.2 },
             ...methods.map(([key, , { color, pattern }]) => ({ data: profile.map(row => [row.x, row[key]]), tone: color, pattern, width: 2.2 })),
           ]}
-          limits={[{ value: 0, tone: tone.axis, pattern: 'solid' }]}
+          limits={[{ value: 0.9, vertical: true, tone: tone.muted, pattern: 'dotted' }, { value: 0, tone: tone.axis, pattern: 'solid' }]}
           overlay={(x, y, box) => <g>
             {nodes.map(({ x: a, value }) => <Shape key={a} x={x(a)} y={y(value)} color={tone.ink} size={4} />)}
             {extremes.map((value, index) => {

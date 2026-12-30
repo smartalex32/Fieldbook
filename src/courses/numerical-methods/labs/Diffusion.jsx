@@ -1,3 +1,4 @@
+import { StableError } from './MethodViews.jsx';
 import React, { useMemo, useState } from 'react';
 import { PlotStage, Segmented, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
@@ -59,7 +60,7 @@ function Refinement({ runs, intervals, largeStep }) {
     </g>} />;
 }
 
-export default function Diffusion() {
+export default function Diffusion({ verify = false }) {
   const [level, setLevel] = useState(0);
   const [largeStep, setLargeStep] = useState(false);
   const runs = useMemo(() => ({
@@ -69,6 +70,7 @@ export default function Diffusion() {
   const policy = largeStep ? runs.large : runs.stable;
   const result = policy[level];
   const { n: intervals, error, mu, steps, spacing, updates } = result;
+  const matched = diffuseRod(intervals, false, largeStep);
   const coarse = policy[level - 1];
   const coarseError = !largeStep && coarse?.error;
   const unstable = mu > 0.5;
@@ -95,9 +97,10 @@ export default function Diffusion() {
       ['Time steps', steps],
       ['Maximum final error', `${error.toExponential(3)} K`, unstable && error > 0.1 ? 'danger' : undefined],
       ['Interior updates', updates],
+      ['Stable error with this seed', sci(matched.error) + ' K'],
       ['Order against coarser grid', order ? order.toFixed(2) : '—'],
     ]}
-    takeaway={takeaway}
+    takeaway={verify && !largeStep ? updates + ' interior updates leave a largest nodal miss of ' + sci(error) + ' K. ' + (work ? 'This is ' + work.toFixed(2) + ' times the work of the previous run. Both space and time steps changed.' : 'Refine once to measure a work ratio.') : takeaway}
     notes="Diffusivity is 0.01 m²/s and both ends stay at 0 K anomaly. The stable policy follows a sine initial condition. The large-step policy adds a 0.0001 K short-wave seed to both the numerical and exact problems, exposing growth above μ = 0.5. The maximum error compares grid nodes only. Stable refinement changes space and time together. The profile keeps a fixed scale; nodes beyond it are marked at the edge.">
     <StagePair>
       <PlotStage formula="μ = αΔt / Δx²" status={unstable ? `μ ${mu.toFixed(3)} > 0.5 · UNSTABLE` : `μ ${mu.toFixed(3)} ≤ 0.5 · STABLE`}
@@ -109,7 +112,7 @@ export default function Diffusion() {
           { label: 'Initial condition', ...style.initial },
         ]} />
       </PlotStage>
-      <PlotStage formula="p = log₂(E₂ₕ / Eₕ)" status={order ? `OBSERVED ORDER ${order.toFixed(2)}` : unstable ? 'NO CONVERGENCE EVIDENCE' : 'BASELINE GRID'}
+      {verify ? <PlotStage formula="p = log₂(E₂ₕ / Eₕ)" status={order ? `OBSERVED ORDER ${order.toFixed(2)}` : unstable ? 'NO CONVERGENCE EVIDENCE' : 'BASELINE GRID'}
         tone={order ? 'success' : unstable ? 'danger' : 'primary'} captionLeft="Filled: current run" captionRight={`${updates} updates`}>
         <Refinement runs={runs} intervals={intervals} largeStep={largeStep} />
         <Key label="Refinement key" items={[
@@ -118,6 +121,7 @@ export default function Diffusion() {
           { label: 'Second-order slope', ...style.slope },
         ]} />
       </PlotStage>
+      : <StableError run={matched} />}
     </StagePair>
   </NumericLab>;
 }

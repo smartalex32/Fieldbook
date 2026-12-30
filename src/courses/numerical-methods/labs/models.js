@@ -129,13 +129,13 @@ export function decayComparison(rate, steps) {
 
 // A 1 m rod with α = 0.01 m²/s, homogeneous fixed-temperature ends and initial sin(πx) K.
 // Large time steps add a high-frequency sine mode, included in that run's exact benchmark.
-export function diffuseRod(intervals, largeStep = false) {
+export function diffuseRod(intervals, largeStep = false, seeded = largeStep) {
   const diffusivity = 0.01;
   const duration = 3.4375;
   const spacing = 1 / intervals;
   const steps = intervals ** 2 / (largeStep ? 16 : 8);
   const mu = diffusivity * duration / steps / spacing ** 2;
-  const seed = largeStep ? 1e-4 : 0;
+  const seed = seeded ? 1e-4 : 0;
   const highMode = (intervals - 1) * Math.PI;
   const interior = Array.from({ length: intervals - 1 }, (_, index) => (index + 1) * spacing);
   const initialAt = x => x === 0 || x === 1 ? 0 : Math.sin(Math.PI * x) + seed * Math.sin(highMode * x);

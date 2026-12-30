@@ -1,3 +1,4 @@
+import { Halvings } from './MethodViews.jsx';
 import React, { useState } from 'react';
 import { PlotStage, Segmented, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
@@ -100,11 +101,12 @@ function Convergence({ trace, exact, iterations }) {
     </g>} />;
 }
 
-export default function Roots({ initialIterations = 4, initialMethod = 'newton' }) {
+export default function Roots({ bracketOnly = false, initialIterations = 4, initialMethod = 'newton' }) {
   const [start, setStart] = useState(1.5);
   const [iterations, setIterations] = useState(initialIterations);
   const [method, setMethod] = useState(initialMethod);
   const { exact, trace } = compareRoots(start, iterations);
+  if (bracketOnly) return <Halvings {...{trace, iterations, setIterations, exact}} />;
   const last = trace.at(-1);
   const error = estimate => Math.abs(estimate - exact);
   const bound = ({ upper, lower }) => (upper - lower) / 2;

@@ -47,7 +47,7 @@ test('the standalone catalog matches the plan, media and assessment sequence', (
     if (lesson.illustration) assert.ok(lesson.concepts.some(({ title }) => title === lesson.figureAfter), lesson.id);
   }
   assert.deepEqual(labs, new Set(Object.keys(course.labs)));
-  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 4);
+  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 17);
 
   for (const group of definition.curriculum) {
     for (const unit of group.units) {
@@ -213,4 +213,25 @@ test('the continuous rod references include the short wave and obey both fixed e
   const exponent = -0.01 * Math.PI ** 2 * 3.4375;
   close(rod.exactAt(x), Math.sin(Math.PI * x) * Math.exp(exponent) + 0.0001 * Math.exp(49 * exponent));
   for (const node of rod.profile) close(rod.exactAt(node.x), node.exact);
+});
+
+import { allowance, clock, descent, diffuse, stages, temperatures, trapezia } from '../src/courses/numerical-methods/labs/illustrations.js';
+
+test('clock ties, panel excess and tolerance equality hold at the slider settings', () => {
+  assert.deepEqual([22,23,24,25,26].map(e => clock(e).offset), [1,1,0,0,0]);
+  for (const n of [1,2,4,8]) close(trapezia(n).volume, 8/3+4/(3*n*n));
+  assert.deepEqual([10,20,30].map(v=>.003/allowance(v)),[1.5,1,.75]);
+});
+
+test('staged updates retain the old row and compare the same disturbance', () => {
+  assert.deepEqual(stages(.5).slopes, [-1,-.75,-.8125,-.59375]);
+  close(stages(.5).next,decayComparison(1,8).rk4);
+  assert.deepEqual(diffuse(temperatures),[0,3,5,3,0]);
+  for (const n of [8,16,32]) {
+    const stable=diffuseRod(n,false,true);
+    const large=diffuseRod(n,true);
+    for (const {x} of stable.profile) close(stable.initialAt(x),large.initialAt(x));
+    assert.ok(stable.error<.0025);
+  }
+  for(const step of [0,.2,.25,.5,.6]) descent(step).forEach((x,i)=>close(x,3-3*(1-4*step)**i));
 });

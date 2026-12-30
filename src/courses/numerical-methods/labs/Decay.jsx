@@ -25,7 +25,7 @@ function offScale(trace) {
 function Trajectories({ trace, rate, steps }) {
   const stride = Math.ceil(steps / 16);
   return <Trace label={`Exact decay e to the minus ${rate} t and the step values of three integrators over four seconds`}
-    xLabel="Time t (s)" yLabel="Normalized storage y" xRange={[0, 4]} yRange={Y_RANGE}
+    xLabel="Time t (s)" yLabel="Normalised storage y" xRange={[0, 4]} yRange={Y_RANGE}
     xTicks={[0, 1, 2, 3, 4]} yTicks={[-1, -0.5, 0, 0.5, 1]} height={290}
     lines={[
       { data: sampleCurve(0, 4, t => Math.exp(-rate * t), 200), tone: tone.ink, width: 3 },
@@ -65,7 +65,7 @@ function Amplification({ z, result }) {
     </g>} />;
 }
 
-export default function Decay({ initialSteps = 8, initialRate = 1 }) {
+export default function Decay({ stability = false, initialSteps = 8, initialRate = 1 }) {
   const [steps, setSteps] = useState(initialSteps);
   const [rate, setRate] = useState(initialRate);
   const result = decayComparison(rate, steps);
@@ -83,6 +83,7 @@ export default function Decay({ initialSteps = 8, initialRate = 1 }) {
       ? 'At z = −2, Forward Euler alternates between +1 and −1 without decaying. RK4 and Backward Euler both decay.'
       : `At z = ${z.toFixed(2)} all three methods decay. At 4 s the absolute error is ${sci(error('rk4'))} for RK4 after ${4 * steps} rate evaluations and ${sci(error('forward'))} for Forward Euler after ${steps}.`
         + (oscillating.length ? ` Forward Euler changes sign each step because its factor is ${result.forward.toFixed(3)}.` : '');
+  const endpointErrors = Array.from({length:57},(_,i)=>decayComparison(rate,i+8).trace.at(-1));
   return <NumericLab
     controls={[
       ['Time step', <Slider name="Steps over 4 s" value={steps} min={8} max={64} onChange={setSteps} />],
@@ -91,6 +92,7 @@ export default function Decay({ initialSteps = 8, initialRate = 1 }) {
     ]}
     metrics={[
       ['Time step', `${result.step.toPrecision(3)} s`],
+      ['Exact / Euler / RK4 at 4 s', [last.exact,last.forward,last.rk4].map(n => n.toPrecision(5)).join(' / ')],
       ...methods.map(([key, label]) => [`${label} endpoint error`, error(key).toExponential(2)]),
       ...methods.map(([key, label]) => [`${label} amplification`, result[key].toFixed(4), Math.abs(result[key]) > 1 ? 'danger' : undefined]),
       ['Explicit rate evaluations (Euler / RK4)', `${steps} / ${4 * steps}`],
@@ -108,7 +110,7 @@ export default function Decay({ initialSteps = 8, initialRate = 1 }) {
           ...methods.map(([, label, s]) => ({ label, ...s })),
         ]} />
       </PlotStage>
-      <PlotStage formula={`z = −kh = ${z.toFixed(2)}`} status={`|R| FE ${Math.abs(result.forward).toFixed(2)} · RK4 ${Math.abs(result.rk4).toFixed(2)} · BE ${result.backward.toFixed(2)}`}
+      {stability ? <PlotStage formula={`z = −kh = ${z.toFixed(2)}`} status={`|R| FE ${Math.abs(result.forward).toFixed(2)} · RK4 ${Math.abs(result.rk4).toFixed(2)} · BE ${result.backward.toFixed(2)}`}
         tone={unstable.length ? 'danger' : 'primary'} captionLeft="Shaded: Forward Euler grows" captionRight="Cursor: current z">
         <Amplification z={z} result={result} />
         <Key label="Amplification key" items={[
@@ -116,6 +118,12 @@ export default function Decay({ initialSteps = 8, initialRate = 1 }) {
           ...methods.map(([, label, s]) => ({ label, ...s })),
         ]} />
       </PlotStage>
+      : <PlotStage formula="Error after four seconds" status={steps + ' / ' + (4*steps) + ' slopes'}>
+        <Trace label="Absolute endpoint error on a common logarithmic scale" xLabel="Steps over 4 s" yLabel="log₁₀ absolute error" xRange={[8,64]} yRange={[-16,4]} xTicks={[8,16,32,48,64]} yTicks={[-16,-12,-8,-4,0,4]} cursor={steps}
+          lines={methods.map(([key,,s])=>({tone:s.color,pattern:s.pattern,data:endpointErrors.map((row,i)=>{return [i+8,Math.log10(Math.max(1e-16,Math.abs(row[key]-row.exact)))];})}))}/>
+        <Key label="Endpoint errors" items={methods.map(([,label,s])=>({label,...s}))}/>
+        <p className="lab-caption">The cursor marks the chosen step count. Errors below 10⁻¹⁶ sit on the bottom line.</p>
+      </PlotStage>}
     </StagePair>
   </NumericLab>;
 }
