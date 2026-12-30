@@ -201,8 +201,7 @@ export default {
             {line('M' + x(0.2) + ' 178L' + x(0.33) + ' 41', warm, 3, '5 4')}
             {line('M' + x(point.percent) + ' ' + y(point.stress) + 'L293 89', teal, 1.6)}
             {dot(x(point.percent), y(point.stress), 5, teal)}
-            {label(310, 106, '0.2% proof', teal)}
-            {label(310, 127, 'stress', teal)}
+            {label(310, 113, '0.2% proof stress', teal)}
             {line('M163 143L' + x(0.24) + ' ' + y(80), warm, 1.5)}
             {label(133, 148, 'Offset', warm)}
             {label(164, 28, 'Loading curve', blue, 'start')}
@@ -403,7 +402,7 @@ export default {
               3,
             )}
             {line('M215 ' + y(180) + 'V' + y(100), warm, 3)}
-            {label(308, 64, 'Peak', blue)}
+            {label(308, 86, 'Peak', blue)}
             {label(239, 102, '80', warm)}
             {label(103, 98, 'Mean')}
           </>
@@ -464,7 +463,8 @@ export default {
           {plate(-45, 48, 90, 10, grey, 0.4)}
           {plate(-12, 58, 24, i ? 56 : 82, blue)}
           {!i && line('M-46 114H46', grey, 1.6, '5 4')}
-          {!i && label(0, 99, 'Start length')}
+          {!i && label(55, 84, 'Start')}
+          {!i && label(55, 104, 'length')}
           {i ? (
             <>
               {plate(-45, 114, 90, 10, grey, 0.4)}
@@ -502,7 +502,7 @@ export default {
           ))}
           {label(115, 85, 'Slowing', blue)}
           {label(213, 93, 'Steady', teal)}
-          {label(286, 52, 'Rising rate', blue)}
+          {label(286, 61, 'Rising rate', blue)}
           {label(180, 159, 'Initial stretch', warm)}
           {line('M75 169L117 158', warm, 1.5)}
         </>

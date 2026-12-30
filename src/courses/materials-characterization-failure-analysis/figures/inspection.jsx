@@ -80,13 +80,13 @@ function plateView(mode) {
           {plate(227, 181, 70, 23, grey, 0.28)}
           {arrow(248, 179, 248, 135, blue)}
           {arrow(276, 135, 276, 179, blue)}
-          {label(196, 163, '10 mm', blue)}
+          {label(196, 150, '10 mm', blue)}
           {label(264, 228, 'Probe on B')}
         </>
       ) : (
         <>
           {line('M361 56H373M367 56V181M361 181H373')}
-          {label(299, 166, '25 mm')}
+          {label(312, 150, '25 mm')}
           {label(200, 212, '3 mm/µs')}
         </>
       )}
@@ -153,7 +153,7 @@ export default {
         {plate(49, 243, 43, 37, grey, 0.16)}
         {line('M49 211V280H369')}
         {line('M49 280V229L63 280', blue, 3)}
-        {label(62, 222, 'Surface', blue)}
+        {label(92, 222, 'Surface', blue)}
         {label(140, 259, 'Hard to see', grey, 'middle', 14)}
         {line('M103 262L75 270', grey, 1.5)}
         {label(116, 196, 'Relative signal')}

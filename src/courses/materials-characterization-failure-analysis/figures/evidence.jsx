@@ -141,10 +141,10 @@ export default {
         {label(74, 32, 'Notch')}
         {label(203, 32, 'Sections')}
         {label(319, 32, 'E-17')}
-        {line('M113 155H86V184', ink, 1.5)}
+        {line('M113 155H86V178', ink, 1.5)}
         {dot(147, 155, 10, warm, 'none')}
         {line('M113 155H136')}
-        {label(86, 189, 'Kept intact')}
+        {label(86, 197, 'Kept intact')}
         {pair(
           (i) => (
             <>
@@ -156,7 +156,7 @@ export default {
               ))}
               {dot(45, 105, 13, i ? blue : warm, 'none')}
               {line('M21 105H69', warm, 2.4, '5 4')}
-              {label(0, 220, i ? 'E-17-B · Unaffected' : 'E-17-A · Suspect')}
+              {label(0, 226, i ? 'E-17-B · Unaffected' : 'E-17-A · Suspect')}
             </>
           ),
           178,
@@ -225,7 +225,7 @@ export default {
             </g>
           ))}
           {label(200, 226, 'Thickness (µm)')}
-          {line('M' + x(4) + ' 39V178', grey, 2, '4 4')}
+          {line('M' + x(4) + ' 56V178', grey, 2, '4 4')}
           {label(x(4), 48, 'Reference')}
           {repeat(2, (i) => (
             <>

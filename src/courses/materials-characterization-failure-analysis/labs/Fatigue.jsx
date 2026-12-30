@@ -21,7 +21,7 @@ function LoadingCycle({ amplitude }) {
     </g>)}
     <polyline points={points.join(' ')} fill="none" stroke={primary} strokeWidth="3" />
     <Arrow x1={214} x2={214} y1={y(high)} y2={y(mean)} doubleEnded color={tone.ink} width={1.5} />
-    <Text x={214} y={y(mean + amplitude / 2) + 4} mono>{amplitude}</Text>
+    <Text x={232} y={y(mean + amplitude / 2) + 4} mono>{amplitude}</Text>
     {[0, 100, 200].map(time => <Text key={time} x={94 + 1.2 * time} y={228} mono>{time}</Text>)}
     <Text x={214} y={250}>Time (ms)</Text>
   </Schematic>;

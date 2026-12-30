@@ -123,7 +123,7 @@ export default {
       pair((i) => (
         <>
           {label(0, 25, i ? 'Film N-04' : 'Powder A')}
-          {line('M-73 48V155H78')}
+          {line('M-73 55V155H78')}
           {line(
             trace(100, (t) => [-73 + 151 * t, 155 - 89 * gaussian((t - 0.5) * 8, 1)]),
             i ? teal : blue,
@@ -311,7 +311,7 @@ export default {
       repeat(2, (i) => (
         <g transform={'translate(0 ' + i * 142 + ')'}>
           {label(200, 24, i ? 'Asymmetric · infrared' : 'Symmetric · Raman')}
-          {line('M105 82H295M105 90H295', grey, 3)}
+          {line('M125 82H180M220 82H275M125 90H180M220 90H275', grey, 3)}
           {repeat(3, (j) => {
             const x = 105 + j * 95;
             return (
@@ -386,7 +386,7 @@ export default {
             {line('M70 ' + y(base(0)) + 'L360 ' + y(base(10)), grey, 1.6, '4 4')}
             {repeat(3, (i) => {
               const [name, e, a] = peaks[i];
-              return label(x(e), y(base(e) + a) - 10, name + ' ' + e, blue);
+              return label(Math.max(111, x(e)), i === 2 ? 31 : y(base(e) + a) - 10, name + ' ' + e, blue);
             })}
             {label(242, 144, 'Background', grey)}
           </>
@@ -480,9 +480,9 @@ export default {
           {line('M' + x(80) + ' ' + y(120) + 'H360', teal, 3)}
           {dot(70, 178)}
           {dot(x(80), y(120), 4, teal)}
-          {label(112, 158, 'Start')}
-          {label(144, 72, 'Ramp · 30 °C/min', blue)}
-          {label(310, 52, 'Hold', teal)}
+          {label(99, 143, 'Start')}
+          {label(149, 61, 'Ramp · 30 °C/min', blue)}
+          {label(310, 61, 'Hold', teal)}
         </>
       )),
   ),
@@ -563,9 +563,10 @@ export default {
           )}
           {line('M' + x(160) + ' ' + y(9.8) + 'L' + x(180) + ' ' + y(8.8), warm, 4)}
           {repeat(4, (i) => dot(x(140 + i * 20), y(scan.rows[6 + i].massMg)))}
-          {label(109, 53, '10 mg')}
+          {line('M78 76L92 91', grey, 1.5)}
+          {label(108, 110, '10 mg')}
           {label(310, 96, '1 mg lost', warm)}
-          {label(335, 143, '8.2 mg')}
+          {label(332, 125, '8.2 mg')}
         </>
       )),
   ),
