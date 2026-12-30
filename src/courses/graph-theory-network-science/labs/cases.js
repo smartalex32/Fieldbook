@@ -90,7 +90,17 @@ export function afterRemoval(graph, key) {
   const nodes = graph.nodes.filter(node => node !== key);
   const removed = (u, v, i) => u === key || v === key || key === String(i);
   const edges = graph.edges.filter(([u,v], i) => !removed(u, v, i));
-  return { removed, groups: components(makeGraph(nodes, edges)) };
+  const groups = components(makeGraph(nodes, edges)).map(group => nodes.filter(node => group.includes(node)));
+  return { removed, groups };
+}
+
+// The two trees differ only in which vertex carries leaf E.
+export function refinementTree(longArm) {
+  const graph = makeGraph('ABCDEF', ['AB', 'AC', 'AD', longArm ? 'FE' : 'CE', 'DF']);
+  const degree = degrees(graph);
+  const marks = Object.fromEntries(graph.nodes.map(node => [node, degree[node].total]));
+  const neighbours = adjacency(graph).out.get('A').map(([node]) => marks[node]).sort((a, b) => a - b);
+  return { edges: graph.edges, marks, neighbours };
 }
 
 export const chain = (nodes) =>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { across, cableTrees, chain, cycle, pairs, ring, row } from '../labs/cases.js';
+import { across, cableTrees, chain, cycle, pairs, refinementTree, ring, row } from '../labs/cases.js';
 import { bridgesOfKonigsberg } from '../labs/fixtures.js';
 import { degrees, greedyColoring, makeGraph } from '../labs/graph-core.js';
 import { blue, grey, label, Net, orange, pair, teal } from './parts.jsx';
@@ -210,19 +210,22 @@ function CountSides() {
   );
 }
 function Arms() {
-  return pair((i) => (
-    <>
-      {label(100, 21, i ? 'Arms 1, 1, 3' : 'Arms 1, 2, 2')}
-      <Net
-        pos={{ A: [100, 105], B: [100, 52], C: [53, 144], D: [151, 144], E: i ? [151, 232] : [53, 194], F: [151, 191] }}
-        edges={['AB', 'AC', 'AD', i ? 'FE' : 'CE', 'DF']}
-        rings={['A']}
-        r={14}
-        marks={{ A: 3, B: 1, C: i ? 1 : 2, D: 2, E: 1, F: 2 }}
-      />
-      {label(100, 277, i ? 'Sees {1, 1, 2}' : 'Sees {1, 2, 2}')}
-    </>
-  ));
+  return pair((i) => {
+    const { edges, marks, neighbours } = refinementTree(i === 1);
+    return (
+      <>
+        {label(100, 21, i ? 'Arms 1, 1, 3' : 'Arms 1, 2, 2')}
+        <Net
+          pos={{ A: [100, 105], B: [100, 52], C: [53, 144], D: [151, 144], E: i ? [151, 232] : [53, 194], F: [151, 191] }}
+          edges={edges}
+          rings={['A']}
+          r={14}
+          marks={marks}
+        />
+        {label(100, 277, 'Sees {' + neighbours.join(', ') + '}')}
+      </>
+    );
+  });
 }
 
 export default {
@@ -288,7 +291,7 @@ export default {
   ],
   'tree-cut': [
     'Check which cable leaves each side',
-    'The heavy cable wins. Across the cut around A, 4 m beats 9 m. Around C, 6 m beats 9 m. Each unique shortest crossing is required. The tree needs 4 + 6 = 10 m.',
+    'The thick line marks the chosen cable. Across the cut around A, 4 m beats 9 m. Around C, 6 m beats 9 m. Each unique shortest crossing is required. The tree needs 4 + 6 = 10 m.',
     257,
     () =>
       pair((i) => (

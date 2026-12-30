@@ -18,6 +18,30 @@ const curves = {
 };
 const labels = (edges, arrow) => edges.map(([u, v]) => `${u}${arrow}${v}`).join(', ') || 'None';
 
+// Fractions along the links. Stagger the numbers where the diagonals cross.
+const workerLabelAt = { 'W1-J2': 0.31, 'W2-J1': 0.24, 'W2-J3': 0.17, 'W3-J2': 0.31, 'W4-J4': 0.65 };
+
+function trailStyle(fixture, u, v, index, curve) {
+  if (fixture.id === 'konigsberg') {
+    if (v === 'Island') {
+      const side = (u === 'North' ? 1 : -1) * (index % 2 ? 1 : -1);
+      return { bend: side * 60, labelX: index % 2 ? -8 : 8, labelY: 7 };
+    }
+    if (u === 'Island') return { bend: index === 5 ? -34 : 34, labelY: index === 5 ? 4 : 10 };
+    if (v === 'South') return { bend: 180, labelX: -9, labelY: 7 };
+    return { labelX: -32, labelY: u === 'North' ? -5 : 19 };
+  }
+  if (fixture.id === 'workers') {
+    if (curve) return { ...curve, labelX: u === 'W1' ? -10 : 7, labelY: 7 };
+    const [x1, y1] = fixture.positions[u];
+    const [x2, y2] = fixture.positions[v];
+    const fraction = workerLabelAt[u + '-' + v] ?? 0.5;
+    return { labelX: (fraction - 0.5) * (x2 - x1), labelY: 7 + (fraction - 0.5) * (y2 - y1) };
+  }
+  if (u === 'crypto' && v === 'app') return { archY: 295, labelY: 7 };
+  return { ...curve, labelY: 7 };
+}
+
 export default function GraphExplorer({ initialFixture = 'mesh', focus, initialSource }) {
   const [id, setId] = useState(initialFixture);
   const fixture = focus === 'colour' ? exams : explorerFixtures.find(entry => entry.id === id);
@@ -60,17 +84,7 @@ function Explorer({ fixture, onFixture, focus, initialSource }) {
   const failure = focus === 'cuts' ? afterRemoval(graph, remove) : null;
   const edgeStyle = (u, v, index) => {
     const curve = curves[u + '-' + v];
-    if (route) {
-      const paired = fixture.id === 'konigsberg' && v === 'Island';
-      const side = u === 'North' ? 1 : -1;
-      if (paired) return { bend: (index % 2 ? 60 : -60) * side, labelX: index % 2 ? 11 : 27, labelY: 7 };
-      if (u === 'Island' && v === 'East') return { bend: index === 5 ? -34 : 34, labelX: -41, labelY: index === 5 ? -15 : 29 };
-      if (fixture.id === 'konigsberg') {
-        if (v === 'South') return { ...curve, labelX: -29, labelY: 7 };
-        return {labelY: u === 'North' ? -17 : 31};
-      }
-      return { ...curve, labelY: 7 };
-    }
+    if (route) return trailStyle(fixture, u, v, index, curve);
     if (failure?.removed(u, v, index)) return { ...curve, opacity: 0.16 };
     if (routeBG.some((a, i) => {
       const b = routeBG[i + 1];

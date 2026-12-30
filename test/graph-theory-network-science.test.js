@@ -5,7 +5,7 @@ import katex from 'katex';
 import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
-import { afterRemoval, cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
+import { afterRemoval, cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, refinementTree, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
 import { betweenness, centralityBars, centralityRows, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
 import { communityLab, degreePairs, meanNeighbourDegrees, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
 import { cutCapacity, flowLab, matchingLab, maxFlow, rerouteCrate } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
@@ -428,6 +428,17 @@ test('three cable choices include ties and traffic counts both congested roads',
   assert.deepEqual([traffic(false).minutes, traffic(true).minutes, traffic(true).fixedRoute], [65, 80, 85]);
 });
 
+test('colour refinement labels every tree vertex by its degree before comparing the centres', () => {
+  for (const longArm of [false, true]) {
+    const { edges, marks, neighbours } = refinementTree(longArm);
+    for (const node of 'ABCDEF') {
+      assert.equal(marks[node], edges.filter(([u, v]) => u === node || v === node).length, node);
+    }
+    assert.deepEqual(Object.values(marks).sort(), [1, 1, 1, 2, 2, 3]);
+    assert.deepEqual(neighbours, longArm ? [1, 1, 2] : [1, 2, 2]);
+  }
+});
+
 test('conflicts use two then three slots and the mesh reroutes after either failure', () => {
   const {nodes, edges, optional} = exams;
   assert.equal(greedyColoring(makeGraph(nodes,edges)).count, 2);
@@ -435,6 +446,8 @@ test('conflicts use two then three slots and the mesh reroutes after either fail
   const mesh = twoClusterMesh;
   const sizes = (key, extra = false) => afterRemoval(makeGraph(mesh.nodes,
     extra ? [...mesh.edges,mesh.optional[0]] : mesh.edges), key).groups.map(g=>g.length);
+  assert.deepEqual(afterRemoval(mesh, '').groups, [mesh.nodes]);
+  assert.deepEqual(afterRemoval(mesh, '5').groups, [['A', 'B', 'C', 'D'], ['E', 'F', 'G', 'H']]);
   assert.deepEqual(sizes('5'), [4,4]);
   assert.deepEqual(sizes('D'), [3,4]);
   assert.deepEqual(sizes('5',true), [8]);
