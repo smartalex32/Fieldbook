@@ -3,7 +3,7 @@ import { messages, onwardContacts, packageSnapshot, row } from '../labs/cases.js
 import { Mesh, Net, Path, Plot, blue, dot, grey, label, line, orange, teal } from './parts.jsx';
 
 function Loops({ xs }) {
-  return xs.map((x) => <circle key={x} cx={x} cy={44} r={18} fill="none" stroke={blue} strokeWidth={2.5} />);
+  return xs.map((x) => <circle key={x} cx={x} cy={48} r={16} fill="none" stroke={blue} strokeWidth={2.5} />);
 }
 
 export function Layer({ end, compare = false }) {
@@ -11,9 +11,18 @@ export function Layer({ end, compare = false }) {
   const xs = [54, 200, 346];
   return (
     <>
-      {label(200, 14, 'Input readings with self-links')}
+      {label(200, 13, 'Input readings with self-links')}
       <Loops xs={xs} />
-      <Path x0={54} x1={346} y={77} marks={input} edges={['AB', 'CB']} directed style={() => ({ tone: blue })} />
+      {label(231, 39, '×1/3', blue, 'start')}
+      <Path
+        x0={54}
+        x1={346}
+        y={77}
+        marks={input}
+        edges={['AB', 'CB']}
+        directed
+        style={() => ({ tone: blue, text: '×1/√6', dy: -18 })}
+      />
       {xs.map((x, i) => (
         <g key={x}>
           {label(x, 114, 'ABC'[i] + ' · ' + [2, 3, 2][i] + ' inputs')}
@@ -21,10 +30,10 @@ export function Layer({ end, compare = false }) {
           {label(x, 226, output[i].toFixed(3), teal)}
         </g>
       ))}
-      {compare && line([177, 204 - 13 * (end + 2) / 3], [223, 204 - 13 * (end + 2) / 3], orange, true, 3)}
+      {compare && line([177, 204 - (13 * (end + 2)) / 3], [223, 204 - (13 * (end + 2)) / 3], orange, true, 3)}
       {line([22, 204], [378, 204])}
       {label(200, 256, compare ? 'Dashed mark · plain mean at B' : 'Output at each relay', compare ? orange : teal)}
-      {label(200, 285, 'B = ' + (2 + end) + ' / √6 ≈ ' + output[1].toFixed(3))}
+      {label(200, 285, 'B = 2/√6 + 0/3 + ' + end + '/√6 ≈ ' + output[1].toFixed(3))}
     </>
   );
 }
@@ -39,7 +48,36 @@ function Packages({ complete, y }) {
   );
 }
 
+function RepeatedLayers() {
+  let input = { A: 2, B: 0, C: 4 };
+  return Array.from({ length: 9 }, (_, layer) => {
+    const values = Object.values(input);
+    const { output } = messages(input.C, input);
+    input = { A: output[0], B: output[1], C: output[2] };
+    const row = [0, 1, 3, 8].indexOf(layer);
+    if (row < 0) return null;
+    return (
+      <g key={layer} transform={`translate(0 ${row * 100})`}>
+        {label(49, 50, 'Layer ' + layer)}
+        {values.map((v, i) => (
+          <g key={i}>
+            {line([130 + i * 110, 66], [130 + i * 110, 66 - v * 14], i === 1 ? teal : blue, false, 24)}
+            {label(130 + i * 110, 84, 'ABC'[i] + ' · ' + v.toFixed(2))}
+          </g>
+        ))}
+        {line([90, 66], [381, 66])}
+      </g>
+    );
+  });
+}
+
 export default {
+  'smooth-features': [
+    'Can we still tell A and C apart?',
+    'Repeat the same layer without training. A and C lose their initial difference. With symmetric scaling on this path the limiting values are proportional to the square root of each input count, so B stays higher.',
+    407,
+    RepeatedLayers,
+  ],
   'broken-relay': [
     'Two denominators for the same survivors',
     'B fails, leaving A alone and C linked to D. The largest group contains half of the four original devices and two thirds of the survivors.',

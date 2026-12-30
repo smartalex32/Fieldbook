@@ -1,7 +1,8 @@
 import React from 'react';
 import { column, relaxation } from '../labs/cases.js';
 import { processFixtures, processSeries } from '../labs/process-model.js';
-import { Matrix, Net, Path, Plot, arrow, blue, dot, grey, label, line, orange, pair, teal } from './parts.jsx';
+import { svgColors } from '../../../components/lab/FigureKit.jsx';
+import { Matrix, Mesh, Net, Path, Plot, arrow, blue, dot, grey, label, line, orange, pair, teal } from './parts.jsx';
 
 function Decay({ mesh = false }) {
   const rate = mesh ? 0.290725 : 2,
@@ -33,6 +34,12 @@ function Decay({ mesh = false }) {
   );
 }
 
+function stateColours(vertices, active, recovered = []) {
+  return Object.fromEntries(
+    [...vertices].map((v) => [v, recovered.includes(v) ? svgColors.warning : active.includes(v) ? blue : teal]),
+  );
+}
+
 function Adoption() {
   const fixture = processFixtures.find((f) => f.id === 'path');
   const { history } = processSeries({ fixture, mode: 'cascade', steps: 3 });
@@ -41,7 +48,7 @@ function Adoption() {
     return (
       <g key={i}>
         {label(51, 35 + 60 * i, 'Tick ' + i)}
-        <Path nodes="ABCD" x0={119} y={35 + 60 * i} squares={active} colours={Object.fromEntries(active.map((v) => [v, teal]))} />
+        <Path nodes="ABCD" x0={119} y={35 + 60 * i} squares={active} colours={stateColours('ABCD', active)} />
       </g>
     );
   });
@@ -60,7 +67,67 @@ function Phases() {
   ));
 }
 
+function Reinfection() {
+  return pair((sir) => (
+    <>
+      {label(100, 20, sir ? 'SIR' : 'SIS')}
+      {['A', 'AB', 'B', sir ? 'B' : 'AB'].map((active, i) => {
+        const recovered = sir && i >= 2 ? 'A' : '';
+        return (
+          <g key={i}>
+            <Path
+              nodes="AB"
+              y={63 + i * 75}
+              x0={43}
+              x1={157}
+              squares={[...active]}
+              diamonds={[...recovered]}
+              colours={stateColours('AB', active, recovered)}
+              edges={i === 0 ? ['AB'] : i === 2 && !sir ? ['BA'] : ['AB']}
+              directed={i === 0 || (i === 2 && !sir)}
+            />
+            {label(
+              100,
+              96 + i * 75,
+              ['A infects B', 'Both infectious', 'A recovers', sir ? 'A stays immune' : 'B reinfects A'][i],
+            )}
+          </g>
+        );
+      })}
+    </>
+  ));
+}
+
+function SeedSets() {
+  return (
+    <>
+      <ellipse cx="142" cy="103" rx="118" ry="78" fill={blue} stroke={blue} fillOpacity=".10" strokeWidth="2" />
+      <ellipse cx="277" cy="103" rx="91" ry="78" fill={teal} stroke={teal} fillOpacity=".12" strokeWidth="2" />
+      <Net
+        pos={{ A: [79, 103], B: [143, 103], C: [223, 103], D: [316, 103] }}
+        edges={['AB', 'BC', 'DC']}
+        directed
+        squares={['A', 'D']}
+      />
+      {label(112, 209, 'A reaches 3')}
+      {label(290, 209, 'D adds 1')}
+    </>
+  );
+}
+
 export default {
+  'seed-sets': [
+    'One extra seed, one extra site',
+    'The outlines overlap at C. Follow the successful arrows from A and D. Count each reached vertex once, including each starting vertex.',
+    232,
+    SeedSets,
+  ],
+  reinfection: [
+    'Can B infect A in return?',
+    'Squares are infectious, circles susceptible and diamonds recovered. After A recovers, B can infect A again only in the SIS example.',
+    346,
+    Reinfection,
+  ],
   'state-wire': [
     'The wire stays in place',
     'Two thermometers share their readings. Both store the same average of 10 and 14 °C after one round.',
@@ -102,9 +169,23 @@ export default {
   ],
   'mesh-relaxation': [
     'The slowest remaining difference',
-    'With unit exchange rate, the mesh’s slowest changing difference decays at about 0.290725 per second. After 3.44 seconds its size is about 0.368 of the start. Without DE, the two halves can settle at different means.',
-    258,
-    () => <Decay mesh />,
+    'With unit exchange rate, the mesh’s slowest changing difference decays at about 0.290725 per second. After 3.44 seconds its size is about 0.368 of the start. For the lab readings the mesh settles at 12.75 °C. Without D–E the two halves keep separate means.',
+    656,
+    () => (
+      <>
+        {label(200, 20, 'With D–E · 12.75 °C throughout')}
+        <Mesh style={(a, b) => (a === 'D' && b === 'E' ? { bold: true, tone: teal } : {})} />
+        <g transform="translate(0 195)">
+          {label(200, 20, 'Without D–E')}
+          <Mesh cut />
+          {label(84, 20, '12.25 °C')}
+          {label(316, 20, '13.25 °C')}
+        </g>
+        <g transform="translate(0 401)">
+          <Decay mesh />
+        </g>
+      </>
+    ),
   ],
   'state-counts': [
     'One active case, two people reached',
@@ -120,7 +201,8 @@ export default {
             y={69}
             values={i ? ['R', 'I', 'S'] : ['I', 'S', 'S']}
             squares={i ? ['B'] : ['A']}
-            colours={i ? { A: orange, B: teal } : { A: teal }}
+            diamonds={i ? ['A'] : []}
+            colours={stateColours('ABC', i ? 'B' : 'A', i ? 'A' : '')}
           />
           {label(100, 142, i ? '1 S, 1 I, 1 R' : '2 S, 1 I, 0 R')}
           {label(100, 168, i ? '2 reached' : '1 reached')}
@@ -158,7 +240,13 @@ export default {
       pair((i) => (
         <>
           {label(100, 24, i ? 'Two starters' : 'One starter')}
-          <Path x0={35} x1={165} y={74} squares={i ? ['A', 'C'] : ['A']} colours={i ? { A: teal, C: teal } : { A: teal }} />
+          <Path
+            x0={35}
+            x1={165}
+            y={74}
+            squares={i ? ['A', 'C'] : ['A']}
+            colours={stateColours('ABC', i ? 'AC' : 'A')}
+          />
           {label(100, 126, i ? '2/2 · B joins' : '1/2 · B waits')}
         </>
       )),
@@ -193,7 +281,7 @@ export default {
     ),
   ],
   'synchrony-controllability': [
-    'Which target lacks a matched input?',
+    'Which target has no matched arrow?',
     'Match A to B and B to C. The ring marks target A. An input there can reach every vertex along the chain.',
     249,
     () => (
@@ -208,7 +296,7 @@ export default {
           marks={{ a: 'A', b: 'B', c: 'C' }}
           style={() => ({ tone: teal })}
         />
-        {label(260, 60, 'Input', orange, 'end')}
+        {label(260, 60, 'Add input', orange, 'end')}
       </>
     ),
   ],

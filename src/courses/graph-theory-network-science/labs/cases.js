@@ -36,7 +36,7 @@ export function connection(transfer) {
 }
 
 // One graph convolution with one self-loop term per vertex and a unit weight.
-export function messages(end) {
+export function messages(end, input = { A: 2, B: 0, C: end }) {
   const graph = makeGraph(
     ['A', 'B', 'C'],
     [
@@ -44,8 +44,7 @@ export function messages(end) {
       ['B', 'C'],
     ],
   );
-  const { out } = adjacency(graph),
-    input = { A: 2, B: 0, C: end };
+  const { out } = adjacency(graph);
   const degree = degrees(graph);
   const terms = graph.nodes.map((v) =>
     [v, ...out.get(v).map(([u]) => u)].map((u) => input[u] / Math.sqrt((degree[u].total + 1) * (degree[v].total + 1))),
