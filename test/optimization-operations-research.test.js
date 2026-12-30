@@ -130,6 +130,9 @@ test('the scheduling budget distinguishes no witness from partial progress and p
   assert.equal(solve(100).ruleBound, 5);
   assert.equal(solve(159).status, 'Optimal by lower bound');
   assert.ok(solve(159).checked < solve(159).candidateCount);
+  const limited = solve(170);
+  assert.deepEqual([limited.checked, limited.candidateCount, limited.best.finish, limited.status],
+    [170, 180, 5, 'Optimal by lower bound']);
   assert.equal(solve(450).status, 'Optimal by enumeration');
 });
 
@@ -262,6 +265,12 @@ test('neutral sliders add no binding rule at zero or above the instrument breakp
     const mix = evaluateMix({ capacity, minimum: 0, inspectionValue: 3 });
     assert.deepEqual(bindingRows(mix.rows, mix.maximizers[0]), capacity === 0
       ? ['inspection-domain', 'repair-domain', 'instrument'] : ['inspection-domain', 'operator']);
+  }
+});
+
+test('the score curve follows all three hourly rates through the two changes of slope', () => {
+  for (const [hours, score] of shiftScores(0, 18)) {
+    assert.ok(Math.abs(score - Math.min(3 * hours, (32 + hours) / 3, 16)) < 1e-8);
   }
 });
 

@@ -117,7 +117,7 @@ export default {
         title: 'Cheapest path',
         status: best + (best === 1 ? ' credit' : ' credits'),
         view: tariffs(price),
-        height: 246,
+        height: 290,
         result:
           price === 4
             ? 'Both paths cost four credits and end empty.'

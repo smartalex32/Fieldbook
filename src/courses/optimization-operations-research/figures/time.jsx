@@ -1,20 +1,22 @@
 import React from 'react';
 import { blue, teal, orange, grey, ink, red, text, dot, line, arrow, box, path, group } from './parts.jsx';
 
+import { jobTones } from './job-tones.js';
 import { roster, rounds, storage } from '../labs/illustrations.js';
-const x = (h) => 78 + h * 42;
+const x = (h) => 113 + h * 37;
+
 function schedule(rooms, proof = false) {
   const { intervals, finish, chain, workBound } = roster(rooms);
   return group(
-    ['Room 1', 'Room 2'].map((s, i) => text(38, 60 + i * 54, s)),
+    (rooms === 1 ? ['Technician', 'Second room'] : ['Room 1', 'Room 2']).map((s, i) => text(55, 60 + i * 54, s)),
     intervals.map(({ id, start, end, room }) =>
       group(
-        box(x(start), 40 + (room - 1) * 54, x(end) - x(start), 30, id === 'B' ? orange : id === 'C' ? teal : blue),
+        box(x(start), 40 + (room - 1) * 54, x(end) - x(start), 30, jobTones[id]),
         text(x((start + end) / 2), 61 + (room - 1) * 54, id),
       ),
     ),
-    rooms === 1 && group(line(78, 96, 366, 124, red), line(78, 124, 366, 96, red)),
-    proof && group(text(38, 167, 'Bound'), box(x(0), 150, 42 * Math.max(chain, workBound), 21, teal)),
+    rooms === 1 && text(244, 114, 'Open, nobody to staff it', red),
+    proof && group(text(55, 167, 'Bound'), box(x(0), 150, x(Math.max(chain, workBound)) - x(0), 21, teal)),
     line(x(finish), 24, x(finish), 184, orange, '4 4'),
     Array.from({ length: 8 }, (_, i) => text(x(i), 204, i)),
     text(210, 236, 'Hours from opening'),
@@ -53,22 +55,27 @@ export const courts = (closed) => courtRows(closed, 35);
 export function tariffs(price) {
   const { charge, wait, best } = storage(price);
   return group(
+    text(107, 24, 'Hour 1'),
+    text(295, 24, 'Hour 2'),
     [charge, wait].map((v, i) => {
-      const y = i ? 197 : 62,
+      const y = i ? 242 : 85,
         c = v === best ? teal : grey;
       return group(
-        arrow(43, 129, 185, y, c, v !== best),
-        arrow(197, y, 352, 129, c, v !== best),
-        dot(191, y, c),
-        text(192, i ? 227 : 34, i ? 'Wait · 0' : 'Charge · ' + price, c),
-        text(310, i ? 203 : 64, i ? 'Buy · 4' : 'Use · 0', c),
+        arrow(38, 165, 194, y, c, v !== best),
+        arrow(206, y, 362, 165, c, v !== best),
+        dot(200, y, c),
+        text(200, i ? 270 : 63, i ? 'Empty · 4 to go' : 'Full · 0 to go'),
+        text(73, i ? 245 : 84, i ? 'Wait · 0' : 'Charge · ' + price, c),
+        text(326, i ? 245 : 84, i ? 'Buy · 4' : 'Use · 0', c),
       );
     }),
-    dot(43, 129),
-    dot(352, 129),
-    text(48, 161, 'Empty'),
-    text(351, 161, 'Empty'),
-    text(203, 134, 'Credits'),
+    dot(38, 165),
+    dot(362, 165),
+    text(12, 133, 'Empty', ink, 'start'),
+    text(12, 209, best + ' to go', ink, 'start'),
+    text(388, 133, 'Empty', ink, 'end'),
+    text(388, 209, '0 to go', ink, 'end'),
+    text(200, 170, 'Credits'),
   );
 }
 export default {
@@ -135,8 +142,8 @@ export default {
   ],
   'tariff-tree': [
     'Choose the cheaper complete path',
-    'Meet the last hour’s demand and finish empty. Charging for 1 credit then using the store costs less than waiting and buying for 4 credits.',
-    245,
+    'Each dot shows the cheapest remaining cost. Start and finish empty, meeting the demand in hour 2. Charging for 1 credit then using the store costs less than waiting and buying for 4 credits.',
+    290,
     () => tariffs(1),
   ],
   'witness-check': [
@@ -146,8 +153,8 @@ export default {
     () => schedule(2, true),
   ],
   'roster-change': [
-    'Lose one room and the promise changes',
-    'Close room two and put B after calibration. All seven hours must now run in sequence. The new schedule meets that seven-hour bound.',
+    'One technician must cover both rooms',
+    'One technician must staff every job, so the seven hours run in sequence even with two rooms open.',
     252,
     () => schedule(1, true),
   ],

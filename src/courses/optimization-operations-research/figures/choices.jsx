@@ -74,7 +74,7 @@ export function waits(rates) {
   const x = (t) => 32 + t * 5.6;
   return group(
     text(32, 23, 'Minutes per job', ink, 'start'),
-    text(307, 23, '12 min target', orange),
+    text(307, 23, '12 min target', ink),
     rates.map((r, i) => {
       const q = queue(r),
         y = 71 + 84 * i;
@@ -82,10 +82,12 @@ export function waits(rates) {
         text(32, y - 15, r + ' jobs/h', ink, 'start'),
         q
           ? group(
-              box(x(0), y, 5.6 * q.wait, 22, blue),
-              box(x(q.wait), y, 5.6 * q.service, 22, teal),
-              line(x(12), y - 8, x(12), y + 31, orange, '4 3', 3),
-              text(360, y + 44, +q.wait.toFixed(2) + ' wait + ' + +q.service.toFixed(2) + ' service', ink, 'end'),
+              box(x(0), y, 5.6 * q.wait, 22, orange),
+              box(x(q.wait), y, 5.6 * q.service, 22, blue),
+              line(x(12), y - 8, x(12), y + 31, ink, '4 3', 3),
+              text(143, y + 51, +q.wait.toFixed(2) + ' wait', orange, 'end'),
+              text(164, y + 51, '+'),
+              text(184, y + 51, +q.service.toFixed(2) + ' service', blue, 'start'),
             )
           : group(arrow(32, y + 10, 364, y + 10, red), text(196, y + 47, 'No finite steady mean', red)),
       );
@@ -107,7 +109,7 @@ export function chance(t) {
         line(x(0.5), y(0.4), x(8), y(0.4), orange, '6 4'),
         line(x(t), y(0), x(t), y(p), teal, undefined, 5),
         dot(x(t), y(p)),
-        text(t > 4.8 ? 131 : 309, t > 4.8 ? 187 : 137, 'Draw 0.4', orange),
+        text(t > 4.8 ? 180 : 309, t > 4.8 ? 162 : 137, 'Draw 0.4', orange),
         text(146, 62, 'Threshold', blue),
       ),
   );
@@ -137,7 +139,7 @@ function road(reverse) {
 export default {
   'design-cloud': [
     'B improves on D twice',
-    'Moving from D to B cuts both cost and emissions by one unit. None of A, B and C improves on both other designs in both measures.',
+    'Moving from D to B cuts both cost and emissions by one unit. Compare A, B and C in pairs. Each time, the cheaper design has higher emissions, so none of them dominates another.',
     270,
     () => cloud(false),
   ],
@@ -218,7 +220,7 @@ export default {
             i > 0 && box(78 + arrival * 288, 40 + i * 70, (start - arrival) * 288, 26, orange),
             box(78 + start * 288, 40 + i * 70, (end - start) * 288, 26, blue),
             i > 0 && text(176, 97, 'Wait', orange),
-            text(78 + (start + end) * 144, 59 + 70 * i, 'Service'),
+            text(78 + (start + end) * 144, 59 + 70 * i, 'Service', blue),
           ),
         ),
         [0, 0.2, 0.5, 1].map((v) => text(78 + v * 288, 167, v)),
@@ -239,7 +241,7 @@ export default {
   ],
   'search-growth': [
     'Choose a subset or order every visit',
-    'Four yes-or-no decisions give 16 subsets. Four separate visits give 4 × 3 × 2 × 1 = 24 orders.',
+    'Four yes-or-no decisions give 16 subsets. Four separate visits give 4 × 3 × 2 × 1 = 24 orders. Orders overtake subsets at four. At ten there are 1,024 subsets and 3,628,800 orders.',
     270,
     () =>
       chart('Choices or visits', [1, 2, 3, 4], 'Number of possibilities', [0, 8, 16, 24], (x, y) =>

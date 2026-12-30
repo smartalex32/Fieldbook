@@ -44,8 +44,8 @@ function region(mode) {
           ),
         mode === 'walk' &&
           group(
-            arrow(x(0), y(0), x(4), y(0), orange),
-            arrow(x(4), y(0), x(last[0]), y(last[1]), orange),
+            arrow(x(0), y(0), x(4) - 8, y(0), orange),
+            arrow(x(4), y(0), x(last[0]) + 5, y(last[1]) + 9, orange),
             dot(x(0), y(0)),
             dot(x(4), y(0)),
           ),
@@ -71,7 +71,9 @@ function region(mode) {
         mode === 'fit' &&
           group(
             text(366, 62, 'Minimum 4 · dots', orange, 'end'),
-            text(229, y(1.97), 'Allowed', violet, 'end'),
+            text(110, y(1.5), 'Allowed', violet),
+            line(140, y(1.56), x(2.25), y(2.36), violet, undefined, 1.5),
+            dot(x(2.25), y(2.36), violet, 3),
             text(290, y(2.7), '(3, 2)'),
           ),
         mode === 'walk' &&

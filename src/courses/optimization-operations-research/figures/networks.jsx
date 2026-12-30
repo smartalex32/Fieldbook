@@ -63,8 +63,8 @@ function lanes(offset, mode) {
     prices = [1, 4, 3, 2];
   const tags = [
     [103, 54],
-    [121, 162],
-    [121, 100],
+    [115, 171],
+    [115, 94],
     [103, 215],
   ];
   return group(

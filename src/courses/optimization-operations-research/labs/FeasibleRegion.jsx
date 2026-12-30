@@ -5,8 +5,6 @@ import { bindingRows, evaluateMix, largestTotal, regionShape } from './linear-mo
 import { shiftScores } from './illustrations.js';
 import { Arrow, OptLab, Tag, clipLine, num, plotLabels } from './OptLab.jsx';
 
-const domain = [0, 8];
-const ticks = [0, 2, 4, 6, 8];
 const point = ([x, y]) => `(${num(x)}, ${num(y)})`;
 const signed = value => (value > 1e-9 ? '+' : '') + num(value);
 
@@ -51,8 +49,9 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
   const maximumTotal = largestTotal({ capacity, maxRepairs });
 
   const drawn = rows.filter(({ id }) => id in rowStyles);
-  const yDomain = fit ? domain : [0, 10];
-  const contour = fit || score === null ? null : clipLine(inspectionValue, 2, score, domain, yDomain);
+  const domain = fit ? [0, 8] : [0, 10];
+  const ticks = fit ? [0, 2, 4, 6, 8] : [0, 2, 4, 6, 8, 10];
+  const contour = fit || score === null ? null : clipLine(inspectionValue, 2, score, domain, domain);
 
   let status = edge ? `Optimal edge · score ${num(score)}` : `Unique optimum · score ${num(score ?? 0)}`;
   let tone = edge ? 'signal' : 'success';
@@ -143,7 +142,7 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
     ]}>
     <Axes square fitContainer label={fit ? status : `Feasible mix and best score contour. ${status}.`}
       xLabel="Inspections x (batches)" yUnit="Repairs y (batches)"
-      xDomain={domain} yDomain={yDomain} xTicks={ticks} compactXTicks={ticks} yTicks={ticks}>
+      xDomain={domain} yDomain={domain} xTicks={ticks} compactXTicks={ticks} yTicks={ticks}>
       {(x, y, top, bottom, left, right) => {
         const toPoints = values => values.map(([a, b]) => `${x(a)},${y(b)}`).join(' ');
         const optimum = !fit && maximizers.length
@@ -154,7 +153,7 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
         const arrowStart = optimum ? [x(optimum[0]), y(optimum[1])] : [0, 0];
         const arrowLength = optimum ? Math.min(46, (arrowStart[1] - top - 7) / -uy, (right - 8 - arrowStart[0]) / ux) : 0;
         const arrowEnd = [arrowStart[0] + arrowLength * ux, arrowStart[1] + arrowLength * uy];
-        const obstacles = drawn.map(row => clipLine(row.a, row.b, row.limit, domain, yDomain))
+        const obstacles = drawn.map(row => clipLine(row.a, row.b, row.limit, domain, domain))
           .concat([contour]).filter(Boolean)
           .map(line => line.map(([a, b]) => [x(a), y(b)]));
         if (optimum) obstacles.push([arrowStart, arrowEnd]);
@@ -165,9 +164,9 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
           ...(fit && shape === 'point' ? [[x(vertices[0][0]) + 15, y(vertices[0][1]) - 18, 'start']] : []),
           [x(4.6), y(7.2)], [x(4), y(7)], [x(4.5), y(1.5)]]);
         const [ax, ay] = arrowEnd;
-        const scoreLabel = optimum && place('score ↑', [[ax + 8, ay + 4, 'start'], [ax, ay - 9], [ax + 16, ay + 23, 'start'], [ax - 8, ay + 4, 'end']]);
+        const scoreLabel = optimum && place('score ↑', [[ax + 8, ay + 4, 'start'], [ax, ay - 9], [ax + 16, ay + 23, 'start'], [ax - 8, ay + 4, 'end'], [ax + 20, ay - 13, 'start'], [ax + 20, ay + 44, 'start']]);
         const rowLabels = drawn.flatMap(row => {
-          const line = clipLine(row.a, row.b, row.limit, domain, yDomain);
+          const line = clipLine(row.a, row.b, row.limit, domain, domain);
           if (!line) return [];
           const style = rowStyles[row.id];
           const [[a, b], [c, d]] = line;

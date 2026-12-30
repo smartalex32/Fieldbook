@@ -71,6 +71,10 @@ export default {
     "s_j": "Start time of the successor activity j, in hours in the lab."
   },
   "dynamic-programming": {
+    "V_1": "Lowest total cost in credits from the start of hour 1, before deciding whether to charge.",
+    "V_2": "Lowest remaining cost in credits from the start of hour 2, given the energy stored.",
+    "V_3": "Terminal cost in credits after both hours. The store must finish empty.",
+    "H": "Stage just after the final decision. Here the two hours end at stage 3.",
     "V_t": "Minimum future cost from state s at time t.",
     "s": "State, such as currently stored energy.",
     "a": "Candidate action.",
