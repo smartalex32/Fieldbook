@@ -7,16 +7,27 @@ const fixed = geodeticToEcef(0, 0, 20);
 const orbit = swept(0, 3600 * wgs84.nominalSpinRadPerSecond, 149).map((p) => screen(p, 85, 168, 1));
 export function heightScale(height) {
   const y = (m) => 219 - 0.164 * (m + 100);
+  const detail = (m) => 209 - 3 * m;
+  const inRange = height >= 0 && height <= 50;
   return group(
-    line(116, y(-100), 116, y(1000), grey),
+    text(93, 22, 'Full range'),
+    text(295, 22, 'First 50 m'),
+    line(98, y(-100), 98, y(1000), grey),
     [-100, 0, 500, 1000].map((m) =>
-      group(line(109, y(m), 123, y(m)), text(96, y(m) + (m === -100 ? 12 : 5), m + ' m', ink, 'end')),
+      group(line(91, y(m), 105, y(m)), text(80, y(m) + (m === -100 ? 12 : 5), m + ' m', ink, 'end')),
     ),
-    line(124, y(0), 362, y(0), teal, '5 4'),
-    arrow(183, y(0), 183, y(height)),
-    dot(183, y(height)),
-    text(260, Math.min(y(height) - 9, y(0) - 9), height + ' m'),
-    text(249, 247, 'Surface at 0 m', teal),
+    line(106, y(0), 180, y(0), teal, '5 4'),
+    line(150, y(0), 150, y(height), blue, undefined, 4),
+    dot(150, y(height)),
+    line(275, detail(0), 275, detail(50)),
+    [0, 10, 20, 30, 40, 50].map((m) =>
+      group(line(268, detail(m), 282, detail(m)), text(256, detail(m) + 5, m + ' m', ink, 'end')),
+    ),
+    line(283, detail(0), 373, detail(0), teal, '5 4'),
+    inRange
+      ? group(line(330, detail(0), 330, detail(height), blue, undefined, 4), dot(330, detail(height)))
+      : arrow(330, 130, 330, detail(height > 50 ? 50 : 0), orange),
+    text(200, 256, inRange ? 'Height · ' + height + ' m' : height + ' m lies outside the detail view'),
   );
 }
 export default {

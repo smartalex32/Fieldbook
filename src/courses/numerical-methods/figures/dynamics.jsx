@@ -25,7 +25,7 @@ export function budget(v) {
 }
 export function jumps(step) {
   const values = descent(step),
-    x = (v) => 38 + (v + 9) * 16;
+    x = (v) => 46 + (v + 9) * 11.5;
   return group(
     text(200, 29, 'Scaled offset after each move'),
     line(x(3), 42, x(3), 241, teal, '4 4'),
@@ -34,7 +34,7 @@ export function jumps(step) {
       .map((v, i) =>
         group(
           text(23, 68 + 48 * i, i + 1),
-          arrow(x(values[i]), 62 + 48 * i, x(v), 62 + 48 * i),
+          v !== values[i] && arrow(x(values[i]), 62 + 48 * i, x(v), 62 + 48 * i),
           dot(x(v), 62 + 48 * i),
           text(346, 68 + 48 * i, +v.toFixed(3)),
         ),
