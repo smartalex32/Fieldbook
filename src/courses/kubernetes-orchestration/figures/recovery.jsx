@@ -140,7 +140,7 @@ export const recovery = {
           return (
             <g key={s}>
               {label(8, y + 5, s, c.ink, 'start')}
-              {line(`M142 ${y}H377`, c.grid)}
+              {line(`M${i === 2 ? 283 : 142} ${y}H377`, c.grid)}
               {i === 2 ? (
                 <>
                   {zone(142, y - 14, 141, 28, c.axis, true)}

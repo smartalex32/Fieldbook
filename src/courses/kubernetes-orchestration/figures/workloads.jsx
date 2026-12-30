@@ -121,7 +121,7 @@ export const workloads = {
   ],
   'missing-reader': [
     'The target survives a worker failure',
-    'Two copies are still wanted. One reader remains, so one replacement is needed. It must have a working machine to run on.',
+    'Two copies are still wanted. Reader A is running. The dashed outline shows where reader B was lost. One replacement needs a working machine.',
     181,
     () => (
       <>
@@ -135,7 +135,7 @@ export const workloads = {
         {pod(244, 134, 'A', 'ready')}
         {zone(299, 99, 82, 69)}
         {pod(340, 134, 'B', 'missing')}
-        {check(340, 134, false)}
+        {check(364, 117, false)}
       </>
     ),
   ],
