@@ -1,0 +1,304 @@
+import React from 'react';
+import {
+  blue,
+  teal,
+  orange,
+  grey,
+  violet,
+  ink,
+  red,
+  text,
+  dot,
+  line,
+  arrow,
+  box,
+  path,
+  group,
+  chart,
+} from './parts.jsx';
+import { arc, logger, pointer, samples, waitFor } from '../labs/illustrations.js';
+import { vibrationSum } from '../labs/models.js';
+
+function gapChart(inverse) {
+  const wait = waitFor(0.5);
+  return chart(
+    'Time indoors (s)',
+    inverse ? [0, 90, 180, 270] : [0, 90, 180, 270],
+    'Gap (K)',
+    [0, 1, 2, 3, 4, 5],
+    (x, y, trace) =>
+      group(
+        trace(samples(logger, 0, 270)),
+        inverse
+          ? group(
+              arrow(x(0), y(0.5), x(wait), y(0.5), orange),
+              arrow(x(wait), y(0.5), x(wait), y(0), orange),
+              text(244, 145, '0.5 K at 207.2 s'),
+              line(270, 154, x(wait), y(0.5) - 6),
+            )
+          : [0, 90, 180].map((t, i) =>
+              group(dot(x(t), y(logger(t))), text(x(t) + 55, y(logger(t)) - 10, ['5 K', '1.84 K', '0.677 K'][i])),
+            ),
+      ),
+  );
+}
+function circle(turn = false) {
+  return group(
+    line(38, 146, 362, 146),
+    line(200, 16, 200, 274),
+    text(321, 168, 'Real (mm)'),
+    text(277, 25, 'Imaginary (mm)'),
+    path(arc(200, 146, 115, 0, 360), grey, '4 5', 'none', 1.4),
+    arrow(200, 146, 131, 54),
+    text(91, 42, '(−3, 4)', blue),
+    turn
+      ? group(
+          arrow(200, 146, 108, 215, teal),
+          path(arc(200, 146, 79, 126.87, 216.87), orange),
+          arrow(132, 186, 137, 193, orange),
+          text(91, 238, '(−4, −3)', teal),
+          text(68, 134, '+90°', orange),
+        )
+      : group(
+          line(131, 54, 131, 146, grey, '5 4'),
+          line(131, 54, 200, 54, grey, '5 4'),
+          text(112, 105, '4'),
+          text(165, 166, '−3'),
+          text(183, 92, '5'),
+          path(arc(200, 146, 36, 0, 126.87), teal),
+          text(268, 104, '126.87°', teal),
+        ),
+  );
+}
+export default {
+  'roof-sheet': [
+    'From rain depth to pipe flow',
+    'A 30 mm layer over 240 m² gives 7.2 m³ in one hour. Divide 7200 litres by 3600 seconds to get 2 L/s if all the rain reaches the pipe.',
+    220,
+    () =>
+      group(
+        [80, 140, 200, 260, 320].map((x) => arrow(x, 24, x - 12, 61, blue)),
+        path(
+          [
+            [42, 105],
+            [117, 70],
+            [354, 70],
+            [279, 105],
+            [42, 105],
+          ],
+          teal,
+          null,
+          teal,
+        ),
+        box(42, 105, 237, 20, blue),
+        path(
+          [
+            [279, 105],
+            [354, 70],
+            [354, 90],
+            [279, 125],
+          ],
+          blue,
+          null,
+          blue,
+        ),
+        path(
+          [
+            [42, 130],
+            [283, 130],
+            [283, 183],
+            [333, 183],
+          ],
+          grey,
+          null,
+          'none',
+          8,
+        ),
+        arrow(284, 183, 352, 183),
+        text(178, 94, '240 m²'),
+        text(139, 157, '30 mm in one hour'),
+        text(136, 184, 'Depth exaggerated', grey),
+        text(318, 210, '2 L/s'),
+      ),
+  ],
+  'capture-gap': [
+    'Compare the shortfall with expected flow',
+    'The meter reads 0.2 L/s less than expected. Divide by 2 L/s to get a 10% gap. It could come from the storm, the collection system or the meter.',
+    175,
+    () =>
+      group(
+        [2, 1.8].map((v, i) =>
+          group(
+            text(31, 25 + i * 75, (i ? 'Meter' : 'Roof') + ' · ' + v + ' L/s', ink, 'start'),
+            box(31, 36 + i * 75, v * 162, 23, i ? teal : blue, 0.4),
+          ),
+        ),
+        line(355, 61, 355, 144, grey, '4 3'),
+        path(
+          [
+            [323, 145],
+            [323, 153],
+            [355, 153],
+            [355, 145],
+          ],
+          orange,
+        ),
+        text(267, 159, '0.2 L/s'),
+      ),
+  ],
+  'outlet-cap': [
+    'The valve stops opening at 0.8 m',
+    'At 0.6 m both rules give 0.3 m³/s. At 1 m the dashed line reaches 0.5 m³/s while the valve holds at 0.4 m³/s.',
+    270,
+    () =>
+      chart(
+        'Water depth (m)',
+        [0, 0.2, 0.4, 0.6, 0.8, 1],
+        'Flow (m³/s)',
+        [0, 0.1, 0.2, 0.3, 0.4, 0.5],
+        (x, y, trace) =>
+          group(
+            trace(
+              [
+                [0, 0],
+                [1, 0.5],
+              ],
+              teal,
+              '6 4',
+            ),
+            trace([
+              [0, 0],
+              [0.8, 0.4],
+              [1, 0.4],
+            ]),
+            [0.6, 0.8, 1].map((h) => dot(x(h), y(Math.min(0.5 * h, 0.4)))),
+            text(299, 32, 'No cap', teal),
+            text(330, 105, 'Capped', blue),
+          ),
+      ),
+  ],
+  'phase-advance': [
+    'A quarter turn brings the next peak forward',
+    'At one turn in 4 s a 90° advance moves the peak from 4 s to 3 s. The two tips still have the same maximum horizontal reach of 1 mm.',
+    290,
+    () =>
+      chart(
+        'Time (s)',
+        [0, 1, 2, 3, 4],
+        'Movement (mm)',
+        [-1, 0, 1],
+        (x, y, trace) =>
+          group(
+            [0, 90].map((a, i) =>
+              trace(
+                samples((t) => pointer(90 * t + a)[0], 0, 4),
+                i ? teal : blue,
+                i ? '7 4' : null,
+              ),
+            ),
+            text(204, 30, '+90°', teal),
+            text(369, 26, '0°', blue),
+            arrow(x(4), 54, x(3), 54, orange),
+            text(328, 45, '1 s'),
+            [3, 4].map((t) => dot(x(t), y(1))),
+          ),
+        165,
+        74,
+      ),
+  ],
+  'logger-gap': [
+    'Equal waits close different gaps',
+    'Every 90 s the gap falls to about 37% of its previous size. The first wait removes 3.16 K and the second only about 1.16 K.',
+    270,
+    () => gapChart(false),
+  ],
+  'wait-backwards': [
+    'Read the curve backwards from 0.5 K',
+    'Follow the threshold to the curve and down to the clock. The wait is −90 times the natural logarithm of 0.5 divided by 5, about 207.2 s.',
+    270,
+    () => gapChart(true),
+  ],
+  'power-quarter': [
+    'Each strip represents one watt',
+    'The new power is a quarter of the reference. Ten times the base-ten logarithm of 1/4 gives a change of −6.02 dB.',
+    170,
+    () =>
+      group(
+        text(32, 28, 'Reference · 4 W', ink, 'start'),
+        [0, 1, 2, 3].map((i) => box(32 + 84 * i, 41, 80, 28, grey, 0.4)),
+        text(32, 104, 'Output · 1 W', ink, 'start'),
+        box(32, 117, 80, 28, blue, 0.4),
+        text(251, 137, '1/4 of reference'),
+      ),
+  ],
+  'complex-numbers': [
+    'One radius from two signed steps',
+    'Three millimetres left and four up give a 5 mm radius. Subtract 53.13° from 180° to put the tip in the upper left quarter.',
+    292,
+    () => circle(),
+  ],
+  'turn-by-i': [
+    'A quarter turn without stretching',
+    'Multiplying by i changes (−3, 4) to (−4, −3) mm. The new angle is 216.87°, or −143.13° on the signed scale.',
+    292,
+    () => circle(true),
+  ],
+  'two-roots': [
+    'Two pointers square to the same value',
+    'On the unit circle, double +90° or −90°. Both results point left to −1, so both i and −i are square roots.',
+    260,
+    () =>
+      group(
+        line(46, 130, 354, 130),
+        line(200, 25, 200, 235),
+        path(arc(200, 130, 93, 0, 360), grey, '4 5'),
+        [1, -1].map((s, i) =>
+          group(
+            arrow(200, 130, 200, 130 - s * 93, i ? teal : blue),
+            path(arc(200, 130, 78, 90 * s, 180 * s), i ? teal : blue),
+            text(252, 135 - s * 92, i ? '−i · −90°' : 'i · 90°'),
+          ),
+        ),
+        arrow(200, 130, 107, 130, orange),
+        text(80, 136, '−1'),
+        text(324, 136, '+1'),
+      ),
+  ],
+  'rotating-peak': [
+    'Peak length and horizontal reading',
+    'At one turn per second the tip moves from (2, 0) to (0, 2) mm in 0.25 s. Its horizontal reading falls to zero.',
+    222,
+    () =>
+      group(
+        line(44, 169, 360, 169),
+        line(130, 196, 130, 22),
+        path(arc(130, 169, 122, 0, 90), grey, '5 4'),
+        arrow(130, 169, 252, 169),
+        arrow(130, 169, 130, 47, teal),
+        dot(130, 169),
+        text(206, 35, '0.25 s · 2 mm up', teal),
+        text(261, 196, 'Start · 2 mm right', blue),
+        text(90, 196, '0 mm'),
+      ),
+  ],
+  'closing-arrows': [
+    'Two equal vibrations one third of a turn apart',
+    'The second tip adds (−1, √3) mm to (2, 0) mm. The sum reaches (1, √3) mm, giving a 2 mm peak at 60°.',
+    246,
+    () => {
+      const sum = vibrationSum(120);
+      const [dx, dy] = pointer(sum.phaseDegrees, sum.magnitude);
+      return group(
+        arrow(100, 191, 300, 191),
+        arrow(300, 191, 100 + 100 * dx, 191 - 100 * dy, teal, true),
+        arrow(100, 191, 100 + 100 * dx, 191 - 100 * dy, orange),
+        text(200, 218, 'First · 2 mm', blue),
+        text(315, 86, 'Second', teal),
+        text(315, 108, '2 mm', teal),
+        text(84, 81, 'Sum · 2 mm', orange),
+        text(163, 169, '60°'),
+        path(arc(100, 191, 40, 0, 60), grey),
+      );
+    },
+  ],
+};

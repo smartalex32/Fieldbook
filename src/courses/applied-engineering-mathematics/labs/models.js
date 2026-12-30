@@ -106,5 +106,6 @@ export function storagePulse({ inflow, coefficient, capped = false }) {
   const crossing = initialDepth * coefficient >= cap ? 0
     : timeToCap(initialDepth, cap / coefficient, inflow / coefficient, area / coefficient);
   const capTime = crossing <= pulseDuration ? crossing : null;
-  return { sample, capTime, peakDepth, peakDischarge: Math.min(coefficient * peakDepth, cap) };
+  const releaseTime = capTime === null ? null : pulseDuration + area * (end.depth - cap / coefficient) / cap;
+  return { sample, capTime, releaseTime, peakDepth, peakDischarge: Math.min(coefficient * peakDepth, cap) };
 }

@@ -11,8 +11,12 @@ export const linearModels = [
     outcome: 'Compute a signed component and a moment using a declared coordinate frame.',
     minutes: 14,
     prerequisites: ['engineering-functions'],
+    intuition: 'How much of a sideways pull acts along a sloping brace? The rest pulls across it. Where you attach the rope also changes how hard it turns the bracket.',
+    mainFigure: 'vectors-and-projections',
     figureAfter: 'A dot product extracts a signed component',
-    intuition: 'A maintenance load pulls on a walkway bracket. The component along a brace and the turning effect about the base describe different demands.',
+    conceptFigures: {
+      'A moment measures the turning effect of a force': 'bracket-turn',
+    },
     concepts: [
       {
         title: 'Coordinates depend on a frame',
@@ -22,7 +26,7 @@ The magnitude of $\mathbf r=(r_x,r_y,r_z)$ is $\sqrt{r_x^2+r_y^2+r_z^2}$. A **un
       },
       {
         title: 'A dot product extracts a signed component',
-        text: math`The **dot product** multiplies matching components and adds. In an orthonormal frame, $\mathbf F\cdot\widehat{\mathbf r}$ is the signed component of a force $\mathbf F$ along the unit direction $\widehat{\mathbf r}$. Its unit is the unit of force. A negative component means the load acts partly opposite the chosen direction. Multiply that scalar by $\widehat{\mathbf r}$ to get the vector projection.
+        text: math`A brace runs 3 m across and 4 m up, so its length is 5 m. Divide both steps by five to get a direction arrow one unit long. A negative component points back along the brace. The **dot product** multiplies matching components and adds. In an orthonormal frame, $\mathbf F\cdot\widehat{\mathbf r}$ is the signed component of a force $\mathbf F$ along the unit direction $\widehat{\mathbf r}$. Its unit is the unit of force. A negative component means the load acts partly opposite the chosen direction. Multiply that scalar by $\widehat{\mathbf r}$ to get the vector projection.
 
 More generally $\mathbf F\cdot\mathbf r=\|\mathbf F\|\,\|\mathbf r\|\cos\theta$, where $\theta$ is the angle between nonzero vectors. For force and displacement this gives work in joules when force is in newtons and displacement in metres and the force stays constant.`,
       },
@@ -52,13 +56,17 @@ More generally $\mathbf F\cdot\mathbf r=\|\mathbf F\|\,\|\mathbf r\|\cos\theta$,
     summary: 'Represent coupled measurements or balances as a matrix and test whether the equations determine the unknowns.',
     outcome: 'Solve a small coupled system by elimination and use the residual and rank to interpret the result.',
     minutes: 16,
-    illustration: false,
     prerequisites: ['vectors-and-projections'],
-    intuition: 'Two connected platforms share a load. Pushing on one moves both. A separate equation for each platform must include that coupling.',
+    intuition: 'Push one of two linked decks and both move. How hard would you have to hold the second one to keep it still?',
+    mainFigure: 'deck-stiffness',
+    figureAfter: 'Rows are equations and columns are effects',
+    conceptFigures: {
+      'Eliminate variables while preserving solutions': 'deck-intersection',
+    },
     concepts: [
       {
         title: 'Rows are equations and columns are effects',
-        text: math`A **matrix** is an ordered table of coefficients. In $\mathbf A\mathbf x=\mathbf b$ each row of $\mathbf A$ gives one equation for the unknowns in the column vector $\mathbf x$. Each column gives the pattern in outputs $\mathbf b$ produced by one unit of the corresponding input. An $m\times n$ matrix maps $n$ input components to $m$ output components. Each product in a row must have that row's output units. The **transpose** $\mathbf A^T$ swaps rows and columns. A product of two matrices represents doing the right-hand mapping first, then the left-hand mapping.`,
+        text: math`Move one deck a millimetre and hold the other still. Record the two forces you need. Repeat with the other deck. Stand each pair upright to make a column. A superscript T on a row tells you to do just that. A **matrix** is an ordered table of coefficients. In $\mathbf A\mathbf x=\mathbf b$ each row of $\mathbf A$ gives one equation for the unknowns in the column vector $\mathbf x$. Each column gives the pattern in outputs $\mathbf b$ produced by one unit of the corresponding input. An $m\times n$ matrix maps $n$ input components to $m$ output components. Each product in a row must have that row's output units. The **transpose** $\mathbf A^T$ swaps rows and columns. A product of two matrices represents doing the right-hand mapping first, then the left-hand mapping.`,
       },
       {
         title: 'Eliminate variables while preserving solutions',
@@ -90,16 +98,20 @@ For a square matrix, the **determinant** is zero exactly when the mapping is **s
     summary: 'Fit a calibration line by squaring the prediction errors and making their sum as small as possible.',
     outcome: 'Interpret a fitted slope, intercept and residuals in their measurement units.',
     minutes: 16,
-    illustration: false,
     prerequisites: ['matrix-models'],
     lab: 'sensor-fit',
     labPrompt: 'Set the high-depth reading offset to 0 mm, then to +30 mm. Watch how one reading changes all three residuals. Add the residuals, then multiply each by its reference depth and add again. Both sums should be zero to rounding.',
     labModelNote: 'The plot subtracts the ideal reading (1000 mm per metre of depth) from both observations and predictions so the errors are visible. The fit is computed in the original millimetre readings.',
-    intuition: 'A water-level probe is checked at three known depths. The outputs nearly lie on a line. You need a repeatable way to select the line and see how well the model describes the checks.',
+    intuition: 'One depth reading looks high. Should you shift the whole calibration line, tilt it or leave it alone?',
+    mainFigure: 'depth-line',
+    figureAfter: 'A fitted line is a family of possible readings',
+    conceptFigures: {
+      'Find the closest achievable reading vector': 'residual-squares',
+    },
     concepts: [
       {
         title: 'A fitted line is a family of possible readings',
-        text: math`Use $y=\beta_0+\beta_1 h$ for indicated depth $y$ in millimetres and reference depth $h$ in metres. Offset $\beta_0$ is in millimetres and gain $\beta_1$ is in millimetres per metre. Put a 1 and the reference depth in each row of a **design matrix** $\mathbf A$. Its two columns describe the reading patterns caused by offset and gain. With more observations than adjustable coefficients, there are more equations than unknowns. Such a system is **overdetermined**.`,
+        text: math`At 2 metres a perfect sensor reads 2000 millimetres. Compare each reading with the line you want to test. A hat over a symbol marks a fitted value. Use $y=\beta_0+\beta_1 h$ for indicated depth $y$ in millimetres and reference depth $h$ in metres. Offset $\beta_0$ is in millimetres and gain $\beta_1$ is in millimetres per metre. Put a 1 and the reference depth in each row of a **design matrix** $\mathbf A$. Its two columns describe the reading patterns caused by offset and gain. With more observations than adjustable coefficients, there are more equations than unknowns. Such a system is **overdetermined**.`,
       },
       {
         title: 'Find the closest achievable reading vector',
@@ -142,12 +154,17 @@ In **least squares** choose $\widehat{\boldsymbol\beta}$ to minimise $\|\mathbf 
     outcome: 'Use eigenvectors to predict how a symmetric two-platform system responds to in-phase and opposing loads.',
     minutes: 14,
     prerequisites: ['matrix-models'],
-    figureAfter: 'Two shapes describe a symmetric pair',
-    intuition: 'The linked platforms are easier to move together than to pull in opposite directions. The connector stretches only when their motions differ.',
+    intuition: 'Why do linked platforms move together more easily? Look at the spring between them as their spacing changes.',
+    mainFigure: 'same-line',
+    figureAfter: 'A matrix can leave a direction intact',
+    conceptFigures: {
+      'Two shapes describe a symmetric pair': 'eigenvectors-and-modes',
+      'Read zero stiffness in context': 'free-pair',
+    },
     concepts: [
       {
         title: 'A matrix can leave a direction intact',
-        text: math`An **eigenvector** is a nonzero direction that a matrix can scale without mixing it with other directions. The platform pair moving together is one such direction. In symbols, its vector $\mathbf v$ satisfies $\mathbf K\mathbf v=\lambda\mathbf v$. The **eigenvalue** $\lambda$ measures how much the matrix scales the direction. If $\mathbf K$ is stiffness in $\mathrm{kN/mm}$, $\lambda$ has the same unit. An eigenvector can be represented as a dimensionless shape. Multiplying it by a displacement gives physical motion. To find eigenvalues, look for singular $\mathbf K-\lambda\mathbf I$, which allows a nonzero vector in its null space, the set of vectors mapped to zero.`,
+        text: math`Try a movement pattern and calculate the forces. If the pair of numbers comes back simply scaled, the pattern is an eigenvector. The factor is its eigenvalue. An **eigenvector** is a nonzero direction that a matrix can scale without mixing it with other directions. The platform pair moving together is one such direction. In symbols, its vector $\mathbf v$ satisfies $\mathbf K\mathbf v=\lambda\mathbf v$. The **eigenvalue** $\lambda$ measures how much the matrix scales the direction. If $\mathbf K$ is stiffness in $\mathrm{kN/mm}$, $\lambda$ has the same unit. An eigenvector can be represented as a dimensionless shape. Multiplying it by a displacement gives physical motion. To find eigenvalues, look for singular $\mathbf K-\lambda\mathbf I$, which allows a nonzero vector in its null space, the set of vectors mapped to zero.`,
       },
       {
         title: 'Two shapes describe a symmetric pair',

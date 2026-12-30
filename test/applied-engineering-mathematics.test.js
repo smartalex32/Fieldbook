@@ -213,3 +213,32 @@ test('the basin marker identifies the first capped instant and both curves fit t
     }
   }
 });
+
+import { depth, rate, windowRate, lining, drive, logger, waitFor, release, force, storm, pulse } from '../src/courses/applied-engineering-mathematics/labs/illustrations.js';
+
+test('the plotted readings meet the physical benchmarks and inverse checks', () => {
+  close(logger(waitFor(0.5)), 0.5);
+  close(waitFor(0.5), 90 * Math.log(10));
+  assert.deepEqual(force(3, 1), [8, 0]);
+  assert.deepEqual(force(1, -1), [4, -4]);
+  close(depth(100), 0.4);
+  close(rate(100), 0.004);
+  for (let width = 1; width <= 100; width++) close(windowRate(width).slope, 0.004 - 0.00002 * width);
+  for (let i = 20; i <= 60; i++) close(lining(i/20) - 4, (i/20 - 2) ** 2 / (i/20));
+  close(storm(40), 0.2);
+  close(storm(240), 0.2);
+  close(Array.from({ length: 300 }, (_, i) => storm(i + 0.5)).reduce((a,b) => a+b), 90);
+  close(drive(0), 2.5);
+  close(drive(Math.sqrt(32)), 100/24);
+  close(drive(10), 100/Math.sqrt(5200));
+  for (const trace of release) {
+    close(trace(0), 1);
+    close((trace(1e-6) - trace(-1e-6)) / 2e-6, 0, 1e-7);
+  }
+  assert.deepEqual(release.map(trace => trace(0.5) < 0), [true, false, false]);
+  const { capTime, releaseTime, sample } = pulse(true);
+  close(capTime, 200 * Math.log(4));
+  close(releaseTime, 300 + (300 - capTime)/4);
+  close(sample(releaseTime).depth, 0.8);
+  assert.ok(sample(releaseTime + 1).discharge < 0.4);
+});

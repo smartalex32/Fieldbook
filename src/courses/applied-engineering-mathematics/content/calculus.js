@@ -11,12 +11,20 @@ export const calculusLessons = [
     outcome: 'Use a depth curve and its derivative to calculate instantaneous storage change.',
     minutes: 15,
     prerequisites: ['engineering-functions', 'exponentials-and-logarithms'],
+    intuition: 'Is the water rising faster now than a minute ago? The last two readings give an average. Try moving them closer together.',
+    mainFigure: 'rates-and-derivatives',
     figureAfter: 'Approach the tangent with shorter intervals',
-    intuition: 'An operator needs the rate of rise now. A depth change averaged over the last two minutes can be misleading while inflow is increasing.',
+    conceptFigures: {
+      'Differentiate a rate to learn how it changes': 'rate-ramp',
+    },
+    lab: 'rise-window',
+    labOptions: { mode: 'rise-window' },
+    labPrompt: 'Shorten the window from 50 seconds to one. Does the average reach the rate at 100 seconds?',
+    labModelNote: 'The water follows the smooth curve exactly. Noise in two real readings can dominate their difference over a short interval.',
     concepts: [
       {
         title: 'Approach the tangent with shorter intervals',
-        text: math`The slope between two samples is the depth change divided by the time change. A **limit** describes the value this ratio approaches as the two times approach one another. When the limit exists, it gives the **derivative**.
+        text: math`Read Δ as the end reading minus the start. Compare the last 100 seconds with just the last 50 seconds. On a rising curve that gets steeper, the shorter window gives a faster rate. The slope between two samples is the depth change divided by the time change. A **limit** describes the value this ratio approaches as the two times approach one another. When the limit exists, it gives the **derivative**.
 
 $$h'(t)=\lim_{\Delta t\to0}\frac{h(t+\Delta t)-h(t)}{\Delta t}.$$
 
@@ -53,9 +61,17 @@ The **chain rule** multiplies rates when one quantity changes through another. F
     summary: 'Estimate small changes and compare candidates for a best feasible design.',
     outcome: 'Use local sensitivities to compare inputs and distinguish a stationary point from a feasible optimum.',
     minutes: 16,
-    illustration: false,
     prerequisites: ['rates-and-derivatives', 'vectors-and-projections'],
-    intuition: 'A channel geometry must meet a width constraint. Before a redesign, you need to know which dimensions matter most and whether the best candidate lies on a limit.',
+    intuition: 'How wide should a ditch be to use the least lining? Widening the bottom lets you shorten the sides while keeping the same area for water.',
+    mainFigure: 'equal-area',
+    figureAfter: 'Hold other inputs fixed to isolate an effect',
+    conceptFigures: {
+      'Compare stationary points, corners and bounds': 'lining-minimum',
+    },
+    lab: 'ditch-width',
+    labOptions: { mode: 'ditch-width' },
+    labPrompt: 'Widen the bottom to 2 m and then 3 m. When does extra width cost more than the sides save?',
+    labModelNote: 'The walls are vertical and the top stays open. The water covers 2 m² in section at every width.',
     concepts: [
       {
         title: 'Use a tangent for a local estimate',
@@ -67,7 +83,7 @@ The **chain rule** multiplies rates when one quantity changes through another. F
       },
       {
         title: 'Compare stationary points, corners and bounds',
-        text: math`An **objective function** describes what you want to minimise or maximise. A **constraint** limits the allowed values. For a continuous objective on a closed, bounded interval, test the endpoints and every interior candidate where the derivative is zero or undefined. A zero derivative gives a **stationary point**. A positive second derivative there identifies a strict local minimum for a twice differentiable objective. A negative one identifies a strict local maximum. A zero second derivative is inconclusive. Evaluate the actual objective at candidates to pick a global optimum on the feasible interval.`,
+        text: math`A stationary point has a level tangent. It could be a high point, a low point or neither. Always compare the allowed ends too. An **objective function** describes what you want to minimise or maximise. A **constraint** limits the allowed values. For a continuous objective on a closed, bounded interval, test the endpoints and every interior candidate where the derivative is zero or undefined. A zero derivative gives a **stationary point**. A positive second derivative there identifies a strict local minimum for a twice differentiable objective. A negative one identifies a strict local maximum. A zero second derivative is inconclusive. Evaluate the actual objective at candidates to pick a global optimum on the feasible interval.`,
       },
     ],
     examples: [
@@ -90,12 +106,17 @@ The **chain rule** multiplies rates when one quantity changes through another. F
     outcome: 'Compute net volume from a flow record and verify the units and sign of the result.',
     minutes: 16,
     prerequisites: ['rates-and-derivatives'],
+    intuition: 'Which delivers more water, a short burst or a steady flow? A peak tells you how fast water arrives. You also need to know how long it lasts.',
+    mainFigure: 'accumulation-and-balance',
     figureAfter: 'Total change comes from signed slices',
-    intuition: 'A brief rain peak and a long moderate flow can deliver the same volume. A basin decision needs both the size of the peaks and the volume they bring.',
+    conceptFigures: {
+      'Use an antiderivative when the rate is known': 'net-storm',
+      'Weight an integral to answer a different question': 'plate-strips',
+    },
     concepts: [
       {
         title: 'Total change comes from signed slices',
-        text: math`A **definite integral** sums small contributions over an interval. At time $t$, a thin slice of flow contributes about $Q(t)\Delta t$ cubic metres. As slices shrink, their sum gives the total. The net-change form of the fundamental theorem of calculus is
+        text: math`Imagine cutting the area under the flow curve into thin strips. Multiply each flow in cubic metres per second by the strip width in seconds to get cubic metres. A **definite integral** sums small contributions over an interval. At time $t$, a thin slice of flow contributes about $Q(t)\Delta t$ cubic metres. As slices shrink, their sum gives the total. The net-change form of the fundamental theorem of calculus is
 
 $$V(t_1)-V(t_0)=\int_{t_0}^{t_1}[Q_{\mathrm{in}}(t)-Q_{\mathrm{out}}(t)]\,dt.$$
 

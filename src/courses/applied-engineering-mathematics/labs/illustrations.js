@@ -1,0 +1,34 @@
+import { storagePulse } from './models.js';
+
+export const samples = (fn, start, end, n = 120) =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const x = start + ((end - start) * i) / n;
+    return [x, fn(x)];
+  });
+export const logger = (t) => 5 * Math.exp(-t / 90);
+export const waitFor = (gap) => -90 * Math.log(gap / 5);
+export const pointer = (degrees, radius = 1) => [
+  radius * Math.cos((degrees * Math.PI) / 180),
+  radius * Math.sin((degrees * Math.PI) / 180),
+];
+export const arc = (x, y, r, a, b) =>
+  samples((t) => t, a, b, 60).map(([t]) => {
+    const [dx, dy] = pointer(t, r);
+    return [x + dx, y - dy];
+  });
+export const force = (u, v) => [3 * u - v, 3 * v - u];
+export const depth = (t) => 0.2 + 0.00002 * t * t;
+export const rate = (t) => 0.00004 * t;
+export function windowRate(seconds) {
+  const start = 100 - seconds;
+  return { start, slope: (depth(100) - depth(start)) / seconds };
+}
+export const lining = (w) => w + 4 / w;
+export const storm = (t) => (t <= 120 ? t / 200 : (300 - t) / 300);
+export const drive = (w) => 100000 / Math.hypot(40000 - 1000 * w * w, 4000 * w);
+export const release = [
+  (t) => Math.exp(-2 * t) * (Math.cos(6 * t) + Math.sin(6 * t) / 3),
+  (t) => (1 + Math.sqrt(40) * t) * Math.exp(-Math.sqrt(40) * t),
+  (t) => (10 * Math.exp(-4 * t) - 4 * Math.exp(-10 * t)) / 6,
+];
+export const pulse = (capped) => storagePulse({ inflow: 0.5, coefficient: 0.5, capped });

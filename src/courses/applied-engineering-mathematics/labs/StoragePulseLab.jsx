@@ -56,8 +56,10 @@ function ResponsePlot({ signal, curves, time }) {
       compactXTicks={[0, 300, 600, 900]} yTicks={ticks} cursor={time} limits={limits}
       lines={curves.map(c => ({ ...c, data: c.samples.map(([t, point]) => [t, point[key]]) }))}
       markers={curves.map(c => ({ at: [time, c.now[key]], tone: c.tone }))}
-      overlay={(x, y) => key === 'discharge' && capTime != null &&
-        <rect x={x(capTime) - 4} y={y(basin.cap) - 4} width="8" height="8" fill={tone.lime} />} />
+      overlay={(x, y) => capTime != null &&
+        [capTime, curves[1].model.releaseTime].map((t, i) => (
+          <rect key={i} x={x(t) - 4} y={y(curves[1].model.sample(t)[key]) - 4} width="8" height="8" fill={tone.lime} />
+        ))} />
   </PlotStage>;
 }
 
@@ -77,7 +79,7 @@ export default function StoragePulseLab({ compareCap = false }) {
     if (compareCap) alternatives.push({ name: 'Capped', tone: tone.teal, pattern: 'dashed', capped: true });
     return alternatives.map(c => {
       const model = storagePulse({ inflow, coefficient, capped: c.capped });
-      const times = model.capTime === null ? seconds : [...seconds, model.capTime].sort((a, b) => a - b);
+      const times = model.capTime === null ? seconds : [...seconds, model.capTime, model.releaseTime].sort((a, b) => a - b);
       return { ...c, model, samples: times.map(t => [t, model.sample(t)]) };
     });
   }, [inflow, coefficient, compareCap]);
@@ -98,7 +100,7 @@ export default function StoragePulseLab({ compareCap = false }) {
     notes="The basin starts at 0.20 m over 100 m². The outlet coefficient (m²/s) times depth (m) gives linear flow (m³/s). The dotted vertical line marks shutoff at 300 s. The model omits overflow, infiltration and downstream backwater.">
     <PlotStage formula="A · dh/dt = inflow − outflow" status={clock.time < basin.pulseDuration ? 'Inflow on' : 'Inflow off'}
       captionLeft={compareCap && (capTime === null ? 'The cap never binds, so the traces coincide.' :
-        'The square on the flow plot marks the cap taking effect at ' + capTime.toFixed(1) + ' s. The two sections compare alternative outlets.')}>
+        'Squares mark the start and end of the cap at ' + capTime.toFixed(1) + ' and ' + curves[1].model.releaseTime.toFixed(1) + ' s. The two sections compare alternative outlets.')}>
       <Basin curves={series} inflow={inflow} time={clock.time} />
       <Playback playhead={clock} readout={clock.time.toFixed(0) + ' s'} />
     </PlotStage>

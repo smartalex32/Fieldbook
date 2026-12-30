@@ -43,6 +43,9 @@ const curriculum = [
 ];
 
 const labs = {
+    'rise-window': { title: 'Measure the rise over a shorter interval', Component: lazy(() => import('./labs/Experiment.jsx')) },
+    'ditch-width': { title: 'Fit the liner to the ditch', Component: lazy(() => import('./labs/Experiment.jsx')) },
+    'drive-frequency': { title: 'Find the largest steady movement', Component: lazy(() => import('./labs/Experiment.jsx')) },
   'phasor-sum': { title: 'Add two vibration phasors', Component: lazy(() => import('./labs/PhasorLab.jsx')) },
   'sensor-fit': { title: 'Fit a level sensor', Component: lazy(() => import('./labs/SensorFitLab.jsx')) },
   'storage-pulse': { title: 'Route a storage pulse', Component: lazy(() => import('./labs/StoragePulseLab.jsx')) },

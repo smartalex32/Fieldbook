@@ -10,16 +10,20 @@ export const dynamics = [
     summary: 'Write an ordinary differential equation from a storage balance and solve it through a step change.',
     outcome: 'Calculate a basin depth trajectory from an initial condition, a constant area and a linear outlet law.',
     minutes: 20,
-    illustration: false,
     prerequisites: ['accumulation-and-balance', 'exponentials-and-logarithms'],
     lab: 'storage-pulse',
     labPrompt: 'Compare outlet coefficients of 0.50 and 0.25 m²/s at 0.50 m³/s inflow. Check how the peak and the drawdown change when the outlet is weaker.',
     labModelNote: 'The inflow is constant for 300 s and zero afterward. At the switch, the flow input changes immediately and the depth remains continuous.',
-    intuition: 'As a basin fills, its outlet can pass more water. The current level therefore changes both how much water is stored and how fast it leaves.',
+    intuition: 'Why does a nearly full tank rise more slowly under the same tap? In this tank the deeper the water, the faster it drains.',
+    mainFigure: 'basin-slice',
+    figureAfter: 'Write a balance and choose the state',
+    conceptFigures: {
+      'Find equilibrium and the time constant': 'basin-gap',
+    },
     concepts: [
       {
         title: 'Write a balance and choose the state',
-        text: math`A **state** is a quantity whose current value helps determine what happens next. Use water depth $h$ in metres as the state of a single storage compartment with a level water surface and horizontal area $A_s$ in $\mathrm{m^2}$ that stays constant with depth. Storage is $V=A_s h$ in $\mathrm{m^3}$. Conservation of volume for incompressible water gives
+        text: math`If 500 litres enter in one second and about 100 leave, the tank gains about 400 litres. To predict the next second you need to know how deep the water is now. A **state** is a quantity whose current value helps determine what happens next. Use water depth $h$ in metres as the state of a single storage compartment with a level water surface and horizontal area $A_s$ in $\mathrm{m^2}$ that stays constant with depth. Storage is $V=A_s h$ in $\mathrm{m^3}$. Conservation of volume for incompressible water gives
 
 $$A_s\frac{dh}{dt}=Q_{\mathrm{in}}(t)-k_q h.$$
 
@@ -59,9 +63,17 @@ The time constant $\tau$ is in seconds. If the inflow changes to a new constant 
     summary: 'Connect inertia, damping and stiffness to a structure’s transient and steady vibration.',
     outcome: 'Classify a free response and estimate amplitude and phase for a harmonic load in a single-mode model.',
     minutes: 17,
-    figureAfter: 'The roots classify free motion',
     prerequisites: ['first-order-balances', 'phasors-and-phase', 'eigenvectors-and-modes', 'rates-and-derivatives'],
-    intuition: 'After a footbridge is disturbed it can ring for several cycles. A steady periodic force can make it vibrate even after the initial ringing dies out.',
+    intuition: 'A bridge rings after a footstep. What changes if people keep walking in time?',
+    mainFigure: 'second-order-response',
+    figureAfter: 'The roots classify free motion',
+    conceptFigures: {
+      'A harmonic force leaves a steady response': 'driven-lag',
+    },
+    lab: 'drive-frequency',
+    labOptions: { mode: 'drive-frequency' },
+    labPrompt: 'Raise the drive from 4 to 6 rad/s, then return to zero. Where on the way does the bridge move most?',
+    labModelNote: 'One linear mode responds to a 100 N peak force after the initial ringing dies away. At zero frequency the load is constant.',
     concepts: [
       {
         title: 'Balance forces in one response direction',
@@ -73,7 +85,7 @@ Displacement $u$ is in metres, time $t$ in seconds, effective mass $m>0$ in kilo
       },
       {
         title: 'The roots classify free motion',
-        text: math`Set the driving force to zero to find the **free response**. Try a displacement proportional to $e^{rt}$. The first derivative multiplies it by $r$ and the second by $r^2$. Taking the common exponential out of the force balance leaves
+        text: math`A root tells us how a free movement changes. Its real part sets growth or decay and its imaginary part sets the rate of oscillation. Set the driving force to zero to find the **free response**. Try a displacement proportional to $e^{rt}$. The first derivative multiplies it by $r$ and the second by $r^2$. Taking the common exponential out of the force balance leaves
 
 $$mr^2+cr+k_s=0.$$
 
@@ -116,7 +128,6 @@ Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequen
   },
   {
     id: 'choosing-a-model',
-    illustration: false,
     title: 'Model assumptions and trade-offs',
     summary: 'Compare simplified models against a decision and test whether a plausible change reverses it.',
     outcome: 'State where a basin estimate applies, calculate margins and identify the evidence needed to distinguish outlet laws.',
@@ -126,11 +137,16 @@ Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequen
     labOptions: { compareCap: true },
     labPrompt: 'Keep the outlet coefficient at 0.50 m²/s. Raise inflow from 0.50 to 0.65 m³/s and compare the capped and linear outlet peaks with both limits.',
     labModelNote: 'The fixed cap represents a hypothetical perfect controller. A numerical pass depends on whether that cap and the inflow and storage assumptions can be supported by evidence.',
-    intuition: 'A drainage team wants to keep the water below a depth limit without exceeding the downstream pipe’s flow limit. An outlet change can help one criterion while worsening the other.',
+    intuition: 'Can the tank protect the pipe without overflowing? Holding water back reduces the flow to the pipe but leaves less room in the tank.',
+    mainFigure: 'twin-limits',
+    figureAfter: 'Start with criteria and pick a useful model',
+    conceptFigures: {
+      'Check an alternate outlet law and input': 'switch-detail',
+    },
     concepts: [
       {
         title: 'Start with criteria and pick a useful model',
-        text: math`For an early basin screen, compare the maximum depth and the maximum discharge over the event. Define a **margin** as allowed maximum minus predicted maximum. Positive margin passes that criterion in the model. With constant surface area, $V=A_s h$. A basin whose sides widen uses $V(h)=\int_0^h A_s(\upsilon)d\upsilon$, where $\upsilon$ is a dummy depth in metres. A single area can be adequate over a narrow range when geometry confirms that assumption. Across several regimes, a piecewise law may matter more than extra precision in one fitted coefficient.`,
+        text: math`Zero margin means exactly at the allowed maximum, with no spare capacity. For an early basin screen, compare the maximum depth and the maximum discharge over the event. Define a **margin** as allowed maximum minus predicted maximum. Positive margin passes that criterion in the model. With constant surface area, $V=A_s h$. A basin whose sides widen uses $V(h)=\int_0^h A_s(\upsilon)d\upsilon$, where $\upsilon$ is a dummy depth in metres. A single area can be adequate over a narrow range when geometry confirms that assumption. Across several regimes, a piecewise law may matter more than extra precision in one fitted coefficient.`,
       },
       {
         title: 'Check an alternate outlet law and input',

@@ -1,0 +1,66 @@
+import { slope, perimeter, section } from '../figures/calculus.jsx';
+import { group } from '../figures/parts.jsx';
+import { response } from '../figures/dynamics.jsx';
+import { windowRate, lining, drive } from './illustrations.js';
+export default {
+  'rise-window': {
+    controls: [['Window (s)', 1, 100, 1, 50]],
+    read(seconds) {
+      const { start, slope: average } = windowRate(seconds);
+      return {
+        title: 'Average rise',
+        status: average.toFixed(5) + ' m/s',
+        view: slope(seconds),
+        result:
+          'From ' +
+          start +
+          ' to 100 s the chord gives ' +
+          average.toFixed(5) +
+          ' m/s. This is ' +
+          (0.004 - average).toFixed(5) +
+          ' m/s below the tangent, even with exact readings.',
+      };
+    },
+  },
+  'ditch-width': {
+    controls: [['Bottom width (m)', 1, 3, 0.05, 1.5]],
+    read(w) {
+      return {
+        title: 'Lining',
+        status: lining(w).toFixed(3) + ' m',
+        height: 440,
+        view: group(perimeter(w), section(w, 200, 402, 53)),
+        result:
+          'The two walls use ' +
+          (4 / w).toFixed(3) +
+          ' m of lining. ' +
+          (w === 2
+            ? 'The total reaches its minimum of 4 m.'
+            : w < 2
+              ? 'Widening towards 2 m saves more on the walls than it costs on the bottom.'
+              : 'Extra bottom width now costs more than the shorter walls save.'),
+      };
+    },
+  },
+  'drive-frequency': {
+    controls: [['Drive (rad/s)', 0, 10, 0.05, 4]],
+    read(w) {
+      return {
+        title: 'Steady movement',
+        status: drive(w).toFixed(3) + ' mm',
+        view: response(w),
+        result:
+          'At ' +
+          w +
+          ' rad/s the peak is ' +
+          drive(w).toFixed(3) +
+          ' mm. ' +
+          (!w
+            ? 'A constant force produces a fixed deflection.'
+            : w < Math.sqrt(32)
+              ? 'The response rises towards 4.167 mm at about 5.66 rad/s.'
+              : 'The drive has passed the largest response at about 5.66 rad/s.'),
+      };
+    },
+  },
+};

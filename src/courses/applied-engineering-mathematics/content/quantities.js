@@ -10,8 +10,12 @@ export const quantities = [
     summary: 'Convert measurements, check an equation and compare a result with the scale that matters.',
     outcome: 'Reconcile a runoff estimate with a sensor reading using consistent units and a dimensionless ratio.',
     minutes: 12,
-    illustration: false,
-    intuition: 'A drainage sketch reports rain in millimetres per hour and pipe flow in litres per second. You need to tell whether they describe a similar amount of water.',
+    intuition: 'How much rain reaches a drain from one roof? The rain gauge measures depth per hour. The drain meter counts litres per second.',
+    mainFigure: 'roof-sheet',
+    figureAfter: 'Check compatibility before arithmetic',
+    conceptFigures: {
+      'Compare with a characteristic scale': 'capture-gap',
+    },
     concepts: [
       {
         title: 'Convert the whole unit',
@@ -21,7 +25,7 @@ Write factors so the original units cancel. For example, $7.2\ \mathrm{m^3/h}\ti
       },
       {
         title: 'Check compatibility before arithmetic',
-        text: math`A uniform rainfall depth per time, multiplied by the receiving area, becomes a volume per time.
+        text: math`Spread one hour of rain over the whole roof to turn depth into volume. A layer 30 millimetres deep is 0.030 metres thick. A uniform rainfall depth per time, multiplied by the receiving area, becomes a volume per time.
 
 $$Q=A_s I.$$
 
@@ -63,8 +67,12 @@ For geometrically similar basins, multiplying all lengths by a factor $s$ multip
     outcome: 'Read a piecewise outlet law and predict when a phase-shifted cosine reaches its peak.',
     minutes: 15,
     prerequisites: ['units-and-scaling'],
-    intuition: 'A controller opens further as water rises and eventually runs out of travel. The outlet curve needs a rule for each part of the operating range.',
-    figureAfter: 'Use a repeating function for a repeating quantity',
+    intuition: 'A valve opens as the water rises. What happens to the flow when the valve runs out of travel?',
+    mainFigure: 'outlet-cap',
+    figureAfter: 'A limit can change the rule',
+    conceptFigures: {
+      'Use a repeating function for a repeating quantity': 'phase-advance',
+    },
     concepts: [
       {
         title: 'Let the operating range choose the function',
@@ -74,11 +82,11 @@ A polynomial is a sum of nonnegative integer powers, for example $V=A_s h+B h^2$
       },
       {
         title: 'A limit can change the rule',
-        text: math`A **piecewise function** uses different rules in different parts of its domain. A simplified controller gives $Q_{\mathrm{out}}(h)=\min(k_q h,Q_{\mathrm{cap}})$ for $h\ge 0$. Here flow $Q_{\mathrm{out}}$ and the cap $Q_{\mathrm{cap}}$ are in $\mathrm{m^3/s}$, and the positive coefficient $k_q$ is in $\mathrm{m^2/s}$. The threshold is $h=Q_{\mathrm{cap}}/k_q$. The two branches give equal flow there, so the curve is continuous. Its rate of change with depth jumps from $k_q$ to zero.`,
+        text: math`Read min as “take the smaller flow”. Compare what the open outlet could pass with what the controller allows. A **piecewise function** uses different rules in different parts of its domain. A simplified controller gives $Q_{\mathrm{out}}(h)=\min(k_q h,Q_{\mathrm{cap}})$ for $h\ge 0$. Here flow $Q_{\mathrm{out}}$ and the cap $Q_{\mathrm{cap}}$ are in $\mathrm{m^3/s}$, and the positive coefficient $k_q$ is in $\mathrm{m^2/s}$. The threshold is $h=Q_{\mathrm{cap}}/k_q$. The two branches give equal flow there, so the curve is continuous. Its rate of change with depth jumps from $k_q$ to zero.`,
       },
       {
         title: 'Use a repeating function for a repeating quantity',
-        text: math`A **radian** measures an angle using arc length divided by radius. A full turn is $2\pi$ radians. A cosine expresses an ideal sinusoidal displacement.
+        text: math`Watch the horizontal shadow of a pointer as it turns. It starts at the full length, shrinks to zero after a quarter turn and points the other way after half a turn. Cosine gives this signed fraction of the length. A **radian** measures an angle using arc length divided by radius. A full turn is $2\pi$ radians. A cosine expresses an ideal sinusoidal displacement.
 
 $$u(t)=U\cos(\omega t+\phi),\qquad \omega=2\pi f,\qquad T=1/f.$$
 
@@ -119,13 +127,18 @@ The second curve reaches its positive peak at 3 s because its angle is $3\pi/2+\
     summary: 'Translate proportional changes between linear, exponential and logarithmic descriptions.',
     outcome: 'Compute a time-to-threshold or a relative level and identify the reference behind it.',
     minutes: 13,
-    illustration: false,
     prerequisites: ['engineering-functions'],
-    intuition: 'A temporary environmental sensor approaches its eventual reading after installation. Each minute removes the same fraction of the remaining gap.',
+    intuition: 'When can you trust a thermometer brought indoors? Watch how quickly the gap between its reading and the room temperature shrinks.',
+    mainFigure: 'logger-gap',
+    figureAfter: 'A constant fraction per interval gives an exponential',
+    conceptFigures: {
+      'A logarithm recovers the exponent': 'wait-backwards',
+      'Decibels express a ratio with a stated reference': 'power-quarter',
+    },
     concepts: [
       {
         title: 'A constant fraction per interval gives an exponential',
-        text: math`Suppose a sensor closes half its remaining gap each minute. A gap of 8 units shrinks to 4, then 2, then 1. The fraction is always one half, even though the size of each drop gets smaller. This is **exponential decay**. For decay, write $y(t)=y_0e^{-t/\tau}$, where $y$ is the remaining quantity or signed gap in the same unit as its initial value $y_0$, $t$ is elapsed time and the **time constant** $\tau>0$ is in the same time unit. After one time constant, the gap is $e^{-1}\approx0.368$ of its original value. The ratio $t/\tau$ keeps the exponent dimensionless.
+        text: math`A time constant is the wait for a gap to shrink to about 37% of its starting size. A temperature gap of one kelvin (K) is the same size as a difference of one degree Celsius. Suppose a sensor closes half its remaining gap each minute. A gap of 8 units shrinks to 4, then 2, then 1. The fraction is always one half, even though the size of each drop gets smaller. This is **exponential decay**. For decay, write $y(t)=y_0e^{-t/\tau}$, where $y$ is the remaining quantity or signed gap in the same unit as its initial value $y_0$, $t$ is elapsed time and the **time constant** $\tau>0$ is in the same time unit. After one time constant, the gap is $e^{-1}\approx0.368$ of its original value. The ratio $t/\tau$ keeps the exponent dimensionless.
 
 A power law instead holds a constant factor for equal *ratios* of inputs. For example $V/V_{\mathrm{ref}}=(h/h_{\mathrm{ref}})^3$ goes up by a factor of eight whenever depth doubles, within the validity of that geometry.`,
       },
@@ -161,12 +174,17 @@ export const complexRepresentation = [
     outcome: 'Convert a complex quantity into polar form, apply a rotation or scale and convert back.',
     minutes: 14,
     prerequisites: ['engineering-functions', 'exponentials-and-logarithms'],
-    intuition: 'A vibration instrument stores two numbers for each frequency. One describes the cosine part and the other the sine part. A complex number lets you keep them together and read off a size and an angle.',
+    intuition: 'A vibration meter reports two numbers for one wobble. How big is the movement? Picture the numbers as two steps at right angles.',
+    mainFigure: 'complex-numbers',
     figureAfter: 'Coordinates, magnitude and angle',
+    conceptFigures: {
+      'Add components, multiply rotations': 'turn-by-i',
+      'Use angles to find powers and roots': 'two-roots',
+    },
     concepts: [
       {
         title: 'Coordinates, magnitude and angle',
-        text: math`The **imaginary unit** $i$ satisfies $i^2=-1$. A **complex number** $z=a+ib$ has real part $a$ and imaginary part $b$, which share the units of $z$ when it represents a measurement. In the complex plane, also called an Argand diagram, the horizontal axis is real and the vertical axis is imaginary. The **magnitude** $|z|=\sqrt{a^2+b^2}$ has the same unit as $a$ and $b$. Its angle $\theta=\operatorname{atan2}(b,a)$ is measured anticlockwise from the positive real axis, in radians. For $z\ne0$, angles differing by $2\pi$ describe the same number. The **principal argument** picks one representative, here in $(-\pi,\pi]$. Zero has no direction.
+        text: math`Keep both signs when finding an angle. The function atan2 uses them to choose the correct quarter of the plane. The **imaginary unit** $i$ satisfies $i^2=-1$. A **complex number** $z=a+ib$ has real part $a$ and imaginary part $b$, which share the units of $z$ when it represents a measurement. In the complex plane, also called an Argand diagram, the horizontal axis is real and the vertical axis is imaginary. The **magnitude** $|z|=\sqrt{a^2+b^2}$ has the same unit as $a$ and $b$. Its angle $\theta=\operatorname{atan2}(b,a)$ is measured anticlockwise from the positive real axis, in radians. For $z\ne0$, angles differing by $2\pi$ describe the same number. The **principal argument** picks one representative, here in $(-\pi,\pi]$. Zero has no direction.
 
 Imagine a dot one unit from the origin rotating anticlockwise. Its horizontal coordinate is $\cos\theta$ and its vertical coordinate is $\sin\theta$. At angles $0$, $\pi/2$, and $\pi$, the horizontal and vertical pairs are $(1,0)$, $(0,1)$, and $(-1,0)$. The real and imaginary parts record those two projections of the same rotating dot.
 
@@ -201,16 +219,20 @@ The **complex conjugate** $\overline z=a-ib$ reflects the point across the real 
     summary: 'Combine same-frequency sinusoids and distinguish the phase of each component from the phase of their sum.',
     outcome: 'Predict reinforcement or cancellation from a pair of compatible phasors.',
     minutes: 15,
-    illustration: false,
     prerequisites: ['complex-numbers'],
     lab: 'phasor-sum',
     labPrompt: 'Move Relative phase from 60° to 120° and then to 180°. Compare the sum amplitude and the time trace at each setting.',
     labModelNote: 'Both contributors have a fixed amplitude of 2 mm and frequency of 1 Hz. The zero-phase trace sets the clock reference. At complete cancellation the sum has no phase.',
-    intuition: 'Two machines produce a steady vibration at a sensor on the same slab. The two contributions each have a 2 mm peak, yet their combined peak depends on timing.',
+    intuition: 'Two machines shake the same floor. Each moves it by up to 2 mm at the sensor. Can they cancel each other out?',
+    mainFigure: 'rotating-peak',
+    figureAfter: 'Keep the shared clock outside the coefficient',
+    conceptFigures: {
+      'Add contributions before taking magnitude': 'closing-arrows',
+    },
     concepts: [
       {
         title: 'Keep the shared clock outside the coefficient',
-        text: math`Two sinusoids at the same frequency share the same rotation over time. A **phasor** stores just the part specific to one sinusoid: its peak amplitude and starting phase. In the formula $Z=Ue^{i\phi}$, $U$ is the peak amplitude and $\phi$ is the starting phase. Its real time trace is $u(t)=\operatorname{Re}(Ze^{i\omega t})$ with displacement $u$ and phasor $Z$ in the same length unit, phase $\phi$ in radians, angular frequency $\omega$ in rad/s and time $t$ in seconds. Taking the real part gives the cosine measured by the sensor. A delay of $\Delta t$ seconds multiplies the phasor by $e^{-i\omega\Delta t}$, so positive delay means negative phase in this convention.
+        text: math`Watch the tip of a rotating arrow from above. Its horizontal position gives the reading. Read Re as “take the horizontal part”. Two sinusoids at the same frequency share the same rotation over time. A **phasor** stores just the part specific to one sinusoid: its peak amplitude and starting phase. In the formula $Z=Ue^{i\phi}$, $U$ is the peak amplitude and $\phi$ is the starting phase. Its real time trace is $u(t)=\operatorname{Re}(Ze^{i\omega t})$ with displacement $u$ and phasor $Z$ in the same length unit, phase $\phi$ in radians, angular frequency $\omega$ in rad/s and time $t$ in seconds. Taking the real part gives the cosine measured by the sensor. A delay of $\Delta t$ seconds multiplies the phasor by $e^{-i\omega\Delta t}$, so positive delay means negative phase in this convention.
 
 An instrument that instead reports cosine and sine coefficients $a$ and $b$ for $a\cos(\omega t)+b\sin(\omega t)$ has phasor $a-ib$ under this convention. Check the sign and the time reference when comparing instruments.`,
       },
