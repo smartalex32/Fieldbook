@@ -256,3 +256,60 @@ test('held and finished traces retain their evidence until the next distinct eve
   assert.match(matched.at(-1).event, /No action/);
   assert.equal(appendStep(matched, resume), matched);
 });
+
+import { backup, bookedRoom, connections, decision, matchSet, readerHistory, recommend, rehearsal, rotate, storage, sync, voters, writes } from '../src/courses/kubernetes-orchestration/labs/cases.js';
+
+test('Cedar matching, handoffs and CPU bookings measure distinct states', () => {
+  for (const [app, tier, count] of [['cedar', 'web', 1], ['cedar', 'any', 2], ['oak', 'worker', 0]]) {
+    assert.equal(matchSet(app, tier).filter(pod => pod.matches).length, count);
+  }
+  assert.deepEqual(readerHistory(), [[2,2,2,2], [3,2,2,2], [3,3,2,2], [3,3,3,2], [3,3,3,3]]);
+  for (const use of [0, 200, 2000]) assert.equal(bookedRoom(1400, use).remaining, -150);
+  assert.equal(bookedRoom(1250, 0).remaining, 0);
+  assert.deepEqual([400, 425, 429].map(use => recommend(use, 60, 5).capped), [4, 5, 5]);
+  assert.equal(recommend(429, 60, 3).percent, 85);
+  assert.equal(recommend(600, 40, 8).raw, 9);
+  assert.equal(recommend(600, 40, 8).capped, 8);
+});
+
+test('Cedar checks placement, credentials and both ends of each connection', () => {
+  assert.equal(storage('West', false, 40).fits, false);
+  assert.deepEqual(storage('West', true, 10), { zone: 'West', size: 10, reader: 'West', fits: true, empty: true });
+  assert.equal(storage('East', false, 9).fits, false);
+  for (let count=0; count<=3; count++) {
+    assert.equal(rotate(count, false).passing, count);
+    assert.equal(rotate(count, true).passing, 3);
+  }
+  for (const [exit, entry, expected] of [[true,'Backup only',['Entry','Passed']], [true,'Both',['Passed','Passed']],
+    [false,'Both',['Exit','Passed']], [false,'Neither',['Exit','Entry']]]) {
+    assert.deepEqual(connections(exit, entry).map(row => row.stop), expected);
+  }
+});
+
+test('repeated delivery can undo scaling, a retry reuses work and sync alone cannot prove health', () => {
+  assert.deepEqual(writes(true, 3, 4), [3,4,3,4]);
+  assert.deepEqual(writes(false, 3, 4), [3,4,4,4]);
+  assert.deepEqual(writes(true, 3, 3), [3,3,3,3]);
+  for (const stop of ['Before copy','After copy','After status']) {
+    const result=backup(stop, false);
+    assert.equal(result.retained+result.created,1);
+    assert.equal(result.verified,false);
+    assert.equal(result.recorded,stop==='After status');
+  }
+  assert.equal(sync('b',false,true).candidate,null);
+  assert.equal(sync('b',true,false).candidate,false);
+  assert.equal(sync('c',true,true).live,'c');
+});
+
+test('rack failures, rollout steps and the independent Cedar sign-off checks', () => {
+  assert.equal(voters(false,1).live,2);
+  assert.equal(voters(true,1).majority,false);
+  assert.equal(voters(true,2).live,2);
+  assert.equal(rehearsal(true).map(s=>s.available).join(''),'3334333433343');
+  assert.equal(rehearsal(false).at(-1).candidate,'Unready');
+  assert.equal(decision(true,'stale','10:05').fits,1);
+  const pass=decision(false,'approved','10:05');
+  assert.deepEqual([pass.fits,pass.age,pass.issues],[2,7,[]]);
+  assert.deepEqual(decision(true,'absent','10:00').issues,['No sample','Backup too old']);
+  assert.deepEqual(decision(true,'stale','10:00').issues,['Wrong reply','Backup too old']);
+});
