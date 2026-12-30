@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Markdown from 'react-markdown';
@@ -249,4 +250,15 @@ test('the interpolation plot includes every knot and the specified probe near th
     if (count === 6 || count === 12) errors.push(Math.abs(edge.polynomial - edge.exact));
   }
   assert.ok(errors[1] > errors[0]);
+});
+
+test('equation pop-ups give complete definitions in the lesson context', () => {
+  const terms = courseEquationTerms(course);
+  for (const { where, key, explanation } of terms) {
+    assert.ok(explanation?.trim(), where + ' ' + key);
+    assert.doesNotMatch(explanation, /[\uE000-\uF8FF]|^(?:In |Of |Own )|(?:-| of| at| about| with| only needs)\.$/u, where + ' ' + key);
+  }
+  const matches = terms.filter(term => term.where === 'adaptive-time-stepping' && term.key === 'i');
+  assert.ok(matches.length);
+  for (const term of matches) assert.match(term.explanation, /state component/i);
 });

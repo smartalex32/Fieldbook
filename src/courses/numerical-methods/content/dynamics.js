@@ -77,7 +77,7 @@ For a sufficiently smooth problem the local defect is $O(h^5)$ and global error 
     },
     lab: 'local-budget',
     labOptions: { mode: 'local-budget' },
-    labPrompt: 'Raise the stored volume to 20 m³ and then 30 m³. When does the trial pass?',
+    labPrompt: 'Compare the allowances at 20 m³ and 30 m³. If the miss grew to 3.5 L, which trial would you retry?',
     labModelNote: 'The estimated miss stays at 0.003 m³. Passing this local check cannot guarantee the final answer.',
     concepts: [
       { title: 'Estimate error while advancing', text: math`An **embedded Runge–Kutta pair** uses many of the same rate calculations to make two predictions for the end of a step. The two predictions use formulas whose errors shrink at different rates as the step gets smaller. Their difference estimates local error. Step doubling offers another approach. Compare one step of size $h$ with two of size $h/2$ starting from the same state. For a fixed-step method of order $p$ in its local asymptotic regime, dividing the magnitude of their difference by $2^p-1$ estimates the error of the two half steps.` },

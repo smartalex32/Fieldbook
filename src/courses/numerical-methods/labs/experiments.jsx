@@ -55,7 +55,7 @@ export default {
           (n === 1 ? 'panel' : 'panels') +
           ' the straight edges add ' +
           (volume - 8 / 3).toFixed(5) +
-          ' m³ above the curve. Doubling the count quarters this excess.',
+          ' m³ above the curve.',
       };
     },
   },

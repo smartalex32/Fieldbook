@@ -65,7 +65,7 @@ For the standard one-dimensional uniform-grid heat scheme, $0\le\mu\le 1/2$ is t
     },
     lab: 'offset-steps',
     labOptions: { mode: 'offset-steps' },
-    labPrompt: 'Try 0.25 and then 0.60. Does the distance to the target shrink after every move?',
+    labPrompt: 'Try 0.25 and then 0.60. Predict the step factor between them that keeps the distance fixed while changing sides. Test it.',
     labModelNote: 'This is one unconstrained quadratic in a scaled offset. A zero step holds the starting point. Other objectives can require different steps.',
     concepts: [
       { title: 'Specify what counts as better', text: math`In an **optimisation** problem, choose the allowed input that gives the lowest score. The score is the **objective** $J(x)$, and the collection of allowed inputs is the **feasible set**. A root solver instead seeks $f(x)=0$. A smooth unconstrained interior minimum satisfies $\nabla J=0$, where the gradient is the vector of partial derivatives. A stationary point may also be a maximum or saddle. For a differentiable convex objective on an unconstrained domain, a zero gradient identifies a global minimiser. A constrained minimum can occur at a boundary with nonzero gradient.` },
@@ -92,7 +92,7 @@ For the standard one-dimensional uniform-grid heat scheme, $0\le\mu\le 1/2$ is t
     intuition: 'Is the last digit worth another night of computing?',
     lab: 'diffusion-refinement',
     labOptions: { verify: true },
-    labPrompt: 'In stable refinement mode, record Maximum final error and Interior updates at 8, 16 and 32 intervals. Compute the two observed orders and compare the work ratios.',
+    labPrompt: 'In stable refinement mode, record Maximum final error and Interior updates at 8, 16 and 32 intervals. If you could afford only 1,000 interior updates, which grid would give the smallest error? Use the observed orders to predict the error at 64 intervals.',
     labModelNote: 'Time step also scales with space squared, so the lab measures a coupled space–time refinement rate. To isolate spatial order, separately make time error negligible or estimate it independently.',
     mainFigure: 'volume-trend',
     figureAfter: 'Start with the decision quantity',
