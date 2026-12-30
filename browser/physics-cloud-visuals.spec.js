@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { catalog, courseHref } from '../src/courses.js';
+import { expectLessonFigures } from './fixtures/course-experience.js';
 import { labelProblems } from './fixtures/label-problems.js';
 
 const domains = catalog.domains.filter(domain => ['physics-materials', 'cloud-devops'].includes(domain.id));
@@ -17,7 +18,10 @@ test.describe('Physics and cloud lesson visuals', () => {
         await test.step(lesson.title, async () => {
           await page.goto('/' + courseHref(course, lesson));
           await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
-          if (figure) await expect(page.locator('.static-illustration')).toBeVisible();
+          if (figure) {
+            await expectLessonFigures(page, lesson);
+            await expect(page.locator('.static-illustration').first()).toBeVisible();
+          }
           if (lesson.lab) {
             const lab = page.getByRole('region', { name: course.labs[lesson.lab].title, exact: true });
             await expect(lab.locator('.lab-stage-plot').first()).toBeVisible();
