@@ -49,7 +49,10 @@ export const glossary = [
   [['UTC', 'Coordinated Universal Time'], 'A civil time scale whose relation to atomic time includes leap seconds.'],
   [['Earth orientation parameters'], 'Time-dependent measured or predicted quantities used to connect terrestrial and celestial reference systems.'],
   [['Frame graph'], 'Named frames connected by directed transforms, with time validity where applicable.'],
-  [['Covariance', 'Cross-covariance'], 'Centred second moments of errors. Cross terms track joint variation between different components or groups of variables.'],
+  [['Pose'], 'The position and orientation of a body relative to a named frame.'],
+  [['Left perturbation'], 'A small extra turn expressed along the fixed world axes. It acts after the intended rotation and multiplies its matrix on the left.'],
+  [['Standard deviation', 'standard deviations'], 'The square root of the variance. It measures spread in the same units as the readings.'],
+  [['Covariance', 'Cross-covariance', 'Cross-covariances'], 'The average product of two deviations from their means. A positive value indicates a tendency for both deviations to have the same sign. Cross-covariance links different components or groups.'],
   [['Jacobian'], 'The matrix of partial derivatives of map outputs with respect to inputs evaluated at a declared input.'],
   [['Binary32'], 'The single-precision binary floating-point format with 24 bits of significand precision for normal numbers.'],
 ];

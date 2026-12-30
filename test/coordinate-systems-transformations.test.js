@@ -18,7 +18,7 @@ import {
   ecefToEnu, ecefToEnuBasis, ecefToToyInertial, enuToNed, geodeticToEcef, station, wgs84,
 } from '../src/courses/coordinate-systems-transformations/labs/earth.js';
 import {
-  covarianceContour, stationChain, yawCovariance,
+  covarianceContour, mastPlan, stationChain, yawCovariance,
 } from '../src/courses/coordinate-systems-transformations/labs/station.js';
 
 function near(actual, expected, tolerance = 1e-10) {
@@ -374,4 +374,28 @@ test('the globe and local frames preserve the tangent plane and the right-hand r
   const example = anchorDifference();
   near(subtract(example.point, example.anchor), [2, 4, 6]);
   near(subtract(example.enlarged, example.anchor), [8e5, 1.6e6, 2.4e6]);
+});
+
+test('the two mast plans follow yaw but keep the same local scale when the base moves', () => {
+  checkCamera(identity, 0, 0);
+  const plan = (bodyEastM, bodyYaw, mountYaw = 0, reach = 4) => mastPlan(stationChain({
+    pointSensorM: [reach, 0, 1], mountYawRad: radians(mountYaw), bodyYawRad: radians(bodyYaw), bodyEastM,
+  }));
+  near(plan(10, 0).sensor, [1, 0, 2]);
+  near(plan(10, 0).tip, [5, 0, 3]);
+  near(plan(10, 90).sensor, [0, 1, 2]);
+  near(plan(10, 90).tip, [0, 5, 3]);
+  for (const east of [0, 10, 12]) {
+    for (const yaw of [-180, -90, 0, 90, 180]) {
+      for (const mounting of [-180, 0, 45, 180]) {
+        for (const reach of [0, 4, 8]) {
+          const { base, sensor, tip } = plan(east, yaw, mounting, reach);
+          near(base, [east, 3, 0]);
+          near(Math.hypot(...sensor.slice(0, 2)), 1);
+          near(Math.hypot(...subtract(tip, sensor).slice(0, 2)), reach);
+          assert.ok(Math.hypot(...tip.slice(0, 2)) < 10);
+        }
+      }
+    }
+  }
 });

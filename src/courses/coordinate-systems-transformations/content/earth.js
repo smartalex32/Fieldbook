@@ -74,7 +74,7 @@ The rows are the local east, north and up basis directions written in ECEF. Then
   examples: [{ title: 'Check the basis at zero latitude and longitude', text: 'At that anchor the ECEF components (2, 4, 6) m of a displacement become east 4 m, north 6 m and up 2 m. The same displacement in NED is (6, 4, −2) m.' }],
   questions: [{ prompt: 'At the equator and longitude +90°, how is a 5 m ECEF +X displacement expressed in ENU?', answer: 'The local east basis is −X, north is +Z and up is +Y. The ENU vector is (−5, 0, 0) m.' }, { prompt: 'At the equator and longitude +90°, how is a 5 m ECEF +X displacement expressed in NED?', answer: 'The displacement points west. In north, east, down order it is (0, −5, 0) m.' }],
   applications: 'In a PROJ pipeline declare a shared ellipsoid and topocentric origin. Geographic input needs conversion to geocentric coordinates before the topocentric step. Use distinct latitude and longitude values in tests to detect swapped axes.',
-  takeaways: 'Subtract the anchor before projecting a point. Record the anchor and its reference epoch.',
+  takeaways: 'Subtract the anchor before projecting a point. Record the anchor and its coordinate epoch.',
   sources: [sources.topocentric, sources.ros],
 };
 

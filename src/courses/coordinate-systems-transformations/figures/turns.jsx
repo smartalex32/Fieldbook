@@ -77,7 +77,7 @@ function halfAngle() {
     arrow(192, 151, 380, 151, grey),
     arrow(284, 240, 284, 55, grey),
     text(247, 60, 'Axis z'),
-    text(350, 233, 'Scalar w'),
+    text(350, 246, 'Scalar w'),
     line(x, 151, x, y, teal, '4 4'),
     line(284, y, x, y, teal, '4 4'),
     arrow(284, 151, x, y, teal),

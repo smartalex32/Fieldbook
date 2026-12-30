@@ -23,8 +23,8 @@ export function rotation(angle) {
     text(102, 250, pair(turned), blue),
     text(296, 25, 'Turn ruler'),
     <g opacity=".4">
-      {line(209, 135, 383, 135)}
-      {line(296, 48, 296, 222)}
+      {line(228, 135, 364, 135)}
+      {line(296, 67, 296, 203)}
     </g>,
     axes.map((axis, i) => {
       const colour = i ? orange : teal;

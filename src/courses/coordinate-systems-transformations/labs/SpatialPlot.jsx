@@ -2,7 +2,8 @@ import React from 'react';
 import { Arrow } from '../../../components/lab/FigureKit.jsx';
 import { Label, Schematic, tone } from '../../../components/lab/Apparatus.jsx';
 import { Legend, fixed } from '../../../components/lab/PlotKit.jsx';
-import { project, radians } from './geometry.js';
+import { radians } from './geometry.js';
+import { picture } from './illustrations.js';
 
 export const tuple = (values, digits = 2) =>
   '(' + values.map(value => fixed(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value, digits)).join(', ') + ')';
@@ -41,10 +42,7 @@ export function Components({ label, limit, unit, rows, digits = 2 }) {
 }
 
 export default function SpatialPlot({ label, viewDeg, extent, lines, points = [], axes = ['x', 'y', 'z'], face }) {
-  const screen = point => {
-    const [x, y] = project(point, viewDeg);
-    return [170 + x * 108 / extent, 136 - y * 108 / extent];
-  };
+  const screen = point => picture(point, 170, 136, 108 / extent, viewDeg);
   const origin = [0, 0, 0];
   const tips = lines.map(line => screen(line.to));
   const endpoints = [[extent, 0, 0], [0, extent, 0], [0, 0, extent]];
