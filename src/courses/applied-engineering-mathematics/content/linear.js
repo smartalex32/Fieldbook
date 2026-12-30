@@ -157,7 +157,7 @@ In **least squares** choose $\widehat{\boldsymbol\beta}$ to minimise $\|\mathbf 
     id: 'eigenvectors-and-modes',
     title: 'Eigenvectors and coupled modes',
     summary: 'Identify load patterns that a coupled stiffness matrix scales without mixing their shapes.',
-    outcome: 'Use eigenvectors to predict how a symmetric two-platform system responds to in-phase and opposing loads.',
+    outcome: 'Use eigenvectors to predict how a symmetric two-platform system responds to loads acting together or in opposite directions.',
     minutes: 14,
     prerequisites: ['matrix-models'],
     intuition: 'Why do linked platforms move together more easily? Look at the spring between them as their spacing changes.',

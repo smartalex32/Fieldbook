@@ -3,10 +3,10 @@ export default {
     s: 'Scale factor multiplying every length. It has no unit.',
     h: 'Hours when used as a time unit in a flow or rainfall rate.',
     L: 'Litres, each equal to one thousandth of a cubic metre.',
-    Q: 'Volumetric flow rate in cubic metres per second.',
+    Q: 'Volume flowing per unit time, in cubic metres per second here. A star marks the unitless ratio to the reference flow.',
     A_s: 'Surface or catchment area in square metres.',
     I: 'Rainfall intensity expressed as depth per unit time, in metres per second for the flow calculation.',
-    Q_ref: 'Positive reference flow used to normalize Q, in the same units as Q.',
+    Q_ref: 'Positive reference flow used to normalise Q, in the same units as Q.',
   },
   'engineering-functions': {
     V: 'Basin water volume in cubic metres.',
@@ -37,6 +37,7 @@ export default {
     h: 'Basin depth.',
     h_ref: 'Positive reference depth in the same unit as the measured depth.',
     r: 'Dimensionless ratio to a positive reference. In the decay formula it is the fraction of the initial gap that remains.',
+    e: 'Base of the natural exponential, approximately 2.71828.',
   },
   'complex-numbers': {
     '\\barz': 'Complex conjugate of z, with the sign of its imaginary part reversed.',
@@ -46,6 +47,7 @@ export default {
     i: 'Imaginary unit, whose square equals −1.',
     w: 'Complex root sought in the equation w to the power n equals z.',
     j: 'Integer selecting one of the n distinct root angles.',
+    'θ': 'Angle from the positive real axis to the complex number, in radians unless degrees are shown.',
   },
   'phasors-and-phase': {
     b: 'Sine coefficient reported by the instrument, in displacement units. The imaginary part of the phasor is −b.',
@@ -58,6 +60,9 @@ export default {
     'ω': 'Angular frequency in radians per second.',
     'Δt': 'Time delay in seconds.',
     Re: 'Real part of the complex expression.',
+    U: 'Peak displacement in the same length units as the phasor.',
+    'Z_1': 'First displacement phasor, in the same length units as the second.',
+    'Z_2': 'Second displacement phasor, using the same clock and frequency as the first.',
   },
   'vectors-and-projections': {
     z: 'Third Cartesian direction, vertical in the brace example.',
@@ -71,6 +76,10 @@ export default {
     M: 'Moment of the force about the origin, in newton metres.',
     kN: 'Kilonewtons, each equal to one thousand newtons.',
     kNm: 'Kilonewton metres, a unit of moment.',
+    y: 'Axis perpendicular to the x–z plane, chosen so that positive x crossed with positive y gives positive z.',
+    'F_x': 'Signed component of the force along x, in the same force units as the applied load.',
+    'F_y': 'Signed component of the force along y, in the same force units as the applied load.',
+    'F_z': 'Signed component of the force along z, in the same force units as the applied load.',
   },
   'matrix-models': {
     d: 'Lower-right element of the two-by-two matrix.',
@@ -174,6 +183,8 @@ export default {
     g: 'A differentiable function used in integration by parts.',
     x: 'Dimensionless integration variable in the worked calculus examples.',
     S: 'Cross-sectional area in square metres.',
+    C: 'Constant of integration. Different values give the same derivative.',
+    z: 'Signed height above the chosen reference axis in metres.',
   },
   'first-order-balances': {
     k_q: 'Positive linear outlet coefficient in square metres per second.',
@@ -187,6 +198,11 @@ export default {
     h_ref: 'Positive reference depth in metres.',
     'ξ': 'Dimensionless time, elapsed time divided by the time constant.',
     C_q: 'Square-root discharge coefficient in metres to the five-halves power per second.',
+    t: 'Elapsed time in seconds.',
+    'τ': 'Time constant of the linear outlet in seconds, equal to surface area divided by the outlet coefficient.',
+    'Q_in': 'Rate of water entering the basin, in cubic metres per second.',
+    'Q_out': 'Rate of water leaving the basin, in cubic metres per second.',
+    'h_0': 'Water depth at time zero, in metres.',
   },
   'second-order-response': {
     Re: 'Takes the real part of the complex expression to give the applied force in newtons.',
@@ -203,6 +219,11 @@ export default {
     r: 'Characteristic root in inverse seconds, controlling the free response.',
     C_1: 'Displacement coefficient set by the initial state.',
     C_2: 'Second initial-condition coefficient. Its units are velocity for the repeated-root formula and displacement for the oscillatory formula.',
+    'ω_n': 'Natural angular frequency without damping, in radians per second.',
+    'ω_d': 'Angular frequency of free oscillation with damping, in radians per second.',
+    Z: 'Steady displacement phasor in metres. Its angle gives the phase relative to the chosen clock.',
+    'ω': 'Angular frequency of the applied force in radians per second.',
+    'F_p': 'Complex amplitude of the driving force in newtons.',
   },
   'choosing-a-model': {
     V: 'Stored water volume in cubic metres.',
@@ -213,5 +234,9 @@ export default {
     Q_in: 'Water entering the basin in cubic metres per second.',
     Q_out: 'Water leaving the basin in cubic metres per second.',
     t: 'Elapsed time in seconds.',
+    'V_in': 'Total volume entering during the interval, in cubic metres.',
+    'V_out': 'Total volume leaving during the interval, in cubic metres.',
+    't_0': 'Start of the water balance interval, in seconds.',
+    't_1': 'End of the water balance interval, in seconds.',
   },
 };

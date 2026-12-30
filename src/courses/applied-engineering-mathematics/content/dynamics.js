@@ -101,7 +101,7 @@ For the plotted bridge, all three traces start at the same displacement with zer
 | Underdamped, $c=4000\ \mathrm{N\,s/m}$ | $-2\pm6i$ | Swings across zero while its amplitude shrinks |
 | Critical, $c=2m\omega_n$ | Repeated $-\sqrt{40}$ | Returns without oscillating |
 | Overdamped, $c=14{,}000\ \mathrm{N\,s/m}$ | $-4$ and $-10$ | Returns without oscillating. The slower decay dominates late. |`,
-        derivation: math`Distinct real roots give two decaying exponentials for $\zeta>1$. The repeated root $r=-\omega_n$ at critical damping gives $(C_1+C_2t)e^{-\omega_n t}$. For a conjugate pair $r=-\zeta\omega_n\pm i\omega_d$, Euler's formula gives $e^{-\zeta\omega_n t}(C_1\cos\omega_d t+C_2\sin\omega_d t)$. Choose the coefficients to match $u(0)$ and $u'(0)$. $C_1$ is a displacement, and $C_2$ has units of velocity in the critical case and displacement in the oscillatory case.`,
+        derivation: math`Distinct real roots give two decaying exponentials for $\zeta>1$. The repeated root $r=-\omega_n$ at critical damping gives $(C_1+C_2t)e^{-\omega_n t}$. For a conjugate pair $r=-\zeta\omega_n\pm i\omega_d$, Euler's formula gives $e^{-\zeta\omega_n t}(C_1\cos\omega_d t+C_2\sin\omega_d t)$. Choose the coefficients to match $u(0)$ and $\dot u(0)$. $C_1$ is a displacement, and $C_2$ has units of velocity in the critical case and displacement in the oscillatory case.`,
       },
       {
         title: 'A harmonic force leaves a steady response',

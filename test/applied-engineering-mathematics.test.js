@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Markdown from 'react-markdown';
@@ -276,4 +277,15 @@ test('the tangent, accumulated flow and mean square agree with the examples', ()
   const cycle = Array.from({ length: 100 }, (_, i) => motion(i / 100));
   close(cycle.reduce((sum, x) => sum + x, 0), 0);
   close(cycle.reduce((sum, x) => sum + x * x, 0) / cycle.length, 4.5);
+});
+
+test('equation pop-ups give complete definitions in the lesson context', () => {
+  const terms = courseEquationTerms(course);
+  for (const { where, key, explanation } of terms) {
+    assert.ok(explanation?.trim(), where + ' ' + key);
+    assert.doesNotMatch(explanation, /[\uE000-\uF8FF]|^(?:In |Of |Own )|(?:-| of| at| about| with| only needs)\.$/u, where + ' ' + key);
+  }
+  const matches = terms.filter(term => term.where === 'second-order-response' && term.key === '\\ddotu');
+  assert.ok(matches.length);
+  for (const term of matches) assert.match(term.explanation, /acceleration in metres per second squared/i);
 });
