@@ -49,6 +49,17 @@ export default function SpatialPlot({ label, viewDeg, extent, lines, points = []
   return <Schematic width={340} height={258} label={label}>
     {[1, 0.5].map(factor => <ellipse key={factor} cx="170" cy="136" rx={108 * factor}
       ry={108 * factor * Math.sin(radians(24))} stroke={tone.grid} fill={tone.blue} fillOpacity=".045" />)}
+    {points.map(({ name, color, position, yawOrigin }) => {
+      if (!yawOrigin) return null;
+      // A yaw leaves height unchanged. Show the locus of the return when only
+      // this joint turns, in the same orthographic projection as the triad.
+      const radius = Math.hypot(position[0] - yawOrigin[0], position[1] - yawOrigin[1]);
+      if (radius < 1e-9) return null;
+      const [cx, cy] = screen([yawOrigin[0], yawOrigin[1], position[2]]);
+      const rx = radius * 108 / extent;
+      return <ellipse key={name} cx={cx} cy={cy} rx={rx} ry={rx * Math.sin(radians(24))}
+        stroke={color} strokeWidth="1.6" strokeDasharray="3 3" fill={color} fillOpacity=".08" />;
+    })}
     {endpoints.map((endpoint, i) => {
       const [x, y] = screen(endpoint);
       // Keep each letter clear of the projected tip as the camera turns.
@@ -61,17 +72,6 @@ export default function SpatialPlot({ label, viewDeg, extent, lines, points = []
         <Arrow x1={170} y1={136} x2={x} y2={y} color={tone.muted} width={1.5} dashed="4 4" />
         <Label x={tx} y={ty + 5 + offset} size={16}>{axes[i]}</Label>
       </g>;
-    })}
-    {points.map(({ name, color, position, yawOrigin }) => {
-      if (!yawOrigin) return null;
-      // A yaw leaves height unchanged. Show the locus of the return when only
-      // this joint turns, in the same orthographic projection as the triad.
-      const radius = Math.hypot(position[0] - yawOrigin[0], position[1] - yawOrigin[1]);
-      if (radius < 1e-9) return null;
-      const [cx, cy] = screen([yawOrigin[0], yawOrigin[1], position[2]]);
-      const rx = radius * 108 / extent;
-      return <ellipse key={name} cx={cx} cy={cy} rx={rx} ry={rx * Math.sin(radians(24))}
-        stroke={color} strokeWidth="1.6" strokeDasharray="3 3" fill={color} fillOpacity=".08" />;
     })}
     {face && <polygon points={face.map(v => screen(v).join(',')).join(' ')} fill={tone.teal} fillOpacity=".12" />}
     {lines.map(({ name, from = origin, to, color, dash, vector }) => {
