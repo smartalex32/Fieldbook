@@ -50,9 +50,9 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
   const capacityOnly = evaluateMix({ ...inputs, minimum: 0 }).vertices;
   const maximumTotal = largestTotal({ capacity, maxRepairs });
 
-  const drawn = rows.filter(({ id }) => id in rowStyles)
-    .filter(({ id }) => (id !== 'minimum' || minimum > 0) && (id !== 'repair-limit' || maxRepairs < 8));
-  const contour = fit || score === null ? null : clipLine(inspectionValue, 2, score, domain, domain);
+  const drawn = rows.filter(({ id }) => id in rowStyles);
+  const yDomain = fit ? domain : [0, 10];
+  const contour = fit || score === null ? null : clipLine(inspectionValue, 2, score, domain, yDomain);
 
   let status = edge ? `Optimal edge · score ${num(score)}` : `Unique optimum · score ${num(score ?? 0)}`;
   let tone = edge ? 'signal' : 'success';
@@ -143,7 +143,7 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
     ]}>
     <Axes square fitContainer label={fit ? status : `Feasible mix and best score contour. ${status}.`}
       xLabel="Inspections x (batches)" yUnit="Repairs y (batches)"
-      xDomain={domain} yDomain={domain} xTicks={ticks} compactXTicks={ticks} yTicks={ticks}>
+      xDomain={domain} yDomain={yDomain} xTicks={ticks} compactXTicks={ticks} yTicks={ticks}>
       {(x, y, top, bottom, left, right) => {
         const toPoints = values => values.map(([a, b]) => `${x(a)},${y(b)}`).join(' ');
         const optimum = !fit && maximizers.length
@@ -151,21 +151,23 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
           : null;
         const direction = Math.hypot(inspectionValue, 2);
         const [ux, uy] = [inspectionValue / direction, -2 / direction];
-        // Draw the improving direction at the optimum when it fits; otherwise show it in the empty top-right corner.
-        const room = optimum ? Math.min(46, (y(optimum[1]) - top - 8) / -uy, (right - 30 - x(optimum[0])) / ux) : 0;
-        const arrowStart = room >= 24 ? [x(optimum[0]), y(optimum[1])] : [right - 96, top + 66];
-        const arrowLength = room >= 24 ? room : 40;
+        const arrowStart = optimum ? [x(optimum[0]), y(optimum[1])] : [0, 0];
+        const arrowLength = optimum ? Math.min(46, (arrowStart[1] - top - 7) / -uy, (right - 8 - arrowStart[0]) / ux) : 0;
         const arrowEnd = [arrowStart[0] + arrowLength * ux, arrowStart[1] + arrowLength * uy];
-        const obstacles = drawn.map(row => clipLine(row.a, row.b, row.limit, domain, domain))
+        const obstacles = drawn.map(row => clipLine(row.a, row.b, row.limit, domain, yDomain))
           .concat([contour]).filter(Boolean)
           .map(line => line.map(([a, b]) => [x(a), y(b)]));
         if (optimum) obstacles.push([arrowStart, arrowEnd]);
         const place = plotLabels(left, right, top, bottom, vertices.map(([a, b]) => [x(a), y(b)]), obstacles);
-        const message = shape === 'empty' ? 'Empty set' : shape === 'point' ? 'Only one feasible point'
+        const message = shape === 'empty' ? 'Empty set' : shape === 'point' ? fit ? point(vertices[0]) : 'Only one feasible point'
           : shape === 'segment' ? 'Feasible segment' : null;
-        const messageLabel = message && place(message, [[x(4.6), y(7.2)], [x(4), y(7)], [x(4.5), y(1.5)]]);
+        const messageLabel = message && place(message, [
+          ...(fit && shape === 'point' ? [[x(vertices[0][0]) + 15, y(vertices[0][1]) - 18, 'start']] : []),
+          [x(4.6), y(7.2)], [x(4), y(7)], [x(4.5), y(1.5)]]);
+        const [ax, ay] = arrowEnd;
+        const scoreLabel = optimum && place('score ↑', [[ax + 8, ay + 4, 'start'], [ax, ay - 9], [ax + 16, ay + 23, 'start'], [ax - 8, ay + 4, 'end']]);
         const rowLabels = drawn.flatMap(row => {
-          const line = clipLine(row.a, row.b, row.limit, domain, domain);
+          const line = clipLine(row.a, row.b, row.limit, domain, yDomain);
           if (!line) return [];
           const style = rowStyles[row.id];
           const [[a, b], [c, d]] = line;
@@ -181,8 +183,6 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
           }
           return [{ id: row.id, line, ...style, label: place(style.name, candidates) }];
         });
-        const [ax, ay] = arrowEnd;
-        const scoreLabel = place('score ↑', [[ax + 6, ay + 4, 'start'], [ax, ay - 8], [ax, ay + 18], [ax - 6, ay + 4, 'end']]);
         return <>
           {shape === 'empty' && capacityOnly.length > 2 && <polygon points={toPoints(capacityOnly)} fill="none"
             stroke={color.muted} strokeWidth="1.5" strokeDasharray="2 4" />}
@@ -196,6 +196,7 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
           {contour && <line x1={x(contour[0][0])} y1={y(contour[0][1])} x2={x(contour[1][0])} y2={y(contour[1][1])}
             stroke="var(--text)" strokeWidth="1.6" strokeDasharray="12 5" />}
           {shape === 'segment' && <polyline points={toPoints(vertices)} stroke={color.lime} strokeWidth="6" strokeLinecap="round" />}
+          {fit && shape === 'point' && <circle cx={x(vertices[0][0])} cy={y(vertices[0][1])} r="8" fill="none" stroke={color.lime} strokeWidth="3" />}
           {shape !== 'empty' && vertices.map(([a, b]) => <circle key={`${a},${b}`} cx={x(a)} cy={y(b)} r="3" fill={color.lime} />)}
           {edge && <line x1={x(maximizers[0][0])} y1={y(maximizers[0][1])} x2={x(maximizers[1][0])} y2={y(maximizers[1][1])}
             stroke={color.amber} strokeWidth="7" strokeLinecap="round" opacity="0.85" />}

@@ -1,93 +1,86 @@
 import React from 'react';
-import { blue, teal, orange, ink, red, text, dot, line, arrow, box, group, chart } from './parts.jsx';
+import { blue, teal, orange, ink, red, violet, text, dot, line, arrow, box, group, chart } from './parts.jsx';
 
 import { hours, pivotWalk, reward, shift, shiftScores } from '../labs/illustrations.js';
+import { barrierPlan } from '../labs/linear-model.js';
+
+const path = [50, 10, 4, 2, 1, 0.4, 0.1, 0.02].map(barrierPlan);
 const plan = shift();
 const [origin, first, last] = pivotWalk();
 function region(mode) {
-  const points = mode === 'fit' ? shift(8, 5).vertices : plan.vertices;
+  const points = mode === 'fit' ? shift(8, 4).vertices : plan.vertices;
   const mark = mode === 'fit' ? [3, 2] : mode === 'outside' ? [8, 0] : last;
-  return chart('Inspection batches', [0, 2, 4, 6, 8], 'Repair batches', [0, 2, 4, 6, 8], (x, y, trace) =>
-    group(
-      mode === 'fit' &&
-        group(
+  const detail = ['walk', 'fit', 'inside'].includes(mode);
+  const ticks = detail ? [0, 1, 2, 3, 4, 5] : [0, 2, 4, 6, 8];
+  return chart(
+    'Inspection batches',
+    ticks,
+    'Repair batches',
+    ticks,
+    (x, y, trace) =>
+      group(
+        trace([...points, points[0]], violet, undefined, violet, 1),
+        trace([detail ? [1.5, 5] : [0, 8], [4, 0]], blue),
+        trace([[0, 4], detail ? [5, 1.5] : [8, 0]], teal, '7 4'),
+        mode === 'fit' &&
           trace(
             [
-              [0, 0],
-              [0, 8],
-              [4, 0],
-              [0, 0],
-            ],
-            blue,
-            undefined,
-            blue,
-          ),
-          trace(
-            [
-              [0, 0],
               [0, 4],
-              [8, 0],
-              [0, 0],
-            ],
-            teal,
-            '6 4',
-            teal,
-          ),
-          trace(
-            [
-              [0, 5],
-              [5, 0],
+              [4, 0],
             ],
             orange,
             '3 3',
           ),
-        ),
-      trace([...points, points[0]], teal, undefined, teal, 4),
-      trace(
-        [
-          [0, 8],
-          [4, 0],
-        ],
-        blue,
-      ),
-      trace(
-        [
-          [0, 4],
-          [8, 0],
-        ],
-        teal,
-        '7 4',
-      ),
-      mode === 'score' &&
-        [12, plan.score].map((value, i) =>
-          trace(
-            [
-              [0, value / 2],
-              [value / 3, 0],
-            ],
-            orange,
-            i ? undefined : '4 4',
+        mode === 'score' &&
+          [12, plan.score].map((value, i) =>
+            trace(
+              [
+                [0, value / 2],
+                [value / 3, 0],
+              ],
+              orange,
+              i ? undefined : '4 4',
+            ),
           ),
-        ),
-      mode === 'walk' &&
-        group(
-          arrow(x(0), y(0), x(4), y(0), orange),
-          arrow(x(4), y(0), x(last[0]), y(last[1]), orange),
-          dot(x(0), y(0)),
-          dot(x(4), y(0)),
-        ),
-      dot(x(mark[0]), y(mark[1]), mode === 'outside' ? red : orange, 6),
-      text(276, 57, 'Operator · solid', blue),
-      text(284, 80, 'Instrument · dash', teal),
-      text(
-        291,
-        108,
-        { fit: '5 batches · dots', outside: '(8, 0) fails', score: '12 → 13⅓ points', walk: 'Step 2 · 13⅓' }[mode],
-        mode === 'outside' ? red : orange,
+        mode === 'walk' &&
+          group(
+            arrow(x(0), y(0), x(4), y(0), orange),
+            arrow(x(4), y(0), x(last[0]), y(last[1]), orange),
+            dot(x(0), y(0)),
+            dot(x(4), y(0)),
+          ),
+        mode === 'inside' &&
+          group(
+            trace(path, orange),
+            path.map(([a, b]) => dot(x(a), y(b), orange, 4)),
+            text(156, y(0.75), 'Start · τ = 50'),
+            text(368, y(3.6), 'τ = 0.02', orange, 'end'),
+          ),
+        mode !== 'inside' && dot(x(mark[0]), y(mark[1]), mode === 'outside' ? red : orange, 6),
+        !detail &&
+          group(
+            text(276, 57, 'Operator · solid', blue),
+            text(284, 80, 'Instrument · dash', teal),
+            text(
+              291,
+              108,
+              mode === 'outside' ? '(8, 0) fails' : '12 → 13⅓ points',
+              mode === 'outside' ? red : orange,
+            ),
+          ),
+        mode === 'fit' &&
+          group(
+            text(366, 62, 'Minimum 4 · dots', orange, 'end'),
+            text(229, y(1.97), 'Allowed', violet, 'end'),
+            text(290, y(2.7), '(3, 2)'),
+          ),
+        mode === 'walk' &&
+          group(
+            text(369, y(3.55), 'y in, s₂ out · 13⅓', ink, 'end'),
+            text(254, y(0.41), 'x in, s₁ out · 12', ink, 'end'),
+          ),
       ),
-      mode === 'fit' && text(215, 145, '(3, 2)'),
-      mode === 'walk' && text(302, 151, 'Step 1 · 12', orange),
-    ),
+    detail ? 275 : 172,
   );
 }
 function bars(rows, unit, scale) {
@@ -123,7 +116,7 @@ export default {
   ],
   'shift-slack': [
     'Which side has room to spare?',
-    'Both resources have 2 hours left. Four batches exceed the minimum by one. The score is 3 × 2 + 2 × 2 = 10 points.',
+    'Both resources have 2 hours left. Orange marks the most hours available and the fewest batches required. Four batches exceed the minimum by one. The score is 3 × 2 + 2 × 2 = 10 points.',
     250,
     () =>
       group(
@@ -153,8 +146,8 @@ export default {
   ],
   'shift-intersection': [
     'Meet all three limits at once',
-    'The narrow triangle above the dotted minimum and under both hour limits is allowed. Three inspections and two repairs take 8 operator-hours and 7 instrument-hours.',
-    270,
+    'The shaded triangle meets the four-batch minimum and both hour limits. The solid line limits operator time and the dashed line limits instrument time. Three inspections and two repairs take 8 operator-hours and 7 instrument-hours.',
+    375,
     () => region('fit'),
   ],
   'open-ray': [
@@ -206,8 +199,14 @@ export default {
   'linear-solvers': [
     'Two moves between corners',
     'Start at zero. Move to four inspections for 12 points. Each repair along the operator limit uses another 1.5 spare instrument-hours and gains half a point. Both limits bind at 8/3 of each batch.',
-    270,
+    375,
     () => region('walk'),
+  ],
+  'barrier-path': [
+    'Approach the same corner from inside',
+    'Each dot is the best plan for one penalty weight. As the weight falls from 50 to 0.02 points, the path bends towards 8/3 batches of each kind. Both resources still have time to spare at the last dot.',
+    375,
+    () => region('inside'),
   ],
   'price-cover': [
     'Price the hours in a batch',
@@ -262,17 +261,24 @@ export default {
       ),
   ],
   'price-knee': [
-    'Inspections fall to zero',
-    'Each extra instrument-hour displaces one third of an inspection batch until hour 16. At 17 the eight repairs still use only 16 instrument-hours.',
-    270,
+    'An extra hour is worth less at each turn',
+    'Each hour buys 3 points until hour 4. Between hours 4 and 16, inspections fall from four batches to zero as repairs replace them. Beyond 16 hours the operator has no time left, so the score stays at 16.',
+    304,
     () =>
-      chart('Instrument hours', [10, 12, 14, 16, 18], 'Inspection batches', [0, 1, 2], (x, y, trace) =>
-        group(
-          trace(shiftScores(10, 18).map(([b]) => [b, shift(b).maximizers[0][0]])),
-          dot(x(16), y(0)),
-          text(258, 91, '16 h · no inspections'),
-          line(x(16), 112, x(16), 207, orange, '4 4'),
-        ),
+      chart(
+        'Instrument hours',
+        [0, 4, 8, 12, 16, 18],
+        'Best score (points)',
+        [0, 4, 8, 12, 16],
+        (x, y, trace) =>
+          group(
+            trace(shiftScores(0, 18)),
+            [0, 4, 16, 18].map((b) => dot(x(b), y(shift(b).score))),
+            text(112, y(14.5), '3 per hour'),
+            text(218, y(10), '1/3 per hour'),
+            text(356, y(13.7), '0'),
+          ),
+        204,
       ),
   ],
 };

@@ -5,7 +5,7 @@ import katex from 'katex';
 import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import definition from '../src/courses/optimization-operations-research/course.js';
-import { bindingRows, evaluateMix, largestTotal, regionShape } from '../src/courses/optimization-operations-research/labs/linear-model.js';
+import { barrierPlan, bindingRows, evaluateMix, largestTotal, regionShape } from '../src/courses/optimization-operations-research/labs/linear-model.js';
 import { descend, stoppingPoint, surfaces } from '../src/courses/optimization-operations-research/labs/objective-model.js';
 import { dominates, designs, isSupported, paretoFront, selectDesigns } from '../src/courses/optimization-operations-research/labs/pareto-model.js';
 import { jobs, searchSchedule } from '../src/courses/optimization-operations-research/labs/schedule-model.js';
@@ -249,12 +249,34 @@ test('desk stability and uphill thresholds include both endpoints', () => {
   assert.equal(orders(4),24);
 });
 
-test('the last instrument kink has zero inspections and four binding rules', () => {
+test('the last instrument kink has zero inspections and three binding rules', () => {
   const mix = evaluateMix({ capacity: 16, minimum: 0, inspectionValue: 3 });
   assert.deepEqual(mix.maximizers, [[0, 8]]);
   assert.deepEqual(bindingRows(mix.rows, mix.maximizers[0]), [
-    'inspection-domain', 'operator', 'instrument', 'repair-limit',
+    'inspection-domain', 'operator', 'instrument',
   ]);
+});
+
+test('neutral sliders add no binding rule at zero or above the instrument breakpoint', () => {
+  for (const capacity of [0, 17]) {
+    const mix = evaluateMix({ capacity, minimum: 0, inspectionValue: 3 });
+    assert.deepEqual(bindingRows(mix.rows, mix.maximizers[0]), capacity === 0
+      ? ['inspection-domain', 'repair-domain', 'instrument'] : ['inspection-domain', 'operator']);
+  }
+});
+
+test('each barrier optimum is strictly inside and balances the four penalties', () => {
+  let previous = 0;
+  for (const t of [50, 10, 4, 2, 1, 0.4, 0.1, 0.02]) {
+    const [x, y] = barrierPlan(t);
+    const [a, b] = hours(x, y).map(h => 8 - h);
+    assert.ok(Math.min(x, y, a, b) > 0);
+    assert.ok(Math.abs(t * (2 / a + 1 / b - 1 / x) - 3) < 1e-7);
+    assert.ok(Math.abs(t * (1 / a + 2 / b - 1 / y) - 2) < 1e-7);
+    assert.ok(reward(x, y) > previous);
+    previous = reward(x, y);
+  }
+  assert.ok(40 / 3 - previous < 0.04);
 });
 
 test('the schedule prompt separates a proof from a short search', () => {
