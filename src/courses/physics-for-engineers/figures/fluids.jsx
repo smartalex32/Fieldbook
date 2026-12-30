@@ -253,28 +253,31 @@ function Regimes() {
   );
 }
 function Wake() {
+  const upperFlow = 'M190 141C236 158 260 88 382 100';
   return (
     <>
-      {path('M16 78H78Q113 78 151 110L249 139Q304 149 381 133', blue, 2)}
-      {path('M16 105H76Q110 105 147 124L248 155Q315 167 382 149', blue, 2)}
-      {path('M16 143H86Q107 143 131 149L240 182Q312 207 382 199', blue, 2)}
-      {path('M16 182H91Q158 182 210 206T382 224', blue, 2)}
-      {path('M114 121L250 159L245 174L109 136Z', ink, 2, undefined, ink)}
-      {dot(247, 157, warm, 4)}
-      {path('M263 172C352 130 356 208 295 189Q265 173 321 173', teal, 2)}
-      {arrow(309, 173, 325, 173, teal, 2)}
-      {label(319, 252, 'Wake', teal)}
-      {path('M323 230L325 192', teal, 1.4)}
-      {arrow(18, 57, 82, 57)}
-      {label(50, 40, 'Wind', blue)}
-      {label(66, 220, 'Attached flow', blue)}
-      {path('M83 203L125 148', blue, 1.4)}
-      {label(331, 81, 'Separation', warm)}
-      {path('M311 89L249 155', warm, 1.5)}
-      {arrow(180, 144, 180, 30, warm, 4)}
-      {label(194, 43, 'Lift', warm, 'start')}
-      {arrow(180, 144, 234, 144, warm, 4)}
-      {label(226, 103, 'Drag', warm)}
+      {path(upperFlow + 'V213Q305 221 247 193L254 169L190 145Z', teal, 0, undefined, teal, 0.14)}
+      {path('M16 83H62Q79 83 99 90L196 126C242 143 260 72 382 84', blue)}
+      {path('M16 103Q65 94 94 105L190 141', blue)}
+      {path(upperFlow, blue)}
+      {path('M16 133Q58 122 88 133L247 193Q305 221 382 213', blue)}
+      {path('M16 163Q61 152 96 165L234 217Q300 245 382 237', blue)}
+      {path('M94 109L254 169L248 185L88 125Z', ink, 2, undefined, ink)}
+      {dot(190, 145, warm, 4)}
+      {path('M202 146C248 146 287 110 338 114C385 118 366 155 319 149Q280 142 310 131', teal, 2)}
+      {arrow(310, 131, 328, 128, teal, 2)}
+      {label(302, 198, 'Wake', teal)}
+      {arrow(18, 43, 82, 43)}
+      {label(50, 27, 'Wind', blue)}
+      {label(70, 68, 'Attached flow', blue)}
+      {path('M95 75L120 115', blue, 1.4)}
+      {dot(120, 114.75, blue, 2.5)}
+      {label(257, 62, 'Separation', warm)}
+      {path('M238 70L190 145', warm, 1.5)}
+      {arrow(150, 138, 150, 26, warm, 4)}
+      {label(163, 38, 'Lift', warm, 'start')}
+      {arrow(230, 170, 312, 170, warm, 4)}
+      {label(320, 176, 'Drag', warm, 'start')}
     </>
   );
 }
@@ -289,7 +292,7 @@ export default {
     270,
     Wake,
     'Wind on a tilted instrument cover',
-    'Follow the wind from left to right. Flow follows the surface before it separates, leaving a disturbed wake. Drag acts along the wind and lift across it. The arrows show directions only.',
+    'Follow the wind from left to right. Flow follows the upper face, then lifts away partway along it. The disturbed region behind that point forms the wake. Drag acts along the wind and lift across it. The arrows show directions only.',
   ],
   'bag-load': [
     232,
