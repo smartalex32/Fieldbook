@@ -73,7 +73,7 @@ export function Areas({base=6,depth=3,point=[2,1],heights=[1,4,7]}){
     {p.shape([point,corners[(i+1)%3],corners[(i+2)%3]],[blue,orange,teal][i],.22)}
   </g>)}
   {corners.map((v,i)=><g key={i}>{p.dot(v,'ABC'[i]+' · '+heights[i]+' m',0,i===2?-18:20,blue)}</g>)}
-  {p.dot(point,'P · '+Number(value.toFixed(3))+' m',-4,-23)}{label(296,34,'Areas (m²)')}{label(296,58,parts.join(' + '))}</>;
+  {p.dot(point,'P',14,-16)}{label(296,87,'P · '+Number(value.toFixed(3))+' m',orange)}{label(296,34,'Areas (m²)')}{label(296,58,parts.join(' + '))}</>;
 }
 
 export function Boundary({height=4,y=2}){

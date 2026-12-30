@@ -9,6 +9,9 @@ import applications from './figures/applications.jsx';
 
 const drawings = { ...foundations, ...polygons, ...search, ...meshes, ...fields, ...applications };
 
+// Preserve the original illustration key for existing links.
+drawings['marching-squares-and-cubes'] = drawings['saddle-crossings'];
+
 export default function Illustration({ lesson, figure = lesson.mainFigure }) {
   const [title, caption, height, Drawing] = drawings[figure];
   return <StaticFigure title={title} caption={caption} fitPhone viewBox={'0 0 400 ' + height}>
