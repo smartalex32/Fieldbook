@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 
 export function LabInstrument({ className, children }) {
@@ -103,6 +104,7 @@ export function usePlayback({ playing, onTick }) {
     if (!playing) return;
     let frame = null;
     let previous = null;
+    let stopped = false;
 
     function loop(now) {
       frame = null;
@@ -111,13 +113,15 @@ export function usePlayback({ playing, onTick }) {
       } else {
         const dt = previous === null ? 0 : Math.min(0.05, Math.max(0, (now - previous) / 1000));
         previous = now;
-        if (dt > 0) tickRef.current(dt);
+        // Commit before the next frame, so a tick never starts from an already replaced value.
+        if (dt > 0) flushSync(() => tickRef.current(dt));
       }
-      frame = requestAnimationFrame(loop);
+      if (!stopped) frame = requestAnimationFrame(loop);
     }
 
     frame = requestAnimationFrame(loop);
     return () => {
+      stopped = true;
       if (frame !== null) cancelAnimationFrame(frame);
     };
   }, [playing]);

@@ -17,7 +17,7 @@ const recoveryCases = {
       endpoints: [v2a, v2b, { ...v2c, ready: false }],
     },
     start: 'The healthy v2 rollout finished with three available. A later restart leaves v2-c assigned but unready.',
-    signal: 'Readiness check fails on v2-c after restart. Its worker is healthy. Two other v2 Pods still serve.',
+    signal: 'Readiness check fails on v2-c after restart. Its worker is healthy. The v2-c log shows that a setting added in v2 fails when a reader restarts. The other two v2 readers have not restarted yet.',
     action: 'revert',
     repair: 'Reviewed revert restores the v1 template. The rollback has converged on three ready v1 Pods.',
     repaired: {
@@ -48,7 +48,8 @@ function readout(snapshot) {
 export function startRecovery(fault) {
   const scenario = recoveryCases[fault];
   return { fault, desired: 3, ...readout(scenario.initial), diagnosed: false, repaired: false, response: null,
-    event: scenario.start };
+    room: fault === 'worker' ? { cpu: remaining.spareCpu, memory: remaining.spareMemory, needCpu: podRequest.cpu, needMemory: podRequest.memory } : null,
+    attempt: null, event: scenario.start };
 }
 
 export function advanceRecovery(state, intervention, responseCase = 'approved') {
@@ -65,10 +66,10 @@ export function advanceRecovery(state, intervention, responseCase = 'approved') 
       : 'Withhold recovery acceptance. The request returns a stale index despite three ready backends.' };
   }
   if (intervention === scenario.action) {
-    return { ...state, ...readout(scenario.repaired), repaired: true, event: scenario.repair };
+    return { ...state, ...readout(scenario.repaired), attempt: intervention, repaired: true, event: scenario.repair };
   }
   const wrongBoundary = intervention === 'capacity'
     ? 'Extra capacity cannot make the running v2 process ready.'
     : 'The reviewed template still has no eligible worker.';
-  return { ...state, event: `Still blocked. ${wrongBoundary}` };
+  return { ...state, attempt: intervention, event: `Still blocked. ${wrongBoundary}` };
 }

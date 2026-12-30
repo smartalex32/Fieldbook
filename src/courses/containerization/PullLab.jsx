@@ -19,7 +19,7 @@ function ticksTo(high, count) {
   const power = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].map(value => value * power).find(value => value >= raw);
   const ticks = [];
-  for (let value = 0; value <= high + step / 2; value += step) ticks.push(Number(value.toFixed(4)));
+  for (let value = 0; value <= Math.ceil(high / step) * step; value += step) ticks.push(Number(value.toFixed(4)));
   return ticks;
 }
 
@@ -29,12 +29,12 @@ function PullDrawing({ schedule, rate, time, total }) {
   const fullSeconds = full.at(-1).end;
   const ticks = ticksTo(fullSeconds, 5);
   const domain = ticks.at(-1);
-  return <FitDrawing height={292}
-    label={`Pull path from registry to node store at ${rate} MiB/s, and a transfer timeline. ${schedule.filter(layer => layer.cached).length} layers cached, ${schedule.filter(layer => !layer.cached).length} layers to fetch, ${total.toFixed(1)} seconds in total against ${fullSeconds.toFixed(1)} seconds with nothing cached.`}>
+  return <FitDrawing height={351}
+    label={`Pull path from registry to host store at ${rate} MiB/s, and a transfer timeline. ${schedule.filter(layer => layer.cached).length} layers cached, ${schedule.filter(layer => !layer.cached).length} layers to fetch, ${total.toFixed(1)} seconds in total against ${fullSeconds.toFixed(1)} seconds with nothing cached.`}>
     {(width) => {
       const narrow = width < 420;
       const blockW = Math.min(150, Math.round(width * 0.3));
-      const nodeX = width - 12 - blockW;
+      const hostX = width - 12 - blockW;
       const scaleY = 0.85;
       const top = 28;
       const bottom = top + totalMiB * scaleY;
@@ -48,70 +48,68 @@ function PullDrawing({ schedule, rate, time, total }) {
       const active = bands.find(layer => !layer.cached && time > layer.start && time < layer.end);
       const pipeWidth = 2 + rate / 8;
       const done = time >= total - 1e-9;
-      const timelineTop = bottom + 44;
+      const timelineTop = bottom + 48;
       const left = 12;
       const right = width - 14;
       const x = seconds => left + (right - left) * seconds / domain;
-      const rowH = 34;
+      const rowH = 52;
       const axisY = timelineTop + 10 + rowH * 3;
       return <>
         <defs><Hatch id={hatch} tone={secondary} /></defs>
         <T x={12} y={16} tone={wave} size={11.5} weight={700}>REGISTRY</T>
-        <T x={width - 12} y={16} anchor="end" tone={secondary} size={11.5} weight={700}>{narrow ? 'NODE STORE' : 'NODE LAYER STORE'}</T>
+        <T x={width - 12} y={16} anchor="end" tone={secondary} size={11.5} weight={700}>{narrow ? 'HOST STORE' : 'HOST LAYER STORE'}</T>
         {bands.map(layer => <g key={layer.name}>
           <rect x={12} y={layer.y} width={blockW} height={layer.height - 2} rx="3" fill={wave} fillOpacity="0.16" stroke={wave} strokeWidth="1.4" />
           <T x={12 + blockW / 2} y={layer.y + layer.height / 2 + 3} anchor="middle" tone={ink} weight={650}>{layer.sizeMiB} MiB</T>
-          <rect x={nodeX} y={layer.y} width={blockW} height={layer.height - 2} rx="3" fill="none" stroke={layer.cached ? secondary : axis}
+          <rect x={hostX} y={layer.y} width={blockW} height={layer.height - 2} rx="3" fill="none" stroke={layer.cached ? secondary : axis}
             strokeWidth="1.4" strokeDasharray={layer.cached || layer.fetched >= layer.sizeMiB ? undefined : '4 3'} />
           {layer.cached
-            ? <rect x={nodeX} y={layer.y} width={blockW} height={layer.height - 2} rx="3" fill={`url(#${hatch})`} />
-            : <rect x={nodeX} y={layer.y} width={blockW * layer.fetched / layer.sizeMiB} height={layer.height - 2} rx="3" fill={wave} fillOpacity="0.32" />}
-          <T x={nodeX + blockW / 2} y={layer.y + layer.height / 2 + 3} anchor="middle" tone={layer.cached ? secondary : ink} weight={650}>
+            ? <rect x={hostX} y={layer.y} width={blockW} height={layer.height - 2} rx="3" fill={secondary} fillOpacity="0.16" />
+            : <rect x={hostX} y={layer.y} width={blockW * layer.fetched / layer.sizeMiB} height={layer.height - 2} rx="3" fill={wave} fillOpacity="0.32" />}
+          <T x={hostX + blockW / 2} y={layer.y + layer.height / 2 + 3} anchor="middle" tone={layer.cached ? secondary : ink} weight={650}>
             {layer.cached ? 'cached' : layer.fetched >= layer.sizeMiB ? 'fetched' : layer === active ? `${Math.round(layer.fetched)} MiB` : 'missing'}
           </T>
         </g>)}
-        <line x1={18 + blockW} x2={nodeX - 10} y1={pipeY} y2={pipeY} stroke={wave} strokeOpacity={active ? 0.9 : 0.35} strokeWidth={pipeWidth} strokeLinecap="round" />
-        <path d={`M${nodeX - 3} ${pipeY}l-10 -6v12Z`} fill={wave} fillOpacity={active ? 1 : 0.5} />
-        {active && <circle cx={18 + blockW + (nodeX - 28 - blockW) * ((time - active.start) / (active.end - active.start))} cy={pipeY} r={pipeWidth / 2 + 3} fill={wave} />}
-        <T x={(12 + blockW + nodeX) / 2} y={pipeY - pipeWidth / 2 - 7} anchor="middle" tone={wave} weight={700} size={12}>{rate} MiB/s</T>
+        <line x1={18 + blockW} x2={hostX - 10} y1={pipeY} y2={pipeY} stroke={wave} strokeOpacity={active ? 0.9 : 0.35} strokeWidth={pipeWidth} strokeLinecap="round" />
+        <path d={`M${hostX - 3} ${pipeY}l-10 -6v12Z`} fill={wave} fillOpacity={active ? 1 : 0.5} />
+        {active && <circle cx={18 + blockW + (hostX - 28 - blockW) * ((time - active.start) / (active.end - active.start))} cy={pipeY} r={pipeWidth / 2 + 3} fill={wave} />}
+        <T x={(12 + blockW + hostX) / 2} y={pipeY - pipeWidth / 2 - 7} anchor="middle" tone={wave} weight={700} size={12}>{rate} MiB/s</T>
         <T x={12} y={bottom + 16} size={11.5}>{narrow ? 'Base ↓' : 'Base layer at the bottom'}</T>
         <T x={width - 12} y={bottom + 16} anchor="end" size={11.5} tone={active ? wave : done ? secondary : ink} weight={650}>
-          {active ? `Fetching ${active.name}` : done ? 'pull complete' : 'ready to pull'}
+          {active ? `Fetching ${active.name}` : done ? 'pull complete' : time > 0 ? 'layer complete' : 'ready to pull'}
         </T>
 
         <T x={left} y={timelineTop - 6} tone={ink} size={11.5} weight={700}>TRANSFER TIMELINE</T>
         {bands.map((layer, index) => {
           const y = timelineTop + 8 + index * rowH;
-          const barY = y + 8;
+          const barY = y + 22;
           return <g key={layer.name}>
             <T x={left} y={y + 2} tone={ink} size={11.5} weight={600}>{`${layer.name} · ${layer.sizeMiB} MiB`}</T>
+            <T x={left} y={y+16} tone={layer.cached ? secondary : wave} weight={650} size={11.5}>
+              {layer.cached ? `Cached, saves ${(layer.ghost.end - layer.ghost.start).toFixed(2)} s` : `Transfer · ${(layer.end-layer.start).toFixed(2)} s`}
+            </T>
+            <line x1={x(time)} x2={x(time)} y1={barY-2} y2={barY+16} stroke={signal} strokeWidth="2" />
             <line x1={left} x2={right} y1={barY + 7} y2={barY + 7} stroke={grid} />
             {layer.cached
               ? <g>
                 <rect x={x(layer.ghost.start)} y={barY} width={x(layer.ghost.end) - x(layer.ghost.start)} height={14} rx="3"
                   fill={`url(#${hatch})`} stroke={secondary} strokeDasharray="4 3" />
-                <T x={x(layer.ghost.end) + 6} y={barY + 11} anchor={x(layer.ghost.end) + 120 > right ? 'end' : 'start'}
-                  tone={secondary} weight={650} size={11.5}>{`cached, saves ${(layer.ghost.end - layer.ghost.start).toFixed(2)} s`}</T>
+
               </g>
               : <g>
                 <rect x={x(layer.start)} y={barY} width={Math.max(2, x(layer.end) - x(layer.start))} height={14} rx="3" fill={wave} fillOpacity="0.15" stroke={wave} strokeWidth="1.3" />
                 <rect x={x(layer.start)} y={barY} width={Math.max(0, x(Math.min(time, layer.end)) - x(layer.start))} height={14} rx="3" fill={wave} fillOpacity="0.55" />
-                <T x={x(layer.end) + 52 > right ? x(layer.start) - 6 : x(layer.end) + 6} y={barY + 11}
-                  anchor={x(layer.end) + 52 > right ? 'end' : 'start'} tone={wave} weight={650} size={11.5}>
-                  {(layer.end - layer.start).toFixed(2)} s
-                </T>
+
               </g>}
           </g>;
         })}
         <line x1={left} x2={right} y1={axisY} y2={axisY} stroke={axis} />
         {ticks.map((tick, index) => <g key={tick}>
           <line x1={x(tick)} x2={x(tick)} y1={axisY} y2={axisY + 4} stroke={axis} />
-          <T x={x(tick)} y={axisY + 16} anchor={index === 0 ? 'start' : index === ticks.length - 1 ? 'end' : 'middle'} size={11}>
+          <T x={x(tick)} y={axisY + 22} anchor={index === 0 ? 'start' : index === ticks.length - 1 ? 'end' : 'middle'} size={11}>
             {index === ticks.length - 1 ? `${tick} s` : tick}
           </T>
         </g>)}
-        {total > 0 && <line x1={x(total)} x2={x(total)} y1={timelineTop + 10} y2={axisY} stroke={secondary} strokeWidth="1.4" strokeDasharray="4 3" />}
-        <line x1={x(time)} x2={x(time)} y1={timelineTop + 6} y2={axisY + 2} stroke={signal} strokeWidth="2" />
         <path d={`M${x(time)} ${axisY + 2}l-5 7h10Z`} fill={signal} />
       </>;
     }}
@@ -169,7 +167,7 @@ export default function PullLab() {
       ['Estimated transfer time', `${seconds.toFixed(1)} s`, seconds ? undefined : 'success'],
       ['Layers reused', `${cached} of ${layersMiB.length}`],
     ]} />
-    <p className="lab-caption"><strong>Takeaway.</strong> A node downloads only the layers it does not already have. Each reused layer removes its whole size from the transfer, so the 40 MiB base saves the most time. Doubling the delivery rate halves the time for every layer still to fetch.</p>
+    <p className="lab-caption"><strong>Takeaway.</strong> A host downloads only the layers it does not already have. {cached ? `Reusing ${totalMiB - remainingMiB} MiB saves ${((totalMiB - remainingMiB) / rate).toFixed(2)} s at this rate.` : 'With an empty store the host needs all three layers.'} {remainingMiB ? 'Doubling the delivery rate halves the time for the remaining layers.' : 'No transfer time remains.'}</p>
     <Scope>Layers are cached in order from base to application, at sizes of {layersMiB.join(', ')} MiB. Time is uncached compressed size divided by a steady effective transfer rate. Connection setup, verification, parallel downloads and unpacking are left out.</Scope>
   </ContainerLab>;
 }

@@ -3,7 +3,7 @@ export const atomicStructures = {
   simple: { label: 'Simple cubic', sites: '8 corners', share: '1 atom per conventional cell', connection: 'One eighth of each corner' },
   body: { label: 'Body-centred cubic', sites: '8 corners + 1 body centre', share: '2 atoms per conventional cell', connection: 'One eighth of each corner plus the whole centre' },
   face: { label: 'Face-centred cubic', sites: '8 corners + 6 face centres', share: '4 atoms per conventional cell', connection: 'One eighth of each corner plus half of each face centre' },
-  graphene: { label: 'Graphene honeycomb', sites: '2 carbon sites per primitive cell', share: '3 nearest neighbours per carbon', connection: 'Covalent network in one plane' },
+  graphene: { label: 'Graphene honeycomb', sites: '2 carbon sites per primitive cell', share: '2 atoms per primitive cell', connection: '3 nearest neighbours per carbon' },
 };
 
 export const carbonForms = {
@@ -117,4 +117,52 @@ export function stiffnessIndex(modulus, density, geometry) {
   requirePositive(density, 'Density');
   if (geometry !== 'panel' && geometry !== 'tie') throw new RangeError('Choose a panel or a tie.');
   return modulus ** (geometry === 'panel' ? 1 / 3 : 1) / density;
+}
+
+// Dividing force per width (N/m) by thickness in nm gives gigapascals.
+export function sheetConvention(thicknessNm) {
+  requirePositive(thicknessNm, 'Reporting thickness');
+  return { modulus: 340 / thicknessNm, strength: 42 / thicknessNm };
+}
+
+// Uniform 30 Ω per square film contacted across the entire width at both ends.
+export function filmStrip(lengthMm, widthMm) {
+  requirePositive(lengthMm, 'Strip length');
+  requirePositive(widthMm, 'Strip width');
+  const squares = lengthMm / widthMm;
+  return { squares, resistance: 30 * squares };
+}
+
+// Fixed 20 K difference. Conductances in W/K give independent heat flows in watts.
+export function supportLoss(count) {
+  if (!Number.isInteger(count)) throw new RangeError('Use a whole number of supports.');
+  requireRange(count, 0, 4, 'Support count');
+  const insulation = 20 * 0.020;
+  const supports = 20 * 0.015 * count;
+  return { insulation, supports, total: insulation + supports };
+}
+
+// Measured shares in per cent for the example. The smaller signed margin is in percentage points.
+export function filterTest(angle) {
+  if (angle !== 0 && angle !== 30) throw new RangeError('Only 0° and 30° were measured.');
+  const desired = angle === 0 ? 90 : 82;
+  const glare = angle === 0 ? 8 : 23;
+  return { desired, glare, margin: Math.min(desired - 80, 10 - glare) };
+}
+
+// Mass in grams. Only the powder contributes capacity, rated at 300 mAh/g.
+export function electrodeCapacity(extraMass) {
+  requireRange(extraMass, 0, 0.8, 'Extra mass');
+  const active = 0.8;
+  const charge = 300 * active;
+  const total = active + extraMass;
+  return { active, charge, total, perGram: charge / total };
+}
+
+// Six years of matched service. All energies in MJ. Positive saving favours keeping the panel.
+export function panelEnergy(repair) {
+  requireRange(repair, 0, 20, 'Repair energy');
+  const replacement = (6 / 2) * 18;
+  const durable = 42 + repair;
+  return { replacement, durable, saving: replacement - durable };
 }

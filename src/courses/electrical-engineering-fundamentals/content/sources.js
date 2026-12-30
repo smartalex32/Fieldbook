@@ -5,6 +5,8 @@ export const mit = locator => ({ label: 'MIT 6.002 · ' + locator, url: mitBase 
 export const physics = (locator, slug) => ({ label: 'OpenStax University Physics 2 · ' + locator, url: openStaxBase + slug });
 
 export const sources = {
+  overload: { label: 'OSHA training materials · Electrical Hazards in Construction, p. 3', url: 'https://www.osha.gov/sites/default/files/2022-01/Electrical%20Hazards%20in%20Construction%20Student%20Workbook.pdf#page=7' },
+  bonding: { label: 'Electrical Safety First · Earthing and bonding', url: 'https://www.electricalsafetyfirst.org.uk/safety-advice/home-and-people/house-maintenance/earthing-and-bonding/' },
   syllabus: { label: 'MIT 6.002 · Syllabus and learning outcomes', url: mitBase + 'syllabus/' },
   calendar: { label: 'MIT 6.002 · Calendar and topic sequence', url: mitBase + 'calendar/' },
   mesh: {

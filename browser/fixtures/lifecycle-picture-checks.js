@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { courseHref } from '../../src/courses.js';
 import { expectLessonFigures } from './course-experience.js';
 import { labelProblems } from './label-problems.js';
+import { outsideAxes } from './outside-axes.js';
 
 const pictures = '.static-illustration > svg:visible, .experiment .lab-figure svg:visible';
 
@@ -26,27 +27,11 @@ function brokenShapes(drawings) {
   }).map(shape => `${shape.outerHTML.slice(0, 120)} in ${drawing.getAttribute('aria-label') ?? drawing.querySelector('title')?.textContent}`));
 }
 
-/** Curves, areas and points that leave the axes of their FigurePlot. Straight dashed guides may leave them. */
-function outsideAxes(drawings) {
-  return drawings.flatMap(drawing => [...drawing.querySelectorAll('g > path')].flatMap(axes => {
-    const corner = /^M([\d.-]+) ([\d.-]+)V([\d.-]+)H([\d.-]+)$/.exec(axes.getAttribute('d') ?? '')?.slice(1).map(Number);
-    if (!corner || axes.getAttribute('stroke-width') !== '1.4' || !axes.previousElementSibling?.querySelector('line')) return [];
-    const [left, top, bottom, right] = corner;
-    const over = [];
-    for (let next = axes.nextElementSibling; next; next = next.nextElementSibling) {
-      if (!next.matches('circle, rect, path[stroke-linecap="round"], path[fill-opacity]')) continue;
-      const box = next.getBBox();
-      const point = next.tagName === 'circle' ? { x: box.x + box.width / 2, y: box.y + box.height / 2, width: 0, height: 0 } : box;
-      const past = Math.max(left - point.x, point.x + point.width - right, top - point.y, point.y + point.height - bottom);
-      if (past > 1) over.push(`${next.tagName} is ${past.toFixed(1)} units outside the axes: ${drawing.getAttribute('aria-label') ?? drawing.querySelector('title')?.textContent}`);
-    }
-    return over;
-  }));
-}
-
 async function expectSound(page, where) {
   const drawings = page.locator(pictures);
-  for (const check of [brokenShapes, shapesOutside, outsideAxes, labelProblems]) expect(await drawings.evaluateAll(check), where).toEqual([]);
+  for (const check of [brokenShapes, shapesOutside]) expect(await drawings.evaluateAll(check), where).toEqual([]);
+  expect(await drawings.evaluateAll(outsideAxes, { checkGuides: true }), where).toEqual([]);
+  expect(await drawings.evaluateAll(labelProblems), where).toEqual([]);
   expect(await page.locator('.experiment').evaluateAll(labs => labs.filter(lab => /NaN|undefined|Infinity/.test(lab.textContent)).length), where).toBe(0);
 }
 

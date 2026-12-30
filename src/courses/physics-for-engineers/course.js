@@ -1,3 +1,4 @@
+import { placeFigures } from './content/figures.js';
 import { lazy } from 'react';
 import { withUnitIntroductions } from '../unit-introductions.js';
 import introductions from './content/introductions.js';
@@ -8,20 +9,12 @@ import { capstone, checks, lessonChecks } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 import equationNotation from './content/equation-notation.js';
 
-const figureLessons = new Set([
-  'measure-and-model', 'vectors-and-kinematics', 'forces-and-friction', 'impulse-and-collisions', 'rigid-body-rotation',
-  'pressure-and-buoyancy', 'continuity-and-bernoulli', 'viscous-flow-and-loads', 'first-law-and-processes',
-  'heat-paths-and-resistance', 'heat-exchangers', 'waves-and-phase', 'interference-and-modes', 'fields-light-and-optics',
-  'balance-and-closure',
-]);
-
 function unit(id, title, lessons, assessment) {
   return {
     id,
     title,
     lessons: lessons.map(lesson => ({
       ...lesson,
-      illustration: figureLessons.has(lesson.id),
       knowledgeCheck: lessonChecks[lesson.id],
     })),
     assessment,
@@ -51,7 +44,7 @@ export default {
       'Combine dimensional checks, numerical convergence and experimental uncertainty in a reproducible design review.',
     ],
   },
-  curriculum: withUnitIntroductions([
+  curriculum: placeFigures(withUnitIntroductions([
     {
       id: 'foundations',
       title: 'Foundations',
@@ -81,13 +74,45 @@ export default {
         unit('engineering-evidence', 'Engineering evidence', evidence, checks.evidence),
       ],
     },
-  ], introductions),
+  ], introductions)),
   capstone,
   glossary,
   reference,
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    station: {
+      title: 'Screen the two station options',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.StationLab }))),
+    },
+    cooling: {
+      title: 'Step through a cooling calculation',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.CoolingLab }))),
+    },
+    modes: {
+      title: 'Which notes fit the pipe?',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.PipeLab }))),
+    },
+    cooler: {
+      title: 'Work needed to cool the enclosure',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.CoolerLab }))),
+    },
+    similarity: {
+      title: 'Matching a smaller channel',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.ScaleLab }))),
+    },
+    probe: {
+      title: 'Two pressure readings at one depth',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.ProbeLab }))),
+    },
+    tie: {
+      title: 'Where to attach a tie',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.TieLab }))),
+    },
+    lift: {
+      title: 'Power for a two-metre lift',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.LiftLab }))),
+    },
     forces: {
       title: 'Breakaway force and sliding',
       Component: lazy(() => import('./labs/MechanicsLabs.jsx').then(module => ({ default: module.ForcesLab }))),

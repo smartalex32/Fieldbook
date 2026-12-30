@@ -1,3 +1,4 @@
+import { illustrated } from './content/placements.js';
 import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { withUnitIntroductions } from '../unit-introductions.js';
@@ -65,8 +66,24 @@ export default {
         unit('architecture-study', 'Architecture study', architectureStudy),
       ],
     },
-  ], introductions),
+  ], introductions).map(group => ({
+    ...group,
+    units: group.units.map(unit => ({
+      ...unit,
+      lessons: unit.lessons.map(lesson => illustrated(lesson.intro
+        ? { ...lesson, intuition: introductions[unit.id].intuition }
+        : lesson)),
+    })),
+  })),
   labs: {
+    'tile-rate': { title: 'Find the tile limit', Component: lab('Tiles') },
+    'guest-fit': { title: 'Fit guests on one host', Component: lab('GuestsLab') },
+    'zone-work': { title: 'Which workers can take jobs?', Component: lab('ZonesLab') },
+    'plan-review': { title: 'Inspect the proposed switch', Component: lab('PlanLab') },
+    'surviving-load': { title: 'Size the surviving pools', Component: lab('PoolsLab') },
+    'remote-race': { title: 'Race the remote worker', Component: lab('RaceLab') },
+    'station-buffer': { title: 'Fill the local store', Component: lab('BufferLab') },
+    'storm-choice': { title: 'Test the storm design', Component: lab('StormLab') },
     topology: { title: 'Trace an archive request', Component: lab('TopologyLab') },
     storage: { title: 'Compare storage bottlenecks', Component: lab('StorageLab') },
     capacity: { title: 'Plan elastic worker capacity', Component: lab('CapacityLab') },

@@ -20,9 +20,9 @@ const labCases = [
     metric: 'Current', initial: '5.000 mA', changed: '0.000 mA',
   },
   {
-    courseId: 'electrical-engineering-fundamentals', labId: 'divider',
+    courseId: 'electrical-engineering-fundamentals', labId: 'divider', lessonId: 'series-parallel',
     role: 'checkbox', control: 'Connect load', key: 'Space',
-    metric: 'Output voltage', initial: '2.50 V', changed: '1.67 V',
+    metric: 'Output voltage', initial: '2.500 V', changed: '1.667 V',
   },
   {
     courseId: 'electrical-engineering-fundamentals', labId: 'transients', lessonId: 'rlc-transients',
@@ -67,12 +67,14 @@ for (const { courseId, labId, lessonId, role, control, key, metric, initial, cha
 }
 
 test('responsive lab charts keep both axis labels readable across widths', async ({ page }) => {
-  for (const [id, labId] of [
-    ['electrical-engineering-fundamentals', 'frequency-response'],
+  for (const [id, labId, lessonId] of [
+    ['electrical-engineering-fundamentals', 'frequency-response', 'impedance'],
+    ['electrical-engineering-fundamentals', 'frequency-response', 'op-amps-filters'],
     ['software-performance-engineering', 'queue'],
   ]) {
     const course = catalog.coursesById.get(id);
-    await page.goto('/' + courseHref(course, course.lessons.find(lesson => lesson.lab === labId)));
+    const lesson = lessonId ? course.lessonsById.get(lessonId) : course.lessons.find(item => item.lab === labId);
+    await page.goto('/' + courseHref(course, lesson));
     const lab = page.getByRole('region', { name: course.labs[labId].title, exact: true });
     const titles = lab.locator('svg .axis-title');
     await expect(titles).toHaveCount(2);
@@ -90,10 +92,18 @@ test('responsive lab charts keep both axis labels readable across widths', async
     }
     if (labId === 'frequency-response') {
       await page.setViewportSize({ width: 320, height: 760 });
-      const referenceTick = lab.locator('svg text').filter({ hasText: /^1$/ });
+      // Gain and frequency can both be 1. The frequency tick is centred under the horizontal axis.
+      const referenceTick = lab.locator('svg:has(.axis-title) text[text-anchor="middle"]').filter({ hasText: /^1$/ });
       await expect(referenceTick).toBeVisible();
-      await lab.getByRole('combobox', { name: 'Filter output' }).selectOption('rlc');
-      await expect(referenceTick).toBeVisible();
+      const output = lab.getByRole('combobox', { name: 'Filter output' });
+      if (lessonId === 'impedance') {
+        await expect(output).toHaveCount(0);
+      } else {
+        await expect(output).toHaveValue('rc');
+        await output.selectOption('rlc');
+        await expect(output).toHaveValue('rlc');
+        await expect(referenceTick).toBeVisible();
+      }
     }
   }
 });

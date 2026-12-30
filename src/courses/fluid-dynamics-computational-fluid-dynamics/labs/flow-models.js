@@ -25,6 +25,14 @@ export function pipeFlow(meanSpeed, relativeRoughness = 0, diameter = pipe.diame
   return { reynolds, regime, friction, pressureLoss };
 }
 
+export function pipeBudget(pressureLoss, meanSpeed, coefficient) {
+  const dynamicPressure = water.density * meanSpeed ** 2 / 2;
+  const fittings = coefficient * dynamicPressure;
+  return { fittings, total: pressureLoss === null ? null : pressureLoss + fittings,
+    // Leave room for K up to 2 on the same scale at a given speed.
+    scale: (pressureLoss ?? 0) + 2 * dynamicPressure };
+}
+
 export const laminarSpeed = (meanSpeed, radiusFraction) => 2 * meanSpeed * (1 - radiusFraction ** 2);
 
 // Blasius similarity problem: F''' + (F F'')/2 = 0,

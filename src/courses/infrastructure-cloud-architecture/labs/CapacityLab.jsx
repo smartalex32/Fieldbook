@@ -1,14 +1,12 @@
 import React, { useId, useState } from 'react';
 import { Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import { ControlGroup, PlaybackBar, PlotStage, usePlayback } from '../../../components/lab/LabBench.jsx';
-import { estimateCapacity, queueOutcome } from './models.js';
+import { estimateCapacity, queueOutcome, backlogAt, initialWorkers, workerRate } from './models.js';
 import {
   axis, chartFrame, danger, SystemLab, ink, muted, plotFill, SectionPlot, signal, T, Takeaway, violet, wave,
 } from '../../../components/lab/SystemPlot.jsx';
 
 const quantity = (value, unit) => fixed(value, Number.isInteger(value) ? 0 : 2) + ' ' + unit;
-const initialWorkers = 2;
-const workerRate = 50;
 const maxWorkers = 12;
 
 function niceStep(span, count) {
@@ -21,14 +19,6 @@ function niceStep(span, count) {
 function ticks(max, count = 4) {
   const step = niceStep(Math.max(1e-9, max), count);
   return Array.from({ length: Math.ceil(max / step - 1e-9) + 1 }, (_, index) => index * step);
-}
-
-/** Queue length under the lab's constant-rate assumptions. */
-function backlogAt(t, demand, startup, result) {
-  const growth = Math.max(0, demand - initialWorkers * workerRate);
-  if (t <= startup) return growth * t;
-  const net = demand - result.capacity;
-  return Math.max(0, result.backlog + net * (t - startup));
 }
 
 function horizonFor(startup, result) {
@@ -88,22 +78,23 @@ function Timeline({ demand, startup, result, time }) {
   const peakRate = Math.max(demand, result.capacity, result.requestedReplicas * workerRate, 100);
   const rateTicks = ticks(peakRate * 1.1);
   const rateMax = rateTicks.at(-1);
-  const samples = Array.from({ length: 121 }, (_, index) => horizon * index / 120);
+  // This constant-rate queue changes slope only at startup and when it empties.
+  const clearsAt = result.drainSeconds === null ? null : startup + result.drainSeconds;
+  const samples = [0, startup, ...(clearsAt > startup && clearsAt < horizon ? [clearsAt] : []), horizon];
   const queueMax = Math.max(50, ...samples.map(t => backlogAt(t, demand, startup, result)));
   const queueTicks = ticks(queueMax * 1.1);
-  const xTicks = ticks(horizon, 5).filter(value => value <= horizon).map(value => [value, value]);
-  const clearsAt = result.drainSeconds === null ? null : startup + result.drainSeconds;
+  const xTicks = ticks(horizon, 4).filter(value => value <= horizon).map(value => [value, value]);
   return <SectionPlot height={330}
     label={`Timeline over ${horizon} s. Demand ${demand} jobs/s; ready capacity ${initialWorkers * workerRate} jobs/s until ${startup} s, then ${result.capacity} jobs/s. At ${startup} s, ${result.backlog} jobs are waiting. ${queueOutcome(demand, result)}`}>
     {width => {
       const top = chartFrame({
-        width, height: 160, left: 48, top: 24, bottom: 33,
+        width, height: 160, left: 48, right: 80, top: 24, bottom: 33,
         x: { domain: [0, horizon], ticks: xTicks, title: '' },
         y: { domain: [0, rateMax], ticks: rateTicks.map(value => [value, value]), title: 'Rate (jobs/s)' },
       });
       const bottomHeight = 170;
       const bottom = chartFrame({
-        width, height: bottomHeight, left: 48, top: 24, bottom: 46,
+        width, height: bottomHeight, left: 48, right: 80, top: 24, bottom: 46,
         x: { domain: [0, horizon], ticks: xTicks, title: 'Time since step (s)' },
         y: { domain: [0, queueTicks.at(-1)], ticks: queueTicks.map(value => [value, value >= 1000 ? value / 1000 + 'k' : value]), title: 'Backlog (jobs)' },
       });
@@ -116,14 +107,16 @@ function Timeline({ demand, startup, result, time }) {
         <g>
           {top.frame}
           <rect x={sx(0)} y={top.box.top} width={Math.max(0, startX - sx(0))} height={top.box.bottom - top.box.top} fill={signal} fillOpacity=".08" />
-          {startX - sx(0) > 155 && <T x={startX - 4} y={top.box.top + 12} anchor="end" tone={signal} size={11} weight={600}>{result.readyReplicas > initialWorkers ? 'workers starting' : 'observation interval'}</T>}
+          {startX - sx(0) > 155 && <T x={top.box.right} y={top.box.top - 10} anchor="end" tone={signal} size={11} weight={600}>{result.readyReplicas > initialWorkers ? 'workers starting' : 'observation interval'}</T>}
           {result.requestedReplicas > result.readyReplicas && <line x1={startX} x2={sx(horizon)} y1={top.sy(result.requestedReplicas * workerRate)}
             y2={top.sy(result.requestedReplicas * workerRate)} stroke={violet} strokeWidth="1.6" strokeDasharray="2 3" />}
           <line x1={sx(0)} x2={sx(horizon)} y1={top.sy(demand)} y2={top.sy(demand)} stroke={signal} strokeWidth="2.2" strokeDasharray="7 4" />
           <path d={step} fill="none" stroke={wave} strokeWidth="2.8" strokeLinejoin="round" />
-          <T x={top.box.right - 4} y={top.sy(demand) - 6} anchor="end" tone={signal} weight={650}>demand {demand}</T>
-          <T x={top.box.right - 4} y={Math.abs(top.sy(result.capacity) - top.sy(demand)) < 16 ? top.sy(result.capacity) + 15 : top.sy(result.capacity) - 6}
-            anchor="end" tone={wave} weight={650}>ready {result.capacity}</T>
+          <T x={top.box.right + 5} y={top.sy(demand) + 4} tone={signal} size={11} weight={650}>In {demand}</T>
+          <T x={top.box.right + 5} size={11} tone={wave} weight={650}
+            y={top.sy(demand) + 4 + (result.capacity >= demand ? -1 : 1) * Math.max(17, Math.abs(top.sy(result.capacity) - top.sy(demand)))}>
+            Ready {result.capacity}
+          </T>
         </g>
         <g transform="translate(0 160)">
           {bottom.frame}
@@ -131,19 +124,21 @@ function Timeline({ demand, startup, result, time }) {
           <path d={queuePath} fill="none" stroke={danger} strokeWidth="2.4" strokeLinejoin="round" />
           {result.backlog > 0 && <g>
             <circle cx={startX} cy={bottom.sy(result.backlog)} r="4.5" fill={danger} stroke={plotFill} strokeWidth="2" />
-            <T x={bottom.box.right} y={bottom.box.top - 10}
+            <T x={width - 6} y={bottom.box.top - 10}
               anchor="end" tone={danger} weight={650}>{result.backlog} queued</T>
           </g>}
           {clearsAt !== null && clearsAt > startup && clearsAt <= horizon && <g>
             <line x1={sx(clearsAt)} x2={sx(clearsAt)} y1={bottom.box.top} y2={bottom.box.bottom} stroke={wave} strokeDasharray="3 3" />
-            <T x={Math.min(width - 4, sx(clearsAt) + 4)} y={bottom.box.bottom - 6} anchor={sx(clearsAt) > width - 90 ? 'end' : 'start'} tone={wave} weight={650}>clear</T>
+            <line x1={sx(clearsAt)} x2={bottom.box.right} y1={bottom.box.bottom - 10} y2={bottom.box.bottom - 10} stroke={wave} strokeDasharray="3 3" />
+            <T x={bottom.box.right + 5} y={bottom.box.bottom - 6} tone={wave} weight={650}>clear</T>
           </g>}
           {clearsAt !== null && clearsAt > horizon && <T x={bottom.box.right} y={bottom.box.top + 12} anchor="end" tone={wave} weight={650}>clears at {quantity(clearsAt, 's')} →</T>}
-          {clearsAt === null && <T x={bottom.box.right} y={bottom.box.top + 12} anchor="end" tone={danger} weight={650}>does not clear</T>}
+          {clearsAt === null && <T x={width - 6} y={bottom.box.top + 12} anchor="end" tone={danger} size={11} weight={650}>Still queued</T>}
         </g>
-        {startup > 0 && <line x1={startX} x2={startX} y1={top.box.top} y2={160 + bottom.box.bottom} stroke={axis} strokeDasharray="4 3" />}
+        {startup > 0 && <line x1={startX} x2={startX} y1={160 + bottom.box.top} y2={160 + bottom.box.bottom} stroke={axis} strokeDasharray="4 3" />}
         {cursorX !== null && <g>
-          <line x1={cursorX} x2={cursorX} y1={top.box.top - 4} y2={160 + bottom.box.bottom} stroke={ink} strokeWidth="1.6" />
+          <line x1={cursorX} x2={cursorX} y1={top.box.top} y2={top.box.bottom} stroke={ink} strokeWidth="1.6" />
+          <line x1={cursorX} x2={cursorX} y1={160 + bottom.box.top} y2={160 + bottom.box.bottom} stroke={ink} strokeWidth="1.6" />
           <circle cx={cursorX} cy={160 + bottom.sy(backlogAt(time, demand, startup, result))} r="4.5" fill={ink} stroke={plotFill} strokeWidth="2" />
         </g>}
       </>;
@@ -175,9 +170,9 @@ export function CapacityLab() {
   const drainTone = result.drainSeconds === null ? 'danger' : result.backlog > 0 ? 'signal' : 'success';
 
   return <SystemLab>
-    <PlotStage formula="workers = min(ceiling, max(2, ceil(demand ÷ 35))) · backlog = max(0, demand − 100) × startup"
+    <PlotStage formula="round jobs/s ÷ 35 up · keep between 2 and the ceiling"
       status={result.drainSeconds === null ? 'Backlog never clears' : result.backlog === 0 ? 'No backlog' : `Clears ${quantity(result.drainSeconds, 's')} after ready`}
-      tone={drainTone} captionLeft="Constant demand from t = 0 · two workers already running" captionRight="Schematic time axis">
+      tone={drainTone} captionLeft="Constant arrivals · two workers ready at the start" captionRight="Axes adjust to demand and startup time">
       <WorkerRack ceiling={ceiling} result={result} startup={startup} time={time} />
       <Timeline demand={demand} startup={startup} result={result} time={time} />
       <PlaybackBar playing={running} stepLabel="+10 s"

@@ -29,6 +29,25 @@ test.describe('Hydrostatics and floating structures', () => {
     }
   });
 
+  test('halving the vertical panel halves both dimensions of the pressure triangle', async ({ page }) => {
+    await page.goto(route('loads-on-plane-surfaces'));
+    const panel = page.getByRole('img', { name: /^Flat panel/ });
+    const triangle = panel.locator('polygon').first();
+    const size = () => triangle.evaluate(node => {
+      const { width, height } = node.getBBox();
+      return { width, height };
+    });
+    const before = await size();
+    const length = page.getByRole('slider', { name: 'Length along panel' });
+    await expect(length).toHaveValue('2');
+    for (let step = 0; step < 4; step++) await length.press('ArrowLeft');
+    await expect(length).toHaveValue('1');
+    const after = await size();
+    expect(after.height / before.height).toBeCloseTo(0.5);
+    expect(after.width / before.width).toBeCloseTo(0.5);
+    await expect(panel).toContainText('9.81 kPa');
+  });
+
   test('known held heel reaches the curve and the section table', async ({ page }) => {
     await page.goto(route('submerged-section-geometry'));
     const lab = page.getByRole('region', { name: 'Heel the sealed pontoon', exact: true });
@@ -67,7 +86,7 @@ test.describe('Hydrostatics and floating structures', () => {
 
   test('the static restoring diagram conserves wet area and shows a restoring lever', async ({ page }) => {
     await page.goto(route('why-a-float-returns'));
-    const figure = page.locator('.static-illustration > svg');
+    const figure = page.locator('.static-illustration > svg').filter({ has: page.locator('[data-section]') });
     await expect(figure).toBeVisible();
     const readSection = name => figure.locator('g[data-section="' + name + '"]').evaluate(section => {
       const [hull, wet] = [...section.querySelectorAll('polygon')].map(poly =>
@@ -174,6 +193,8 @@ test.describe('Hydrostatics and floating structures', () => {
     for (let step = 0; step < 80; step++) await ballast.press('ArrowRight');
     await expect(ballast).toHaveValue('4000');
     await expect(metric('Upright draft')).toHaveText('0.722 m');
+    await expect(lab).toContainText('The bow would need to sink 0.11 m but only 0.03 m is dry.');
+    await expect(lab).toContainText('The right side would need to sink');
     for (const label of ['Estimated trim angle (bow down positive)', 'Estimated bow draft', 'Estimated stern draft']) {
       await expect(metric(label)).toHaveText('Outside local estimate');
     }
@@ -184,6 +205,41 @@ test.describe('Hydrostatics and floating structures', () => {
     await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
     await expect(metric('Estimated bow draft')).toHaveText('0.500 m');
     await expect(profile.locator('line[stroke-dasharray]')).toHaveCount(1);
+  });
+
+  test('changing the tank moves only the effective gravity height at fixed displacement', async ({ page }) => {
+    await page.goto(route('ballast-and-free-surface'));
+    const lab = page.locator('.experiment');
+    const tank = lab.getByRole('combobox', { name: 'Ballast arrangement' });
+    const position = name => lab.locator('[data-point="' + name + '"]').evaluate(mark => {
+      const { x, y, width, height } = mark.getBBox();
+      return [x + width / 2, y + height / 2];
+    });
+    const reference = () => Promise.all(['gravity', 'buoyancy', 'waterline'].map(position));
+    const fixed = await reference();
+    expect(await position('effective')).toEqual(fixed[0]);
+    await tank.selectOption('slack');
+    expect(await reference()).toEqual(fixed);
+    const rise = fixed[0][1] - (await position('effective'))[1];
+    expect(rise).toBeGreaterThan(0);
+    await tank.selectOption('split');
+    expect(await reference()).toEqual(fixed);
+    expect(fixed[0][1] - (await position('effective'))[1]).toBeCloseTo(rise / 4, 3);
+  });
+
+  test('the last trim prompt explains deck contact with the load centred across the beam', async ({ page }) => {
+    await page.goto(route('heel-and-trim'));
+    const lab = page.getByRole('region', { name: 'Load the research pontoon', exact: true });
+    const position = lab.getByRole('slider', { name: 'Package towards bow' });
+    await position.press('End');
+    for (let step = 0; step < 6; step++) await position.press('ArrowLeft');
+    await expect(position).toHaveValue('2.7');
+    await lab.getByRole('slider', { name: 'Hull depth' }).press('Home');
+    const ballast = lab.getByRole('slider', { name: 'Ballast mass' });
+    for (let step = 0; step < 80; step++) await ballast.press('ArrowRight');
+    await expect(lab).toContainText('The bow would need to sink 0.10 m but only 0.03 m is dry.');
+    await expect(lab).toContainText('The load is centred across the beam.');
+    await expect(lab).not.toContainText('The right side would need to sink');
   });
 
   test('gravity and metacentre labels remain distinct at zero initial stiffness', async ({ page }) => {
@@ -266,15 +322,22 @@ test.describe('Hydrostatics and floating structures', () => {
             document.documentElement.style.fontSize = '200%';
             await document.fonts.ready;
           });
-          const figure = page.locator('.static-illustration > svg');
-          await expect(figure).toBeVisible();
-          const clippedLabels = await figure.evaluate(svg => {
-            const { width, height } = svg.viewBox.baseVal;
-            return [...svg.querySelectorAll('text')].filter(label => {
-              const { x, y, width: w, height: h } = label.getBBox();
-              return x < 0 || y < 0 || x + w > width || y + h > height;
+          const figures = page.locator('.static-illustration > svg');
+          await expect(figures).toHaveCount(1 + Object.values(lesson.conceptFigures).flat().length);
+          const clippedLabels = await figures.evaluateAll(nodes => nodes.flatMap(svg => {
+            // Paired drawings use translated groups. Compare in screen coordinates.
+            const frame = svg.getBoundingClientRect();
+            const labels = [...svg.querySelectorAll('text')];
+            return labels.filter((label, index) => {
+              const a = label.getBoundingClientRect();
+              if (a.left < frame.left || a.right > frame.right || a.top < frame.top || a.bottom > frame.bottom) return true;
+              return labels.slice(0, index).some(other => {
+                const b = other.getBoundingClientRect();
+                return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1
+                  && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+              });
             }).map(label => label.textContent);
-          });
+          }));
           expect(clippedLabels, lesson.title).toEqual([]);
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         }

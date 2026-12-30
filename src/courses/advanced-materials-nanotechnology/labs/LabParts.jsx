@@ -111,10 +111,10 @@ export function ModelPlot({ axes, series, active = [], band, threshold, overlay,
       }}
     </Axes>
     <div className="materials-legend"><Legend items={[
-      ...series.map(({ label, tone: stroke, dash }) => [label, stroke, dashName(dash)]),
+      ...series.map(({ label, tone: stroke, dash = '6 4' }) => [label, stroke, dashName(dash)]),
       ...(band ? [[band.label ?? 'Ideal envelope', primary, 'band']] : []),
       ...(threshold ? [[threshold.label, warning, 'dashdot']] : []),
-      ...active.filter(point => point.legend).slice(0, 1).map(point => [point.legend, 'var(--text)', 'marker']),
+      ...active.filter(point => point.legend).slice(0, 1).map(point => [point.legend, 'var(--text)', 'open']),
     ]} /></div>
   </>;
 }

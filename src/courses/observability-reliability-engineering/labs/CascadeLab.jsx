@@ -16,7 +16,7 @@ export default function CascadeLab() {
   const sum = key => rows.reduce((total, row) => total + row[key], 0);
   const drops = sum('dropped');
   const last = rows.at(-1);
-  const peak = Math.max(10, ...rows.map(row => row.attempts), ...rows.map(row => row.served), waitingSlots);
+  const peak = 40; // At most twenty fresh attempts and twenty retries.
   const step = Math.ceil(peak / 20) * 5;
 
   return <SystemLab>
@@ -44,14 +44,14 @@ export default function CascadeLab() {
     <ControlGroup title="Arrival and admission">
       <Slider name="New requests per interval" value={demand} min={0} max={20} onChange={setDemand} />
       <Slider name="Service slots per interval" value={capacity} min={0} max={20} onChange={setCapacity} />
-      <Slider name="Waiting room" value={waitingSlots} min={0} max={12} format={value => `${value} slots`} onChange={setWaitingSlots} />
+      <Slider name="Waiting room" value={waitingSlots} min={0} max={12} format={value => `${value} ${value === 1 ? 'slot' : 'slots'}`} onChange={setWaitingSlots} />
       <ChipToggle label="Retry fresh drops once" checked={retry} onChange={setRetry} />
     </ControlGroup>
     <Metrics items={[
       ['Total attempts', sum('attempts')], ['Total served', sum('served')],
       ['Total admission drops', drops], ['Waiting after last interval', last.queued],
     ]} />
-    <Takeaway>{`${demand * rows.length} new requests and ${sum('retries')} retries produced ${sum('attempts')} attempts. `}
+    <Takeaway>{`${demand * rows.length} new requests and ${sum('retries')} ${sum('retries') === 1 ? 'retry' : 'retries'} produced ${sum('attempts')} attempts. `}
       {drops ? 'The waiting room cannot absorb all the excess work.' : 'Every attempt found a service slot or room to wait.'}</Takeaway>
     <Ledger label="Inspect interval counts" columns={['Interval', 'New', 'Retries', 'Served', 'Drops', 'Waiting']}
       rows={rows.map((row, index) => [index + 1, demand, row.retries, row.served, row.dropped, row.queued])} />

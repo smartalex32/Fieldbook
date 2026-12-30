@@ -158,6 +158,26 @@
 .dossier-timeline li[data-state="active"]::after { background: var(--chart-primary); }
 .dossier-timeline li[data-state="withheld"]::after { border-color: var(--chart-warning); border-style: dashed; }
 
+.characterization-lab .lab-control output {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.dossier-timeline button.dossier-entry {
+  border: 1px solid var(--line);
+  background: var(--lab-card, var(--surface-muted));
+  border-radius: 6px;
+  color: inherit;
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  cursor: pointer;
+}
+.dossier-timeline button.dossier-entry:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--chart-primary);
+}
+
 .dossier-time {
   overflow-wrap: anywhere;
   font: 600 0.78rem/1.4 var(--mono);
@@ -186,7 +206,6 @@
   height: 0.9rem;
   border-radius: 4px;
   background: var(--lab-card, var(--surface-muted));
-  overflow: hidden;
 }
 
 .dossier-gate-fill {
@@ -200,9 +219,9 @@
 
 .dossier-gate-mark {
   position: absolute;
-  top: -2px;
-  bottom: -2px;
-  border-left: 3px dashed var(--chart-warning);
+  top: -5px;
+  bottom: -5px;
+  border-left: 3px solid var(--lab-ink, var(--text));
 }
 
 .dossier-gate-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 0.75rem; color: var(--lab-muted, var(--muted)); }

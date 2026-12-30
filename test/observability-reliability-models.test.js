@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/observability-reliability-engineering/course.js';
-import { meetsStationObjective, replay, replayRequest, sampleStationResources } from '../src/courses/observability-reliability-engineering/capstone/station-model.mjs';
+import { isCriticalSpan, meetsStationObjective, replay, replayRequest, sampleStationResources } from '../src/courses/observability-reliability-engineering/capstone/station-model.mjs';
 import {
-  cascade, cycleAvailability, fastBurn, histogram, observedShare, serviceLevel,
+  seriesCount, pooled, exportQueue, offlineQueue, capacity, clocks, callGap,
+  cascade, cycleAvailability, fastBurn, incidentBurn, histogram, observedShare, serviceLevel,
 } from '../src/courses/observability-reliability-engineering/labs/models.js';
 
 const oracle = JSON.parse(readFileSync(new URL('../src/courses/observability-reliability-engineering/capstone/station-oracle-v1.json', import.meta.url), 'utf8'));
@@ -204,4 +205,118 @@ test('one failure either side of the objective stays visible', () => {
   const display = bad => observedShare(serviceLevel(50_000, bad, 999_000).goodShare);
   assert.deepEqual([49, 50, 51].map(display), ['99.902%', '99.900%', '99.898%']);
   assert.equal(observedShare(serviceLevel(0, 0, 999_000).goodShare), 'No measurement');
+});
+
+test('label combinations and incomplete samples keep scope explicit', () => {
+  assert.equal(seriesCount(4, 3, 5, 1).total, 60);
+  assert.equal(seriesCount(4, 3, 5, 200).total, 12000);
+  assert.equal(seriesCount(8, 5, 10, 200).total, 80000);
+  assert.equal(pooled(37, 'Complete').full, 94);
+  assert.equal(pooled(37, 'Missing').observed, 95);
+  assert.equal(pooled(37, 'Missing').full, null);
+  assert.equal(pooled(37, 'Idle').full, 95);
+  assert.equal(pooled(0, 'Complete').full, 57);
+  assert.equal(pooled(40, 'Complete').full, 97);
+});
+
+test('a resumed exporter must outpace arrivals to empty a non-empty queue', () => {
+  const equal = exportQueue(12, 2000);
+  assert.deepEqual([equal.depth(10), equal.depth(40), equal.losses(40), equal.clear], [20000, 20000, 4000, null]);
+  assert.equal(exportQueue(12, 4000).clear, 10);
+  assert.equal(exportQueue(5, 4000).clear, 5);
+  assert.equal(exportQueue(0, 0).losses(40), 60000);
+  assert.equal(exportQueue(0, 2000).clear, 0);
+  const offline = offlineQueue(20, 72, 60);
+  assert.deepEqual([offline.depth(10), offline.depth(90), offline.losses(90), offline.drain], [36, 72, 0, 0]);
+  assert.equal(offlineQueue(20, 72, 120).clear, 20);
+  assert.equal(offlineQueue(30, 72, 120).lost, 36);
+  for (const minutes of [0, 10, 20, 30]) {
+    for (let size = 36; size <= 108; size += 6) {
+      for (let rate = 0; rate <= 180; rate += 30) {
+        const queue = offlineQueue(minutes, size, rate);
+        for (const t of [0, minutes, 45, 90]) {
+          assert.ok(queue.depth(t) >= 0 && queue.depth(t) <= size);
+          const sent = Math.min(queue.outgoing * Math.max(0, t - minutes), t * queue.incoming - queue.losses(t));
+          assert.ok(Math.abs(queue.depth(t) + sent + queue.losses(t) - t * 3.6) < 1e-9);
+        }
+      }
+    }
+  }
+});
+
+test('replicas, recovery targets and nested call boundaries are independent constraints', () => {
+  assert.equal(capacity(2, 240, 150).spare, 10);
+  assert.equal(capacity(2, 140, 150).spare, -10);
+  assert.equal(capacity(3, 140, 150).spare, -10);
+  for (const [point, verified, ageFits, timeFits] of [
+    [0, 20, false, true], [3, 23, true, true], [5, 24, true, false], [0, 30, false, false],
+  ]) {
+    const result = clocks(point, verified);
+    assert.deepEqual([result.ageFits, result.timeFits], [ageFits, timeFits]);
+  }
+  assert.equal(callGap(260, 40).gap, 220);
+  assert.equal(callGap(260, 240).gap, 20);
+  assert.equal(callGap(260, 260).gap, 0);
+});
+
+test('every planned drawing and lab is attached to its named concept or lesson', async () => {
+  const { diagrams } = await import('../src/courses/observability-reliability-engineering/diagrams.js');
+  const lessons = createCatalog([course]).coursesById.get(course.id).lessons;
+  const plan = readFileSync(new URL('../docs/observability-reliability-engineering-visual-plan.md', import.meta.url), 'utf8');
+  const planned = Array.from(plan.matchAll(/^- (?:Keep|Replace|Add) `([\w-]+)` after “([^”]+)”/gm), m => [m[1], m[2]]);
+    // Review added mechanisms beside the relevant evidence and split the queue lesson.
+  const at = id => planned.findIndex(([name]) => name === id);
+  const insert = (id, name, title = planned[at(id)][1]) => planned.splice(at(id), 0, [name, title]);
+  insert('selection-bias', 'sampling-time');
+  insert('absent-rate', 'trace-exemplar');
+  planned.splice(at('absent-rate'), 1);
+  insert('trace-exemplar', 'absent-rate', planned[at('pooled-latency')][1]);
+  insert('waiting-room', 'page-window', planned[at('nested-burn')][1]);
+  insert('stable-work', 'retry-timing');
+  planned[at('stable-work')][1] = 'Count work inside a steady system';
+  insert('replay-point', 'replica-deletion');
+  insert('same-latency', 'incident-clock');
+  planned.splice(at('same-latency'), 1);
+  insert('incident-clock', 'same-latency', planned[at('handler-gap')][1]);
+  const positions = [];
+  const ids = [];
+  for (const lesson of lessons) {
+    assert.ok(lesson.intuition);
+    const titles = lesson.concepts.map(c => c.title);
+    assert.ok(titles.includes(lesson.figureAfter), lesson.id);
+    const byTitle = { ...lesson.conceptFigures, [lesson.figureAfter]: lesson.primaryFigure ?? lesson.id };
+    for (const title of titles) {
+      for (const id of [byTitle[title] ?? []].flat()) positions.push([id, title]);
+    }
+    ids.push(lesson.primaryFigure ?? lesson.id);
+    for (const [title, figures] of Object.entries(lesson.conceptFigures)) {
+      assert.ok(titles.includes(title) && title !== lesson.figureAfter);
+      ids.push(...[figures].flat());
+    }
+    if (lesson.lab) assert.ok(course.labs[lesson.lab] && lesson.labPrompt);
+  }
+  assert.deepEqual(positions, planned);
+  assert.equal(ids.length, 61);
+  assert.deepEqual(ids.sort(), Object.keys(diagrams).sort());
+  assert.equal(lessons.filter(l => l.lab).length, 15);
+});
+
+test('nested work follows its client and fallback preserves the handler failure', () => {
+  for (const scenario of ['baseline', 'database', 'network', 'dependency']) {
+    const trace = replayRequest(scenario, 0);
+    assert.equal(isCriticalSpan(trace, 'api'), true);
+    assert.equal(isCriticalSpan(trace, 'handler'), trace.criticalPath[1] === 'metadata');
+  }
+  const after = replayRequest('dependency', 0, true);
+  assert.deepEqual(after.events.map(e => [e.eventName, after.spans.find(s => s.spanId === e.spanId).key, e.timestampMs]),
+    [['metadata_failed', 'handler', 25], ['overlay_unavailable', 'api', 60]]);
+  assert.deepEqual(sampleStationResources('dependency', true), sampleStationResources('dependency'));
+});
+
+test('the fast page clears when recent burn reaches the threshold after the fault ends', () => {
+  const { threshold } = fastBurn(0, 0);
+  const pageAt = minute => [5, 60].every(w => incidentBurn(minute, w) > threshold);
+  assert.deepEqual([36, 37, 45, 46, 47].map(pageAt), [false, true, true, true, false]);
+  assert.equal(incidentBurn(47, 60), 18);
+  assert.equal(incidentBurn(47, 5), threshold);
 });

@@ -6,6 +6,16 @@ import { definitions } from '../src/courses.js';
 import course from '../src/courses/physics-for-engineers/course.js';
 import { candidates, station } from '../src/courses/physics-for-engineers/content/station.js';
 import {
+  cooler,
+  coolingSteps,
+  exactCooling,
+  liftPower,
+  gravityAtHeight,
+  mountRelease,
+  modelSpeeds,
+  pipeModes,
+  probePressure,
+  tieForces,
   cartCollision,
   crateForces,
   enclosureHeating,
@@ -18,6 +28,7 @@ import {
   releaseHeightStep,
   soundAt,
 } from '../src/courses/physics-for-engineers/labs/models.js';
+import { stationScreen } from '../src/courses/physics-for-engineers/labs/screen.js';
 
 function near(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `Expected ${actual} within ${tolerance} of ${expected}`);
@@ -119,6 +130,30 @@ test('lesson formulas and the equation sheet retain valid KaTeX delimiters', () 
   }
 });
 
+test('release starts at rest and only the underdamped mount crosses zero', () => {
+  for (const ratio of [0.1, 0.5, 1]) {
+    near(mountRelease(ratio, 0), 1);
+    near(mountRelease(ratio, 1e-7), 1);
+    if (ratio < 1) {
+      const halfPeriod = Math.PI / Math.sqrt(1000 * (1 - ratio ** 2));
+      near(mountRelease(ratio, halfPeriod), -Math.exp(-ratio * Math.sqrt(1000) * halfPeriod));
+    }
+  }
+  for (let i = 0; i < 40; i++) {
+    const next = mountRelease(1, (i + 1) / 100);
+    assert.ok(next > 0 && next < mountRelease(1, i / 100));
+  }
+});
+
+test('the straight gravity estimate starts close but misses by over 3% at a tenth of a radius', () => {
+  near(gravityAtHeight(0.01).exact, 0.9802960494);
+  near(gravityAtHeight(0.01).estimate, 0.98);
+  const { exact, estimate } = gravityAtHeight(0.1);
+  near(exact, 100 / 121);
+  near(estimate, 0.8);
+  assert.ok(1 - estimate / exact > 0.03);
+});
+
 test('forces balance to breakaway and follow the kinetic branch above it', () => {
   const atLimit = crateForces(10, 49, 0.5);
   assert.equal(atLimit.sliding, false);
@@ -216,4 +251,92 @@ test('spherical spreading and Doppler recover independent distance and motion li
   near(soundAt(8, 0, 0).frequency, 500);
   near(soundAt(8, 0, 17).frequency, 526.3157894736842);
   near(soundAt(8, 0, -17).frequency, 476.1904761904762);
+});
+
+test('every physics concept figure has a unique key and an adjacent explanation', () => {
+  const figures = [];
+  for (const lesson of course.curriculum.flatMap(g => g.units.flatMap(u => u.lessons))) {
+    const names = [lesson.figureAfter, ...Object.keys(lesson.conceptFigures)];
+    assert.ok(names.length >= 2);
+    for (const name of names) assert.ok(lesson.concepts.some(c => c.title === name), name);
+    figures.push(lesson.figureId, ...Object.values(lesson.conceptFigures));
+  }
+  assert.equal(figures.length, 85);
+  assert.equal(new Set(figures).size, 85);
+  assert.equal(Object.keys(course.labs).length, 16);
+});
+
+test('a shorter lift doubles power and a longer arm reduces tie load', () => {
+  assert.deepEqual(liftPower(4, 75), { input: 98, useful: 73.5, waste: 24.5 });
+  assert.deepEqual(liftPower(2, 75), { input: 196, useful: 147, waste: 49 });
+  for (let time = 2; time <= 8; time += 0.5) {
+    assert.equal(liftPower(time, 100).waste, 0);
+    near(liftPower(time, 50).input * time, 588);
+  }
+  for (const arm of [0.2, 0.4, 0.8, 1]) {
+    const { tension, pivot } = tieForces(arm);
+    near(tension * arm, 40);
+    near(tension + pivot, 32);
+  }
+});
+
+test('pressure references, flow similarity and reversible work at the control limits', () => {
+  near(probePressure(0, 95).absolute, 95);
+  near(probePressure(0.8, 100).absolute, 107.84);
+  near(probePressure(0.8, 105).absolute, 112.84);
+  near(probePressure(2, 105).excess, 19.6);
+  for (const scale of [0.25, 0.5, 1]) {
+    const { reynolds, froude } = modelSpeeds(scale);
+    near(scale * reynolds, 1);
+    near(froude ** 2 / scale, 1);
+  }
+  for (const hot of [300, 310, 330]) {
+    const { work, rejected } = cooler(hot);
+    near(rejected - work, 58);
+    near(rejected / hot, 58 / 290);
+  }
+});
+
+test('pipe ends enforce a pressure node or antinode and select the correct harmonics', () => {
+  for (const length of [0.425, 0.85, 1.7]) {
+    for (const closed of [false, true]) {
+      const modes = pipeModes(length, closed);
+      for (const [i, mode] of modes.entries()) {
+        near(mode.frequency * length / 0.85, (closed ? 100 : 200) + 200 * i);
+        near(mode.amplitude(0), 0);
+        near(Math.abs(mode.amplitude(1)), closed ? 1 : 0);
+        for (const node of mode.nodes) near(mode.amplitude(node), 0);
+      }
+    }
+  }
+});
+
+test('Euler refinement approaches the exponential from below at 600 s', () => {
+  near(exactCooling(600), 3.67879441171);
+  let prior = -1;
+  for (const count of [1, 2, 4, 8]) {
+    const points = coolingSteps(count);
+    assert.deepEqual(points[0], [0, 10]);
+    for (let i = 1; i <= count; i++) {
+      const [time, value] = points[i];
+      const [last, before] = points[i - 1];
+      near(value, before - before / 600 * (time - last));
+    }
+    const [, end] = points.at(-1);
+    assert.ok(prior < end && end < exactCooling(600));
+    prior = end;
+  }
+});
+
+test('all four station checks use the same housing and the right side of each limit', () => {
+  for (const [name, expected] of [['A', [69.12, 47.29, 5.70, 17.30]], ['B', [51.84, 41.57, 3.82, 22.02]]]) {
+    const result = stationScreen(name);
+    near(result.temperature(0), 30);
+    near(result.drag, name === 'A' ? 69.12 : 51.84);
+    for (const [i, check] of result.checks.entries()) {
+      near(check.value, expected[i], 0.005);
+      assert.equal(check.pass, name === 'B');
+      assert.equal(check.minimum, i === 3);
+    }
+  }
 });

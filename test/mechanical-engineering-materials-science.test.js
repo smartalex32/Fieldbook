@@ -4,14 +4,16 @@ import { test } from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import { passedUnitAssessment, readLearningRecords, scoreAssessment } from '../src/learning.js';
+import { solubility, creepStrain, midspanShape, midspanSlope, buckledOffset, bendAt, responseRatio, reactions, rotor, impact, column, solder, clipForce, ply, expansion, quote } from '../src/courses/mechanical-engineering-materials-science/labs/experiments.js';
 import course from '../src/courses/mechanical-engineering-materials-science/course.js';
 import { results, resultsText } from '../src/courses/mechanical-engineering-materials-science/content/case.js';
 import { candidates, materials } from '../src/courses/mechanical-engineering-materials-science/content/materials-data.js';
 import {
-  assembleAndSolve, beamResponse, beamSummary, compositeModulus, criticalCrackLength, eulerLoad, fatigueLife,
-  fatigueMaterials, indices, leverRule, minerDamage, parisCycles, planeStress, rankMaterials, sectionProperties,
-  strainEnergyDensity, strengthAtLife, stressIntensity, taperedBar, tensileState, trueCurve,
+  assembleAndSolve, beamResponse, beamSummary, beamView, compositeModulus, criticalCrackLength, eulerLoad, fatigueLife,
+  fatigueMaterials, indexThreshold, indices, leverRule, minerDamage, parisCycles, planeStress, rankMaterials, sectionProperties,
+  strainEnergyDensity, tensileControl, strengthAtLife, stressIntensity, taperedBar, tensileState, trueCurve,
 } from '../src/courses/mechanical-engineering-materials-science/labs/models.js';
+
 
 function near(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} should be within ${tolerance} of ${expected}`);
@@ -79,6 +81,10 @@ test('tensile presets meet offset, true conversion, unloading and brittle endpoi
       assert.deepEqual(trueCurve(material), []);
     }
   }
+  const atProof = tensileControl(materials.a36, 0.00325);
+  assert.equal(atProof.sliderValue, 13);
+  assert.equal(tensileState(materials.a36, atProof.applied).regime, 'At or above the 0.2% proof point');
+  assert.equal(tensileState(materials.a36, atProof.fromStep(12)).regime, 'Below the 0.2% proof point');
   const beforeProof = tensileState(materials.a36, 0.002);
   assert.equal(beforeProof.regime, 'Below the 0.2% proof point');
   near(beforeProof.stress, 224, 0.5);
@@ -171,6 +177,10 @@ test('critical crack length inverts intensity and Paris growth follows the fixed
 test('material selectors reproduce ratios and the capstone keeps all four screen outcomes', () => {
   for (const key of Object.keys(indices)) {
     const ranked = rankMaterials(candidates, key);
+    const threshold = indexThreshold(ranked[0].score, 100);
+    assert.equal(threshold, ranked[0].score);
+    assert.ok(ranked.some(item => indices[key].score(item) >= threshold));
+    assert.ok(ranked.every(item => item.relativeMass >= 0.03 && item.relativeMass <= 30));
     near(ranked.find(item => item.id === 'a36').relativeMass, 1);
     assert.ok(ranked.every((item, index) => index === 0 || item.score <= ranked[index - 1].score));
   }
@@ -231,5 +241,149 @@ test('revised unit scenarios preserve saved scores and pass behaviour', () => {
     const assessment = registered.assessments.get(id);
     assert.ok(passedUnitAssessment(assessment, scores[id]));
     assert.equal(scoreAssessment(assessment.questions, answers), scores[id].total);
+  }
+});
+
+
+test('a moving load balances about either support, including at the ends', () => {
+  for (const x of [0, 1.5, 3, 4]) {
+    const { left, right } = reactions(x);
+    assert.equal(left + right, 6);
+    assert.equal(4 * right, 6 * x);
+    assert.equal(4 * left, 6 * (4 - x));
+  }
+});
+
+test('unbalance has a signed projection and a quadratic amplitude', () => {
+  assert.equal(rotor(0, 40).force, 0);
+  const start = rotor(1500);
+  assert.equal(Math.round(start.force), 2467);
+  assert.equal(rotor(3000).force, 4 * start.force);
+  assert.ok(Math.abs(rotor(1500, 10).horizontal) < 1e-9);
+  assert.equal(rotor(1500, 20).horizontal, -start.force);
+});
+
+test('the planned drawings sit beside existing explanations, without duplicate keys', () => {
+  const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+  const ids = lessons.flatMap(lesson => {
+    const titles = lesson.concepts.map(concept => concept.title);
+    for (const title of [lesson.figureAfter, ...Object.keys(lesson.conceptFigures)]) {
+      assert.ok(titles.includes(title), lesson.id + ' / ' + title);
+    }
+    return [lesson.figureId, ...Object.values(lesson.conceptFigures).flat()];
+  });
+  assert.equal(ids.length, 119);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(lessons.filter(item => item.lab).length, 18);
+});
+
+test('a sudden load retains the factor of two and a long column changes the limiting load', () => {
+  near(impact(0), 4);
+  near(impact(10), 8.63325, 0.00001);
+  near(impact(50), 16.28286, 0.00001);
+  const short = column(3);
+  near(short.buckling, 628.584, 0.001);
+  near(short.yieldLoad, 475);
+  near(column(6).buckling, short.buckling / 4);
+  assert.ok(column(6).buckling < short.yieldLoad && short.buckling > short.yieldLoad);
+});
+
+test('tie line endpoints, exponential relaxation and the matrix limit', () => {
+  near(solder(18.3), 1);
+  near(solder(40), 21.9 / 43.6);
+  near(solder(50), 11.9 / 43.6);
+  near(solder(61.9), 0);
+  near(clipForce(0), 1);
+  near(clipForce(500), Math.sqrt(1 / Math.E));
+  near(clipForce(3000), Math.E ** -3);
+  near(ply(0).along, 3.5);
+  near(ply(0).across, 3.5);
+  near(ply(60).along - ply(40).along, 45.3);
+  near(ply(40).across, 5.77475, 0.00001);
+  near(ply(80).along, 184.7);
+});
+
+test('thermal restraint exchanges movement for compression and batch costs cross between whole parts', () => {
+  assert.deepEqual(expansion(0, true), { movement: 0, stress: 0 });
+  near(expansion(40, false).movement, 14.4);
+  near(expansion(40, true).stress, -96);
+  near(expansion(60, true).stress, -144);
+  near(expansion(60, true).movement, 0);
+  for (const [size, expected] of [[1, -39955], [500, -17500], [888, -40], [889, 5], [2000, 50000]]) {
+    assert.equal(quote(size).difference, expected);
+  }
+});
+
+test('the last tensile slider step breaks every preset and the preceding step carries load', () => {
+  for (const material of Object.values(materials)) {
+    const { maximum, steps, fromStep } = tensileControl(material, 0);
+    const last = tensileControl(material, fromStep(steps));
+    assert.equal(last.sliderValue, steps);
+    assert.equal(last.applied, maximum);
+    assert.equal(tensileState(material, last.applied).regime, 'Fractured');
+    assert.equal(tensileState(material, last.applied).carriedStress, 0);
+    const previous = tensileControl(material, fromStep(steps - 1));
+    assert.ok(tensileState(material, previous.applied).carriedStress > 0);
+  }
+});
+
+test('beam slopes follow the shapes and the supports change the first buckling mode', () => {
+  const h = 1e-5;
+  for (const x of [0.1, 0.25, 0.5, 0.75, 0.9]) {
+    near(midspanSlope(x), (midspanShape(x + h) - midspanShape(x - h)) / (2 * h), 1e-8);
+  }
+  for (const x of [33, 117, 200, 283, 367]) {
+    near(bendAt(x).slope, (bendAt(x + h).y - bendAt(x - h).y) / (2 * h), 1e-7);
+  }
+  near(midspanShape(0.5, true), 1);
+  near(midspanShape(0.25), 0.6875);
+  near(responseRatio(1, 0.05), 10);
+  for (const factor of [0.5, 0.7, 1, 2]) {
+    near(column(6, factor).buckling, column(6).buckling / factor ** 2);
+    near(buckledOffset(0, factor), 0);
+    near(buckledOffset(1, factor), factor === 2 ? 1 : 0, 1e-8);
+  }
+});
+
+test('solubility falls on cooling and the constant-load creep rate slows, holds and accelerates', () => {
+  near(solubility(183).alpha, 18.3);
+  near(solubility(183).beta, 97.8);
+  for (let t = 1; t <= 183; t++) {
+    assert.ok(solubility(t).alpha > solubility(t - 1).alpha);
+    assert.ok(solubility(t).beta < solubility(t - 1).beta);
+  }
+  near(creepStrain(0), 0.5);
+  near(creepStrain(100), 3);
+  const gain = start => creepStrain(start + 5) - creepStrain(start);
+  assert.ok(gain(0) > gain(10) && gain(10) > gain(20));
+  near(gain(20), gain(70));
+  assert.ok(gain(95) > gain(80) && gain(80) > gain(70));
+});
+
+test('the beam elevation and plot keep their scale until the sag exceeds its range', () => {
+  const fixed = beamView(4, 3.25);
+  assert.deepEqual(fixed.xTicks, [0, 1, 2, 3, 4]);
+  assert.deepEqual(fixed.yTicks, [0, 3, 6, 9, 12]);
+  assert.deepEqual(beamView(2, 0.41), fixed);
+  assert.deepEqual(beamView(4, 12), fixed);
+  assert.equal(beamView(4, 12.01).depth, 48);
+  assert.equal(beamView(4, 48).depth, 48);
+  assert.equal(beamView(6, 48.01).depth, 192);
+  for (const shape of ['square', 'box', 'wide']) {
+    const section = sectionProperties(shape);
+    for (const span of [1, 2, 4, 6]) {
+      for (const kind of ['ss-point', 'ss-uniform', 'cantilever-point', 'cantilever-uniform']) {
+        for (const modulus of [69, 200]) {
+          for (const load of [2, 10, 20, 40]) {
+            const { maxDeflectionMm } = beamSummary({ kind, span, load, modulus, section, inertia: section.inertia, yield: 250 });
+            const view = beamView(span, maxDeflectionMm);
+            assert.ok(view.extent >= span && view.depth >= maxDeflectionMm);
+            assert.equal(view.rescaled, maxDeflectionMm > fixed.depth);
+            if (view.rescaled) assert.ok(view.depth / 4 < maxDeflectionMm);
+            if (kind === 'ss-point' && shape === 'wide' && span === 4 && load === 10) assert.deepEqual(view, fixed);
+          }
+        }
+      }
+    }
   }
 });
