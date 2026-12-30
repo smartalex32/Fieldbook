@@ -356,7 +356,111 @@ function Parcel({ ray = false }) {
   });
 }
 
+function Normal(){
+ const p=plane(58,152,61)
+ return <>
+ {p.line([[-.6,0],[5.2,0]])}
+ {p.dot([0,0],'A (1, 2)',6,24)}
+ {p.arrow([0,0],[0,1],teal)}
+ {p.text([0,1],'n = (0, 1)',13,-21)}
+ {p.line([[2,0],[2,1]],grey,true)}
+ {p.dot([2,0],'(3, 2)',0,23)}
+ {p.dot([2,1],'(3, 3)')}
+ {p.text([2,1],'1 · off the line',27,0,undefined,'start')}
+ {p.text([2,0],'0 · on the line',27,23,undefined,'start')}
+ {label(341,133,'y = 2')}
+ </>
+}
+
+function Steps(){
+ const p=plane(58,203,159)
+ return <>
+ {p.shape([[0,0],[1,0],[0,1]])}
+ {p.dot([0,0],'A',-16,10)}
+ {p.dot([1,0],'B',16,10)}
+ {p.dot([0,1],'C',-16,-5)}
+ {p.arrow([0,0],[.5,0],teal)}
+ {p.arrow([0,0],[0,.25],teal)}
+ {p.text([.25,0],'u = ½',0,19)}
+ {p.text([0,.125],'v = ¼',-29)}
+ {p.line([[0,.25],[.5,.25],[.5,0]],teal,true)}
+ {p.dot([.5,.25],'Inside',36,3)}
+ {p.dot([.75,.75],'Outside',47,0)}
+ {p.text([.75,.75],'¾ + ¾ > 1',57,24)}
+ </>
+}
+
+function Nearest(){
+ const p=plane(94,150,60)
+ return <>
+ {p.shape([[0,0],[3,0],[0,2]])}
+ {p.ring([.7,.65],.14,teal)}
+ {p.dot([.7,.65],'Inside',38,2)}
+ {p.line([[1,-1],[1,0]],grey,true)}
+ {p.dot([1,-1],'Query',0,19)}
+ {p.dot([1,0],'Edge',32,19,teal)}
+ {p.line([[4,0.5],[3,0]],grey,true)}
+ {p.dot([4,.5],'Query')}
+ {p.dot([3,0],'Corner',16,21,teal)}
+ </>
+}
+
+function Rounded(){
+ const p=plane(69,105,1)
+ return <>
+ {p.line([[-40,0],[300,0]],grey)}
+ {[0,128,256].map(x=><g key={x}>
+ {p.line([[x,-8],[x,8]])}
+ {p.text([x,0],x?'N + '+x:'N',0,26)}
+ </g>)}
+ {p.dot([0,0],undefined,0,0,blue)}
+ {p.line([[1,8],[90,56]],orange,true)}
+ {p.text([90,56],'N + 1',32,0)}
+ {p.line([[1,0],[1,10]],orange)}
+ {label(200,174,'First two values · enlarged')}
+ {p.dot([40,-122],'N',0,20,blue)}
+ {p.dot([222,-122],'N + 1',0,20)}
+ {p.arrow([214,-122],[49,-122],orange)}
+ {label(200,207,'Rounds back')}
+ </>
+}
+
+function RayHeights(){
+ const p=plane(281,146,43)
+ return <>
+ {p.ring([0,0],1)}
+ {[0,1,2].map(y=><g key={y}>
+ {p.arrow([-5,y],[2,y],teal)}
+ {p.dot([-5,y],'y = '+y,-32,0,blue)}
+ {p.text([-3,y],['Two hits','One hit','Miss'][y],0,-18)}
+ </g>)}
+ {p.dot([-1,0],'4',-14,22)}
+ {p.dot([1,0],'6',14,22)}
+ {p.dot([0,1],'5',0,-16)}
+ </>
+}
+
+function RayCorner(){
+ const p=plane(49,117,45)
+ return <>
+ {p.shape([[0,-2],[3,-2],[4,0],[3,2],[0,2]])}
+ {p.arrow([1,0],[7,0],orange)}
+ {p.dot([1,0],'Inside')}
+ {p.line([[4,0],[3,2]],teal,false,5)}
+ {p.line([[3,-2],[4,0]],grey,true,4)}
+ {p.dot([4,0])}
+ {p.text([4,1],'Counts',22,0,undefined,'start')}
+ {p.text([4,-1],'Does not count',22,0,undefined,'start')}
+ </>
+}
+
 export default {
+  'ray-corner': ['One crossing at a shared corner', 'Only the upper edge reaches above the ray. Counting both edges would give two crossings and wrongly put this inside point outside.', 230, RayCorner],
+  'three-rays': ['Two hits, one hit or a miss', 'Each ray starts at x = −5 m and goes right by 1 m per step. The numbers beside the circle give the step counts at the hits.', 215, RayHeights],
+  'rounded-products': ['One square metre between products', 'At n = 10⁹ the first product N is 999999998000000000 m². Stored numbers here are 128 m² apart. The second product N + 1 rounds to N, so their difference reads 0.', 273, Rounded],
+  'triangle-nearest': ['Three places a shortest trip can end', 'Look down on the triangle. The inside query is already on the triangle. Follow the dashed lines from the other two queries to the nearest edge point and corner.', 255, Nearest],
+  'triangle-steps': ['Two fractions place a point', 'Go halfway along AB and add a quarter of AC. These fractions add to less than one. Three quarters of each would take you outside.', 248, Steps],
+  'line-normal': ['A normal points straight across the line', 'Move from A to each test point. The dot product with the upward arrow reads just the change in height, in metres.', 201, Normal],
   'warehouse-grid': [
     'One crate, two starting points',
     'Each square is one metre wide. Move the origin 1 m east. The same crate now reads (3 − 1, 2) = (2, 2) m.',

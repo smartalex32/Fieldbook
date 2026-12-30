@@ -370,8 +370,8 @@ test('all inline drawings have unique names and attach to an actual concept', ()
       ids.push(id);
     }
   }
-  assert.equal(ids.length,69);
-  assert.equal(new Set(ids).size,69);
+  assert.equal(ids.length,75);
+  assert.equal(new Set(ids).size,75);
 });
 
 test('rail limits, rectangle contact and the strict doorway rule', () => {
