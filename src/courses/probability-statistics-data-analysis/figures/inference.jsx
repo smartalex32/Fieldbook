@@ -1,21 +1,5 @@
 import React from 'react';
-import {
-  blue,
-  teal,
-  orange,
-  grey,
-  violet,
-  ink,
-  red,
-  text,
-  dot,
-  line,
-  arrow,
-  box,
-  path,
-  group,
-  chart,
-} from './parts.jsx';
+import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, path, group, chart } from './parts.jsx';
 import { sample, budget, passes, series } from '../labs/illustrations.js';
 import { masses } from './probability.jsx';
 export function floorPlot(n) {

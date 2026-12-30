@@ -6,7 +6,6 @@ import {
   grey,
   violet,
   ink,
-  red,
   text,
   dot,
   line,

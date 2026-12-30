@@ -1,21 +1,5 @@
 import React from 'react';
-import {
-  blue,
-  teal,
-  orange,
-  grey,
-  violet,
-  ink,
-  red,
-  text,
-  dot,
-  line,
-  arrow,
-  box,
-  path,
-  group,
-  chart,
-} from './parts.jsx';
+import { blue, teal, orange, grey, violet, ink, text, dot, line, arrow, box, group, chart } from './parts.jsx';
 import { sample, clock, residual, flow } from '../labs/illustrations.js';
 import { compareRoots, jacobiTrace } from '../labs/models.js';
 

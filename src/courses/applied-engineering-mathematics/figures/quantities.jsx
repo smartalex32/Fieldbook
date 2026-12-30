@@ -1,21 +1,5 @@
 import React from 'react';
-import {
-  blue,
-  teal,
-  orange,
-  grey,
-  violet,
-  ink,
-  red,
-  text,
-  dot,
-  line,
-  arrow,
-  box,
-  path,
-  group,
-  chart,
-} from './parts.jsx';
+import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, path, group, chart } from './parts.jsx';
 import { arc, logger, pointer, samples, waitFor } from '../labs/illustrations.js';
 import { vibrationSum } from '../labs/models.js';
 

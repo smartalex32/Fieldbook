@@ -1,21 +1,5 @@
 import React from 'react';
-import {
-  blue,
-  teal,
-  orange,
-  grey,
-  violet,
-  ink,
-  red,
-  text,
-  dot,
-  line,
-  arrow,
-  box,
-  path,
-  group,
-  chart,
-} from './parts.jsx';
+import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, group, chart } from './parts.jsx';
 import { series, sample, jobs, density, quiet } from '../labs/illustrations.js';
 import { alertOutcomes } from '../labs/models.js';
 

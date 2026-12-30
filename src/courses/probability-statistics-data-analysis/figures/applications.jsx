@@ -1,21 +1,5 @@
 import React from 'react';
-import {
-  blue,
-  teal,
-  orange,
-  grey,
-  violet,
-  ink,
-  red,
-  text,
-  dot,
-  line,
-  arrow,
-  box,
-  path,
-  group,
-  chart,
-} from './parts.jsx';
+import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, group, chart } from './parts.jsx';
 import { fitLine, predict, baseline, baselineFit, calibrationInfluence } from '../labs/models.js';
 import { adjusted, sample, series, pairCount, rejectionChance } from '../labs/illustrations.js';
 const loads = [

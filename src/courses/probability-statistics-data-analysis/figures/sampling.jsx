@@ -1,21 +1,5 @@
 import React from 'react';
-import {
-  blue,
-  teal,
-  orange,
-  grey,
-  violet,
-  ink,
-  red,
-  text,
-  dot,
-  line,
-  arrow,
-  box,
-  path,
-  group,
-  chart,
-} from './parts.jsx';
+import { blue, teal, orange, grey, ink, text, dot, line, box, group } from './parts.jsx';
 import { series, longShare } from '../labs/illustrations.js';
 export function attempts(k) {
   const x = (p) => 45 + 31 * (p - 18);
