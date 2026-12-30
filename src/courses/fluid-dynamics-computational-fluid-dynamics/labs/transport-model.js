@@ -6,18 +6,24 @@ export const stepLimit = 40;
 export const schemes = {
   upwind: 'First-order upwind',
   laxWendroff: 'Lax–Wendroff',
-  centred: 'Centred space, forward time',
+  centred: 'Centred (unstable)',
 };
+
+// The same continuous pulse defines the outline and the cell-average reference.
+export function pulseSpans(displacement) {
+  const start = (0.8 + displacement) % domainLength;
+  const end = start + 0.8;
+  return end <= domainLength ? [[start, end]] : [[start, domainLength], [0, end - domainLength]];
+}
 
 function exactCellAverages(cells, displacement) {
   const width = domainLength / cells;
-  const start = (0.8 + displacement) % domainLength;
-  const end = start + 0.8;
+  const spans = pulseSpans(displacement);
   return Array.from({ length: cells }, (_, i) => {
     const left = i * width;
     const right = (i + 1) * width;
     const overlap = (low, high) => Math.max(0, Math.min(right, high) - Math.max(left, low));
-    return Math.min(1, (overlap(start, end) + overlap(start - domainLength, end - domainLength)) / width);
+    return Math.min(1, spans.reduce((sum, [a,b]) => sum + overlap(a,b), 0) / width);
   });
 }
 

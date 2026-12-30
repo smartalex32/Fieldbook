@@ -70,29 +70,30 @@ export function pontoonLoading(input) {
   const tankPitchMoment = tankMoment ? waterplaneMoment(2, 2) : 0;
   const effectiveGM = gm - freeSurfaceCorrection;
   const effectiveLongitudinalGM = longitudinalGM - freshwater * tankPitchMoment / mass;
-  const list = localTilt(gravityPoint.x, effectiveGM);
-  // Check side contact independently of the fore-and-aft estimate.
-  const sideShift = list === null ? null : beam / 2 * Math.abs(gravityPoint.x) / effectiveGM;
-  const validList = sideShift !== null && sideShift < Math.min(draft, hullDepth - draft) - 1e-10;
-  const trimAngle = localTilt(gravityPoint.y, effectiveLongitudinalGM);
-  const endShift = trimAngle === null ? null : length / 2 * gravityPoint.y / effectiveLongitudinalGM;
-  // The level waterplane only describes trim while both ends cut the water between keel and deck.
-  const validTrim = endShift !== null && draft - Math.abs(endShift) > 0 && draft + Math.abs(endShift) < hullDepth;
+  // Check list and trim separately. Keep the cause of each failed estimate.
+  const side = localTilt(gravityPoint.x, effectiveGM, beam, draft, hullDepth);
+  const end = localTilt(gravityPoint.y, effectiveLongitudinalGM, length, draft, hullDepth);
   return {
     mass, weight, gravityPoint, targetVolume, reserve, status: 'floating',
     draft, freeboard: hullDepth - draft, kb, transverseMoment, longitudinalMoment, bm, gm, longitudinalGM,
-    freeSurfaceCorrection, effectiveGM, effectiveLongitudinalGM, list: validList ? list : null,
-    trimAngle: validTrim ? trimAngle : null,
-    bowDraft: validTrim ? draft + endShift : null,
-    sternDraft: validTrim ? draft - endShift : null,
+    freeSurfaceCorrection, effectiveGM, effectiveLongitudinalGM,
+    list: side.angle, trimAngle: end.angle, listLimits: side.limits, trimLimits: end.limits,
+    bowDraft: end.angle === null ? null : draft + end.shift,
+    sternDraft: end.angle === null ? null : draft - end.shift,
   };
 }
 
-// Keep the local stiffness estimate within a stated teaching range.
-function localTilt(offset, gm) {
-  if (gm <= 1e-10) return null;
+function localTilt(offset, gm, span, draft, depth) {
+  if (gm <= 1e-10) return { angle: null, limits: { stiffness: gm < -1e-10 ? 'negative' : 'zero' } };
+  const shift = span / 2 * offset / gm;
   const angle = Math.atan(offset / gm) / radians;
-  return Math.abs(angle) <= 10 ? angle : null;
+  const limits = {
+    shift: Math.abs(shift),
+    deck: Math.abs(shift) >= depth - draft - 1e-10,
+    emerges: Math.abs(shift) >= draft - 1e-10,
+    steep: Math.abs(angle) > 10,
+  };
+  return { shift, limits, angle: limits.deck || limits.emerges || limits.steep ? null : angle };
 }
 
 // All section points are [horizontal x, vertical z] in metres, ordered around the perimeter.

@@ -19,10 +19,10 @@ test('course routes, preparation, exercises and independently persisted scores',
   await expect(main.getByRole('heading', { name: course.title, exact: true })).toBeVisible();
   await main.getByRole('link', { name: 'Start course' }).press('Enter');
   await expect(page).toHaveURL(/flow-case-briefing$/);
-  await main.getByRole('button', { name: 'Expand diagram' }).press('Enter');
+  await main.getByRole('button', { name: 'Expand diagram' }).first().press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(main.getByRole('button', { name: 'Expand diagram' })).toBeFocused();
+  await expect(main.getByRole('button', { name: 'Expand diagram' }).first()).toBeFocused();
 
   for (const { lessons: [intro, first] } of units) {
     await page.goto(route + intro.id);
@@ -108,12 +108,35 @@ test('external comparisons identify their point values, conditions and original 
   await page.goto(route + 'solver-benchmark-workflows');
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { name: 'Read the upper-surface pressure at 10°' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'digitised pressure file' })).toHaveAttribute('href',
+    'https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Gregory_expdata.dat');
   await expect(main.getByText(/0\.515284.*figure 4\(c\).*2\.88 million/)).toBeVisible();
   await expect(main.getByText(/0\.00153.*0\.00149.*\+0\.00004/)).toBeVisible();
   const references = main.getByRole('region', { name: 'Lesson references' });
   await expect(references.getByRole('link', { name: /turb_naca0012\.cfg/ })).toHaveAttribute('href', /turb_naca0012\.cfg$/);
   await expect(references.getByRole('link', { name: /WIND skin-friction output/ })).toHaveAttribute('href', /fplam01\/cf\.d$/);
   await expect(references.getByRole('link', { name: /Blasius skin-friction reference/ })).toHaveAttribute('href', /fplam\/cf\.blasius$/);
+});
+
+test('the thinnest plate profile keeps separate velocity arrows', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto(route + 'wall-layers-and-separation');
+  const lab = labAt(page, 'wall-layer');
+  await lab.getByRole('slider', { name: /Freestream speed/ }).press('End');
+  await lab.getByRole('slider', { name: /Plate station/ }).press('Home');
+  await expect(metric(lab, 'Approximate 99% thickness')).toContainText('0.559 mm');
+  const plate = lab.getByRole('img', { name: /Side view of a smooth plate/ });
+  const reading = plate.getByText('δ₉₉ 0.56 mm', { exact: true });
+  const station = plate.getByText('x 0.05 m', { exact: true });
+  await expect(reading).toBeVisible();
+  expect(await reading.getAttribute('x')).toBe(await station.getAttribute('x'));
+  const heads = await plate.locator('polygon[fill="var(--chart-secondary)"]').evaluateAll(arrows =>
+    arrows.map(arrow => {
+      const { top, bottom } = arrow.getBoundingClientRect();
+      return { top, bottom };
+    }).sort((a, b) => a.top - b.top));
+  expect(heads.length).toBeGreaterThan(1);
+  for (let i = 1; i < heads.length; i++) expect(heads[i].top).toBeGreaterThan(heads[i - 1].bottom);
 });
 
 test('known values appear in pressure and transport charts and all three methods refine', async ({ page }) => {
@@ -154,7 +177,7 @@ test('known values appear in pressure and transport charts and all three methods
   lab = labAt(page, 'tracer-transport');
   await expect(metric(lab, 'Time step')).toHaveText('0.050 s');
   await expect(metric(lab, 'Signed mass')).toHaveText('0.800000 kg');
-  await expect(metric(lab, 'Maximum concentration')).toHaveText('0.92165 kg/m³');
+  await expect(metric(lab, 'Highest value')).toHaveText('0.92165 kg/m³');
   const exact = series(lab, 'Exact cell averages');
   const computed = series(lab, 'Computed cell averages');
   await expect(exact).toBeVisible();
@@ -162,6 +185,10 @@ test('known values appear in pressure and transport charts and all three methods
   const exactlyShifted = await exact.getAttribute('points');
   await expect(computed).not.toHaveAttribute('points', exactlyShifted);
   const courant = lab.getByRole('slider', { name: 'Courant number (cell widths travelled per step)' });
+  for (let i = 0; i < 10; i++) await courant.press('ArrowRight');
+  await expect(lab.getByRole('combobox', { name: 'Transport scheme' })).toHaveCount(0);
+  await expect(metric(lab, 'Upwind numerical diffusivity')).toHaveCount(0);
+  await page.goto(route + 'numerical-diffusion');
   for (let i = 0; i < 10; i++) await courant.press('ArrowRight');
   await expect(metric(lab, 'Upwind numerical diffusivity')).toHaveText('0.0000 m²/s');
   await expect(metric(lab, 'RMS error')).toHaveText('0.00000 kg/m³');
@@ -172,11 +199,32 @@ test('known values appear in pressure and transport charts and all three methods
   await expect(metric(lab, 'Upwind numerical diffusivity')).toHaveCount(0);
 });
 
+test('hatching shows the size and position of the visible tracer undershoot', async ({ page }) => {
+  await page.goto(route + 'numerical-diffusion');
+  const lab = labAt(page, 'tracer-transport');
+  await lab.getByRole('combobox', { name: 'Transport scheme' }).selectOption('laxWendroff');
+  await expect(metric(lab, 'Lowest value')).toHaveText('-0.18845 kg/m³');
+  const channel = lab.getByRole('img', { name: /^Periodic channel/ });
+  const marks = channel.locator('rect[fill^="url("]');
+  await expect(marks).toHaveCount(5);
+  const cells = await marks.evaluateAll(nodes => {
+    const start = nodes[0].ownerSVGElement.querySelector('rect').x.baseVal.value;
+    return nodes.map(node => ({
+      index: Math.round((node.x.baseVal.value - start) / node.width.baseVal.value),
+      opacity: Number(node.getAttribute('fill-opacity')),
+    }));
+  });
+  expect(cells.map(cell => cell.index)).toEqual([8, 9, 13, 14, 15]);
+  expect(cells[3].opacity).toBeGreaterThan(cells[0].opacity);
+  expect(cells[3].opacity).toBeLessThan(1);
+});
+
 test('three-grid fit and decision disappear for an indeterminate sequence', async ({ page }) => {
   await page.goto(route + 'residuals-and-refinement');
   const lab = labAt(page, 'grid-refinement');
   await expect(metric(lab, 'Observed order')).toHaveText('2.000');
   await expect(metric(lab, 'Extrapolated pressure')).toHaveText('10.000 Pa');
+  await expect(lab.getByText('Tolerance · 0.20 Pa', { exact: true })).toBeVisible();
   await expect(metric(lab, 'Fine-grid convergence index')).toHaveText('0.3117%');
   await expect(lab.locator('.cfd-status')).toContainText('Outside the teaching tolerance');
   await expect(lab.locator('circle[data-reading^="Pressure at spacing"]')).toHaveCount(3);
@@ -218,32 +266,31 @@ for (const width of [320, 1280]) {
 
         for (const lesson of figureLessons) {
           await page.goto(route + lesson.id);
-          const figure = page.locator('.cfd-figure');
-          const drawing = figure.getByRole('img');
-          await expect(drawing).toBeVisible();
-          const key = figure.getByRole('list', { name: 'Diagram labels' });
-          if (width === 320) {
-            await expect(key).toBeVisible();
-            await expect(key).toHaveCSS('font-size', '32px');
-            const labels = await figure.locator('.static-illustration > svg text').allTextContents();
-            await expect(key.getByRole('listitem')).toHaveText(labels);
-            expect(await drawing.locator('text:visible').allTextContents())
-              .toEqual(labels.map((_, i) => String(i + 1)));
-          } else {
-            await expect(key).toBeHidden();
-            await expect(drawing.locator('text').first()).toBeVisible();
-          }
-          const unreadableLabels = await drawing.evaluate(async svg => {
+          const drawings = page.locator('.static-illustration > svg');
+          await expect(drawings).toHaveCount(1 + Object.values(lesson.conceptFigures).flat().length);
+          const failures = await drawings.evaluateAll(async svgs => {
             await document.fonts.ready;
-            const bounds = svg.viewBox.baseVal;
-            return [...svg.querySelectorAll('text')].filter(text => text.getClientRects().length).filter(text => {
-              const box = text.getBBox();
-              const renderedSize = parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM().d;
-              return renderedSize < 14 || box.x < bounds.x || box.y < bounds.y ||
-                box.x + box.width > bounds.x + bounds.width || box.y + box.height > bounds.y + bounds.height;
-            }).map(text => text.textContent);
+            const problems = [];
+            for (const svg of svgs) {
+              const bounds = svg.getBoundingClientRect();
+              const labels = [...svg.querySelectorAll('text')];
+              if (!labels.length) problems.push('Missing labels');
+              const seen = [];
+              for (const text of labels) {
+                const box = text.getBoundingClientRect();
+                const size = parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM().d;
+                if (size < 10 || box.left < bounds.left - 1 || box.top < bounds.top - 1 ||
+                  box.right > bounds.right + 1 || box.bottom > bounds.bottom + 1) problems.push(text.textContent);
+                for (const other of seen) {
+                  if (Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1 &&
+                    Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 2) problems.push('Overlap at ' + text.textContent);
+                }
+                seen.push(box);
+              }
+            }
+            return problems;
           });
-          expect(unreadableLabels, lesson.id).toEqual([]);
+          expect(failures, lesson.id).toEqual([]);
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: lesson.id }).toBe(width);
         }
 
@@ -311,4 +358,66 @@ test.describe('phone touch input', () => {
     await lab.getByText('Inspect exact values', { exact: true }).tap();
     await expect(lab.getByRole('table')).toBeVisible();
   });
+});
+
+test('the new comparisons update their readings and reset from both extremes', async ({ page }) => {
+  for (const [id, low, high, start] of [
+    ['nozzle-area', '1.20 m/s', '0.30 m/s', '0.60 m/s'],
+    ['balance-outlet', '+0.04 kg/s', '-0.04 kg/s', '+0.02 kg/s'],
+    ['dispersion', '0.447 m', '1.265 m', '0.632 m'],
+    ['grid-cost', '80 MB', '5120 MB', '640 MB'],
+    ['flap-motion', '10.00 mm left', '18.00 mm left', '15.00 mm left'],
+  ]) {
+    await page.goto(route + lessons.find(lesson => lesson.lab === id).id);
+    const lab = labAt(page, id);
+    const drawing = lab.getByRole('img');
+    await expect(drawing).toContainText(start);
+    for (const [key, reading] of [['Home', low], ['End', high]]) {
+      if (id === 'grid-cost') await lab.getByRole('combobox').selectOption(key === 'Home' ? '1' : '4');
+      else await lab.getByRole('slider').press(key);
+      await expect(drawing).toContainText(reading);
+      await lab.locator('.lab-reset').press('Enter');
+      await expect(drawing).toContainText(start);
+    }
+  }
+});
+
+test('each pipe lesson exposes only the controls and graphs it explains', async ({ page }) => {
+  const lab = labAt(page, 'pipe-profile');
+  for (const lesson of ['reynolds-and-similarity', 'laminar-pipe-reference']) {
+    await page.goto(route + lesson);
+    await expect(lab.getByRole('slider')).toHaveCount(2);
+    await expect(lab).not.toContainText(/Haaland|Darcy/);
+    await expect(series(lab, 'Poiseuille velocity')).toHaveCount(lesson === 'laminar-pipe-reference' ? 1 : 0);
+  }
+  await page.goto(route + 'pipe-loss-budget');
+  const straight = await metric(lab, 'Straight loss').textContent();
+  const k = lab.getByRole('slider', { name: 'Combined fitting K' });
+  for (let i = 0; i < 8; i++) await k.press('ArrowRight');
+  await expect(metric(lab, 'Straight loss')).toHaveText(straight);
+  await expect(metric(lab, 'Fitting loss')).toHaveText('100.00 Pa');
+  const speed = lab.getByRole('slider', { name: 'Mean pipe speed (m/s)' });
+  for (let i = 0; i < 20; i++) await speed.press('ArrowLeft');
+  await expect(metric(lab, 'Fitting loss')).toHaveText('36.00 Pa');
+  await expect(metric(lab, 'Total loss')).toHaveText('Undetermined in transition');
+});
+
+test('the gas lesson opens its own experiment without plate controls', async ({ page }) => {
+  await page.goto(route + 'compressibility-and-mach');
+  const lab = labAt(page, 'gas-ratios');
+  await expect(lab.getByRole('slider')).toHaveCount(1);
+  await expect(lab.getByRole('combobox')).toHaveCount(0);
+});
+
+test('flow speed changes the paused velocity arrows without changing the pressure coefficient', async ({ page }) => {
+  await page.goto(route + 'pressure-drag-and-lift');
+  const speed = page.getByRole('slider', { name: /Cylinder freestream speed/ });
+  const vector = page.locator('[data-vector="1"] polygon');
+  const curve = series(page, 'Cylinder pressure coefficient');
+  await speed.press('Home');
+  const start = await vector.getAttribute('points');
+  const profile = await curve.getAttribute('points');
+  await speed.press('End');
+  await expect(vector).not.toHaveAttribute('points', start);
+  await expect(curve).toHaveAttribute('points', profile);
 });

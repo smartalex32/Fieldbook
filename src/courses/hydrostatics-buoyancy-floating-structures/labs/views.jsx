@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import { Axes, Legend, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { LabInstrument, PlaybackBar, PlotStage, usePlayback } from '../../../components/lab/LabBench.jsx';
 import { revealFocusedTable } from '../../../components/lab/reveal-focused-table.js';
 import { scrollHorizontally } from '../../../components/scroll-horizontal.js';
@@ -136,4 +136,4 @@ export function Arrow({ from, to, tone = ink.text, width = 2, head = 8 }) {
   </g>;
 }
 
-export { Metrics, PlaybackBar, PlotStage, Slider };
+export { Legend, Metrics, PlaybackBar, PlotStage, Slider };

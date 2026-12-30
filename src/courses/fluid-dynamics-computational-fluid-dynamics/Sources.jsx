@@ -18,7 +18,7 @@ const documents = [
     '| Published numerical calculation | The SU2 NACA 0012 case uses a 897 × 257 mesh and chord-based Reynolds number 6 million. The reported comparison also uses computed values from NASA’s CFL3D. |',
     '| Digitized experiment | Gregory and O’Reilly upper-surface tunnel pressure at Reynolds number 2.88 million, digitized from a photocopy. Match the angle and pressure definition, and record the Reynolds mismatch and unavailable point uncertainty. |',
     '',
-    bibliography([sources.pipe, sources.haaland, sources.plate, sources.plateStudy, sources.plateComputed, sources.plateReference,
+    bibliography([sources.pipe, sources.entry, sources.haaland, sources.wallRange, sources.wallResolution, sources.plate, sources.plateStudy, sources.plateComputed, sources.plateReference,
       sources.tmr, sources.su2, sources.su2Config, sources.su2Study, sources.airfoil, sources.tunnelFile]),
   ].join('\n')],
   ['Verification, validation and coupled cases', bibliography([
