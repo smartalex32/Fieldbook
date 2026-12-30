@@ -78,7 +78,7 @@ export function localGlobe() {
     [1, -1],
     [1, 1],
     [-1, 1],
-  ].map(([e, n]) => add(anchor, add(scale(east, e * 0.51), scale(north, n * 0.39))));
+  ].map(([e, n]) => add(anchor, add(scale(east, e * 0.51), scale(north, n * 0.28))));
   const equator = Array.from({ length: 101 }, (_, i) => [...radial(i * 3.6), 0]);
   return { axes, anchor, corners, equator };
 }

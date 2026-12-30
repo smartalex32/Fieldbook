@@ -73,6 +73,6 @@ export const reference = {
     { title: 'Ellipsoidal height budget', text: math`\(h\approx H+N_g\), where ellipsoidal height \(h\), orthometric height \(H\) and geoid separation \(N_g\) are in metres with compatible vertical references.`, lessonId: 'geodetic-and-ecef' },
     { title: 'Topocentric projection', text: math`\(p_{ENU}=R(p-p_0)\). Subtract the anchor \(p_0\) from the point \(p\) in the common Earth-fixed frame, in metres. Rows of dimensionless \(R\) are the three local unit axes.`, lessonId: 'enu-and-ned' },
     { title: 'Moving-frame velocity', text: math`\(v_I=Rv_F+\dot R p_F\). For a shared origin, inertial and rotating-frame velocities are in m/s, \(p_F\) is in metres, \(R\) is dimensionless and \(\dot R\) is in \(\mathrm{s^{-1}}\).`, lessonId: 'earth-rotation-and-epochs' },
-    { title: 'Covariance map', text: math`\(P_y\approx JP_xJ^T\). Each covariance entry has the product of its component units. The result is exact for a known linear or affine model with \(J\) its linear part.`, lessonId: 'covariance-through-transforms' },
+    { title: 'Covariance map', text: math`\(P_{\rm out}\approx JP_{\rm in}J^T\). Each covariance entry has the product of its component units. The result is exact for a known linear or affine model with \(J\) its linear part.`, lessonId: 'covariance-through-transforms' },
   ],
 };

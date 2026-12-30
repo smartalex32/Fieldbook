@@ -41,7 +41,7 @@ function worldPlan() {
     dot(...base, ink),
     path(sweep, orange),
     arrow(...sweep.at(-9), ...sweep.at(-1), orange),
-    text(227, 124, '+90°', orange),
+    text(242, 124, '+90°', orange),
     text(167, 34, 'Return (10, 8) m', blue),
     text(158, 193, 'Sensor (10, 4) m', teal),
     text(131, 285, 'Base (10, 3) m'),
@@ -53,7 +53,7 @@ function worldPlan() {
 
 // The two plans have fixed radii. The close view resolves the 1 m mount even
 // when the full return lies beyond it. Neither uses the rotating lab camera.
-export function mastDetail(sensor, tip) {
+export function mastDetail(sensor, tip, returnColor) {
   return group(
     [1.3, 10].map((radius, i) => {
       const x = 101 + i * 198,
@@ -70,20 +70,20 @@ export function mastDetail(sensor, tip) {
         text(x, 42, 'N'),
         text(x + 89, y + 5, 'E'),
         line(x, y, u, v, teal, undefined, 3),
-        i === 1 && line(u, v, ...at(tip), blue, undefined, 2.5),
+        i === 1 && line(u, v, tx, ty, returnColor, undefined, 2.5),
         dot(x, y, ink, 3.5),
         <rect x={u - 3.5} y={v - 3.5} width="7" height="7" fill={teal} />,
         i === 1 &&
           (shared ? (
-            <circle cx={tx} cy={ty} r="6" fill="none" stroke={blue} strokeWidth="2" />
+            <circle cx={tx} cy={ty} r="6" fill="none" stroke={returnColor} strokeWidth="2" />
           ) : (
-            dot(tx, ty, blue, 4)
+            dot(tx, ty, returnColor, 4)
           )),
       );
     }),
     text(63, 233, 'Base · dot', ink),
     text(191, 233, 'Sensor · square', teal),
-    text(332, 233, 'Return · circle', blue),
+    text(332, 233, 'Return · circle', returnColor),
   );
 }
 export function precision(d) {

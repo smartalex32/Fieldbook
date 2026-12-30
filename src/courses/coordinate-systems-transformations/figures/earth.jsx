@@ -42,7 +42,7 @@ function globe() {
       const [x, y] = at(scale(axis, 1.28));
       return group(
         arrow(148, 222, ...at(scale(axis, 1.1)), grey),
-        text(x + (i === 2 ? -17 : 0), y + 7, ['X', 'Y', 'Z'][i]),
+        text(x + [0, 8, -17][i], y + [7, 13, 7][i], ['X', 'Y', 'Z'][i]),
       );
     }),
     dot(148, 222, ink),

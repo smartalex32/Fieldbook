@@ -163,8 +163,6 @@ export default {
     'P_out': 'Covariance of the Cartesian position errors in square metres.',
     s: 'List of uncertain inputs. Positions and offsets use metres and the small turn uses radians.',
     'P_s': 'Covariance of the sensor point, offset and small turn, including any shared errors. Each entry uses the product of its two component units.',
-    'P_x': 'Input covariance matrix, including any shared errors between the measurements and the pose.',
-    'P_y': 'Output covariance matrix. Each entry uses the product of its two component units.',
   },
   'coordinates-and-frames': {
     W: 'World or site reference frame.',

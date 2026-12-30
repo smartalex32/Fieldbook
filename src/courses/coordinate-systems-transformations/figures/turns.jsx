@@ -63,27 +63,27 @@ function hinges() {
 }
 function halfAngle() {
   const [w, , , z] = storedQuarterTurn;
-  const [x, y] = screen([w, z], 284, 151, 86);
+  const [x, y] = screen([w, z], 252, 151, 76);
   return group(
     text(91, 26, 'Physical · 90°'),
-    text(284, 26, 'Stored · 45°'),
+    text(252, 26, 'Stored · 45°'),
     arrow(57, 171, 159, 171, grey, true),
     arrow(57, 171, 57, 69),
     path(arc(57, 171, 50, 0, 90), orange),
     text(42, 58, '+y'),
     text(158, 193, '+x'),
     text(112, 120, '90°', orange),
-    path(arc(284, 151, 86, 0, 360), grey, '4 4', undefined, 1.5),
-    arrow(192, 151, 380, 151, grey),
-    arrow(284, 240, 284, 55, grey),
-    text(247, 60, 'Axis z'),
-    text(350, 246, 'Scalar w'),
+    path(arc(252, 151, 76, 0, 360), grey, '4 4', undefined, 1.5),
+    arrow(169, 151, 380, 151, grey),
+    arrow(252, 234, 252, 60, grey),
+    text(215, 65, 'Axis z'),
+    text(359, 181, 'Scalar w'),
     line(x, 151, x, y, teal, '4 4'),
-    line(284, y, x, y, teal, '4 4'),
-    arrow(284, 151, x, y, teal),
+    line(252, y, x, y, teal, '4 4'),
+    arrow(252, 151, x, y, teal),
     dot(x, y, teal),
-    text(253, y + 20, z.toFixed(3), teal),
-    text(318, 177, w.toFixed(3), teal),
+    text(221, y + 20, z.toFixed(3), teal),
+    text(279, 177, w.toFixed(3), teal),
     text(200, 270, '(w, x, y, z) = (0.707, 0, 0, 0.707)'),
   );
 }

@@ -73,7 +73,7 @@ export function ChainLab() {
       captionRight="North stays up as you turn the 3D views.">
       <svg viewBox="0 0 400 251" role="img" aria-label={'Sensor and return east and north of the base in metres, ' + tuple(sensor.slice(0, 2)) + ' and ' + tuple(tip.slice(0, 2))}
         style={{ width: '100%', maxWidth: 520, margin: 'auto', display: 'block' }}>
-        {mastDetail(sensor, tip)}
+        {mastDetail(sensor, tip, tone.lime)}
       </svg>
     </PlotStage>
   </Bench>;
