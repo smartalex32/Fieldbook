@@ -96,14 +96,14 @@ test('the capped outlet meets the flow limit with about four centimetres of dept
     for (let i = 0; i < 3; i++) await inflow.press('ArrowRight');
     await expect(inflow).toHaveValue('0.65');
     const section = lab.getByRole('img', { name: /Basin section/ });
-    await expect(section).toHaveAccessibleName(/300 seconds.*Capped depth 1\.156 m, flow 0\.400/);
-    await expect(lab.getByText(/0\.044 m below the depth limit/)).toBeVisible();
+    await expect(section).toHaveAccessibleName(/300 seconds.*Capped depth 1\.1558 m, flow 0\.400/);
+    await expect(lab.getByText(/0\.0442 m below the depth limit/)).toBeVisible();
     await lab.getByRole('button', { name: 'Reset playback' }).click();
-    await expect(section).toHaveAccessibleName(/0 seconds.*Capped depth 0\.200 m/);
+    await expect(section).toHaveAccessibleName(/0 seconds.*Capped depth 0\.2000 m/);
     await expect(inflow).toHaveValue('0.65');
     await lab.getByRole('button', { name: 'Reset lab parameters' }).click();
     await expect(inflow).toHaveValue('0.5');
-    await expect(section).toHaveAccessibleName(/300 seconds.*Capped depth 0\.823 m/);
+    await expect(section).toHaveAccessibleName(/300 seconds.*Capped depth 0\.8227 m/);
   });
 
 test('at zero radius changing the input direction cannot recover an azimuth',
