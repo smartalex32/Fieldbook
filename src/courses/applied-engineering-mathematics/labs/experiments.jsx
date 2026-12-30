@@ -1,5 +1,5 @@
 import { slope, perimeter, section } from '../figures/calculus.jsx';
-import { group } from '../figures/parts.jsx';
+import { group, box, text, line, teal, orange } from '../figures/parts.jsx';
 import { response } from '../figures/dynamics.jsx';
 import { windowRate, lining, drive } from './illustrations.js';
 export default {
@@ -10,7 +10,16 @@ export default {
       return {
         title: 'Average rise',
         status: average.toFixed(5) + ' m/s',
-        view: slope(seconds),
+        height: 374,
+        view: group(
+          slope(seconds),
+          text(200, 294, 'Shortfall from 4 mm/s'),
+          line(42, 319, 358, 319, teal),
+          box(42, 309, (316 * (0.004 - average)) / 0.002, 20, orange, 0.6),
+          text(42, 353, '0'),
+          text(200, 353, '1'),
+          text(341, 353, '2 mm/s'),
+        ),
         result:
           'From ' +
           start +

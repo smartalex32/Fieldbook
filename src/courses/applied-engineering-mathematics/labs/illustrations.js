@@ -32,3 +32,10 @@ export const release = [
   (t) => (10 * Math.exp(-4 * t) - 4 * Math.exp(-10 * t)) / 6,
 ];
 export const pulse = (capped) => storagePulse({ inflow: 0.5, coefficient: 0.5, capped });
+
+export const poolDepth = (volume, width) => volume / (10 * width);
+export const poolGradient = (width, depth) => [10 * depth, 10 * width];
+
+// A 100 m² basin starts at 0.25 m. Both outlets initially pass 0.25 m³/s.
+export const emptying = (time, squareRoot) =>
+  squareRoot ? Math.max(0, 0.5 - time / 400) ** 2 : 0.25 * Math.exp(-time / 100);

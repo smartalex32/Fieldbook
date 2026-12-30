@@ -242,3 +242,19 @@ test('the plotted readings meet the physical benchmarks and inverse checks', () 
   close(sample(releaseTime).depth, 0.8);
   assert.ok(sample(releaseTime + 1).discharge < 0.4);
 });
+
+test('pool gradient crosses the fixed-volume contour and the two outlets start at equal flow', async () => {
+  const { poolDepth, poolGradient, emptying } = await import('../src/courses/applied-engineering-mathematics/labs/illustrations.js');
+  const h = poolDepth(50, 5);
+  close(h, 1);
+  const [a, b] = poolGradient(5, h);
+  close(a + b * (-h / 5), 0);
+  close(a * 0.2 + b * 0.05, 4.5);
+  for (const root of [false, true]) {
+    close(emptying(0, root), 0.25);
+    close(100 * (emptying(0, root) - emptying(0.001, root)) / 0.001, 0.25, 0.000002);
+  }
+  close(emptying(200, true), 0);
+  close(emptying(300, true), 0);
+  close(emptying(200, false), 0.03383382, 1e-8);
+});

@@ -19,6 +19,7 @@ export const dynamics = [
     figureAfter: 'Write a balance and choose the state',
     conceptFigures: {
       'Find equilibrium and the time constant': 'basin-gap',
+      'Some nonlinear balances separate': 'emptying-time',
     },
     concepts: [
       {
@@ -112,7 +113,7 @@ Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequen
       },
     ],
     examples: [
-      { title: 'Compare ringing and a steady pedestrian load', text: math`With $m=1000\ \mathrm{kg}$, $k_s=40{,}000\ \mathrm{N/m}$ and $c=4000\ \mathrm{N\,s/m}$, $\omega_n=\sqrt{40}\approx6.32\ \mathrm{rad/s}$ and $\zeta\approx0.316$. Then $\omega_d=6.0\ \mathrm{rad/s}$ and the free envelope is $e^{-(2\ \mathrm{s^{-1}})t}$. A zero-phase $100\ \mathrm N$ load at $4.0\ \mathrm{rad/s}$ gives denominator $(24{,}000+16{,}000i)\ \mathrm{N/m}$. Its magnitude is about $28{,}844\ \mathrm{N/m}$, so the steady peak is $3.47\ \mathrm{mm}$ and the displacement lags the load by about $33.7^\circ$. Right after the force is switched on, the motion can contain both the 6.0 rad/s free component and the 4.0 rad/s driven component. Once the free component decays, only the motion at 4.0 rad/s persists.` },
+      { title: 'Compare ringing and a steady pedestrian load', text: math`With $m=1000\ \mathrm{kg}$, $k_s=40{,}000\ \mathrm{N/m}$ and $c=4000\ \mathrm{N\,s/m}$, $\omega_n=\sqrt{40}\approx6.32\ \mathrm{rad/s}$ and $\zeta\approx0.316$. Then $\omega_d=6.0\ \mathrm{rad/s}$ and the free amplitude falls by a factor of $e^{-(2\ \mathrm{s^{-1}})t}$ over time $t$. A zero-phase $100\ \mathrm N$ load at $4.0\ \mathrm{rad/s}$ gives denominator $(24{,}000+16{,}000i)\ \mathrm{N/m}$. Its magnitude is about $28{,}844\ \mathrm{N/m}$, so the steady peak is $3.47\ \mathrm{mm}$ and the displacement lags the load by about $33.7^\circ$. Right after the force is switched on, the motion can contain both the 6.0 rad/s free component and the 4.0 rad/s driven component. Once the free component decays, only the motion at 4.0 rad/s persists.` },
     ],
     questions: [
       { prompt: 'For the example, what fraction of the free-response envelope remains after another 0.50 s?', answer: math`The envelope ratio is $e^{-(2\ \mathrm{s^{-1}})(0.50\ \mathrm s)}=e^{-1}\approx0.368$. This compares envelopes, so the instantaneous displacements can also differ because of the oscillation phase.` },
@@ -160,7 +161,7 @@ To distinguish outlet laws, measure depth and outlet flow below and above the pr
       },
     ],
     examples: [
-      { title: 'Check a limit at the transition', text: math`With $k_q=0.50\ \mathrm{m^2/s}$ and cap $0.40\ \mathrm{m^3/s}$, regulation starts at $0.80\ \mathrm m$. With the first-order lesson's nominal pulse, solve $0.80=1.00-0.80e^{-t/(200\,\mathrm s)}$ for $t=200\ln4\approx277.3\ \mathrm s$. For the remaining $22.7\ \mathrm s$ the depth rises at $(0.50-0.40)/100=0.0010\ \mathrm{m/s}$. The peak is about $0.823\ \mathrm m$, versus $0.822\ \mathrm m$ uncapped. The small depth difference accompanies a change from about $0.411\ \mathrm{m^3/s}$ to $0.400\ \mathrm{m^3/s}$. At a flow limit of $0.400\ \mathrm{m^3/s}$ the capped case has zero remaining flow margin.` },
+      { title: 'Check a limit at the transition', text: math`With $k_q=0.50\ \mathrm{m^2/s}$ and cap $0.40\ \mathrm{m^3/s}$, regulation starts at $0.80\ \mathrm m$. With the first-order lesson's nominal pulse, solve $0.80=1.00-0.80e^{-t/(200\,\mathrm s)}$ for $t=200\ln4\approx277.3\ \mathrm s$. For the remaining $22.7\ \mathrm s$ the depth rises at $(0.50-0.40)/100=0.0010\ \mathrm{m/s}$. The peak is about $0.8227\ \mathrm m$, versus $0.8215\ \mathrm m$ uncapped. The small depth difference accompanies a change from about $0.411\ \mathrm{m^3/s}$ to $0.400\ \mathrm{m^3/s}$. At a flow limit of $0.400\ \mathrm{m^3/s}$ the capped case has zero remaining flow margin.` },
     ],
     questions: [
       { prompt: 'For the nominal capped case, initial storage is 20 m³ and the depth after 300 s is about 0.823 m. How much volume has left by then?', answer: math`The inlet delivered $(0.50\ \mathrm{m^3/s})(300\ \mathrm s)=150\ \mathrm{m^3}$. Storage increased by roughly $(100\ \mathrm{m^2})(0.823-0.200)\ \mathrm m=62.3\ \mathrm{m^3}$. Outflow is therefore about $150-62.3=87.7\ \mathrm{m^3}$. Compare this with the separately accumulated outlet volumes to check the balance.` },

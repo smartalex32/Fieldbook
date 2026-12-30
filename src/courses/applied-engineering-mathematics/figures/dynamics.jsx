@@ -15,7 +15,7 @@ import {
   group,
   chart,
 } from './parts.jsx';
-import { pulse, release, samples, arc, drive } from '../labs/illustrations.js';
+import { pulse, release, samples, arc, drive, emptying } from '../labs/illustrations.js';
 const linear = pulse(false),
   capped = pulse(true);
 export function response(w) {
@@ -68,6 +68,27 @@ export default {
           dot(x(200), y(linear.sample(200).depth)),
           text(287, 27, 'Equilibrium', teal),
           text(266, 144, '0.706 m'),
+        ),
+      ),
+  ],
+  'emptying-time': [
+    'Which outlet drains the last drop?',
+    'Both start at 0.25 m³/s in a 100 m² basin. The square-root outlet from the practice question reaches zero at 200 s. The linear law with coefficient 1 m²/s still leaves 34 mm.',
+    280,
+    () =>
+      chart('Time (s)', [0, 100, 200, 300], 'Depth (mm)', [0, 50, 100, 150, 200, 250], (x, y, trace) =>
+        group(
+          [false, true].map((root) =>
+            trace(
+              samples((t) => 1000 * emptying(t, root), 0, 300),
+              root ? teal : blue,
+              root ? '6 4' : null,
+            ),
+          ),
+          text(279, 68, 'Linear', blue),
+          text(279, 94, 'Square root', teal),
+          dot(x(200), y(1000 * emptying(200, false)), blue, 4),
+          dot(x(200), y(0), teal, 4),
         ),
       ),
   ],

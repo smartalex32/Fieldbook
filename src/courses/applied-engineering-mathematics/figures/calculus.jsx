@@ -1,6 +1,15 @@
 import React from 'react';
-import { blue, teal, orange, grey, ink, text, dot, line, box, path, group, chart } from './parts.jsx';
-import { depth, rate, windowRate, lining, storm, samples } from '../labs/illustrations.js';
+import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, path, group, chart } from './parts.jsx';
+import {
+  depth,
+  rate,
+  windowRate,
+  lining,
+  storm,
+  samples,
+  poolDepth,
+  poolGradient,
+} from '../labs/illustrations.js';
 export function slope(seconds) {
   const { start } = windowRate(seconds);
   return chart('Time (s)', [0, 50, 100, 150], 'Depth (m)', [0, 0.2, 0.4, 0.6, 0.8], (x, y, trace) =>
@@ -54,7 +63,7 @@ export function perimeter(w) {
     group(
       trace(samples(lining, 1, 3)),
       [1, 2, 3].map((a) => dot(x(a), y(lining(a)), blue)),
-      w && dot(x(w), y(lining(w)), orange, 8),
+      w && dot(x(w), y(lining(w)), orange, 5.5),
       text(218, 83, 'Minimum · 4 m'),
       line(216, 93, 216, 201, grey, '4 5'),
     ),
@@ -123,6 +132,37 @@ export default {
           text(315, 168, '4 mm/s'),
           text(165, 200, '100 s'),
         ),
+      ),
+  ],
+  'pool-contours': [
+    'Which way adds water fastest?',
+    'Each curve holds a fixed volume in the 10 m pool. At 5 m wide and 1 m deep the gradient is (10, 50) m². The arrow moves one part right for five up, perpendicular to the 50 m³ curve.',
+    285,
+    () =>
+      chart(
+        'Width (m)',
+        [4, 4.5, 5, 5.5, 6],
+        'Depth (m)',
+        [0.5, 1, 1.5, 1.7],
+        (x, y, trace) => {
+          const [a, b] = poolGradient(5, 1);
+          return group(
+            [40, 50, 60].map((v, i) =>
+              trace(
+                samples((w) => poolDepth(v, w), 4, 6),
+                [grey, blue, teal][i],
+                i === 1 ? null : '6 4',
+              ),
+            ),
+            arrow(x(5), y(1), x(5 + a / 100), y(1 + b / 100), orange),
+            dot(x(5), y(1)),
+            text(301, 82, 'Gradient', orange),
+            text(133, 218, '40 m³', grey),
+            text(218, 218, '50 m³', blue),
+            text(303, 218, '60 m³', teal),
+          );
+        },
+        184.8,
       ),
   ],
   'equal-area': [

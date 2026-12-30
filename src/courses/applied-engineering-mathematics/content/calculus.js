@@ -66,6 +66,7 @@ The **chain rule** multiplies rates when one quantity changes through another. F
     mainFigure: 'equal-area',
     figureAfter: 'Hold other inputs fixed to isolate an effect',
     conceptFigures: {
+      'Hold other inputs fixed to isolate an effect': 'pool-contours',
       'Compare stationary points, corners and bounds': 'lining-minimum',
     },
     lab: 'ditch-width',
@@ -79,7 +80,9 @@ The **chain rule** multiplies rates when one quantity changes through another. F
       },
       {
         title: 'Hold other inputs fixed to isolate an effect',
-        text: math`A **partial derivative** differentiates with respect to one input while holding the others fixed. For a smooth volume function $V(x,y)$, the **gradient** is the vector $(\partial V/\partial x,\partial V/\partial y)$. Its dot product with a small change $(\Delta x,\Delta y)$ approximates $\Delta V$. Where $x$ and $y$ are lengths in metres and $V$ is cubic metres, the gradient's components are in $\mathrm{m^2}$. If both coordinates vary in time, the multivariable chain rule gives $dV/dt=V_x x'(t)+V_y y'(t)$ in $\mathrm{m^3/s}$. Compare input variations in realistic units before ranking their effects.`,
+        text: math`A **partial derivative** differentiates with respect to one input while holding the others fixed. For a smooth volume function $V(x,y)$, the **gradient** is the vector $(\partial V/\partial x,\partial V/\partial y)$. Its dot product with a small change $(\Delta x,\Delta y)$ approximates $\Delta V$. Where $x$ and $y$ are lengths in metres and $V$ is cubic metres, the gradient's components are in $\mathrm{m^2}$. If both coordinates vary in time, the multivariable chain rule gives $dV/dt=V_x x'(t)+V_y y'(t)$ in $\mathrm{m^3/s}$. Compare input variations in realistic units before ranking their effects.
+
+Take a pool 10 m long, 5 m wide and 1 m deep. One extra centimetre of width adds 0.1 m³. One extra centimetre of depth adds 0.5 m³. Draw a curve joining all widths and depths that hold the same volume. This is a **contour**. Along it a little more width offsets a little less depth. With equal metres on both axes, the gradient points straight across the contour towards the fastest increase in volume.`,
       },
       {
         title: 'Compare stationary points, corners and bounds',

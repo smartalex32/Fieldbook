@@ -30,7 +30,7 @@ function circle(turn = false) {
   return group(
     line(38, 146, 362, 146),
     line(200, 16, 200, 274),
-    text(321, 168, 'Real (mm)'),
+    text(343, 207, 'Real (mm)'),
     text(277, 25, 'Imaginary (mm)'),
     path(arc(200, 146, 115, 0, 360), grey, '4 5', 'none', 1.4),
     arrow(200, 146, 131, 54),
@@ -40,7 +40,7 @@ function circle(turn = false) {
           arrow(200, 146, 108, 215, teal),
           path(arc(200, 146, 79, 126.87, 216.87), orange),
           arrow(132, 186, 137, 193, orange),
-          text(91, 238, '(−4, −3)', teal),
+          text(71, 246, '(−4, −3)', teal),
           text(68, 134, '+90°', orange),
         )
       : group(
@@ -240,12 +240,12 @@ export default {
           group(
             arrow(200, 130, 200, 130 - s * 93, i ? teal : blue),
             path(arc(200, 130, 78, 90 * s, 180 * s), i ? teal : blue),
-            text(252, 135 - s * 92, i ? '−i · −90°' : 'i · 90°'),
+            text(296, 135 - s * 92, i ? '−i · −90°' : 'i · 90°'),
           ),
         ),
         arrow(200, 130, 107, 130, orange),
-        text(80, 136, '−1'),
-        text(324, 136, '+1'),
+        text(80, 112, '−1'),
+        text(324, 112, '+1'),
       ),
   ],
   'rotating-peak': [
