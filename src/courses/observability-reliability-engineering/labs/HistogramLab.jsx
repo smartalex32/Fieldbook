@@ -73,7 +73,7 @@ function RawPanel({ slow, result }) {
               </g>
             ))}
             <T x={box.left} y={box.top - 24} tone={violet} size={11} weight={650}>
-              {'Requests per bucket'}
+              Bucket counts
             </T>
             <line
               x1={sx(contractMs)}
@@ -83,8 +83,8 @@ function RawPanel({ slow, result }) {
               stroke={danger}
               strokeWidth="2"
             />
-            <T x={sx(contractMs) + 4} y={box.top + 12} tone={danger} size={11} weight={650}>
-              contract 250
+            <T x={box.right} y={box.top - 24} anchor="end" tone={danger} size={11} weight={650}>
+              Limit 250 ms
             </T>
             {[
               [90, 100 - slow],
