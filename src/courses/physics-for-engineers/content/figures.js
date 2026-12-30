@@ -153,7 +153,11 @@ const placements = {
   'interference-and-modes': {
     figureId: 'signed-sum',
     figureAfter: 'Add the signed disturbances',
-    conceptFigures: { 'The ends select modes': 'interference-and-modes' },
+    conceptFigures: {
+      'Compare the distances to the microphone': 'path-difference',
+      'Openings spread waves': 'slit-spread',
+      'The ends select modes': 'interference-and-modes',
+    },
   },
   'acoustic-measurements': {
     figureId: 'sound-shell',
@@ -164,6 +168,7 @@ const placements = {
     figureId: 'field-pull',
     figureAfter: 'Fields describe forces in space',
     conceptFigures: {
+      'Light can travel through vacuum': 'light-wave',
       'Rays bend at a boundary': 'fields-light-and-optics',
       'A lens forms an image under a different approximation': 'lens-cross',
     },
@@ -171,7 +176,10 @@ const placements = {
   'modern-physics-limits': {
     figureId: 'red-packet',
     figureAfter: 'Light deposits energy in quanta',
-    conceptFigures: { 'Relativity changes time when speeds are large': 'clock-ratio' },
+    conceptFigures: {
+      'Matter shows wave behaviour at small scales': 'band-gap',
+      'Relativity changes time when speeds are large': 'clock-ratio',
+    },
   },
   'engineering-evidence-introduction': {
     figureId: 'tank-timed',
@@ -181,12 +189,15 @@ const placements = {
   'balance-and-closure': {
     figureId: 'balance-and-closure',
     figureAfter: 'Draw the accounting boundary',
-    conceptFigures: { 'Choose boundary and initial conditions': 'start-level' },
+    conceptFigures: {
+      'Material response closes a balance': 'outlet-rule',
+      'Choose boundary and initial conditions': 'start-level',
+    },
   },
   'verify-and-measure': {
     figureId: 'step-chords',
     figureAfter: 'Check a solver against a result you know',
-    conceptFigures: { 'Build an uncertainty budget': 'spread-bars' },
+    conceptFigures: { 'Use a distinct comparison': 'measured-interval', 'Build an uncertainty budget': 'spread-bars' },
   },
   'station-design-review': {
     figureId: 'mast-pair',

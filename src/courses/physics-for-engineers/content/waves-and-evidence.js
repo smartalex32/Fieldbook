@@ -21,17 +21,21 @@ export const waves = [
       },
       {
         title: 'Follow one phase',
-        text: String.raw`**Phase** tells where a wave is in its cycle. Adding one whole turn leaves the phase unchanged, so it is specified modulo \(2\pi\). The same phase travels at \(c_{\rm ph}=\omega/k_w=f\lambda\) in m/s. Simultaneous samples \(\Delta x\) m apart have phase difference \(k_w\Delta x\) rad. In a dispersive medium, speed changes with frequency and a narrow wave packet moves at group speed \(d\omega/dk_w\), also in m/s. A crest can move through the packet envelope.`,
+        text: String.raw`Adding a whole turn (\(2\pi\) radians) brings you back to the same phase. The same phase travels at \(c_{\rm ph}=\omega/k_w=f\lambda\) in m/s. Simultaneous samples \(\Delta x\) m apart have phase difference \(k_w\Delta x\) rad.`,
+      },
+      {
+        title: 'Optional extension · a burst of waves',
+        text: String.raw`A wave packet is a short burst of waves. Its outline is the envelope. In a dispersive medium, different frequencies travel at different speeds. When the frequencies are close together, the envelope travels at the group speed \(d\omega/dk_w\), also in m/s. A crest can move through the packet envelope.`,
       },
     ],
     examples: [{ title: 'Compare two bank gauges', text: 'A periodic surface pattern has wavelength 1.2 m and frequency 0.5 Hz, so crests travel at 0.60 m/s. Probes 0.30 m apart along travel, sampled at the same instant, differ in phase by one quarter of a cycle, π/2 rad.' }],
-    questions: [{ prompt: 'Two microphones see successive crests 2 ms apart at either microphone. At sound speed 340 m/s, what wavelength does that imply?', answer: 'The period is 0.002 s and the frequency is 500 Hz. The wavelength is (340 m/s)(0.002 s) = 0.68 m.' }],
+    questions: [{ prompt: 'A microphone records one crest every 2 ms. Sound travels at 340 m/s. What is the wavelength?', answer: 'The period is 0.002 s and the frequency is 500 Hz. The wavelength is (340 m/s)(0.002 s) = 0.68 m.' }],
     sources: [physics(1, 16, 'Mechanical waves and wave mathematics'), feynman('I', 48, 'Beats and group velocity')],
   },
   {
     id: 'interference-and-modes',
     lab: 'modes',
-    labPrompt: 'Close the right end of the 0.85 m pipe. Which frequencies survive? Look for a pressure node at the right end.',
+    labPrompt: 'Close the right end of the 0.85 m pipe. What happens to the 200 Hz and 400 Hz notes? Is there still a pressure node (dot) at the right end?',
     labModelNote: 'Compare the first two modes in each case. Closing one end changes the allowed pattern, even at the same length.',
     intuition: 'Why does closing a pipe change its note? A sound wave reflects from the end of a duct. Where the incoming and reflected parts add, the signal grows. Where they oppose each other, it can become small.',
     title: 'Superposition, diffraction and standing modes',
@@ -45,12 +49,16 @@ export const waves = [
         text: String.raw`In a linear medium, superposition adds disturbances point by point. Two equal-amplitude coherent waves, meaning they keep a stable phase relation, sum to amplitude \(2A|\cos(\Delta\phi/2)|\) for common amplitude \(A\) and phase difference \(\Delta\phi\) in rad. With in-phase sources and identical propagation, a path difference of one wavelength reinforces while half a wavelength cancels if amplitudes match. A reflection can add its own phase shift.`,
       },
       {
+        title: 'Compare the distances to the microphone',
+        text: 'Two sources start in phase at 500 Hz. In air at 340 m/s the wavelength is 340/500 = 0.68 m. Suppose their paths to the microphone measure 0.68 m and 1.02 m. The extra distance of 0.34 m delays one wave by half a cycle. Provided the amplitudes at the microphone match and there are no reflections, a crest meets a trough and the pressure changes cancel.',
+      },
+      {
         title: 'Openings spread waves',
-        text: String.raw`Diffraction is spreading and interference caused by a finite opening or edge. With a single wavelength and even illumination across a slit, look for the first dark line far from the opening. Its angle satisfies \(a\sin\theta=\lambda\), with slit width \(a\) and wavelength \(\lambda\) in m, and angle \(\theta\) measured from the straight-through direction. When the opening spans many wavelengths the bright central region is narrow. A comparable opening and wavelength gives substantial spreading, with the first-zero formula only producing a real angle for \(\lambda/a\le1\).`,
+        text: String.raw`Diffraction is spreading and interference caused by a finite opening or edge. With a single wavelength and even illumination across a slit, look for the first dark line far from the opening. Its angle satisfies \(a\sin\theta=\lambda\), with slit width \(a\) and wavelength \(\lambda\) in m, and angle \(\theta\) measured from the straight-through direction. When the opening spans many wavelengths the bright central region is narrow. For example, a slit two wavelengths wide gives sin θ = 0.5 and the first dark line at 30°. A slit four wavelengths wide gives sin θ = 0.25, or about 14.5°. Narrower openings spread the wave more, with the first-zero formula only producing a real angle for \(\lambda/a\le1\).`,
       },
       {
         title: 'The ends select modes',
-        text: String.raw`A pressure node is a place where the pressure change stays zero. Incoming and reflected waves can form a standing wave, with fixed nodes of zero amplitude and antinodes of largest amplitude. A mode is an allowed spatial pattern under the boundary conditions. In an ideal open–open acoustic duct the pressure fluctuation has a node at each end, so \(L=n\lambda/2\) and \(f_n=nc_s/(2L)\), with length \(L\) (m), positive integer \(n\), and sound speed \(c_s\) (m/s). Close one end and its pressure becomes an antinode. The frequencies become \((2n-1)c_s/(4L)\). Real openings introduce an end correction.`,
+        text: String.raw`A pressure node is a place where the pressure change stays zero. Incoming and reflected waves can form a standing wave, with fixed nodes of zero amplitude and antinodes of largest amplitude. A mode is an allowed spatial pattern under the boundary conditions. An open end connects to the outside air. Its pressure stays at the outside value in this model, even as air moves in and out. A closed end stops the air, so the pressure swings most there. In this standing wave the air moves most at a pressure node. In an ideal open–open acoustic duct the pressure fluctuation has a node at each end, so \(L=n\lambda/2\) and \(f_n=nc_s/(2L)\), with length \(L\) (m), positive integer \(n\), and sound speed \(c_s\) (m/s). Close one end and its pressure becomes an antinode. The frequencies become \((2n-1)c_s/(4L)\). Real openings introduce an end correction.`,
       },
     ],
     examples: [{ title: 'An intake vent tone', text: 'An ideal open–open duct of length 0.85 m in air at 340 m/s has first pressure mode at 340/(2 × 0.85) = 200 Hz and second at 400 Hz. Closing one end gives 100 Hz, then 300 Hz. A narrow measured tone may come from a mode, a rotating part, or their coupling.' }],
@@ -67,7 +75,7 @@ export const waves = [
     prerequisites: ['interference-and-modes', 'first-law-and-processes'],
     lab: 'acoustics',
     labPrompt: 'Set the approach speed to 20 m/s. Which reading changes? Compare the pitch and the level at 8 m. Then remove the extra path loss.',
-    labModelNote: 'With spreading alone, doubling distance reduces level by roughly 6 dB and intensity to one quarter. The adjustable extra loss is synthetic and illustrates an additional path effect.',
+    labModelNote: 'With spreading alone, doubling distance reduces level by roughly 6 dB and intensity to one quarter. The adjustable extra loss is synthetic and illustrates an additional path effect. At this scale the spacing changes by only a few per cent. Compare the two wavelength readings.',
     concepts: [
       {
         title: 'Sound is a pressure disturbance',
@@ -75,7 +83,7 @@ export const waves = [
       },
       {
         title: 'Separate spreading and excess loss',
-        text: String.raw`A decibel (dB) describes a ratio on a logarithmic scale. For intensity, take ten times the base-ten logarithm of the ratio. Each tenfold increase adds 10 dB. A point source spreading fixed acoustic power into a free field has intensity proportional to \(1/r^2\) at distance \(r\) in m. The sound level difference is \(-20\log_{10}(r/r_{\rm ref})-\alpha_{\rm dB}(r-r_{\rm ref})\) dB for a reference distance \(r_{\rm ref}\) in m and constant absorption coefficient \(\alpha_{\rm dB}\) in dB/m. Doubling distance gives about −6 dB without absorption. Pressure amplitude in this far-field model falls as \(1/r\), while mean-square pressure and intensity fall as \(1/r^2\). Reflections and directivity can distort the pattern.`,
+        text: String.raw`A decibel (dB) describes a ratio on a logarithmic scale. For intensity, take ten times the base-ten logarithm of the ratio. Each tenfold increase adds 10 dB. A point source spreading fixed acoustic power into a free field (open space without reflections) has intensity proportional to \(1/r^2\) at distance \(r\) in m. Intensity falls with the square of distance. The logarithm turns that square into a factor of two, so the 10 becomes 20. The sound level difference ΔL is \(-20\log_{10}(r/r_{\rm ref})-\alpha_{\rm dB}(r-r_{\rm ref})\) dB for a reference distance \(r_{\rm ref}\) in m and constant absorption coefficient \(\alpha_{\rm dB}\) in dB/m. Doubling distance gives about −6 dB without absorption. Pressure amplitude in this far-field model falls as \(1/r\). Reflections or a source that is louder in some directions can change the pattern.`,
       },
       {
         title: 'Motion changes spacing between crests',
@@ -97,15 +105,19 @@ export const waves = [
     concepts: [
       {
         title: 'Fields describe forces in space',
-        text: String.raw`Measure charge in coulombs (C). The prefix micro (μ) means one millionth. A volt (V) is a joule per coulomb. An electric field \(\mathbf E\) gives electric force per charge (N/C or V/m), and a magnetic field \(\mathbf B\) in tesla (T) gives magnetic force on moving charge. A charge \(q\) (C) moving at velocity \(\mathbf v\) (m/s) experiences \(\mathbf F=q(\mathbf E+\mathbf v\times\mathbf B)\) in N. Magnetic flux measures how much magnetic field passes through a loop. Changing that flux produces an electric field around the loop. This is electromagnetic induction. Maxwell’s equations connect charges and currents to fields and describe their coupled propagation.`,
+        text: String.raw`Measure charge in coulombs (C). The prefix micro (μ) means one millionth. A volt (V) is a joule per coulomb. An electric field \(\mathbf E\) gives electric force per charge (N/C or V/m), and a magnetic field \(\mathbf B\) in tesla (T) gives magnetic force on moving charge. A stationary charge feels only the electric force.`,
+      },
+      {
+        title: 'Magnetic force and induction',
+        text: String.raw`A charge \(q\) (C) moving at velocity \(\mathbf v\) (m/s) experiences \(\mathbf F=q(\mathbf E+\mathbf v\times\mathbf B)\) in N. Magnetic flux measures how much magnetic field passes through a loop. Changing that flux produces an electric field around the loop. This is electromagnetic induction. Maxwell’s equations connect charges and currents to fields and describe their coupled propagation.`,
       },
       {
         title: 'Light can travel through vacuum',
-        text: String.raw`In a vacuum plane wave, electric and magnetic fields oscillate perpendicular to one another and to travel. Polarisation describes the orientation and evolution of the electric field. Vacuum light speed is \(c_0=299{,}792{,}458\) m/s. In a transparent material with refractive index \(n\) at a specified frequency, phase speed is \(c_0/n\). A boundary that stays still preserves frequency and changes wavelength as speed changes.`,
+        text: String.raw`In a vacuum plane wave, electric and magnetic fields oscillate perpendicular to one another and to travel. Polarisation describes the orientation and evolution of the electric field. Vacuum light speed is \(c_0=299{,}792{,}458\) m/s. In a transparent material with refractive index \(n\) at a specified frequency, phase speed is \(c_0/n\). At a stationary boundary the frequency stays the same. The wavelength changes with speed. In glass with index 1.50, each wavelength is 1/1.50 or two thirds of its vacuum length.`,
       },
       {
         title: 'Rays bend at a boundary',
-        text: String.raw`When geometry is large compared with wavelength, a ray describes direction. The normal is an imaginary line at right angles to the surface. At a flat interface Snell’s law is \(n_1\sin\theta_1=n_2\sin\theta_2\) for dimensionless refractive indices \(n_1,n_2\) and angles measured from the normal. For \(n_1>n_2\), incidence above \(\arcsin(n_2/n_1)\) gives total internal reflection. Reflection equals the incidence angle on the incident side. Finite apertures require a wave description to estimate blurring even in a geometrically well aligned camera.`,
+        text: String.raw`When geometry is large compared with wavelength, a ray describes direction. The normal is an imaginary line at right angles to the surface. At a flat interface Snell’s law is \(n_1\sin\theta_1=n_2\sin\theta_2\) for dimensionless refractive indices \(n_1,n_2\) and angles measured from the normal. For \(n_1>n_2\), incidence above \(\arcsin(n_2/n_1)\) gives total internal reflection. A reflected ray leaves at the same angle from the normal as the incoming ray, on the same side of the surface. Finite apertures require a wave description to estimate blurring even in a geometrically well aligned camera.`,
       },
       {
         title: 'A lens forms an image under a different approximation',
@@ -128,11 +140,11 @@ export const waves = [
     concepts: [
       {
         title: 'Light deposits energy in quanta',
-        text: String.raw`A photon is one packet, or quantum, of light energy. Here the prefix nano (n) means one billionth, and an electronvolt (eV) is 1.602176634 × 10⁻¹⁹ J. It carries \(E_\gamma=h_P f=h_Pc_0/\lambda_0\) in J, using Planck constant \(h_P=6.62607015\times10^{-34}\) J·s, frequency \(f\) in Hz and vacuum wavelength \(\lambda_0\) in m. In a single-photon photoelectric process the photon must supply enough energy to free a charge. Increasing intensity at fixed frequency increases photon flux, while the energy per photon stays fixed.`,
+        text: String.raw`A photon is one packet, or quantum, of light energy. Here the prefix nano (n) means one billionth, and an electronvolt (eV) is 1.602176634 × 10⁻¹⁹ J. The photon carries \(E_\gamma=h_P f=h_Pc_0/\lambda_0\) in J, using Planck constant \(h_P=6.62607015\times10^{-34}\) J·s, frequency \(f\) in Hz and vacuum wavelength \(\lambda_0\) in m. In a single-photon photoelectric process the photon must supply enough energy to free a charge. Increasing intensity at fixed frequency increases photon flux, while the energy per photon stays fixed.`,
       },
       {
         title: 'Matter shows wave behaviour at small scales',
-        text: String.raw`A particle with momentum magnitude \(p_{\rm m}\) (kg·m/s) has de Broglie wavelength \(\lambda_d=h_P/p_{\rm m}\) (m). Wave effects become important when the apparatus probes comparable scales. Quantum systems have discrete bound energies. In a semiconductor, a band gap is an energy interval between allowed bands. Absorption can produce charge carriers when photons have sufficient energy, with detector efficiency depending on material and device structure.`,
+        text: String.raw`A particle with momentum magnitude \(p_{\rm m}\) (kg·m/s) has de Broglie wavelength \(\lambda_d=h_P/p_{\rm m}\) (m). Wave effects become important when the apparatus probes comparable scales. An electron held in an isolated atom can have only certain energies. These are its bound energy levels. In a semiconductor, a band is a range of energies an electron can have. A band gap separates two allowed bands. For a 1.5 eV gap a 650 nm photon supplies about 1.91 eV, enough to cross it. A 1,000 nm photon supplies only 1.24 eV. Two weak photons cannot pool their energy in this single-photon model. Absorption can produce charge carriers when photons have sufficient energy, with detector efficiency depending on material and device structure.`,
       },
       {
         title: 'Relativity changes time when speeds are large',
@@ -164,11 +176,11 @@ export const evidence = [
       },
       {
         title: 'Material response closes a balance',
-        text: 'Closure supplies a missing rule, such as how an outlet responds to depth. A model has **closure** when it has enough relationships to work out the unknowns after you supply the starting conditions and the information at the boundary. A mass balance in a rigid vessel ties density to accumulated mass. The ideal gas law adds a relation between pressure, density and temperature. Fourier conduction links heat flux to a temperature gradient. Conservation fixes the accounting, while the constitutive law specifies how the material responds. An empirical correlation, such as a convection coefficient or pipe friction factor, needs an applicable regime.',
+        text: 'Closure supplies a missing rule, such as how an outlet responds to depth. Suppose the two feeds supply 0.20 kg/s in total. For an illustrative outlet, the outflow in kg/s is 0.20 times the square root of the depth in metres. At 0.5625 m the outlet passes 0.15 kg/s and the tank fills. At 1 m the rates match, so the level stops rising if the tank is deep enough. A model has **closure** when it has enough relationships to work out the unknowns after you supply the starting conditions and the information at the boundary. A mass balance in a rigid vessel ties density to accumulated mass. The ideal gas law adds a relation between pressure, density and temperature. Fourier conduction links heat flux to a temperature gradient. Conservation fixes the accounting, while the constitutive law specifies how the material responds. An empirical correlation, such as a convection coefficient or pipe friction factor, needs an applicable regime.',
       },
       {
         title: 'Choose boundary and initial conditions',
-        text: 'A boundary can prescribe temperature, inward heat flux or a heat exchange law with the surroundings. The initial condition supplies the starting temperature field. Setting both temperature and heat flux at the same wall can demand two incompatible results. At a material interface, continuity of normal heat flux follows from local energy balance when the interface stores no heat. The temperatures can differ across a contact resistance.',
+        text: 'Two tanks fill at the same rate. You still need the starting level to predict the level later. That is the initial condition. For a wall, start with the temperature throughout it. A boundary can prescribe temperature, inward heat flux or a heat exchange law with the surroundings. Setting both temperature and heat flux at the same wall can demand two incompatible results. Where two materials touch, heat leaving one enters the other if the interface stores no heat. Imperfect contact between surfaces can slow heat flow. That extra resistance, called contact resistance, allows the two surfaces to have different temperatures.',
       },
     ],
     examples: [{ title: 'An accumulating flush tank', text: 'Two lines supply 0.12 kg/s and 0.08 kg/s to a tank while an outlet removes 0.15 kg/s. The mass rises by 0.05 kg/s. At constant water density 1,000 kg/m³, volume rises 0.00005 m³/s, or 3.0 L/min. A tank with 9 L of free capacity reaches the overflow in 3 min if those rates hold.' }],
@@ -197,12 +209,12 @@ export const evidence = [
       },
       {
         title: 'Use a distinct comparison',
-        text: 'Compare predicted and measured quantities under matching operating conditions. Record the measurement range, calibration, replicate schedule, placement, and uncertainty of both prediction and measurement. Data used to fit the model cannot independently validate it. Compare a held-out operating point or run, then report the model discrepancy within the intended range. Coverage factor k multiplies a combined standard uncertainty to give an expanded uncertainty. Interpret the interval using the distribution and available evidence.',
+        text: 'Compare predicted and measured quantities under matching operating conditions. Record the measurement range, calibration, replicate schedule, placement, and uncertainty of both prediction and measurement. Data used to fit the model cannot independently validate it. Compare a held-out operating point or run, then report the model discrepancy within the intended range. Coverage factor k multiplies a combined standard uncertainty to give an expanded uncertainty. If the errors follow a bell-shaped (normal) distribution and their spread is well known, k = 2 covers about 95% of cases. Three readings alone cannot establish that coverage.',
       },
     ],
     examples: [
-      { title: 'Refine a cooling simulation', text: 'Start a uniform node 10 K above ambient, turn off power and use a 600 s time constant. One 600 s Euler step multiplies the excess by zero, while two 300 s steps give 10 K × 0.5² = 2.50 K. Four 150 s steps give 10 K × 0.75⁴ ≈ 3.16 K. The analytic result at 600 s is 3.68 K. The approach with step refinement checks the implementation and shows why a stable step can still be inaccurate.' },
-      { title: 'Check the station pressure-drop rig', text: 'Three independent repeats give 10.5, 10.7 and 10.9 kPa. Their mean is 10.7 kPa and sample standard deviation is 0.20 kPa. Repeatability contributes 0.20/√3 ≈ 0.115 kPa to mean uncertainty. With a separate 0.15 kPa standard calibration contribution, combined standard uncertainty is √(0.115²+0.15²) ≈ 0.189 kPa. Using k = 2 gives an expanded interval 10.7 ± 0.38 kPa for this illustrative budget.' },
+      { title: 'Refine a cooling simulation', text: 'Start a uniform node 10 K above ambient, turn off power and use a 600 s time constant. One 600 s Euler step multiplies the excess by zero, while two 300 s steps give 10 K × 0.5² = 2.50 K. Four 150 s steps give 10 K × 0.75⁴ ≈ 3.16 K. The exact result at 600 s is 10 × e⁻¹ = 10/2.718 ≈ 3.68 K, where e is the base of natural logarithms. The approach with step refinement checks the implementation and shows why a stable step can still be inaccurate.' },
+      { title: 'Check the station pressure-drop rig', text: 'Three independent repeats give 10.5, 10.7 and 10.9 kPa. Their mean is 10.7 kPa and sample standard deviation is 0.20 kPa. Repeatability contributes 0.20/√3 ≈ 0.115 kPa to mean uncertainty. With a separate 0.15 kPa standard calibration contribution, combined standard uncertainty is √(0.115²+0.15²) ≈ 0.189 kPa. Using k = 2 gives an expanded interval 10.7 ± 0.38 kPa for this illustrative budget. The calculated drop of 10.68 kPa for option B lies between 10.32 and 11.08 kPa. That agreement at one setting cannot establish accuracy at other flows.' },
     ],
     questions: [{ prompt: 'The cooling model is integrated at time steps 120 s and 60 s, and both runs agree with each other but disagree with independent sensor data. What would you check?', answer: 'Compare both runs with an analytic cooling solution or refine again to quantify remaining time-step error. Check measurement uncertainty, sensor location, replicated conditions and the physical model’s assumption of one uniform node. Two numerical runs alone cannot establish physical validity.' }],
     sources: [gum, cfd],
@@ -221,15 +233,15 @@ export const evidence = [
     concepts: [
       {
         title: 'Use one stated operating point',
-        text: `An operating point fixes the conditions for one comparison. The following numbers are teaching values. Use wind speed ${station.windSpeed} m/s, air density ${station.airDensity} kg/m³, drag coefficient ${station.dragCoefficient} and perpendicular moment arm ${station.armLength} m. Candidate A exposes ${candidates.A.exposureArea} m² and B exposes ${candidates.B.exposureArea} m². In the ${station.inletDiameterMm} mm intake line, water density is ${station.waterDensity} kg/m³, upstream speed is ${station.inletSpeed} m/s and absolute pressure is ${station.inletPressureKpa} kPa. Both outlets rise ${station.outletRise} m and incur ${station.intakeLossKpa} kPa of estimated losses. A uses a ${candidates.A.outletDiameterMm} mm outlet and B a ${candidates.B.outletDiameterMm} mm outlet. The local water vapour pressure is ${station.vapourPressureKpa} kPa.`,
+        text: `An operating point fixes the conditions for one comparison. The following numbers are teaching values. Use wind speed ${station.windSpeed} m/s, air density ${station.airDensity} kg/m³, drag coefficient ${station.dragCoefficient} and perpendicular moment arm ${station.armLength} m. Candidate A exposes ${candidates.A.exposureArea} m² and B exposes ${candidates.B.exposureArea} m². In the ${station.inletDiameterMm} mm intake line, water density is ${station.waterDensity} kg/m³, upstream speed is ${station.inletSpeed} m/s and absolute pressure is ${station.inletPressureKpa} kPa. Both outlets rise ${station.outletRise} m and incur ${station.intakeLossKpa} kPa of estimated losses. A uses a ${candidates.A.outletDiameterMm} mm outlet and B a ${candidates.B.outletDiameterMm} mm outlet. The local water vapour pressure is ${station.vapourPressureKpa} kPa for water near 20 °C.`,
       },
       {
         title: 'Apply a thermal and pressure screen',
-        text: `The module and enclosed air share a temperature. At start they are at ${station.ambientC} °C and ${station.ambientPressureKpa} kPa absolute. The shell is rigid and sealed and the outside stays at those conditions. Treat the module, wall and air as one node of ${station.heatCapacity} J/K. Both options dissipate ${station.heatPower} W. A has thermal resistance ${candidates.A.resistance} K/W and B ${candidates.B.resistance} K/W. After ${station.heatingMinutes} min, compare temperature with ${station.temperatureLimitC} °C and absolute wall differential with ${station.differentialLimitKpa} kPa. For A the time constant is 2 × 300 = 600 s. In 1,200 s it warms by 20 × (1 − exp(−2)) = 17.29 K. At fixed volume that adds 100 × 17.29/303.15 = 5.70 kPa inside. The model isolates module heat and omits sun, sensor self-heating, spatial gradients and uncertain material behaviour.`,
+        text: `The module and enclosed air share a temperature. At start they are at ${station.ambientC} °C and ${station.ambientPressureKpa} kPa absolute. The shell is rigid and sealed and the outside stays at those conditions. Treat the module, wall and air as one node of ${station.heatCapacity} J/K. Both options dissipate ${station.heatPower} W. A has thermal resistance ${candidates.A.resistance} K/W and B ${candidates.B.resistance} K/W. After ${station.heatingMinutes} min, compare temperature with ${station.temperatureLimitC} °C and compare the pressure difference across the wall (inside minus outside) with ${station.differentialLimitKpa} kPa. For A the time constant is 2 × 300 = 600 s. In 1,200 s it warms by 20 × (1 − exp(−2)) = 17.29 K. At fixed volume that adds 100 × 17.29/303.15 = 5.70 kPa inside. The model isolates module heat and omits sun, sensor self-heating, spatial gradients and uncertain material behaviour.`,
       },
       {
         title: 'Carry margins to the decision',
-        text: `The brief limits mast moment to ${station.momentLimit} N·m and requires at least ${station.vapourMarginMinimumKpa} kPa of outlet pressure above vapour pressure. Apply all four screens at the stated operating point. Compare the measured intake pressure drop with the model before choosing a field operating range. Compare measured sound levels at 4 m and 8 m to check propagation. Record the measurement locations, uncertainties and whether the uncertainty interval overlaps a requirement boundary.`,
+        text: `The brief limits mast moment to ${station.momentLimit} N·m and requires at least ${station.vapourMarginMinimumKpa} kPa of outlet pressure above vapour pressure. Warmer water raises the vapour pressure and reduces this margin at the same outlet pressure. Apply all four screens at the stated operating point. Compare the measured intake pressure drop with the model before choosing a field operating range. Compare measured sound levels at 4 m and 8 m to check propagation. Record the measurement locations, uncertainties and whether the uncertainty interval overlaps a requirement boundary.`,
       },
     ],
     examples: [{ title: 'Work the pressure budget for A', text: 'Continuity gives outlet speed 4.0 m/s. Dynamic pressure change drops static pressure by 7.5 kPa, the rise costs 4.9 kPa and losses cost 3.0 kPa. Outlet pressure is 19.6 kPa absolute, leaving 17.3 kPa above vapour pressure. Candidate A misses the 20 kPa target by 2.7 kPa in the calculation.' }],

@@ -218,7 +218,7 @@ export function PipeLab() {
   return (
     <Trial
       title="Pressure along the pipe"
-      height={277}
+      height={302}
       controls={
         <>
           <Slider

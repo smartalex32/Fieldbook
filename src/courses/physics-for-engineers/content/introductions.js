@@ -50,7 +50,7 @@ export default {
     preparation: 'Recall the repeating motion in Rotation and vibration. Review sinusoids or graph shifts before adding waves at different phases. After studying electromagnetic waves, continue to [charge, field and voltage](#course/electrical-engineering-fundamentals/charge-field-voltage) for the electrical engineering treatment.',
     concepts: [
       ['A change moves across the medium', 'Does a cork travel with a passing ripple? Follow one cork, then follow the high point of the ripple. A float can rise and fall as a wave passes while remaining near the same place. The disturbance moves across the surface while the local water moves around its resting position. Frequency describes how often the motion repeats and wavelength describes the spacing between repeats.'],
-      ['Two disturbances can meet', 'Two small waves can add at the same location. Their relative phase describes how the peaks and dips line up. A wave reflecting in a duct can create places that move little and other places that move more. The unit takes that reasoning into sound and light.'],
+      ['Two disturbances can meet', 'Two small waves can add at the same location. Their relative phase describes how the peaks and dips line up. In a duct, a sound wave and its reflection can create places where the pressure hardly varies. Air can move most at these pressure nodes. The unit takes that reasoning into sound and light.'],
     ],
   },
   'engineering-evidence': {
@@ -58,7 +58,7 @@ export default {
     summary: 'Separate a balance calculation, a simulation check and a physical measurement.',
     preparation: 'Bring at least one balance from the mechanics or transport units. Before the simulation exercise, review [error and convergence](#course/numerical-methods/error-and-convergence) and try the [time-step experiment](#course/modeling-simulation/step-size) if those ideas are new.',
     concepts: [
-      ['Account for what crosses the boundary', 'Can you check a tank meter with a bucket? Count everything entering and leaving during the same time. A station tank gains water when inflow exceeds outflow. That accounting can apply to many tank designs. A separate relationship predicts how much flow a particular opening allows. The balance and that relationship use different evidence.'],
+      ['Account for what crosses the boundary', 'Can you check a tank meter with a bucket? Count everything entering and leaving during the same time. For example, a drain rated at 1.5 litres per second (L/s) should deliver 15 L in 10 s. A station tank gains water when inflow exceeds outflow. That accounting can apply to many tank designs. A separate relationship predicts how much flow a particular opening allows. The balance and that relationship use different evidence.'],
       ['Compare against an independent observation', 'A simulation can settle on nearly the same value when you make its time steps smaller and still miss the rig reading. Check the calculation first, then compare the prediction with measured data and its uncertainty. Use the resulting range when the design sits near a limit.'],
     ],
   },

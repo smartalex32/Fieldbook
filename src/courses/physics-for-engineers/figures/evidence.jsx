@@ -121,16 +121,61 @@ function Spread() {
   );
 }
 const options = ['A', 'B'].map(stationScreen);
+function Outlet() {
+  return (
+    <Chart xTicks={[0, 0.5, 1, 1.5]} yTicks={[0, 0.1, 0.2, 0.3]} xLabel="Water depth (m)" yLabel="Mass flow (kg/s)">
+      {(x, y) => (
+        <>
+          {path(`M54 ${y(0.2)}H370`, teal, 2.5, '6 3')}
+          <Curve points={samples((h) => 0.2 * Math.sqrt(h), 0, 1.5, 160)} px={x} py={y} />
+          {guide(`M${x(1)} ${y(0.2)}V188`)}
+          {dot(x(1), y(0.2), warm)}
+          {label(141, 71, 'Inflow · 0.20', teal)}
+          {label(166, 155, 'Outflow', blue)}
+          {label(305, 143, 'Level holds', warm)}
+          {label(305, 166, 'at 1 m', warm)}
+        </>
+      )}
+    </Chart>
+  );
+}
+function Interval() {
+  const x = (v) => 40 + (v - 10.3) * 400;
+  return (
+    <>
+      {label(200, 24, 'Mean · 10.70 kPa', blue)}
+      {path('M200 32V118', blue, 1.6, '4 4')}
+      {bar(x(10.32), 92, x(11.08) - x(10.32), 46, blue, 0.16)}
+      {path('M40 115H360')}
+      {[10.5, 10.7, 10.9].map((v) => (
+        <g key={v}>
+          {dot(x(v), 115, blue)}
+          {label(x(v), 77, v, blue)}
+        </g>
+      ))}
+      {span(x(10.32), 154, x(11.08), 154)}
+      {label(x(10.32), 178, '10.32')}
+      {label(x(11.08), 178, '11.08')}
+      {path('M192 206V163M192 144V116', teal, 2)}
+      {dot(x(10.68), 134, teal, 6, 'var(--plot)')}
+      {label(192, 227, 'Calculated · 10.68 kPa', teal)}
+      {label(200, 255, 'Pressure drop (kPa)')}
+    </>
+  );
+}
 function Masts() {
   return (
     <>
-      {options.map(({ moment }, i) => (
+      {options.map(({ drag, moment }, i) => (
         <g key={i} transform={`translate(${100 + i * 200} 0)`}>
           {path('M0 72V172M-46 172H46', ink, 6)}
-          {bar(-45, 38, i ? 90 : 120, 68, i ? teal : blue, 0.55)}
-          {arrow(-92, 72, -45, 72, warm)}
+          {bar(-24, 38, i ? 72 : 96, 68, i ? teal : blue, 0.42)}
+          {arrow(-24 - drag * 0.96, 72, -24, 72, warm, 4)}
+          {label(-54, 59, drag.toFixed(2) + ' N', warm)}
+          {path('M-24 72H25', ink, 1.6, '4 4')}
+          {span(22, 72, 22, 172)}
           {label(0, 24, i ? 'B · 0.18 m²' : 'A · 0.24 m²')}
-          {label(10, 134, '1 m', ink, 'start')}
+          {label(32, 134, '1 m', ink, 'start')}
           {label(0, 202, moment.toFixed(2) + ' N·m')}
         </g>
       ))}
@@ -169,6 +214,14 @@ function Cases() {
     </Chart>
   );
 }
+function vapour(x, y, height) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {bar(0, 0, 23, height, ink, 0.16)}
+      {repeat(4, (i) => path(`M${3 + i * 5} 0v${height}`, ink, 1.5))}
+    </g>
+  );
+}
 function Margins() {
   return (
     <>
@@ -180,11 +233,21 @@ function Margins() {
           {bar(24 + margin * 10, 48, 0.5 * (speed ** 2 - 1) * 10, 31, warm)}
           {bar(272, 48, 30, 31, ink)}
           {bar(302, 48, 49, 31, teal)}
-          {bar(351, 48, 23, 31, ink, 0.38)}
+          {vapour(351, 48, 31)}
         </g>
       ))}
       {path('M224 36V192', ink, 2, '6 3')}
       {label(224, 215, 'Minimum · 20 kPa')}
+      {bar(20, 238, 23, 15, blue)}
+      {label(52, 252, 'Margin left', ink, 'start')}
+      {bar(20, 266, 23, 15, warm)}
+      {label(52, 280, 'Speed · A 7.50 / B 2.78 kPa', ink, 'start')}
+      {bar(20, 294, 23, 15, ink)}
+      {label(52, 308, 'Loss · 3.0 kPa', ink, 'start')}
+      {bar(20, 322, 23, 15, teal)}
+      {label(52, 336, 'Rise · 4.9 kPa', ink, 'start')}
+      {vapour(20, 350, 15)}
+      {label(52, 364, 'Vapour · 2.3 kPa', ink, 'start')}
     </>
   );
 }
@@ -207,6 +270,18 @@ export function Limits({ checks }) {
   );
 }
 export default {
+  'outlet-rule': [
+    242,
+    Outlet,
+    'A deeper tank drains faster',
+    'The two feeds deliver 0.20 kg/s together. At 1 m the outlet passes exactly that much. Below the crossing the tank fills. Above it the level falls.',
+  ],
+  'measured-interval': [
+    272,
+    Interval,
+    'Compare like with like',
+    'The three dots are repeated pressure drops. The shaded interval spans the mean plus or minus 0.38 kPa. The ring marks the slightly smaller prediction for option B, inside that interval.',
+  ],
   'tank-timed': [
     231,
     Tank,
@@ -217,7 +292,7 @@ export default {
     222,
     Collection,
     'Measure what actually came out',
-    'The dashed mark is the expected 1.5 × 10 = 15 L. Collecting only 14 L leaves a 1 L gap. Check timing, spillage and the meter before assigning a cause.',
+    'At 1.5 L/s, the drain should give 1.5 L/s × 10 s = 15 L, shown by the dashed mark. Collecting only 14 L leaves a 1 L gap. Check timing, spillage and the meter before assigning a cause.',
   ],
   'balance-and-closure': [
     234,
@@ -235,7 +310,7 @@ export default {
     240,
     () => <Cooling compare />,
     'A stable step can still miss the temperature',
-    'After 600 s a single step predicts zero excess. Two steps give 10 × 0.5² = 2.50 K. The exact result is 10 divided by the exponential constant, or 3.68 K.',
+    'After 600 s a single step predicts zero excess. Two steps give 10 × 0.5² = 2.50 K. The exact result is 10 × e⁻¹ = 10/2.718 ≈ 3.68 K.',
   ],
   'spread-bars': [
     242,
@@ -247,7 +322,7 @@ export default {
     249,
     Masts,
     'The smaller exposed area reduces torque',
-    'Wind pressure is ½ × 1.2 × 20² = 240 Pa. Multiply by 1.2, the exposed area and the 1 m arm. A exceeds 60 N·m while B stays below it.',
+    'Air density is 1.2 kg/m³. At 20 m/s, wind pressure is ½ × 1.2 × 20² = 240 Pa. Multiply by the drag coefficient 1.2 and the exposed area for the force, then by the 1 m arm for the moment. A exceeds 60 N·m while B stays below it.',
   ],
   'case-temperature': [
     240,
@@ -256,9 +331,9 @@ export default {
     'The dots mark A at 47.29 °C and B at 41.57 °C. Their steady targets are 50 and 42 °C. Only B stays below the 43 °C limit.',
   ],
   'vapour-gap': [
-    231,
+    382,
     Margins,
     'Count back from 35 kPa',
-    'From right to left subtract vapour pressure (2.3), rise (4.9), losses (3.0) and speed cost (7.50 or 2.78), all in kPa. The remaining margin passes 20 kPa only for B.',
+    'From right to left subtract vapour pressure (2.3 for water near 20 °C), rise (4.9), losses (3.0) and speed cost (7.50 or 2.78), all in kPa. The remaining margin passes 20 kPa only for B.',
   ],
 };

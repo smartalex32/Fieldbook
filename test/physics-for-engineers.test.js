@@ -261,8 +261,8 @@ test('every physics concept figure has a unique key and an adjacent explanation'
     for (const name of names) assert.ok(lesson.concepts.some(c => c.title === name), name);
     figures.push(lesson.figureId, ...Object.values(lesson.conceptFigures));
   }
-  assert.equal(figures.length, 79);
-  assert.equal(new Set(figures).size, 79);
+  assert.equal(figures.length, 85);
+  assert.equal(new Set(figures).size, 85);
   assert.equal(Object.keys(course.labs).length, 16);
 });
 
@@ -332,6 +332,7 @@ test('all four station checks use the same housing and the right side of each li
   for (const [name, expected] of [['A', [69.12, 47.29, 5.70, 17.30]], ['B', [51.84, 41.57, 3.82, 22.02]]]) {
     const result = stationScreen(name);
     near(result.temperature(0), 30);
+    near(result.drag, name === 'A' ? 69.12 : 51.84);
     for (const [i, check] of result.checks.entries()) {
       near(check.value, expected[i], 0.005);
       assert.equal(check.pass, name === 'B');

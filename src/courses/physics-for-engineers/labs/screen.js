@@ -3,7 +3,8 @@ import { idealWaterFlow, enclosureHeating } from './models.js';
 
 export function stationScreen(name) {
   const { exposureArea, outletDiameterMm, resistance } = candidates[name];
-  const moment = 0.5 * s.airDensity * s.windSpeed ** 2 * s.dragCoefficient * exposureArea * s.armLength;
+  const drag = 0.5 * s.airDensity * s.windSpeed ** 2 * s.dragCoefficient * exposureArea;
+  const moment = drag * s.armLength;
   const flow = idealWaterFlow(s.inletSpeed, outletDiameterMm / s.inletDiameterMm, s.outletRise);
   const margin = s.inletPressureKpa + flow.pressureChange / 1000 - s.intakeLossKpa - s.vapourPressureKpa;
   const temperature = (minutes) =>
@@ -24,6 +25,7 @@ export function stationScreen(name) {
     pass: minimum ? value >= limit : value <= limit,
   }));
   return {
+    drag,
     moment,
     temperature,
     finalC,

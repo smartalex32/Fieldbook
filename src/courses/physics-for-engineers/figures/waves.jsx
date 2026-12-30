@@ -19,8 +19,9 @@ import {
 } from './parts.jsx';
 import { pipeModes } from '../labs/models.js';
 
-function Wave({ seconds = 1 }) {
-  const shift = 120 * seconds;
+function Wave() {
+  const seconds = 1,
+    shift = 120;
   return (
     <>
       {repeat(2, (i) => {
@@ -48,7 +49,40 @@ function Wave({ seconds = 1 }) {
                 {label(crest + 18, 20, (0.6 * seconds).toFixed(2) + ' m', ink, 'start')}
               </>
             )}
-            {label(36, 53, seconds === 1 ? 'Cork' : 'Probe', warm)}
+            {label(36, 53, 'Cork', warm)}
+          </g>
+        );
+      })}
+    </>
+  );
+}
+function Probes() {
+  return (
+    <>
+      {repeat(2, (i) => {
+        const crest = 128 + i * 72;
+        const y = (x) => 98 - 30 * Math.cos(((x - crest) * Math.PI) / 144);
+        return (
+          <g transform={`translate(0 ${i * 158})`}>
+            {label(14, 24, i ? '0.5 s' : '0 s', ink, 'start')}
+            {label(124, 24, 'Probe 1', warm)}
+            {label(206, 24, 'Probe 2', warm)}
+            {guide('M128 33V132M200 33V132')}
+            {path(
+              linePath(
+                samples(y, 16, 382),
+                (x) => x,
+                (v) => v,
+              ),
+              blue,
+              3,
+            )}
+            {dot(128, y(128), warm, 5)}
+            {dot(200, y(200), warm, 5)}
+            {dot(crest, y(crest), teal, 10, 'none')}
+            {label(crest, 48, 'Crest', teal)}
+            {span(128, 142, 200, 142)}
+            {label(216, 147, '0.30 m · ¼ cycle', ink, 'start')}
           </g>
         );
       })}
@@ -143,9 +177,9 @@ export function Modes({ length = 0.85, closed = false }) {
           ))}
         </g>
       ))}
-      {label(24, 258, 'Open left', ink, 'start')}
-      {label(381, 258, closed ? 'Closed right' : 'Open right', ink, 'end')}
-      {label(200, 258, 'Dots · nodes', warm)}
+      {label(24, 258, 'Open', ink, 'start')}
+      {label(Math.min(368, 24 + width), 258, closed ? 'Closed' : 'Open')}
+      {label(200, 288, 'Dots · pressure nodes', warm)}
     </>
   );
 }
@@ -155,9 +189,9 @@ function Shell() {
       {dot(147, 115, blue, 92, 'none')}
       {dot(147, 115, teal, 46, 'none')}
       {dot(147, 115, warm, 7)}
-      {path('M147 69H251', teal)}
-      {label(261, 74, '4 m', teal, 'start')}
-      {path('M239 115H251', blue)}
+      {arrow(147, 115, 147, 69, teal, 1.8, true)}
+      {label(110, 69, '4 m', teal)}
+      {arrow(147, 115, 239, 115, blue, 1.8, true)}
       {label(261, 120, '8 m', blue, 'start')}
       {label(261, 148, '4 × area', blue, 'start')}
       {label(261, 176, '¼ intensity', blue, 'start')}
@@ -232,7 +266,7 @@ function Lens() {
       {path('M53 56H263L368 134', blue, 3)}
       {path('M53 56L368 134', warm, 2, '6 3')}
       {dot(333, 108, blue, 4)}
-      {label(332, 91, 'Focus')}
+      {label(352, 90, 'Focus')}
       {label(53, 40, 'Object')}
       {label(352, 161, 'Image')}
       {span(53, 178, 262, 178)}
@@ -251,18 +285,18 @@ function Packet() {
             path(
               linePath(
                 samples((x) => Math.sin(2 * Math.PI * x), 0, 1),
-                (x) => 22 + 119 * j + 105 * x,
+                (x) => 22 + 104 * j + 94 * x,
                 (y) => 69 - 22 * y,
               ),
               warm,
               3,
             ),
           )}
-          {label(319, 75, i ? '3.81 eV' : '1.91 eV')}
+          {label(307, 75, i ? '2 photons · 3.81 eV' : '1 photon · 1.91 eV')}
         </g>
       ))}
-      {span(22, 34, 127, 34)}
-      {label(75, 23, '650 nm')}
+      {span(22, 34, 116, 34)}
+      {label(69, 23, '650 nm')}
       {label(200, 217, 'Equal energy per photon')}
     </>
   );
@@ -307,8 +341,8 @@ export default {
     'A snapshot gives 1.2 m between crests. A fixed probe sees one crest every 1/0.5 = 2 s. The pattern moves 1.2/2 = 0.6 m/s. Vertical scale shows relative height.',
   ],
   'waves-and-phase': [
-    264,
-    () => <Wave seconds={0.5} />,
+    320,
+    Probes,
     'Follow a crest to the next probe position',
     'The crest moves 0.6 × 0.5 = 0.30 m in half a second. Two probes this far apart sample 0.30/1.2 = ¼ of a turn, or 90°, apart.',
   ],
@@ -319,7 +353,7 @@ export default {
     'The solid and dashed inputs coincide in the upper trace, giving a 4 Pa peak. Half a turn apart, their sum stays on the zero line. Each row spans one cycle.',
   ],
   'interference-and-modes': [
-    277,
+    302,
     Modes,
     'Two ways for pressure to vary along a 0.85 m pipe',
     'At 340 m/s the first mode fits half a wavelength and gives 340/1.70 = 200 Hz. The next fits a full wave at 400 Hz and adds a pressure node in the middle.',
