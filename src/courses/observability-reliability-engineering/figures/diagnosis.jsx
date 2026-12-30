@@ -244,10 +244,10 @@ export function BrowserShift() {
       <Label x={12} y={19} anchor="start">
         Delay in milliseconds
       </Label>
-      <Label x={386} y={19} anchor="end">
+      <Label x={216} y={43}>
         08:00 · v42
       </Label>
-      <Line d="M216 29V232" dash="4 4" />
+      <Line d="M216 52V232" dash="4 4" />
       <Line d="M45 32V228H388" />
       {[0, 100, 200, 300, 400].map((v) => (
         <g key={v}>
@@ -258,7 +258,7 @@ export function BrowserShift() {
         </g>
       ))}
       {[180, 340].map((v, i) => (
-        <g key={v} transform={`translate(${i ? 318 : 123} 0)`}>
+        <g key={v} transform={`translate(${i ? 318 : 114} 0)`}>
           <Dot x={0} y={y(v)} />
           <Label x={0} y={y(v) - 13} tone={c.primary}>
             Browser · {v}

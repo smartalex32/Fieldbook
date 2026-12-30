@@ -133,12 +133,7 @@ export function Sampling() {
                       tone={j ? c.axis : c.primary}
                       dash={j ? '4 4' : undefined}
                     />
-                    {i === 1 && (
-                      <>
-                        <Bar x={107} y={y + 12} w={120} h={7} tone={c.secondary} />
-                        <Line d={`M260 ${y}H350`} dash="4 4" />
-                      </>
-                    )}
+                    {i === 1 && <Line d={`M260 ${y}H350`} dash="4 4" />}
                     <Cross x={260} y={y} />
                     <Label x={260} y={y - 16}>
                       Failure
@@ -195,13 +190,26 @@ export function Exemplar() {
   return (
     <>
       <Label x={14} y={21} anchor="start">
-        Six waits above 250 and up to 500 ms
+        Six requests · 350 ms each
       </Label>
-      <Bar x={16} y={36} w={368} h={36} tone={c.axis} />
+      <Bar x={16} y={31} w={368} h={53} tone={c.axis} />
       {[0, 1, 2, 3, 4, 5].map((i) => (
-        <Dot key={i} x={50 + i * 60} y={54} r={8} open={i !== 2} tone={i === 2 ? c.accent : c.axis} />
+        <Dot
+          key={i}
+          x={110 + (i % 3) * 30}
+          y={46 + Math.floor(i / 3) * 23}
+          r={8}
+          open={i !== 5}
+          tone={i === 5 ? c.accent : c.axis}
+        />
       ))}
-      <Arrow x1={170} x2={170} y1={75} y2={118} color={c.accent} />
+      <Label x={196} y={51} anchor="start">
+        Above 250 ms
+      </Label>
+      <Label x={196} y={73} anchor="start">
+        Up to 500 ms
+      </Label>
+      <Arrow x1={170} x2={170} y1={79} y2={118} color={c.accent} />
       <Label x={184} y={101} anchor="start">
         Exemplar · trace T
       </Label>
@@ -308,8 +316,8 @@ export function Retention() {
                 dash={i ? '6 3' : undefined}
               />
               <Dot x={x(7)} y={y(v)} tone={i ? c.secondary : c.primary} />
-              <Label x={370} y={y(v) + (i ? 22 : 20)} anchor="end">
-                {i ? 250 : 500} B · {v} GB
+              <Label x={370} y={y(v) + 22} anchor="end" tone={i ? c.secondary : c.primary}>
+                {v} GB
               </Label>
             </g>
           ))}

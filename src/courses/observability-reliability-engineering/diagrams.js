@@ -73,7 +73,7 @@ export const diagrams = {
   },
   'trace-exemplar': {
     title: 'From one slow measurement to its log',
-    caption: 'One of the six slow measurements has an exemplar. Its trace ID opens a 350 millisecond request. A database call accounts for 300 milliseconds. Find the log with both trace T and span B.',
+    caption: 'Each dot represents a request that took 350 milliseconds. The filled dot has an exemplar. Its trace ID opens trace T. A database call accounts for 300 milliseconds. Find the log with both trace T and span B.',
   },
   'selection-bias': {
     title: 'Failures dominate the selected sample',
@@ -89,7 +89,7 @@ export const diagrams = {
   },
   'raw-retention': {
     title: 'Seven days at 100 records per second',
-    caption: 'With 500 bytes per record, storage grows by 4.32 gigabytes a day. The dashed line uses half as many bytes and reaches half the volume. After day seven, old data expires as fast as new data arrives.',
+    caption: 'The solid line shows 500 bytes per record. Storage grows by 4.32 gigabytes a day. The dashed line shows 250 bytes per record and reaches half the volume. After day seven, old data expires as fast as new data arrives.',
   },
   'interrupted-shift': {
     title: 'Two outages of equal length',
@@ -205,7 +205,7 @@ export const diagrams = {
   },
   'browser-shift': {
     title: 'Separate the browser and edge populations',
-    caption: 'Across release v42 the median browser delay rises by 160 milliseconds. The edge p95 is 90 at both checks. The dots give no timing information between those checks. These are different measures and cannot be subtracted to locate the delay.',
+    caption: 'The dashed line marks the release of v42 at 08:00. The median browser delay rises by 160 milliseconds between the two checks. The edge p95 is 90 at both checks. The dots give no timing information between those checks. These are different measures and cannot be subtracted to locate the delay.',
   },
   'post-collection': {
     title: 'Four samples at 50 requests per second',
