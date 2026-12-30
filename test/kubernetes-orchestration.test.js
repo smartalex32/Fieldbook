@@ -53,7 +53,9 @@ test('the course follows the planned order, preparation, media and assessment ta
     } else {
       assert.ok(lesson.examples.length >= 1 && lesson.questions.length >= 2, id);
     }
-    assert.equal(lesson.illustration, /figure/.test(media), id);
+    assert.equal(lesson.illustration, true, id);
+    assert.ok(lesson.concepts.some(c => c.title === lesson.figureAfter));
+    for (const key of Object.keys(lesson.conceptFigures)) assert.ok(lesson.concepts.some(c => c.title === key), key);
     if (lesson.lab) {
       labIds.add(lesson.lab);
       assert.ok(lesson.labPrompt && course.labs[lesson.lab], id);
@@ -61,7 +63,8 @@ test('the course follows the planned order, preparation, media and assessment ta
   }
 
   assert.deepEqual(labIds, new Set(Object.keys(course.labs)));
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 6);
+  assert.equal(new Set(lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)])).size, 75);
+  assert.equal(labIds.size, 16);
   const coverage = plan.split('## Coverage map')[1].split('## Outline')[0];
   for (const match of coverage.matchAll(/`([a-z-]+)`/g)) assert.ok(ids.has(match[1]), match[1]);
   for (const question of course.capstone.questions) {

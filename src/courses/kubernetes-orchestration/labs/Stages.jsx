@@ -2,6 +2,7 @@ import React from 'react';
 import { Playback, usePlayhead } from '../../../components/lab/Apparatus.jsx';
 import { PlotStage } from '../../../components/lab/LabBench.jsx';
 import { Arrow, Block, Label, LegendStrip, Pod, Station, Zone, c } from '../Diagram.jsx';
+import { ReaderTracks } from '../figures/workloads.jsx';
 import { replicaCounts, rolloutSurge } from './steps.js';
 
 function Stage({ height, label, children, ...props }) {
@@ -22,7 +23,7 @@ export function ReconciliationStage({ state, apiReachable }) {
   const matched = available === desired;
   const next = matched ? actions.length : reconciliationStages.indexOf(stage);
   const flow = apiReachable ? c.primary : c.muted;
-  return <Stage height={274} formula="Desired − available = shortfall"
+  return <Stage height={492} formula="Desired − available = shortfall"
     status={apiReachable ? matched ? 'Target met' : 'Reconciling' : 'API unavailable'}
     tone={!apiReachable ? 'danger' : matched ? 'success' : 'primary'}
     label={`Target ${desired}, ${existing} Pods exist, ${missing} missing. ${available} available, shortfall ${shortfall}. ${!apiReachable ? 'The API is unreachable.' : matched ? 'No action needed.' : 'Next action: ' + actions[next] + '.'}`}
@@ -41,7 +42,7 @@ export function ReconciliationStage({ state, apiReachable }) {
       const x = 200 + (index - (desired - 1) / 2) * 120;
       const ready = index < available;
       return index < desired && <g key={index}>
-        <Pod x={x} y={154} dashed={!ready} color={ready ? c.secondary : c.warning} mark={ready ? '✓' : '?'} />
+        <Pod x={x} y={154} dashed={!ready && ['missing', 'created'].includes(stage)} color={ready ? c.secondary : c.warning} mark={ready ? '✓' : '?'} />
         <Label x={x} y={195}>{ready ? 'available' : stage}</Label>
       </g>;
     })}
@@ -49,12 +50,14 @@ export function ReconciliationStage({ state, apiReachable }) {
       {!apiReachable ? 'Waiting for the API' : matched ? 'No further action' : actors[next] + ' → ' + actions[next]}
     </Label>
     <Label x={200} y={262} size={14} color={c.muted}>{`${existing} Pods · ${missing} missing · ${shortfall} short of availability target`}</Label>
+    <g transform="translate(0 279)"><ReaderTracks cursor={desired === 2 ? 0 : next} history={desired === 2 ? [[2,2,2,2]] : undefined} /></g>
   </Stage>;
 }
 
 function ResourceBar({ y, unit, total, spare, request }) {
   const used = total - spare;
-  const scale = 354 / Math.max(used + request, total);
+  // Keep both nodes on the same scale through the largest request.
+  const scale = 354 / (unit === 'mCPU' ? 2750 : 2816);
   const edge = 23 + total * scale;
   const short = request > spare;
   return <g>
@@ -154,7 +157,7 @@ export function RolloutStage({ state, options }) {
       const pending = i === old + updated && candidate;
       const tone = present ? i < old ? c.violet : c.secondary : pending ? c.warning : c.axis;
       return <g key={i}>
-        <Pod x={x} y={68} mark={present ? i < old ? 'v1' : 'v2' : pending ? 'v2' : '–'} dashed={!present} color={tone} />
+        <Pod x={x} y={68} mark={present ? i < old ? 'v1' : 'v2' : pending ? 'v2' : '–'} dashed={!present && !(pending && assigned)} color={tone} />
         <Label x={x} y={112} color={tone} size={14}>{present ? 'Ready' : pending || 'Unused'}</Label>
       </g>;
     })}
@@ -175,7 +178,7 @@ export function RolloutStage({ state, options }) {
 export function RecoveryStage({ state }) {
   const { repaired, diagnosed, response, endpoints, available, desired, release } = state;
   const status = response ? response.passed ? 'Verified' : 'Stale index' : repaired ? 'Awaiting test' : diagnosed ? 'Choose repair' : 'Gather evidence';
-  return <Stage height={262} formula={`${release.revision} · ${available} of ${desired} available`} status={status}
+  return <Stage height={291} formula={`${release.revision} · ${available} of ${desired} available`} status={status}
     tone={response ? response.passed ? 'success' : 'danger' : 'signal'}
     label={`${available} ready endpoints. ${status}. ${state.event}`}
     captionLeft="Readiness restores the backend count. The index check tells you whether readers have the right data.">
@@ -198,8 +201,11 @@ export function RecoveryStage({ state }) {
         <Label x={x} y={158} size={14}>{!endpoint ? 'Unassigned' : endpoint.ready ? 'Ready' : 'Unready'}</Label>
       </g>;
     })}
+    <Label x={200} y={191}>{response ? 'Reply from ' + response.backend : 'No reply sampled'}</Label>
+    <g transform="translate(0 17)">
     <Station x={10} y={196} w={160} name="Edge request" detail={response ? 'HTTP ' + response.status : 'Untested'} />
     <Arrow x1={172} y1={223} x2={228} y2={223} color={response ? c.primary : c.muted} dashed={response ? undefined : '5 3'} />
     <Station x={230} y={196} w={160} name="Index" detail={response ? response.index : 'Awaiting result'} color={!response ? c.muted : response.passed ? c.secondary : c.danger} />
+    </g>
   </Stage>;
 }

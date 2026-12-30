@@ -257,3 +257,22 @@ test('both equation tooltips define the quantities and units', async ({ page }) 
     await expect(equation).toBeFocused();
   }
 });
+
+test('Cedar distinguishes missing evidence, a stale sample and an old snapshot', async ({page}) => {
+  await page.setViewportSize({ width: 320, height: 840 });
+  await page.goto(base + 'rehearse-cedar');
+  const lab = page.locator('.experiment');
+  const outcome = lab.locator('.cedar-status');
+  await expect(outcome).toContainText('Wrong reply');
+  await lab.getByLabel('Edge reply').selectOption('Absent');
+  await lab.getByLabel('Snapshot time').selectOption('10:00');
+  await expect(outcome).toContainText('No sample. Backup too old.');
+  await lab.getByLabel('Edge reply').selectOption('Approved');
+  await lab.getByLabel('Snapshot time').selectOption('10:05');
+  await expect(outcome).toContainText('three checks pass');
+  await lab.getByLabel('Maintenance').selectOption('Off');
+  await expect(lab.locator('.lab-metrics')).toContainText('First placements2');
+  await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+  await expect(outcome).toContainText('Wrong reply');
+  await fits(page, 320);
+});

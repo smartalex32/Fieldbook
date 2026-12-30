@@ -4,6 +4,9 @@ const k = (label, path) => ({ label: 'Kubernetes · ' + label, url: docs + path 
 const ref = (label, url) => ({ label, url });
 
 export const s = {
+  diff: k('kubectl diff · options and exit codes', 'reference/kubectl/generated/kubectl_diff/'),
+  jobs: k('Jobs · repeated execution', 'concepts/workloads/controllers/job/'),
+  logCommand: k('kubectl logs · container selection and previous output', 'reference/kubectl/generated/kubectl_logs/'),
   components: k('Kubernetes Components · control plane and nodes', 'concepts/overview/components/'),
   objects: k('Objects in Kubernetes · spec, status and required fields', 'concepts/overview/working-with-objects/'),
   labels: k('Labels and Selectors · label selectors', 'concepts/overview/working-with-objects/labels/#label-selectors'),

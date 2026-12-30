@@ -1,3 +1,4 @@
+import { Ledger } from './Ledger.jsx';
 import React, { useRef, useState } from 'react';
 import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { ChipToggle, ControlGroup, LabInstrument, PlaybackBar, usePlayback } from '../../../components/lab/LabBench.jsx';
@@ -7,21 +8,6 @@ import { advanceRecovery, startRecovery } from './recovery.js';
 import { placePod, traceRequest } from './topology.js';
 import { advanceRollout, appendStep, reconcile, rolloutDesired, rolloutSurge, startReconciliation, startRollout } from './steps.js';
 import './labs.css';
-
-function Ledger({ label, headers, rows }) {
-  return <details className="cedar-ledger">
-    <summary>{label}</summary>
-    <div role="region" aria-label={label} tabIndex={0}>
-      <table>
-        <thead><tr>{headers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
-        <tbody>{rows.map(([key, ...cells]) => <tr key={key}>
-          <th scope="row">{key}</th>
-          {cells.map((cell, index) => <td key={headers[index + 1]}>{cell}</td>)}
-        </tr>)}</tbody>
-      </table>
-    </div>
-  </details>;
-}
 
 // One event per beat for reading the trace. The model itself has no wall clock.
 function TracePlayback({ step, initial, transition }) {
@@ -280,3 +266,5 @@ export function RecoveryLab() {
     <p className="lab-model-note">The selected repair jumps to the next settled snapshot. The synthetic storage, worker and request observations belong to this rehearsal. The trace retains the last 16 entries.</p>
   </LabInstrument>;
 }
+
+export { Match, Room, Ratio, Claim, Grants, Policy, Ownership, Retry, Health, Quorum, Decision } from './Experiments.jsx';

@@ -49,6 +49,6 @@ export const reference = {
   ],
   equations: [
     { title: 'Rolling update availability floor', text: 'Planned available replicas \\(A_{min}=D-U\\), with desired replicas \\(D\\) and resolved unavailable replicas \\(U\\). Round percentage unavailability down.', lessonId: 'roll-a-deployment' },
-    { title: 'Basic horizontal replica recommendation', text: '\\(N_{rec}=\\lceil N u/u_t\\rceil\\) for current replicas \\(N\\), observed request-weighted CPU utilisation \\(u\\) and target utilisation \\(u_t\\), both as percentages of total requests. Apply bounds and scaling rules separately.', lessonId: 'scale-work-and-nodes' },
+    { title: 'Basic horizontal replica recommendation', text: 'The uncapped number of copies is \\(N_{rec}=\\lceil N u/u_t\\rceil\\) where the brackets mean round up, with current replicas \\(N\\), observed request-weighted CPU utilisation \\(u\\) and target utilisation \\(u_t\\), both as percentages of total requests. Apply bounds and scaling rules separately.', lessonId: 'scale-work-and-nodes' },
   ],
 };

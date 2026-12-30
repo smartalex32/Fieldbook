@@ -1,3 +1,4 @@
+import { illustrated } from './content/placements.js';
 import { lazy } from 'react';
 import { desiredState, placement } from './content/foundations.js';
 import { accessAndData, defensiveBoundaries } from './content/boundaries.js';
@@ -6,7 +7,7 @@ import { assessments, capstone } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 
 function unit(id, title, lessons) {
-  return { id, title, lessons, assessment: assessments[id] };
+  return { id, title, lessons: lessons.map(illustrated), assessment: assessments[id] };
 }
 
 function lab(title, name) {
@@ -63,6 +64,17 @@ export default {
     },
   ],
   labs: {
+    'match-set': lab('Match Pod labels', 'Match'),
+    'booked-room': lab('Compare bookings with use', 'Room'),
+    'cedar-ratio': lab('Scale three readers', 'Ratio'),
+    'claim-location': lab('Place a reader beside its data', 'Claim'),
+    'rotation-count': lab('Test the new grant', 'Grants'),
+    'policy-intersection': lab('Check both network gates', 'Policy'),
+    'count-owner': lab('Compare two writers', 'Ownership'),
+    'replay-backup': lab('Resume a backup', 'Retry'),
+    'sync-health': lab('Compare sync with health', 'Health'),
+    'rack-fault': lab('Lose a rack', 'Quorum'),
+    'cedar-decision': lab('Review the Cedar evidence', 'Decision'),
     reconciliation: lab('Follow a replica request', 'ReconciliationLab'),
     scheduling: lab('Place a Cedar Pod', 'SchedulingLab'),
     rollout: lab('Step a rolling deployment', 'RolloutLab'),
