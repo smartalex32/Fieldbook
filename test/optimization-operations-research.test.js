@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import definition from '../src/courses/optimization-operations-research/course.js';
 import { bindingRows, evaluateMix, largestTotal, regionShape } from '../src/courses/optimization-operations-research/labs/linear-model.js';
@@ -270,4 +271,15 @@ test('the paired saving measures hours in the system including service', () => {
   near(distance, 1.22476, 0.00001);
   near(low, 0.25118);
   near(high, 0.26168);
+});
+
+test('equation pop-ups give complete definitions in the lesson context', () => {
+  const terms = courseEquationTerms(course);
+  for (const { where, key, explanation } of terms) {
+    assert.ok(explanation?.trim(), where + ' ' + key);
+    assert.doesNotMatch(explanation, /[\uE000-\uF8FF]|^(?:In |Of |Own )|(?:-| of| at| about| with| only needs)\.$/u, where + ' ' + key);
+  }
+  const matches = terms.filter(term => term.where === 'network-flow' && term.key === 'b_i');
+  assert.ok(matches.length);
+  for (const term of matches) assert.match(term.explanation, /outflow minus inflow/i);
 });

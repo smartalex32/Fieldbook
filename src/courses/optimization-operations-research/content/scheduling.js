@@ -73,7 +73,7 @@ export const scheduling = [
     },
     lab: 'court-rests',
     labOptions: { mode: 'court-rests' },
-    labPrompt: 'Reopen both courts for period 3. Can every team finish a period earlier?',
+    labPrompt: 'Reopen both courts for period 3. Why would finishing all three rounds by period 4 still break the rest rule?',
     labModelNote: 'The three rounds keep the same pairings. Both courts run together and everyone rests between rounds.',
     concepts: [
       { title: 'Separate match coverage from resource rules', text: math`A round robin requires one match per unordered team pair. For teams $i,j$, period $t$ and court $r$, let $x_{ijtr}$ equal one when that pair plays in that slot. Sum over $t,r$ to require exactly one match per pair. For each team and period sum its incident matches across courts and require at most one. For each court and period cap all matches at one. Remove variables for blackout times, or set them equal to zero.` },
@@ -98,7 +98,7 @@ export const scheduling = [
     },
     lab: 'store-tariff',
     labOptions: { mode: 'store-tariff' },
-    labPrompt: 'Raise the first price to 4, then 5 credits per kilowatt-hour. When do the two paths cost the same?',
+    labPrompt: 'Raise the first price to 4, then 5 credits per kilowatt-hour. If the later price rose from 4 to 6, how would that change the cheaper path at each setting?',
     labModelNote: 'The store starts and ends empty. It holds 1 kWh without losses. Demand in the last hour is 1 kWh.',
     concepts: [
       { title: 'A state retains the information needed later', text: 'A **state** keeps just the facts from earlier decisions that affect what you can do next. The hour and energy stored can be enough if the only intertemporal coupling is energy balance. If the rules limit total cycles and also require reserve capacity, keep enough state to decide which future actions are permitted. A too-small state merges cases with different options.' },

@@ -21,7 +21,7 @@ export const optimizationPractice = [
     },
     lab: 'annealing',
     labOptions: { mode: 'annealing' },
-    labPrompt: 'Cool to 1 km. Does a draw of 0.4 still admit the longer route?',
+    labPrompt: 'Cool to 1 km. Would draws of 0.1 and 0.2 give the same decision about the longer route?',
     labModelNote: 'A single move adds 2 km. This test decides whether to try it. It gives no guarantee about the final route.',
     concepts: [
       { title: 'Choose a neighbourhood that respects the model', text: 'A constructive heuristic builds a feasible candidate, for example by inserting the nearest permitted delivery stop. Local search can reverse a segment of a symmetric tour and keep every stop, but a reversal can break precedence or time windows. Define a repair or rejection rule and re-evaluate the real objective. A local optimum is relative to the moves allowed by the neighbourhood.' },

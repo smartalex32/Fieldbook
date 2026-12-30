@@ -5,16 +5,16 @@ export default {
     "k": "Level of the objective on one contour."
   },
   "linear-solvers": {
-    "x": "Number of inspection batches.",
+    "x": "Inspection batches in the shift plan, or the unitless decision between zero and one in the barrier example.",
     "y": "Number of repair batches.",
     "s_1": "Unused operator capacity, in hours.",
     "s_2": "Unused instrument capacity, in hours.",
-    "s": "Distance from the active boundary in the scalar barrier example.",
-    "τ": "Weight on the logarithmic barrier."
+    "s": "Positive slack scaled to have no units. In the scalar example it equals one minus the decision value.",
+    "τ": "Positive weight on the logarithmic barrier, in objective units."
   },
   "duality": {
-    "p_1": "Shadow price for the operator or instrument constraint, in objective units per hour.",
-    "p_2": "Shadow price for the operator or instrument constraint, in objective units per hour.",
+    "p_1": "Price of one operator-hour in points.",
+    "p_2": "Price of one instrument-hour in points.",
     "p": "Vector of nonnegative dual prices.",
     "c": "Objective coefficient vector.",
     "A": "Matrix of constraint coefficients.",
@@ -38,14 +38,17 @@ export default {
     "F_i": "Fixed opening cost for depot i.",
     "c_i": "Variable shipment cost per tonne.",
     "U_i": "Valid upper bound on shipment from depot i, in tonnes.",
-    "M": "Linking bound chosen to dominate the maximum feasible shipment."
+    "M": "Linking bound chosen to dominate the maximum feasible shipment.",
+    "z_A": "Indicator equal to one when depot A opens and zero otherwise.",
+    "z_B": "Indicator equal to one when depot B opens and zero otherwise.",
+    "z_1": "Opening variable for the first depot. The relaxation allows fractions between zero and one."
   },
   "branch-and-bound": {
     "x": "Decision variable constrained to integer values in the original model.",
     "y": "Decision variable constrained to integer values in the original model.",
     "G": "Absolute optimality gap in objective units, the upper bound minus the lower bound.",
-    "U": "Upper bound on the optimal objective, supplied by a bound for maximization or a feasible incumbent for minimization.",
-    "L": "Lower bound on the optimal objective, supplied by a feasible incumbent for maximization or a bound for minimization."
+    "U": "Upper bound on the optimal objective, supplied by a bound for maximisation or a feasible incumbent for minimisation.",
+    "L": "Lower bound on the optimal objective, supplied by a feasible incumbent for maximisation or a bound for minimisation."
   },
   "transport-assignment": {
     "i": "Origin or supplier index.",
@@ -64,7 +67,8 @@ export default {
     "d_i": "Duration of activity i.",
     "r_i": "Earliest release time of activity i.",
     "H": "End of the available scheduling horizon.",
-    "j": "Index of the successor activity in a precedence constraint."
+    "j": "Index of the successor activity in a precedence constraint.",
+    "s_j": "Start time of the successor activity j, in hours in the lab."
   },
   "dynamic-programming": {
     "V_t": "Minimum future cost from state s at time t.",
@@ -74,12 +78,12 @@ export default {
     "c_t": "Cost charged for the selected state and action at time t.",
     "V_t+1": "Minimum future cost beginning at the next stage.",
     "T_t": "Transition rule giving the next state.",
-    "η_c": "Charging efficiency.",
-    "η_d": "Discharging efficiency.",
+    "η_c": "Fraction of incoming energy stored during charging.",
+    "η_d": "Fraction of energy withdrawn from storage that reaches the load.",
     "t": "Discrete decision stage.",
-    "P_c": "Charging or delivered discharge power.",
-    "P_d": "Charging or delivered discharge power.",
-    "Δt": "Duration of one stage.",
+    "P_c": "Power drawn for charging in kilowatts, before charging losses.",
+    "P_d": "Power delivered by discharging in kilowatts, after discharge losses.",
+    "Δt": "Duration of one stage in hours.",
     "V_H": "Terminal cost at the end of the planning horizon."
   },
   "convexity": {
@@ -91,7 +95,7 @@ export default {
     "v": "Direction used to test the Hessian quadratic form.",
     "v_1": "Component of the test direction with the indicated index.",
     "v_2": "Component of the test direction with the indicated index.",
-    "H": "Hessian matrix of objective second derivatives.",
+    "H": "Symmetric matrix tested for non-negative curvature in every direction.",
     "H_f": "Hessian matrix of objective second derivatives.",
     "t": "Interpolation weight selecting a point on the line segment, between zero and one.",
     "T": "Vector or matrix transpose.",
@@ -100,16 +104,16 @@ export default {
   "gradient-search": {
     "x_k": "Decision vector at iteration k.",
     "x_k+1": "Candidate decision vector for the next iteration.",
-    "f": "Objective function being minimized.",
-    "F": "Objective function being minimized.",
-    "x": "Coordinates of the candidate in the worked two-dimensional example.",
-    "y": "Coordinates of the candidate in the worked two-dimensional example.",
-    "F_x": "Partial derivative of the objective with respect to the indicated coordinate.",
-    "F_y": "Partial derivative of the objective with respect to the indicated coordinate.",
+    "f": "Objective function being minimised.",
+    "F": "Objective function being minimised.",
+    "x": "First decision coordinate in the two-dimensional example.",
+    "y": "Second decision coordinate in the two-dimensional example.",
+    "F_x": "Slope in the x direction with y held fixed.",
+    "F_y": "Slope in the y direction with x held fixed.",
     "α": "Positive step size."
   },
   "lagrange-kkt": {
-    "f": "Objective function to minimize.",
+    "f": "Objective function to minimise.",
     "g": "Inequality constraint function, written to be no greater than zero.",
     "g_i": "Inequality constraint function, written to be no greater than zero.",
     "g′": "Derivative of the scalar constraint function.",
@@ -119,23 +123,23 @@ export default {
     "λ_i": "Nonnegative multiplier for the indicated inequality constraint.",
     "ν": "Unrestricted multiplier for the indicated equality constraint.",
     "ν_j": "Unrestricted multiplier for the indicated equality constraint.",
-    "i": "Index over the corresponding family of constraints.",
-    "j": "Index over the corresponding family of constraints.",
-    "x": "Decision coordinates.",
-    "y": "Decision coordinates."
+    "i": "Index of an inequality constraint.",
+    "j": "Index of an equality constraint.",
+    "x": "Decision variable or vector. In the two-load example it is the first load.",
+    "y": "Second load in the two-variable example."
   },
   "stochastic-robust": {
     "C": "Cost of the first-stage decision.",
     "p_s": "Probability of scenario s.",
     "x": "First-stage choice made before the scenario is observed.",
     "y_s": "Scenario-dependent recourse decision.",
-    "Q_s": "Optimized recourse cost in scenario s under first-stage choice x.",
+    "Q_s": "Minimum cost of the emergency action in scenario s for the initial choice x.",
     "s": "Scenario index."
   },
   "queues-monte-carlo": {
     "λ": "Arrival rate, in jobs per unit time.",
-    "μ": "Service rate, equal to reciprocal mean service time.",
-    "ρ": "Utilization in the single-server model, arrival rate divided by service rate.",
+    "μ": "Mean service rate in jobs per unit time, the reciprocal of mean service duration.",
+    "ρ": "Fraction of capacity required, given by the arrival rate divided by the service rate.",
     "W": "Steady mean total time in the system.",
     "W_q": "Steady mean waiting time before service.",
     "L": "Steady mean number of jobs in the system.",
@@ -147,9 +151,9 @@ export default {
     "i": "Job index in the discrete-event trace."
   },
   "heuristic-search": {
-    "Δ": "Increase in the objective caused by the candidate move.",
+    "Δ": "Increase in route length in kilometres for the proposed uphill move.",
     "e": "Base of the natural exponential.",
-    "T": "Positive search temperature controlling acceptance of moves that worsen the objective."
+    "T": "Positive search temperature, measured in the same units as the increase in cost, here kilometres."
   },
   "formulation": {
     "x": "Count of inspection batches.",
@@ -160,11 +164,12 @@ export default {
     "y": "Count of repair batches."
   },
   "network-flow": {
-    "i": "Network node index used to identify the start and end of a directed arc.",
-    "j": "Network node index used to identify the start and end of a directed arc.",
-    "f_ij": "Flow on the arc in the direction indicated by its subscripts.",
+    "i": "Node where the directed arc starts.",
+    "j": "Node where the directed arc ends.",
+    "f_ij": "Flow from i to j in tonnes per hour.",
     "f_ji": "Flow on the arc in the direction indicated by its subscripts.",
-    "u_ij": "Capacity of the directed arc from i to j."
+    "u_ij": "Maximum flow from i to j in tonnes per hour.",
+    "b_i": "Outflow minus inflow at node i, in tonnes per hour. Supply is positive and demand is negative."
   },
   "tournament-scheduling": {
     "i": "Team index selecting the matchup.",
@@ -176,7 +181,8 @@ export default {
   "pareto-tradeoffs": {
     "w": "Weight assigned to cost in the scalar score, with the remaining weight assigned to emissions.",
     "c": "Cost coordinate in the trade-off comparison.",
-    "e": "Emissions coordinate in the trade-off comparison."
+    "e": "Emissions coordinate in the trade-off comparison.",
+    "ε": "Largest permitted emissions value, in the same units as emissions."
   },
   "solver-selection": {
     "n": "Input size used to express algorithm growth.",

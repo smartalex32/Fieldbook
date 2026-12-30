@@ -41,7 +41,7 @@ export const discreteDecisions = [
     },
     lab: 'upgrade-branches',
     labOptions: { mode: 'upgrade-branches' },
-    labPrompt: 'Open the last branch. When is a score of four proved? Go back to step zero to see the first ceiling.',
+    labPrompt: 'Open the last branch. Go back to step zero. How far was the first ceiling above the best whole plan, and which fractional choice explains the difference?',
     labModelNote: 'Two possible upgrades, each using two of three available units. Only the bound may use fractions.',
     concepts: [
       { title: 'Branch to cover the integer cases', text: math`The best whole plan found so far sets a floor. The highest score still possible sets a ceiling. We can estimate that ceiling by allowing fractions in a linear programme (LP). Solve the LP relaxation at a node. If an integer-constrained $y$ is fractional at 2.4, branch into $y\le2$ and $y\ge3$. Together the children cover the allowed integer values. An infeasible relaxation closes its branch. A relaxation with an integer solution can close its branch because it attains the bound, and it may supply a new feasible incumbent.` },
@@ -90,7 +90,7 @@ export const networks = [
     },
     lab: 'route-capacity',
     labOptions: { mode: 'route-capacity' },
-    labPrompt: 'Raise the capacity from A to T to 4, then 5 tonnes per hour. Why does the gain stop?',
+    labPrompt: 'Raise the capacity from A to T to 4, then 5 tonnes per hour. Which pipe from the source would you enlarge to gain another tonne per hour at the second setting?',
     labModelNote: 'These two routes have no cross-links. A node passes on everything it receives.',
     concepts: [
       { title: 'Represent quantities on directed arcs', text: math`On a network with arcs $i\to j$, choose flow $f_{ij}$ in tonnes per hour, with $0\le f_{ij}\le u_{ij}$ for arc capacity $u_{ij}$. At each transfer node enforce total inflow equal to total outflow. More generally write outflow minus inflow equal to a signed supply $b_i$. At a source choose the total net outflow as a maximisation objective. At a sink the same amount arrives by conservation.` },
@@ -144,7 +144,7 @@ export const networks = [
     },
     lab: 'route-time',
     labOptions: { mode: 'route-time' },
-    labPrompt: 'Raise the time from C to B to 2, then 3 minutes. When can you skip C without losing time?',
+    labPrompt: 'Raise the time from C to B to 2, then 3 minutes. At each setting, how many minutes could the direct journey from A to B take before going via C would be quicker?',
     labModelNote: 'Times are fixed and nonnegative. Each step settles one place and updates its neighbours.',
     concepts: [
       { title: 'A path connects two places', text: 'A shortest-path problem chooses consecutive arcs from an origin to a destination. Dijkstra’s method assumes nonnegative arc weights and repeatedly settles the unsettled node with the smallest tentative distance, making its label final. From that node, try its own distance plus the weight of each outgoing arc. Replace a neighbour’s label and predecessor whenever this sum is smaller. In a directed acyclic graph, updating nodes in an order that puts all predecessors first also works with negative weights.' },

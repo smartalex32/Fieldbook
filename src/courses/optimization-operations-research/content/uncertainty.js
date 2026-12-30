@@ -47,7 +47,7 @@ export const tradeoffs = [
     },
     lab: 'kit-demand',
     labOptions: { mode: 'kit-demand' },
-    labPrompt: 'Set the chance of high demand to one half. Which reserve now costs less on average?',
+    labPrompt: 'Set the chance of high demand to one half. How much extra could the eight-kit reserve cost before you would switch to four?',
     labModelNote: 'Only four or eight kits can be needed. Extra kits are always available at six credits each.',
     concepts: [
       { title: 'Separate commitment and recourse', text: math`An emergency purchase after demand becomes known is called recourse. To find an average bill, multiply each possible bill by its chance and add the results. Let $x$ be a procurement commitment made before demand is known. Let $y_s$ be an emergency purchase after scenario $s$ arrives. For probabilities $p_s$ summing to one, a two-stage stochastic objective is $C(x)+\sum_s p_s Q_s(x)$, where $Q_s$ is minimum recourse cost subject to scenario constraints. The same $x$ must appear in every scenario. This **nonanticipativity** condition prevents a plan from using information that arrives later.` },
@@ -77,7 +77,7 @@ export const tradeoffs = [
     },
     lab: 'desk-rate',
     labOptions: { mode: 'desk-rate' },
-    labPrompt: 'Raise service to 12 jobs per hour, then try 8. Can you still quote a steady average wait?',
+    labPrompt: 'Raise service to 12 jobs per hour, then try 8. How much of the total time at 12 is spent waiting? Why can you no longer calculate that fraction at 8?',
     labModelNote: 'One desk serves Poisson arrivals at eight per hour. Independent service times follow an exponential distribution.',
     concepts: [
       { title: 'Define the queue boundary and check stability', text: math`Waiting ends when service begins. Time in the system ends when service finishes. An M/M/1 queue has Poisson arrivals at rate $\lambda$, independent exponentially distributed service times of mean $1/\mu$, one server and an unlimited waiting area. For the steady-state first-come-first-served model require $0<\lambda<\mu$, with both rates in jobs per hour. Utilisation $\rho=\lambda/\mu$ is the fraction of time the server is busy. Mean system time is $W=1/(\mu-\lambda)$ hours. Mean wait before service is $W_q=W-1/\mu$ hours. Little’s law gives $L=\lambda W$ mean jobs inside the same system boundary in steady state. A mean wait target constrains $W_q$ directly. A utilisation target controls a different quantity, and a percentile wait target requires information about the distribution.` },
