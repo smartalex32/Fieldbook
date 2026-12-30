@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/probability-statistics-data-analysis/course.js';
 import {
@@ -196,4 +197,15 @@ test('the same ten-trial decision rule gives different false alarm and detection
   assert.equal(tenTrialPower(1), 1);
   assert.ok(Math.abs(tenTrialPower(0.5) - 11 / 1024) < 1e-12);
   assert.ok(Math.abs(tenTrialPower(0.9) - (10 * 0.1 * 0.9 ** 9 + 0.9 ** 10)) < 1e-12);
+});
+
+test('equation pop-ups give complete definitions in the lesson context', () => {
+  const terms = courseEquationTerms(indexed);
+  for (const { where, key, explanation } of terms) {
+    assert.ok(explanation?.trim(), where + ' ' + key);
+    assert.doesNotMatch(explanation, /[\uE000-\uF8FF]|^(?:In |Of |Own )|(?:-| of| at| about| with| only needs)\.$/u, where + ' ' + key);
+  }
+  const matches = terms.filter(term => term.where === 'least-squares' && term.key === '\\barx');
+  assert.ok(matches.length);
+  for (const term of matches) assert.match(term.explanation, /Mean of the predictor/i);
 });
