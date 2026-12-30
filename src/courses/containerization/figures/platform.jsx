@@ -579,7 +579,10 @@ export function Owners() {
             dash="5 4"
             tone={kernel}
           />
-          <Device kind="server" x={x} y={123} label={`Node ${i + 1}`} sub="Patches?" />
+          <Device kind="server" x={x} y={123} label={`Node ${i + 1}`} />
+          <Label x={x} y={180} size={13.5} tone={c.muted}>
+            Patches?
+          </Label>
         </g>
       ))}
     </>
