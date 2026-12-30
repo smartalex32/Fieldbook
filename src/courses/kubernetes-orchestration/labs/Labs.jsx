@@ -191,7 +191,7 @@ export function RolloutLab() {
       <ChipToggle label="Replacement passes readiness" checked={options.passesReadiness} onChange={passesReadiness => changeCase({ passesReadiness })} />
     </ControlGroup>
     <p className="lab-model-note">{options.unavailable
-      ? 'Four targeted copies minus two required available minus one new copy still waiting leaves room to retire one old copy.'
+      ? 'When the first candidate appears, the two ReplicaSets have a combined target of four copies. Two must stay available and one is still waiting. That leaves room to retire one old copy.'
       : 'All three must stay available. The old copy waits for a ready replacement before retiring.'}</p>
     <StepReadout {...step} extra={[
       ['Availability floor', rolloutDesired - options.unavailable],

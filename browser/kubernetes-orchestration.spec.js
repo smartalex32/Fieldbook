@@ -287,7 +287,7 @@ test('Cedar prompts change the selector, ratio, volume and live revision in the 
   const lab = page.locator('.experiment');
   const plot = lab.locator('.lab-stage-plot');
   await page.goto(base + 'read-api-objects');
-  await lab.getByLabel('Tier', { exact: true }).selectOption('any');
+  await lab.getByRole('combobox', { name: 'Tier', exact: true }).selectOption('any');
   await expect(plot).toContainText('app=cedar');
   await expect(plot).toContainText('2 of 3');
   await expect(plot).not.toContainText('app=cedar,tier=');
@@ -299,15 +299,15 @@ test('Cedar prompts change the selector, ratio, volume and live revision in the 
   await expect(plot).toContainText('5 copies');
 
   await page.goto(base + 'bind-persistent-data');
-  await lab.getByLabel('Old disc size (GiB)').selectOption('40');
-  await lab.getByLabel('Storage', { exact: true }).selectOption('New delayed');
-  await lab.getByLabel('Reader', { exact: true }).selectOption('East');
+  await lab.getByRole('combobox', { name: 'Old disc size (GiB)', exact: true }).selectOption('40');
+  await lab.getByRole('combobox', { name: 'Storage', exact: true }).selectOption('New delayed');
+  await lab.getByRole('combobox', { name: 'Reader', exact: true }).selectOption('East');
   for (const label of ['Old · index', '40 GiB', 'New · empty', '10 GiB']) {
     await expect(plot.locator('.cedar-diagram')).toContainText(label);
   }
   await page.goto(base + 'reconcile-from-git');
-  await lab.getByLabel('Revision', { exact: true }).selectOption('c · v1');
-  await lab.getByLabel('Apply revision').selectOption('No');
+  await lab.getByRole('combobox', { name: 'Revision', exact: true }).selectOption('c · v1');
+  await lab.getByRole('combobox', { name: 'Apply revision', exact: true }).selectOption('No');
   await expect(plot).toContainText('b · v2');
   await expect(lab.locator('.cedar-status')).toContainText('Revision b remains');
 });

@@ -163,7 +163,7 @@ export function RolloutStage({ state, options }) {
     status={blocked ? 'Blocked' : updated === desired && !old ? 'Complete' : 'Updating'} tone={blocked ? 'danger' : 'primary'}
     label={`${old} available v1, ${updated} available v2. Candidate: ${candidate || 'none'}. ${occupied} of ${capacity} physical slots occupied.`}
     captionLeft="A pending candidate counts against the surge budget before it occupies a worker slot.">
-    <Label x={200} y={306} color={options.passesReadiness ? c.secondary : c.danger}>{options.passesReadiness ? 'Replacement will pass readiness' : 'Replacement will fail readiness'}</Label>
+    <Label x={200} y={306} color={options.passesReadiness ? c.secondary : c.danger}>{options.passesReadiness ? 'Readiness check set to pass' : 'Readiness check set to fail'}</Label>
     <Label x={16} y={27} anchor="start">Pod objects</Label>
     <Label x={384} y={27} anchor="end" color={c.muted}>{old + updated + Number(Boolean(candidate))} / {ceiling}</Label>
     {Array.from({ length: ceiling }, (_, i) => {
