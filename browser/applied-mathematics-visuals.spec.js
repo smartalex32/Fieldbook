@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { catalog, courseHref } from '../src/courses.js';
+import { expectLessonFigures } from './fixtures/course-experience.js';
+import { outsideAxes } from './fixtures/outside-axes.js';
 import { labelProblems } from './fixtures/label-problems.js';
 
 const domain = catalog.domains.find(item => item.id === 'applied-mathematics');
@@ -17,14 +19,18 @@ test.describe('Applied Mathematics at the narrowest phone width', () => {
         await test.step(lesson.title, async () => {
           await page.goto('/' + courseHref(course, lesson));
           await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
-          if (figure) await expect(page.locator('.static-illustration > svg').first()).toBeVisible();
+          if (figure) {
+            if (lesson.conceptFigures) await expectLessonFigures(page, lesson);
+            else await expect(page.locator('.static-illustration > svg')).toBeVisible();
+          }
           if (lesson.lab) {
             const lab = page.getByRole('region', { name: course.labs[lesson.lab].title, exact: true });
-            await expect(lab.locator('.lab-stage-plot').first()).toBeVisible();
+            await expect(lab.locator('.lab-stage-plot:visible')).not.toHaveCount(0);
           }
           await page.evaluate(() => document.fonts.ready);
           const drawings = page.locator('.static-illustration > svg:visible, .experiment svg:visible');
           await expect.poll(() => drawings.evaluateAll(labelProblems)).toEqual([]);
+          expect(await drawings.evaluateAll(outsideAxes, { nested: true, ignoreClipped: true })).toEqual([]);
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
         });
       }
@@ -158,11 +164,14 @@ test('a singular system can show zero residual with nonzero forward error',
 test('the expanded quadrature diagram owns its shading and returns focus on close',
   { tag: '@course:numerical-methods' }, async ({ page }) => {
     await page.goto('/#course/numerical-methods/numerical-quadrature');
-    const trigger = page.locator('.static-illustration').first().getByRole('button', { name: 'Expand diagram' });
+    const figure = page.locator('.static-illustration').filter({
+      has: page.getByText('Two straight edges overestimate the flow', { exact: true }),
+    });
+    const trigger = figure.getByRole('button', { name: 'Expand diagram' });
     await trigger.press('Enter');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Zoom in on diagram' }).press('Enter');
-    const panels = page.locator('.static-illustration').first().locator('svg[role="img"]');
+    const panels = figure.locator('svg[role="img"]');
     await expect(panels).toHaveCount(2);
     const patterns = panels.locator('pattern');
     await expect(patterns).toHaveCount(2);
@@ -172,6 +181,7 @@ test('the expanded quadrature diagram owns its shading and returns focus on clos
       await expect(panels.nth(i).locator('[fill="url(#' + id + ')"]')).toBeVisible();
     }
     await page.keyboard.press('Escape');
+    await expect(figure.getByRole('region', { name: 'Expanded diagram', includeHidden: true })).toHaveCount(0);
     await expect(trigger).toBeFocused();
   });
 
@@ -188,3 +198,26 @@ test('the Euler stability boundary preserves amplitude before the solution grows
     await expect(lab.getByText(/alternates between .1 and .1 without decaying/)).toBeVisible();
     await expect(lab.getByText(/off scale: FE y/)).toHaveCount(0);
   });
+
+for (const [course, lesson, slider, finalReading] of [
+  ['coordinate-systems-transformations', 'earth-rotation-and-epochs', 'Elapsed time since alignment (h)', '24.00 h since alignment epoch'],
+  ['coordinate-systems-transformations', 'quaternions-and-slerp', 'Elapsed fraction', 'Fraction 1.00'],
+  ['computational-geometry', 'ear-triangulation', 'Triangles emitted', 'Complete'],
+  ['graph-theory-network-science', 'random-walks-markov', 'Time step (updates)', 'Step 24 of 24'],
+]) {
+  test(lesson + ' stops playback at the final slider value', { tag: '@course:' + course }, async ({ page }) => {
+    await page.goto('/#course/' + course + '/' + lesson);
+    const lab = page.locator('.experiment');
+    const control = lab.getByRole('slider', { name: slider, exact: true });
+    await control.press('End');
+    const end = await control.inputValue();
+    await control.press('ArrowLeft');
+    await control.press('ArrowLeft');
+    await expect(control).not.toHaveValue(end);
+    const play = lab.getByRole('button', { name: 'Play playback' });
+    await play.press('Enter');
+    await expect(lab.locator('.lab-playback-readout')).toHaveText(finalReading);
+    await expect(play).toBeVisible();
+    await expect(control).toHaveValue(end);
+  });
+}
