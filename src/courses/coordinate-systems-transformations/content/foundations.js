@@ -97,7 +97,7 @@ export const bases = {
   lab: 'turn-ruler',
   labOptions: { mode: 'turn-ruler' },
   labPrompt: 'Turn back to 0° and then to 180°. When do the two coordinate pairs agree?',
-  labModelNote: 'Both origins stay together. Angles are positive anticlockwise. The dashed arrow shows the original pair in each diagram.',
+  labModelNote: 'Both turns are about fixed +z, pointing out of the page. Positive angles go anticlockwise. On the left the dashed arrow marks the start. On the right the solid arrow stays fixed. Trace the dashed lines to the two coloured axes and read each signed distance from the origin.',
   concepts: [
     { title: 'Read each column as a basis direction', text: math`Think of the dot product as a signed shadow. For a unit direction, multiply matching components and add to find the distance along it. A basis gives the directions used to describe a vector. In the site's Cartesian frame, an arrow with components $(2,1,0)$ m is 2 m along the first basis direction and 1 m along the second. This basis is orthonormal because its directions have unit length and are perpendicular. Put the three basis axes of frame $B$, expressed in frame $A$, in the columns of the dimensionless matrix $R_{A\leftarrow B}$. Then $v_A=R_{A\leftarrow B}v_B$ expresses the same arrow in frame $A$. Reading the product by columns, $(1,0,0)^T$ selects the first column of the matrix.
 

@@ -10,7 +10,7 @@ import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/coordinate-systems-transformations/course.js';
 import {
-  add, angularCoordinates, applyMatrix, applyTransform, axisAngleQuaternion, axisAngleRotation, axisRotation,
+  add, cameraCoordinates, dot, angularCoordinates, applyMatrix, applyTransform, axisAngleQuaternion, axisAngleRotation, axisRotation,
   cartesianFromCylindrical, cartesianFromSpherical, eulerRotation, identity, inverseRigid, multiply, polarJacobian, project,
   quaternionRotation, radians, rigidTransform, scale, slerp, subtract, transformCovariance, transpose, yawPaths,
 } from '../src/courses/coordinate-systems-transformations/labs/geometry.js';
@@ -249,7 +249,7 @@ test('SLERP and raw traces sample the same instant across the display boundary',
   near(full.paths[50].raw, [1, 0, 0]);
 });
 
-import { turn, hinge, stored, equatorialTravel, swept } from '../src/courses/coordinate-systems-transformations/labs/illustrations.js';
+import { turn, ruler, hinge, picture, pinTip, orderProbe, stored, equatorialTravel, swept } from '../src/courses/coordinate-systems-transformations/labs/illustrations.js';
 
 test('an active turn and a change of ruler use opposite signs', () => {
   near(turn(90),[[-1,2],[1,-2]]);
@@ -287,4 +287,49 @@ test('equation pop-ups give complete definitions in the lesson context', () => {
   const matches = terms.filter(term => term.where === 'axis-angle' && term.key === 'v′');
   assert.ok(matches.length);
   for (const term of matches) assert.match(term.explanation, /rotated vector/i);
+});
+
+function cross([a, b, c], [d, e, f]) {
+  return [b * f - c * e, c * d - a * f, a * e - b * d];
+}
+
+// A screen alone loses depth. The signed area of two projected arrows (with
+// SVG y reversed) must equal the towards-viewer component of their cross product.
+function checkCamera(axes, view, elevation = 24, handedness = 1) {
+  const camera = axes.map(v => cameraCoordinates(v, view, elevation));
+  const pixels = axes.map(v => picture(v, 0, 0, 1, view, elevation));
+  for (let i = 0; i < 3; i++) {
+    const j = (i + 1) % 3;
+    const k = (i + 2) % 3;
+    const [x, y] = pixels[i];
+    const [u, v] = pixels[j];
+    near(cross(camera[i], camera[j]), scale(camera[k], handedness));
+    near(y * u - x * v, handedness * camera[k][2]);
+    const positive = applyMatrix(axisAngleRotation(axes[k], Math.PI / 2), axes[i]);
+    near(positive, scale(axes[j], handedness));
+    near(picture(positive, 0, 0, 1, view, elevation), scale(pixels[j], handedness));
+  }
+}
+
+test('the camera preserves handedness and positive quarter turns in every spatial view', () => {
+  for (let view = -180; view <= 180; view++) checkCamera(identity, view);
+  checkCamera(identity, 135, 0);
+  checkCamera(identity, 0, 90);
+  near(pinTip(0), [100, 131]);
+  near(pinTip(90), [188, 219]);
+  near(pinTip(-90), [188, 43]);
+  near(orderProbe('XZ'), [0, 0, 1]);
+  near(orderProbe('ZX'), [-1, 0, 0]);
+});
+
+test('ruler projections add to the fixed tip and the dropped lines are perpendicular', () => {
+  for (let angle = -180; angle <= 180; angle++) {
+    const { axes, readings, fixed, feet } = ruler(angle);
+    near(fixed, [2, 1]);
+    near(add(...feet), fixed);
+    near(axes[0][0] * axes[1][1] - axes[0][1] * axes[1][0], 1);
+    axes.forEach((axis, i) => near(dot(subtract(fixed, feet[i]), axis), 0));
+    near(readings, applyMatrix(axisRotation('Z', radians(-angle)), [2, 1, 0]).slice(0, 2));
+  }
+  near(ruler(90).feet, [[0, 1], [2, 0]]);
 });

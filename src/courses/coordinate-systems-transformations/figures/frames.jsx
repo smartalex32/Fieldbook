@@ -1,7 +1,7 @@
 import React from 'react';
 import { blue, teal, orange, grey, ink, text, dot, line, arrow, path, group } from './parts.jsx';
-import { arc, radial, screen, turn } from '../labs/illustrations.js';
-import { applyTransform, axisRotation, inverseRigid, rigidTransform } from '../labs/geometry.js';
+import { arc, radial, screen, ruler } from '../labs/illustrations.js';
+import { applyTransform, scale, axisRotation, inverseRigid, rigidTransform } from '../labs/geometry.js';
 
 const map = rigidTransform(axisRotation('Z', Math.PI / 2), [5, 0, 0]);
 const point = applyTransform(map, [2, 0, 0]),
@@ -10,19 +10,37 @@ const plan = (p) => screen(p, 55, 174, 46);
 const ray = radial(60, 8);
 
 export function rotation(angle) {
+  const { fixed, turned, axes, readings, feet } = ruler(angle);
+  const left = (p) => screen(p, 102, 135, 31);
+  const right = (p) => screen(p, 296, 135, 31);
+  const pair = (p) => '(' + p.map((v) => +v.toFixed(2)).join(', ') + ') m';
   return group(
-    turn(angle).map((p, i) => {
-      const x = 102 + 196 * i,
-        to = (q) => screen(q, x, 135, 34);
+    text(102, 25, 'Turn arrow'),
+    line(15, 135, 189, 135),
+    line(102, 48, 102, 222),
+    arrow(102, 135, ...left(fixed), grey, true),
+    arrow(102, 135, ...left(turned)),
+    text(102, 250, pair(turned), blue),
+    text(296, 25, 'Turn ruler'),
+    <g opacity=".4">
+      {line(209, 135, 383, 135)}
+      {line(296, 48, 296, 222)}
+    </g>,
+    axes.map((axis, i) => {
+      const colour = i ? orange : teal;
+      const [x, y] = right(scale(axis, 2.85));
       return group(
-        text(x, 25, i ? 'Turn ruler' : 'Turn arrow'),
-        line(x - 87, 135, x + 87, 135),
-        line(x, 48, x, 222),
-        arrow(x, 135, ...to([2, 1]), grey, true),
-        arrow(x, 135, ...to(p), i ? teal : blue),
-        text(x, 250, '(' + p.map((v) => +v.toFixed(2)).join(', ') + ') m', i ? teal : blue),
+        line(...right(scale(axis, -2.5)), 296, 135, colour, undefined, 1.6),
+        arrow(296, 135, ...right(scale(axis, 2.43)), colour),
+        line(...right(fixed), ...right(feet[i]), colour, '4 4'),
+        dot(...right(feet[i]), colour, 4),
+        text(x, y + 5, i ? 'B y' : 'B x', colour),
       );
     }),
+    arrow(296, 135, ...right(fixed)),
+    readings.map((v, i) =>
+      text(250 + 92 * i, 250, (i ? 'B y · ' : 'B x · ') + Number(v.toFixed(2)) + ' m', i ? orange : teal),
+    ),
   );
 }
 export default {
@@ -170,7 +188,7 @@ export default {
   ],
   'basis-and-rotation': [
     'The arrow and the ruler turn in opposite calculations',
-    'The dashed pair starts at (2, 1) m. Turning the arrow 90° gives (−1, 2) in the old frame. Turning the ruler gives (1, −2) in the new frame.',
+    'On the left the axes stay fixed. The arrow turns 90° from (2, 1) to (−1, 2) m. On the right the same starting arrow stays still. Turn the ruler 90° and the dashed guides give 1 m along B x and −2 m along B y.',
     270,
     () => rotation(90),
   ],

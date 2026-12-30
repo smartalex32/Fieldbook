@@ -134,13 +134,18 @@ export function polarJacobian(rangeM, azimuthRad) {
   return [[c, -rangeM * s], [s, rangeM * c]];
 }
 
-// Orthographic camera 24° above the xy plane. The projected reference disk
-// stays circular in the model, regardless of how the viewer turns it.
-export function project([x, y, z], viewDeg) {
+// Right, up and towards the viewer form a right-handed camera basis.
+// Discard depth only after the rotation. SVG reverses up at the final drawing step.
+export function cameraCoordinates([x, y, z], viewDeg, elevationDeg = 24) {
   const azimuth = radians(viewDeg);
-  const tilt = radians(24);
-  const depth = -x * Math.sin(azimuth) + y * Math.cos(azimuth);
-  return [x * Math.cos(azimuth) + y * Math.sin(azimuth), z * Math.cos(tilt) + depth * Math.sin(tilt)];
+  const tilt = radians(elevationDeg);
+  const right = x * Math.cos(azimuth) + y * Math.sin(azimuth);
+  const away = -x * Math.sin(azimuth) + y * Math.cos(azimuth);
+  return [right, z * Math.cos(tilt) + away * Math.sin(tilt), z * Math.sin(tilt) - away * Math.cos(tilt)];
+}
+
+export function project(point, viewDeg, elevationDeg) {
+  return cameraCoordinates(point, viewDeg, elevationDeg).slice(0, 2);
 }
 
 // The slider and both drawings use the same 101 samples on [0, 1].

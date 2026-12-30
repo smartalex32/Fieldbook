@@ -1,5 +1,8 @@
 import {
   applyMatrix,
+  dot,
+  scale,
+  eulerRotation,
   axisAngleRotation,
   axisRotation,
   radians,
@@ -14,15 +17,28 @@ export const arc = (x, y, r, a, b) =>
     const [dx, dy] = radial(a + ((b - a) * i) / 100, r);
     return [x + dx, y - dy];
   });
+export function ruler(degrees) {
+  const fixed = [2, 1];
+  const axes = [radial(degrees), radial(degrees + 90)];
+  const readings = axes.map((axis) => dot(fixed, axis));
+  const feet = axes.map((axis, i) => scale(axis, readings[i]));
+  const turned = applyMatrix(axisRotation('Z', radians(degrees)), [...fixed, 0]).slice(0, 2);
+  return { fixed, turned, axes, readings, feet };
+}
 export function turn(degrees) {
-  return [degrees, -degrees].map((a) => applyMatrix(axisRotation('Z', radians(a)), [2, 1, 0]).slice(0, 2));
+  const { turned, readings } = ruler(degrees);
+  return [turned, readings];
 }
 export const hinge = (angle) => applyMatrix(axisAngleRotation([1, 1, 0], radians(angle)), [1, 0, 0]);
 export const stored = (d) => [Math.fround(6400000 + d) - 6400000, Math.fround(d)];
-export function picture(p) {
-  const [x, y] = project(p, 38);
-  return [200 + 91 * x, 138 - 91 * y];
+export function picture(p, x = 200, y = 138, unit = 91, view = 38, elevation = 24) {
+  return screen(project(p, view, elevation), x, y, unit);
 }
+
+// Looking from the positive pin towards the foot. The foot projects to the origin.
+export const pinTip = (angle) => picture(hinge(angle), 188, 131, 88 * Math.SQRT2, 135, 0);
+export const orderProbe = (sequence) =>
+  applyMatrix(eulerRotation(sequence, [Math.PI / 2, Math.PI / 2], false), [0, 1, 0]);
 export function swept(lambda, spin, radius) {
   return Array.from({ length: 97 }, (_, i) => {
     const a = lambda + (spin * i) / 96;

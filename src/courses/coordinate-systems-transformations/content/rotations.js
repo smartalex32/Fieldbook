@@ -44,8 +44,8 @@ export const axisAngle = {
   },
   lab: 'turn-hinge',
   labOptions: { mode: 'turn-hinge' },
-  labPrompt: 'Turn back to 0° and then to 180°. Does the foot move along the pin?',
-  labModelNote: 'The pin runs equally along positive x and y. The end view looks along the pin towards the origin.',
+  labPrompt: 'Compare +90° and −90°. Which way does the tip move from the start? Does its distance from the pin change?',
+  labModelNote: 'The pin runs equally along positive x and y. Look from the positive end of the fixed pin towards the origin. World +z points up. The tip starts on the left and a positive turn goes anticlockwise.',
   concepts: [
     { title: 'The axis stays fixed', text: math`Split the arrow into a part along the hinge pin and a part across it. Only the second part swings. Axis-angle describes a proper 3D rotation with a dimensionless unit axis $\hat u$ and a right-hand angle $\alpha$ in radians. A vector along $\hat u$ is unchanged, and the perpendicular part turns in its plane. The rotation vector $\alpha\hat u$ points along the turn axis and its magnitude is the angle if $\alpha\ge0$.` },
     { title: 'Rodrigues combines three geometric components', text: math`For a vector $v$, let $v_\parallel=\hat u(\hat u\cdot v)$ be its projection onto the axis and $v_\perp=v-v_\parallel$. Then

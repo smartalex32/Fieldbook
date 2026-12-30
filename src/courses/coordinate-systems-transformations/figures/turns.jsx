@@ -1,19 +1,21 @@
 import React from 'react';
 import { blue, teal, orange, grey, text, dot, line, arrow, path, group } from './parts.jsx';
-import { arc, hinge, picture, screen } from '../labs/illustrations.js';
+import { arc, hinge, pinTip, picture, screen } from '../labs/illustrations.js';
 import { applyMatrix, eulerRotation, yawPaths } from '../labs/geometry.js';
 
 export function pin(angle) {
-  const end = screen([Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)], 188, 131, 88);
+  const end = pinTip(angle);
   return group(
     path(arc(188, 131, 88, 0, 360), grey, '4 5'),
-    path(arc(188, 131, 55, 0, angle), teal),
-    line(188, 131, 276, 131, grey, '4 3'),
+    path(arc(188, 131, 55, 180, 180 + angle), teal),
+    line(188, 131, 100, 131, grey, '4 3'),
     arrow(188, 131, ...end),
     dot(188, 131, orange),
     dot(...end, blue),
     text(188, 24, 'Hinge viewed end-on'),
-    text(327, 137, 'Start'),
+    text(57, 137, 'Start'),
+    arrow(329, 135, 329, 64, teal),
+    text(329, 48, '+z up', teal),
     text(
       188,
       251,
@@ -88,7 +90,7 @@ export default {
   ],
   'axis-angle': [
     'Turn only the part across the hinge',
-    'The centre mark is the fixed foot. At 90° the perpendicular points down the world z axis. Adding the foot gives (0.5, 0.5, −0.707) m and preserves the 1 m length.',
+    'Look from the positive end of the fixed pin. The centre mark is the foot. At +90° the perpendicular points down the world z axis. Adding the foot gives (0.5, 0.5, −0.707) m and preserves the 1 m length.',
     270,
     () => pin(90),
   ],

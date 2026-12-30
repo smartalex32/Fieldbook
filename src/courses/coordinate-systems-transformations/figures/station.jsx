@@ -1,7 +1,7 @@
 import React from 'react';
 import { blue, teal, orange, grey, text, dot, line, arrow, path, group } from './parts.jsx';
 import { stationChain, covarianceContour } from '../labs/station.js';
-import { screen, stored } from '../labs/illustrations.js';
+import { screen, stored, picture, orderProbe } from '../labs/illustrations.js';
 const station = stationChain({ pointSensorM: [4, 0, 1], mountYawRad: 0, bodyYawRad: Math.PI / 2, bodyEastM: 10 });
 function side(world) {
   const plane = (p) => screen(world ? [p[1] - 3, p[2]] : [p[0], p[2]], 71, 191, 48);
@@ -95,16 +95,24 @@ export default {
   ],
   'probe-turns': [
     'Use a known direction to test order',
-    'Start along +y. A right-angle turn about x followed by z gives +z. Reverse the order and the result is −x. The final unit tips are √2 apart.',
-    223,
+    'Both turns use fixed axes. Start along +y. A positive right-angle turn about x, then one about z, gives +z. Reverse the order to reach −x. The two unit tips are √2 apart.',
+    246,
     () =>
       group(
-        arrow(199, 150, 320, 192, grey, true),
-        arrow(199, 150, 199, 34),
-        arrow(199, 150, 63, 150, teal),
-        text(279, 36, 'x then z · +z', blue),
-        text(85, 125, 'z then x · −x', teal),
-        text(319, 216, 'Start +y'),
+        [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1],
+        ].map((axis) => arrow(200, 138, ...picture(axis, 200, 138, 126), grey, true)),
+        text(313, 182, 'x'),
+        text(288, 94, 'y'),
+        text(215, 25, 'z'),
+        arrow(200, 138, ...picture([0, 1, 0]), orange),
+        arrow(200, 138, ...picture(orderProbe('XZ'))),
+        arrow(200, 138, ...picture(orderProbe('ZX')), teal),
+        text(128, 52, 'x then z · +z', blue),
+        text(91, 141, 'z then x · −x', teal),
+        text(315, 125, 'Start +y', orange),
       ),
   ],
 };
