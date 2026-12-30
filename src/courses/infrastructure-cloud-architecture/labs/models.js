@@ -32,7 +32,7 @@ export const storageTicks = {
 export function estimateStorage(fixture, requestKB, inFlight) {
   const { serviceMs, maxOpsPerSecond, maxMBPerSecond } = storageFixtures[fixture];
   const caps = {
-    'Fixture operation rate': maxOpsPerSecond,
+    'Device operation rate': maxOpsPerSecond,
     'In-flight operations / service time': inFlight * 1000 / serviceMs,
     'Byte path': maxMBPerSecond * 1000 / requestKB,
   };

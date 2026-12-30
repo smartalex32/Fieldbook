@@ -13,7 +13,7 @@ const sizeTicks = [1, 4, 16, 64, 256].map(value => [value, value + ' kB']);
 const narrowSizeTicks = [1, 4, 16, 64, 256].map(value => [value, value === 256 ? '256 kB' : String(value)]);
 
 const limitNames = {
-  ops: 'Fixture operation rate',
+  ops: 'Device operation rate',
   inFlight: 'In-flight operations / service time',
   bytes: 'Byte path',
 };
@@ -112,18 +112,18 @@ export function StorageLab() {
       ['In flight ÷ service time', violet, 'dotted'], ['Byte-path ceiling', secondary, 'dashdot']]} />
     <BottleneckGauge {...props} />
     <ControlGroup title="Storage workload">
-      <Select name="Storage fixture" value={fixture} onChange={setFixture}
+      <Select name="Storage type" value={fixture} onChange={setFixture}
         options={Object.entries(storageFixtures).map(([id, item]) => [id, item.label])} />
       <Slider name="Request size (kB)" value={requestKB} min={1} max={256} onChange={setRequestKB} format={v => quantity(v, 'kB')} />
       <Slider name="Operations in flight" value={inFlight} min={1} max={32} onChange={setInFlight} />
     </ControlGroup>
-    <p>Fixture limits · {serviceMs} ms service time, {maxOpsPerSecond} ops/s, {maxMBPerSecond} MB/s.</p>
+    <p>Device limits · {serviceMs} ms service time, {maxOpsPerSecond} ops/s, {maxMBPerSecond} MB/s.</p>
     <div aria-live="polite"><Metrics items={[
       ['Estimated operation rate', quantity(result.opsPerSecond, 'ops/s'), 'primary'],
       ['Estimated byte rate', quantity(result.mbPerSecond, 'MB/s')],
       ['Limiting resources', result.limits.join(' and '), result.limits.includes('Byte path') ? 'signal' : undefined],
     ]} /></div>
-    <Takeaway>Small requests are usually limited by how many operations can finish, so more in flight helps. Large requests fill the byte path first, and then extra concurrency changes nothing.</Takeaway>
+    <Takeaway>{result.limits.length > 1 ? 'Several limits coincide. Lifting only one leaves the others in place.' : result.limits.includes('Byte path') ? 'The link is full. More operations in flight cannot move extra bytes.' : result.limits.includes('Device operation rate') ? 'The device is at its operation limit. Adding more work in flight cannot increase that rate.' : 'The number in flight limits this run. Overlap more operations to raise the rate until another limit takes over.'}</Takeaway>
     <p className="lab-caption">These synthetic ceilings use equal-size requests and fixed mean service time. Queueing and overhead can reduce observed rates.</p>
   </SystemLab>;
 }

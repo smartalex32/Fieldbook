@@ -17,8 +17,8 @@ const restoreGB = 120;
 function RecoveryTimeline({ interval, linkRate, result }) {
   const hatch = useId();
   const transfer = result.restoreMinutes === null ? null : result.restoreMinutes - fixedMinutes;
-  const leftEdge = -Math.max(70, result.dataAgeMinutes + 10);
-  const rightEdge = Math.max(110, Math.min(240, (result.restoreMinutes ?? 240)) + 12);
+  const leftEdge = -80;
+  const rightEdge = 220;
   return <SectionPlot height={222}
     label={`Recovery timeline. The last recoverable copy is ${result.dataAgeMinutes} min before the disruption against a ${recoveryObjectives.pointMinutes} min data objective. ${result.restoreMinutes === null ? 'With no restore link the service is not restored.' : `Service returns ${fixed(result.restoreMinutes, 1)} min after the disruption against a ${recoveryObjectives.timeMinutes} min time objective.`}`}>
     {width => {
@@ -61,13 +61,13 @@ function RecoveryTimeline({ interval, linkRate, result }) {
 
         {/* Data lost: writes since the last recoverable copy. */}
         <rect x={x(-result.dataAgeMinutes)} y={axisY - 70} width={zero - x(-result.dataAgeMinutes)} height="22" fill={`url(#${hatch})`} fillOpacity=".55" stroke={danger} strokeWidth="1.2" />
-        <T x={(x(-result.dataAgeMinutes) + zero) / 2} y={axisY - 78} anchor="middle" tone={danger} weight={650}>lost {result.dataAgeMinutes} min</T>
-        <line x1={x(-recoveryObjectives.pointMinutes)} x2={x(-recoveryObjectives.pointMinutes)} y1={axisY - 100} y2={axisY} stroke={rpoTone} strokeWidth="2" strokeDasharray="5 3" />
+        <T x={Math.max(44, (x(-result.dataAgeMinutes) + zero) / 2)} y={axisY - 78} anchor="middle" tone={danger} weight={650}>age {result.dataAgeMinutes} min</T>
+        <line x1={x(-recoveryObjectives.pointMinutes)} x2={x(-recoveryObjectives.pointMinutes)} y1={axisY - 73} y2={axisY} stroke={rpoTone} strokeWidth="2" strokeDasharray="5 3" />
         <T x={Math.max(52, x(-recoveryObjectives.pointMinutes) - 4)} y={axisY - 104} anchor="end" tone={rpoTone} weight={650}>RPO {recoveryObjectives.pointMinutes}</T>
 
         {/* Restoration critical path. */}
         <rect x={zero} y={axisY - 70} width={x(Math.min(fixedMinutes, rightEdge)) - zero} height="22" rx="2" fill={muted} fillOpacity=".22" stroke={muted} />
-        <T x={(zero + x(fixedMinutes)) / 2} y={axisY - 55} anchor="middle" tone={ink} size={11} weight={600}>{width < 420 ? '45 min' : width < 640 ? 'fixed steps 45 min' : 'detect · set up · validate 45 min'}</T>
+        <T x={(zero + x(fixedMinutes)) / 2} y={axisY - 55} anchor="middle" tone={ink} size={11} weight={600}>{width < 680 ? '45 min' : 'Fixed 45 min'}</T>
         <rect x={x(fixedMinutes)} y={axisY - 70} width={Math.max(2, x(transferEnd) - x(fixedMinutes))} height="22" rx="2"
           fill={transfer === null ? `url(#${hatch})` : wave} fillOpacity={transfer === null ? 0.5 : 0.3} stroke={transfer === null ? danger : wave} />
         <T {...transferLabel} y={axisY - 34} tone={transfer === null ? danger : wave} size={11} weight={650}>{transferText}</T>
@@ -75,13 +75,13 @@ function RecoveryTimeline({ interval, linkRate, result }) {
         {result.restoreMinutes !== null && result.restoreMinutes <= rightEdge && <g>
           <circle cx={x(result.restoreMinutes)} cy={axisY - 59} r="5" fill={rtoTone} stroke={plotFill} strokeWidth="2" />
         </g>}
-        <line x1={x(recoveryObjectives.timeMinutes)} x2={x(recoveryObjectives.timeMinutes)} y1={axisY - 100} y2={axisY} stroke={rtoTone} strokeWidth="2" strokeDasharray="5 3" />
+        <line x1={rtoX} x2={rtoX} y1={axisY - 100} y2={axisY - 46} stroke={rtoTone} strokeWidth="2" strokeDasharray="5 3" />
         <T {...rtoLabel} y={axisY - 104} tone={rtoTone} weight={650}>RTO {recoveryObjectives.timeMinutes}</T>
 
-        <line x1={zero} x2={zero} y1={18} y2={axisY + 6} stroke={danger} strokeWidth="2.6" />
+        <line x1={zero} x2={zero} y1={103} y2={axisY + 6} stroke={danger} strokeWidth="2.6" />
         <path d={`M${zero - 7} 12l7 9 7-9`} fill={danger} />
         <T x={zero} y={14} anchor="middle" tone={danger} weight={700}>site lost</T>
-        <T x={zero - 8} y={32} anchor="end" size={11}>{zero < 84 ? '← age' : '← data age'}</T>
+        <T x={zero - 5} y={32} anchor="end" size={11}>{zero < 84 ? '← age' : '← data age'}</T>
         <T x={zero + 8} y={32} size={11}>restore time →</T>
       </>;
     }}
@@ -168,7 +168,7 @@ export function RecoveryLab() {
     {siteLoss
       ? <PlotStage formula="restore (min) = 45 + 960 Gbit ÷ link (Gbit/s) ÷ 60 · data age = interval + 5 min"
         status={both ? 'Meets RTO and RPO' : `${timeStatus} · ${result.meetsPoint ? 'meets' : 'misses'} RPO`}
-        tone={both ? 'success' : 'danger'} captionLeft="Synthetic fixture · decimal GB" captionRight="Recovery copy lags 5 min">
+        tone={both ? 'success' : 'danger'} captionLeft="Example · decimal GB" captionRight="Recovery copy lags 5 min">
         <SiteDrawing linkRate={linkRate} />
         <RecoveryTimeline interval={interval} linkRate={linkRate} result={result} />
       </PlotStage>
@@ -197,8 +197,8 @@ export function RecoveryLab() {
       ['Capacity shortfall', quantity(result.shortfall, 'requests/s'), result.shortfall > 0 ? 'danger' : 'success'],
     ]} /></div>
     <Takeaway>{siteLoss
-      ? 'The backup interval and copy delay set how much work you could lose. The restore path affects how long users wait. Fixing one does not fix the other.'
-      : 'Spare capacity must survive the failure you plan for. Two pools carry the load until one is lost; then the survivor alone is too small.'}</Takeaway>
+      ? 'The backup interval and copy delay set the maximum age. The timeline groups the 45 minutes of other work together, including checks after transfer. The restore path affects how long users wait. Fixing one does not fix the other.'
+      : `The surviving pools supply ${result.survivingCapacity} requests/s. ${result.shortfall ? 'At least two must remain to serve all 90 requests/s.' : 'They can carry the offered load if the route and queue also work.'}`}</Takeaway>
     <p className="lab-caption">Each pool can supply 60 requests/s. Site recovery assumes 120 GB to restore, 45 min for detection, setup and validation, and 5 min until a copy can be recovered.</p>
   </SystemLab>;
 }

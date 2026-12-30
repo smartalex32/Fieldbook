@@ -21,14 +21,20 @@ test('the course plan, prerequisite order and learner routes agree', () => {
   assert.equal(units.length, 7);
   assert.equal(lessons.length, 28);
   assert.deepEqual(plannedRows.map(([, id]) => id), lessons.map(lesson => lesson.id));
+  const visualPlan = readFileSync(new URL('../docs/infrastructure-cloud-architecture-visual-plan.md', import.meta.url), 'utf8');
+  const plannedFigures = [...visualPlan.matchAll(/^- (?:Keep|Replace|Add) .([a-z-]+). after /gm)].map(match => match[1]);
+  assert.deepEqual(lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)]), plannedFigures);
+  assert.equal(lessons.filter(l => l.lab).length, 13);
   const seen = new Set();
   for (const [index, lesson] of lessons.entries()) {
     const [, , prerequisites, media] = plannedRows[index];
     assert.deepEqual([...prerequisites.matchAll(/`([a-z-]+)`/g)].map(([, id]) => id), lesson.prerequisites);
     for (const earlier of lesson.prerequisites) assert.ok(seen.has(earlier), earlier);
     seen.add(lesson.id);
-    assert.equal(/figure/.test(media), lesson.illustration);
-    assert.equal(/lab/.test(media), Boolean(lesson.lab));
+    assert.ok(lesson.illustration);
+    if (/lab/.test(media)) assert.ok(lesson.lab);
+    const titles = lesson.concepts.map(concept => concept.title);
+    for (const title of [lesson.figureAfter, ...Object.keys(lesson.conceptFigures)]) assert.ok(titles.includes(title), title);
     assert.equal(catalog.resolveRoute(prefix + '/' + lesson.id).lesson.id, lesson.id);
     assert.ok(lesson.sources.length);
     for (const source of lesson.sources) assert.ok(plan.includes(source.url), source.url);
@@ -83,7 +89,7 @@ test('storage upper bounds switch from service time to operations and byte ceili
   });
   assert.deepEqual(estimateStorage('block', 50, 8), {
     opsPerSecond: 8000, mbPerSecond: 400,
-    limits: ['Fixture operation rate', 'In-flight operations / service time', 'Byte path'],
+    limits: ['Device operation rate', 'In-flight operations / service time', 'Byte path'],
   });
   assert.equal(estimateStorage('file', 1, 32).opsPerSecond, 3000);
   assert.equal(estimateStorage('object', 256, 32).mbPerSecond, 384);

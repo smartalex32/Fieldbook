@@ -78,9 +78,9 @@ export const reference = {
     { title: 'Compare feasible options', text: 'Use the same workload and horizon, account for transfer and ownership, and rank candidates after screening mandatory constraints.', lessonId: 'cost-and-utilisation' },
   ],
   equations: [
-    { title: 'Storage byte rate', text: '\\[B = q \\, b / 1000\\] With a fixed request size \\(b\\) in kB/operation and rate \\(q\\) in operations/s, \\(B\\) is in decimal MB/s.', lessonId: 'storage-performance' },
-    { title: 'Worker demand', text: '\\[n = \\lceil \\lambda / (\\rho \\, \\mu) \\rceil\\] Offered rate \\(\\lambda\\) and single-worker service rate \\(\\mu\\) are in jobs/s. Target fraction \\(\\rho\\) is dimensionless. Clamp the result \\(n\\) to configured limits and account for startup.', lessonId: 'elastic-compute' },
-    { title: 'Transfer time', text: '\\[t = 8 D / v\\] For decimal data volume \\(D\\) in GB and positive sustained link rate \\(v\\) in Gbit/s, \\(t\\) is in seconds. Add fixed recovery steps separately.', lessonId: 'recovery-objectives' },
-    { title: 'Monthly cost', text: '\\[C = F + h r + D p\\] Add fixed cost \\(F\\) in credits, slot-hours \\(h\\) at \\(r\\) credits/slot-h and data \\(D\\) in GB at \\(p\\) credits/GB. All inputs must cover the same period.', lessonId: 'cost-and-utilisation' },
+    { title: 'Storage byte rate', text: '\\[B = q \\, b / 1000\\] With a fixed request size \\(b\\) in kB/operation and rate \\(q\\) in operations/s, \\(B\\) counts megabytes per second. Divide by 1,000 because 1,000 decimal kilobytes make one megabyte.', lessonId: 'storage-performance' },
+    { title: 'Worker demand', text: '\\[n = \\lceil \\lambda / (\\rho \\, \\mu) \\rceil\\] Offered rate \\(\\lambda\\) and single-worker service rate \\(\\mu\\) are in jobs/s. Target fraction \\(\\rho\\) is the share of each worker’s capacity you plan to use. The tall brackets mean round up to a whole worker. Keep the requested count \\(n\\) within the minimum and maximum and allow time for startup.', lessonId: 'elastic-compute' },
+    { title: 'Transfer time', text: '\\[t = 8 D / v\\] For decimal data volume \\(D\\) in GB and positive sustained link rate \\(v\\) in Gbit/s, \\(t\\) is transfer time in seconds. Eight converts bytes to bits. Add fixed recovery steps separately.', lessonId: 'recovery-objectives' },
+    { title: 'Monthly cost', text: '\\[C = F + h r + D p\\] The total monthly cost \\(C\\) is in credits. Add fixed cost \\(F\\) in credits, slot-hours \\(h\\) at \\(r\\) credits/slot-h and data \\(D\\) in GB at \\(p\\) credits/GB. All inputs must cover the same period.', lessonId: 'cost-and-utilisation' },
   ],
 };

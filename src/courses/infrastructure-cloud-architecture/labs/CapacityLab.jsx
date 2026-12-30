@@ -165,9 +165,9 @@ export function CapacityLab() {
   const drainTone = result.drainSeconds === null ? 'danger' : result.backlog > 0 ? 'signal' : 'success';
 
   return <SystemLab>
-    <PlotStage formula="workers = min(ceiling, max(2, ceil(demand ÷ 35))) · backlog = max(0, demand − 100) × startup"
+    <PlotStage formula="round jobs/s ÷ 35 up · keep between 2 and the ceiling"
       status={result.drainSeconds === null ? 'Backlog never clears' : result.backlog === 0 ? 'No backlog' : `Clears ${quantity(result.drainSeconds, 's')} after ready`}
-      tone={drainTone} captionLeft="Constant demand from t = 0 · two workers already running" captionRight="Schematic time axis">
+      tone={drainTone} captionLeft="Constant arrivals · two workers ready at the start" captionRight="Axes adjust to demand and startup time">
       <WorkerRack ceiling={ceiling} result={result} startup={startup} time={time} />
       <Timeline demand={demand} startup={startup} result={result} time={time} />
       <PlaybackBar playing={running} stepLabel="+10 s"

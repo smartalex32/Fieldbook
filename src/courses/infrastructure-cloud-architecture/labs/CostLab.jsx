@@ -26,14 +26,11 @@ function breakdown(result) {
   };
 }
 
-function niceMax(value) {
-  const power = 10 ** Math.floor(Math.log10(value));
-  return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(step => step * power).find(step => step >= value);
-}
+// At 720 burst hours and 20,000 GB the largest bill is 5,296 credits.
+const max = 5600;
 
 function CostBars({ result, cheapest }) {
   const parts = breakdown(result);
-  const max = niceMax(Math.max(result.owned, result.cloud, result.hybrid) * 1.05);
   return <SectionPlot height={196}
     label={'Monthly totals by component: ' + Object.keys(parts).map(key => `${optionNames[key]} ${credit(result[key])}`).join(', ') + '.'}>
     {width => {
@@ -79,7 +76,6 @@ const textWidth = (text, size = 11) => String(text).length * size * 0.6;
 function TransferSensitivity({ burstHours, transferGB, result }) {
   const atZero = estimateMonthlyCost(burstHours, 0);
   const atMax = estimateMonthlyCost(burstHours, maxTransfer);
-  const max = niceMax(Math.max(atMax.cloud, atMax.hybrid, atMax.owned) * 1.04);
   const crossing = key => (atZero.owned - atZero[key]) / transferRate;
   const yStep = max / 4;
   return <SectionPlot height={250}
@@ -120,7 +116,7 @@ export function CostLab() {
   const result = estimateMonthlyCost(burstHours, transferGB);
   const cheapest = lowestCostOptions(result);
   return <SystemLab>
-    <PlotStage formula="slot-h × 0.40 cr + GB × 0.08 cr + fixed charges"
+    <PlotStage formula="rented slot-h × 0.40 cr + billed GB × 0.08 cr + fixed cost"
       status={`Lowest · ${cheapest.map(key => optionNames[key]).join(' + ')} ${fixed(result[cheapest[0]], 0)} cr`} tone="primary"
       captionLeft="720 h window · matched service scope" captionRight="Fictional credits">
       <div className="lab-dual-stage">
