@@ -28,8 +28,8 @@ test('course manifest matches the committed preparation sequence and unit review
   assert.equal(units.length, 8);
   assert.equal(indexed.lessons.length, 33);
   assert.equal(indexed.lessons.filter(lesson => lesson.illustration).length, 33);
-  assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 17);
-  assert.equal(new Set(indexed.lessons.flatMap(lesson => lesson.lab ?? [])).size, 14);
+  assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 18);
+  assert.equal(new Set(indexed.lessons.flatMap(lesson => lesson.lab ?? [])).size, 15);
   assert.equal(indexed.assessments.size, 12);
   assert.deepEqual(indexed.lessons.filter(lesson => lesson.knowledgeCheck).map(lesson => lesson.id), [
     'robust-orientation', 'convex-hulls', 'collision-stages',
@@ -370,8 +370,8 @@ test('all inline drawings have unique names and attach to an actual concept', ()
       ids.push(id);
     }
   }
-  assert.equal(ids.length,67);
-  assert.equal(new Set(ids).size,67);
+  assert.equal(ids.length,69);
+  assert.equal(new Set(ids).size,69);
 });
 
 test('rail limits, rectangle contact and the strict doorway rule', () => {

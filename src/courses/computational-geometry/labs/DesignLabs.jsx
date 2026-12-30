@@ -4,6 +4,19 @@ import { Profile } from '../figures/fields.jsx';
 import { Lab, Slider } from './GeometryLab.jsx';
 import { doorway, quadratic } from './constructions.js';
 
+import { SurveyWall } from '../figures/polygons.jsx';
+
+export function SimplifyLab(){
+ const [cm,setCm]=useState(10)
+ const split=cm<12
+ const finding=split?'The peak is too far from the shortcut. Both halves are straight, so no more splits are needed.':'Every sample lies within the tolerance. One segment can replace the wall.'
+ return <Lab formula="Largest gap 0.12 m" status={split?'Keep the peak':'Drop the peak'} finding={finding}
+ controls={<Slider name="Tolerance (m)" value={cm} min={0} max={20} format={v=>(v/100).toFixed(2)} onChange={setCm}/>}
+ items={[[ 'Points kept',split?'3 of 5':'2 of 5'],['Largest gap after simplification',split?'0 m':'0.12 m']]}
+ note="The dashed line joins the two ends. Compare the survey above with the retained wall below. A gap equal to the tolerance is allowed.">
+ <svg viewBox="0 0 400 260" role="img" aria-label={finding}><SurveyWall split={split}/></svg></Lab>
+}
+
 export function DoorLab() {
   const [margin, setMargin] = useState(10);
   const { kind, inset, spare } = doorway(margin);

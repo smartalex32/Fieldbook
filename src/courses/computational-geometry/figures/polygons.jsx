@@ -186,48 +186,56 @@ function Offset() {
   );
 }
 
-function Passage() {
-  return pair((i) => {
-    const p = plane(100, 161, 165),
-      w = i ? 0.5 : 0.6;
-    return (
-      <>
-        {label(100, 20, i ? 'Simplified' : 'Surveyed')}
-        {[0, w].map((x) => (
-          <g key={x}>
-            {p.line(
-              [
-                [x - w / 2, 0],
-                [x - w / 2, 0.7],
-              ],
-              blue,
-              false,
-              5,
-            )}
-          </g>
-        ))}
-        {p.box(0.25 - w / 2, 0, w - 0.5, 0.7, teal, 0.3, true)}
-        {p.line(
-          [
-            [0, 0],
-            [0, 0.7],
-          ],
-          teal,
-          true,
-        )}
-        {p.ring([0, 0.35], 0.25, orange)}
-        {p.dot([0, 0.35])}
-        {label(100, 184, w.toFixed(2) + ' m apart')}
-        {label(100, 209, i ? 'Touch · 0 m' : 'Strip · 0.10 m')}
-      </>
-    );
-  });
+function Passage(){
+ return pair(i=>{
+ const p=plane(20,185,145)
+ const wall=[[0,.5],[.15,.5],[.3,.6],[.8,.6],[.95,.5],[1.1,.5]]
+ return <>
+ {label(100,21,i?'Shortcut':'Survey')}
+ {p.box(.45,-.22,.2,.22,grey)}
+ {p.line(wall,i?grey:blue,!!i)}
+ {i===1&&p.line([[0,.5],[1.1,.5]],orange)}
+ {p.ring([.55,i?.25:.30],.25,teal)}
+ {p.dot([.55,i?.25:.30])}
+ {p.line([[.34,0],[.27,0],[.27,i?.5:.6],[.34,i?.5:.6]],grey)}
+ {label(101,61,i?'0.50 m':'0.60 m')}
+ {label(149,201,'Pillar')}
+ </>
+ })
 }
 
-const pairSites = [
-  [-2, 0],
-  [2, 0],
-];
+function Reflected(){
+ return pair(i=>{
+ const p=plane(i?160:40,98,116)
+ const sign=i?-1:1
+ return <>
+ {label(100,22,i?'Forbidden positions':'Robot')}
+ {p.shape([[-.12*sign,.38],[-.12*sign,-.38],[sign,0]],i?orange:blue)}
+ {p.arrow([0,0],[sign,0],i?orange:blue)}
+ {p.dot([0,0],i?'P':'R',-sign*23,0)}
+ {p.dot([sign,0],i?'R':'P',sign*18,0)}
+ {label(100,162,i?'1 m west':'1 m east')}
+ </>
+ })
+}
+
+export function SurveyWall({split=false}){
+ const p=plane(32,120,420)
+ const samples=[[0,0],[.2,.06],[.4,.12],[.6,.06],[.8,0]]
+ const chosen=split?[samples[0],samples[2],samples[4]]:[samples[0],samples[4]]
+ return <>
+ {p.line(samples,grey)}
+ {p.line([samples[0],samples[4]],grey,true)}
+ {p.line([[.4,0],samples[2]],orange,true)}
+ {p.text([.4,.12],'0.12 m',0,-23)}
+ {samples.map((a,i)=><g key={i}>{p.dot(a,undefined,0,0,i===2?orange:grey)}</g>)}
+ {p.line(chosen.map(([x,y])=>[x,y-.28]),teal)}
+ {chosen.map(([x,y],i)=><g key={i}>{p.dot([x,y-.28],undefined,0,0,teal)}</g>)}
+ {label(200,18,'Survey')}
+ {label(200,162,split?'Split at the peak':'Keep the ends')}
+ </>
+}
+
 function Territory({ mode }) {
   const p = plane(200, 142, 38),
     [left, right] = voronoiCells(pairSites, -3, 3);
@@ -321,6 +329,8 @@ function FourSites({ mode }) {
 }
 
 export default {
+  'wall-samples': ['Five samples and one shortcut', 'Measure straight down from the peak to the dashed shortcut. At a tolerance of 0.15 m even this largest gap is allowed, so the lower drawing keeps just the ends.', 260, SurveyWall],
+  'reflected-triangle': ['When the nose touches P', 'Track R. The nose reaches P one metre east of R. Turn the footprint half a turn about R and place its origin at P. The new tip gives R one metre west of P. The whole turned triangle gives all positions that hit P.', 188, Reflected],
   'notch-string': [
     'The string bridges the missing corner',
     'A 4 m square loses a 2 m square, leaving 12 m². The taut string encloses an extra triangle of 2 × 2 ÷ 2 = 2 m².',

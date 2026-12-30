@@ -75,6 +75,10 @@ export default {
       title: 'Build a curve from straight steps',
       Component: lazy(() => import('./labs/DesignLabs.jsx').then(module => ({ default: module.BlendLab }))),
     },
+    simplify: {
+      title: 'Straighten the surveyed wall',
+      Component: lazy(() => import('./labs/DesignLabs.jsx').then(module => ({ default: module.SimplifyLab }))),
+    },
     doorway: {
       title: 'Reserve space on both sides',
       Component: lazy(() => import('./labs/DesignLabs.jsx').then(module => ({ default: module.DoorLab }))),
