@@ -2,7 +2,7 @@ import React from 'react';
 import { across,cableTrees,chain,cycle,pairs,ring,row } from '../labs/cases.js';
 import { bridgesOfKonigsberg } from '../labs/fixtures.js';
 import { degrees } from '../labs/graph-core.js';
-import { blue,grey,label,line,Net,orange,pair,Path,teal } from './parts.jsx';
+import { blue,grey,label,Net,orange,pair,teal } from './parts.jsx';
 
 function Rename({extra=false,missing=false}){
  return pair(i=>{

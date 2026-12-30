@@ -37,7 +37,7 @@ function Lattice({shortcut=false}){
  return <g key={a+b}>{line(pos[a],pos[replace?'v20':b],replace?orange:near?blue:grey,false,near?3.5:1.3)}</g>;
  })}
  {nodes.map((v,i)=><g key={v}>{dot(...pos[v],i===0||shortcut&&i===20?orange:blue,i===0?7:4)}</g>)}
- {label(154,20,'0')}{label(154,293,'20')}{label(218,33,'2')}
+ {label(154,20,'0')}{label(154,293,'20')}{line(pos.v2,[205,32],grey)}{label(216,25,'2')}
  {label(332,99,shortcut?'0 to 20':'At site 0')}
  {label(332,128,shortcut?'1 hop':'4 links')}{label(332,157,shortcut?'was 10':'3 pairs')}
  {label(332,186,shortcut?'hops':'of 6')}</>;

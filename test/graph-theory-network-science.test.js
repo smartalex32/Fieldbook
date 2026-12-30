@@ -4,6 +4,7 @@ import test from 'node:test';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
+import { cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
 import { betweenness, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
 import { communityLab, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
 import { cutCapacity, flowLab, matchingLab, maxFlow } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
@@ -326,4 +327,93 @@ test('both removal curves are reproducible and never gain surviving vertices', (
     assert.ok(curve.every((value, i) => i === 0 || value <= curve[i - 1]));
   }
   assert.deepEqual(survivors(result.graph, result.rankedOrder, 48).edges, []);
+});
+
+test('all graph drawings follow a named concept and the lesson keeps its own lab mode', () => {
+  const ids = [];
+  for (const lesson of lessons) {
+    const titles = lesson.concepts.map(concept => concept.title);
+    assert.equal(lesson.illustration, true);
+    assert.ok(titles.includes(lesson.figureAfter), lesson.id);
+    ids.push(lesson.mainFigure);
+    assert.ok(Object.keys(lesson.conceptFigures).length > 0, lesson.id);
+    for (const [title, figure] of Object.entries(lesson.conceptFigures)) {
+      assert.ok(titles.includes(title), title);
+      ids.push(...[figure].flat());
+    }
+  }
+  assert.equal(ids.length, 94);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(lessons.filter(lesson => lesson.lab).length, 29);
+  assert.deepEqual(lessons.filter(l => l.lab === 'process').map(l => l.labOptions.initialMode),
+    ['walk', 'consensus', 'sir', 'cascade', 'synchrony']);
+});
+
+test('three cable choices include ties and traffic counts both congested roads', () => {
+  for (let length = 1; length <= 10; length++) {
+    const { minimum, winners } = cableTrees(length);
+    assert.equal(minimum, 10 + length - Math.max(6, length));
+    assert.equal(winners.length, length === 6 ? 2 : 1);
+  }
+  assert.deepEqual([traffic(false).minutes, traffic(true).minutes, traffic(true).fixedRoute], [65, 80, 85]);
+});
+
+test('a bridge walk consumes every parallel edge exactly once when possible', () => {
+  const { nodes, edges, optional } = bridgesOfKonigsberg;
+  assert.deepEqual(trail(makeGraph(nodes, edges)), []);
+  for (const extra of [optional.slice(0, 1), optional]) {
+    const remaining = [...edges, ...extra];
+    const walk = trail(makeGraph(nodes, remaining));
+    assert.equal(walk.length, remaining.length + 1);
+    for (const [u, v] of chain(walk)) {
+      const index = remaining.findIndex(([a,b]) => a === u && b === v || a === v && b === u);
+      assert.ok(index >= 0);
+      remaining.splice(index, 1);
+    }
+    assert.equal(remaining.length, 0);
+  }
+});
+
+test('connection equality counts and a single graph layer cannot carry a reading two hops', () => {
+  for (let t = 0; t <= 10; t++) {
+    assert.equal(connection(t).boards, t <= 6);
+    assert.equal(connection(t).spare, 6 - t);
+  }
+  for (let end = 0; end <= 8; end++) {
+    const {output} = messages(end);
+    near(output[0], 1);
+    near(output[1], (2 + end) / Math.sqrt(6));
+    near(output[2], end / 2);
+  }
+  assert.deepEqual([true, false].map(complete => packageSnapshot(complete).reached), [3, 2]);
+});
+
+test('samples in the age, resolution, relaxation and removal diagrams match independent values', () => {
+  assert.deepEqual([4, 25].map(start => degreeGrowth(start).at(-1)[1]), [10, 4]);
+  const [two, one] = resolutionLines();
+  near(two[50][1], 11/26);
+  near(two.at(-1)[1], -1/13);
+  near(one.at(-1)[1], -1);
+  near(relaxation(2, 4, 2)[25][1], 4 / Math.E);
+  near(relaxation(.290725, 1, 1/.290725).at(-1)[1], 1 / Math.E);
+  near(onwardContacts(4)[0][1], 3);
+  near(onwardContacts(4).at(-1)[1], 0);
+  assert.equal(pairs('ABCDE').length, 10);
+  assert.equal(pairs(Array.from({ length: 20 }, (_,i) => i)).length, 190);
+});
+
+test('seeded draws match the claims at both ends of each comparison', () => {
+  assert.deepEqual([1, 2, 4].map(c => {
+    const {m, giantFraction} = measure(erdosRenyi(40,c/39,12));
+    return [m, giantFraction];
+  }), [[21,.2],[43,.725],[92,1]]);
+  const ring = measure(wattsStrogatz(40,4,0,12));
+  const changed = measure(wattsStrogatz(40,4,.1,12));
+  near(changed.averagePath / ring.averagePath, .628, .001);
+  near(changed.clustering / ring.clustering, .602, .001);
+  assert.deepEqual([12,13].map(seed => measure(barabasiAlbert(40,2,seed)).maxDegree), [12,14]);
+  const community = (seed,pOut=.07,resolution=1) => communityLab({seed,pOut,resolution,pIn:.65});
+  assert.deepEqual([6,7].map(seed => community(seed).triangles), [85,88]);
+  assert.equal(community(6,.65,2).detectedCount,22);
+  near(community(6,.65).agreement,.55862,.00001);
 });

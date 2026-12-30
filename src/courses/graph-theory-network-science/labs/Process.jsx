@@ -75,7 +75,7 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
           group={discrete ? byVertex : {}} overlay={node => discrete ? null : <Reading mode={mode} value={byVertex[node]} />} />
       </PlotStage>
       <PlotStage formula="History" status={mode === 'synchrony' ? format(step * stepSeconds) + ' s' : 'Step ' + step}
-        captionLeft="The cursor and network show the same step. The rest of the run stays visible for comparison.">
+        captionLeft="Hollow markers show the start. Filled dots and the network show the selected step.">
         <ProcessPlot series={series} step={step} mode={mode} count={values.length} />
       </PlotStage>
     </StagePair>
@@ -147,11 +147,13 @@ function ProcessPlot({ series, step, mode, count }) {
   const top = ({ consensus: 14, cascade: count, sir: count, walk: 1, synchrony: 1 })[mode];
   return <>
     <Axes label={`Step history for ${series.map(entry => entry.label).join(', ')}`} fitContainer height={222}
-      xLabel="Time step" yUnit={unit} xTicks={[0, 6, 12, 18, 24]} xDomain={[0, steps]}
-      yTicks={[0, top / 2, top]} yDomain={[0, top * 1.05]}>
+      xLabel="Time step" yUnit={unit} xTicks={[0, 6, 12, 18, 24]} xDomain={[-0.7, steps + 0.7]}
+      yTicks={[0, top / 2, top]} yDomain={[-top * 0.06, top * 1.06]}>
       {(x, y, plotTop, plotBottom) => <>
         <line x1={x(step)} x2={x(step)} y1={plotTop} y2={plotBottom} stroke="var(--muted)" strokeWidth={1} />
         <ChartLines series={series} x={x} y={y} />
+        {series.map(({ label, index, data }) => <circle key={label} cx={x(0)} cy={y(data[0][1])}
+          r={6} fill="none" stroke={tones[index]} strokeOpacity={0.6} strokeWidth={2} />)}
         {series.map(({ label, index, data }) => <circle key={label} cx={x(step)} cy={y(data[step][1])}
           r={4} fill={tones[index]} stroke="var(--plot)" strokeWidth={1.5} />)}
       </>}

@@ -2,7 +2,7 @@ import React from 'react';
 import { hubBrokerCentre,smallWeb,twoClusterMesh } from '../labs/fixtures.js';
 import { clustering } from '../labs/graph-core.js';
 import { measures,rank } from '../labs/centrality-model.js';
-import { blue,grey,label,line,Mesh,meshPos,Net,orange,pair,Path,teal } from './parts.jsx';
+import { blue,label,line,Mesh,meshPos,Net,Path,teal } from './parts.jsx';
 
 function Leaders(){
  const scores=['degree','closeness','betweenness'].map(key=>rank(measures[key].score(hubBrokerCentre))[0]);
@@ -13,7 +13,7 @@ function Leaders(){
 
 function Split(){
  const pos={A:[200,31],B:[41,113],C:[200,195],D:[359,113]};
- return <><Net pos={pos} edges={['BA','AD','BC','CD']} directed
+ return <><Net pos={pos} edges={['BA','AD','BC','CD']}
  style={(u,v,i)=>({tone:i<2?blue:teal,dashed:i>=2})}/>
  {label(200,83,'Via A · ½')}{label(200,144,'Via C · ½')}</>;
 }
@@ -21,9 +21,9 @@ function Split(){
 function Web(){
  return <><Net pos={{A:[54,53],B:[172,53],C:[109,164],D:[250,164],E:[343,53]}}
  edges={smallWeb.edges} directed rings={['E']} style={(u,v)=>({tone:blue,bend:['AC','CA'].includes(u+v)?34:0})}/>
- {label(299,213,'From E · redistribute')}
+ {label(198,216,'From E · redistribute')}
  {Array.from('ABCDE').map((v,i)=><g key={i}>
- {line([343,78],[48+76*i,256],teal,true)}
+ {line([198,229],[48+76*i,256],teal,true)}
  {label(48+76*i,273,v+' · ⅕')}</g>)}</>;
 }
 

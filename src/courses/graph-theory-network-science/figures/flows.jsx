@@ -1,7 +1,7 @@
 import React from 'react';
 import { across, column, pairs, row, traffic } from '../labs/cases.js';
 import { flowLab, matchingLab } from '../labs/flow-model.js';
-import { blue,grey,label,line,Mesh,Net,orange,pair,Path,teal } from './parts.jsx';
+import { blue,grey,label,line,Mesh,Net,orange,pair,teal } from './parts.jsx';
 
 function Rota({path=false}){
  const options=[['W1','J1'],['W1','J2'],['W2','J1']];
@@ -64,9 +64,9 @@ export function Roads({open=true}){
 
 export default {
  'rota-fork':['Free the only job W2 can do','Solid lines are assignments. Moving W1 from J1 to J2 frees J1 for W2. One change makes room for 2 − 1 = 1 more worker.',231,Rota],
- 'shared-gate':['Count different jobs, not lines','All three workers together can reach only J1 and J2. Even if every job goes to someone, 3 − 2 = 1 worker must wait.',257,()=> <Cover short/>],
+ 'shared-gate':['How many different jobs are available?','All three workers together can reach only J1 and J2. Even if every job goes to someone, 3 − 2 = 1 worker must wait.',257,()=> <Cover short/>],
  'alternating-jobs':['Trade one assignment for two','Start at free W2. Follow the unused link to J1, the assigned link back to W1 and the unused link to J2. Swap dashed and solid links to gain one job.',174,()=> <Rota path/>],
- 'job-cover':['Three rings certify a full limit','J1, J2 and W4 touch all seven options. Each ring can take part in at most one assignment. The three solid links reach that bound.',327,Cover],
+ 'job-cover':['Three people or jobs cover every option','J1, J2 and W4 touch all seven options. Each ring can take part in at most one assignment. The three solid links reach that bound.',327,Cover],
  'conflict-flip':['Turn every missing pair into a link','Four guests give six possible pairs. Three conflict, leaving three edges in the complement. A and D can sit together because their link appears only on the right.',254,Conflict],
  'triangle-limit':['Twelve links without a triangle','Join each of three sites to each of four others. That makes 3 × 4 = 12 links. Any three sites include two on the same side with no link between them.',220,()=> <>
  <Net pos={{...row('ABC',44,76,324),...row('DEFG',171,39,361)}} edges={across('ABC','DEFG')} squares={['D','E','F','G']}/></>],

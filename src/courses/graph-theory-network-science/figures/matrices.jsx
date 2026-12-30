@@ -42,6 +42,13 @@ export function Cliques({vector=false,isolated=false}){
  </>;
 }
 
+function Alternation(){
+ const {history,stationary}=processSeries({fixture:makeGraph(['A','B'],[['A','B']]),mode:'walk',steps:2});
+ const visits=history.map(([a],i)=>[i,a]);
+ return <Plot curves={[visits,visits.map(([t])=>[t,stationary[0]])]} xmax={2} ymax={1} ticks={[0,1,2]} levels={[0,.5,1]} unit="Probability at A" xUnit="Step">
+ {(x,y)=><>{visits.map(([step,value])=><g key={step}>{dot(x(step),y(value),blue)}</g>)}{label(212,99,'Steady share',teal)}</>}</Plot>;
+}
+
 function Parcel(){
  const {history}=processSeries({fixture:processFixtures[1],mode:'walk',steps:2});
  return history.map((values,i)=><g key={i}>
@@ -75,10 +82,9 @@ export default {
  <Cliques/>{label(200,202,'Separate the groups · 1/13')}
  <g transform="translate(0 217)"><Cliques isolated/>{label(200,202,'Isolate A3 · 3/3')}</g></>],
  'parcel-steps':['Where might the parcel be?','Starting from A, the parcel must go to B. It then chooses A or C with equal chance. Each row sums to one. One actual parcel takes just one route.',299,Parcel],
- 'traffic-balance':['Equal traffic on AB','At stationarity A holds 1/6 and must go to B. B holds 2/6 and goes to A half the time. Each direction carries 1/6 per step.',187,()=> <>
- <Path nodes="ABCD" edges={['BC','CD']} x0={45} x1={355} y={90} values={['1/6','2/6','2/6','1/6']}/>
+ 'traffic-balance':['Equal traffic on AB','At stationarity A holds 1/6 and must go to B. B holds 2/6 and goes to A half the time. Each direction carries 1/6 per step.',205,()=> <>
+ <Path nodes="ABCD" edges={['BC','CD']} x0={45} x1={355} y={90}/>
  {arrow([64,82],[129,82])}{arrow([129,98],[64,98],teal)}
- {label(94,57,'1/6')}{label(94,125,'1/6')}{label(200,161,'Stationary shares')}</>],
- 'alternating-walk':['An alternating walk misses the steady share','On a single link the parcel switches ends every step. Starting at A gives probabilities 1, 0, 1. Half at each end would be stationary, but the walk never settles there.',264,()=> <Plot curves={[[[0,1],[1,0],[2,1]],[[0,.5],[2,.5]]]} xmax={2} ymax={1} ticks={[0,1,2]} levels={[0,.5,1]} unit="Probability at A" xUnit="Step">
- {(x,y)=><>{[1,0,1].map((v,i)=><g key={i}>{dot(x(i),y(v),blue)}</g>)}{label(212,99,'Steady share',teal)}</>}</Plot>],
+ {label(94,57,'1/6')}{label(94,120,'1/6')}{['1/6','2/6','2/6','1/6'].map((value,i)=><g key={i}>{label(45+310*i/3,149,value)}</g>)}{label(200,179,'Stationary shares')}</>],
+ 'alternating-walk':['An alternating walk misses the steady share','On a single link the parcel switches ends every step. Starting at A gives probabilities 1, 0, 1. Half at each end would be stationary, but the walk never settles there.',264,Alternation],
 };

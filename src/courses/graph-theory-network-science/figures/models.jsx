@@ -1,8 +1,8 @@
 import React from 'react';
-import { across,chain,row } from '../labs/cases.js';
+import { across,chain } from '../labs/cases.js';
 import { twoClusterMesh } from '../labs/fixtures.js';
 import { bfsDistances,degrees } from '../labs/graph-core.js';
-import { blue,grey,label,Mesh,Net,orange,pair,Path,teal } from './parts.jsx';
+import { blue,label,Mesh,Net,pair,Path,teal } from './parts.jsx';
 
 function Stops({east=false}){
  return <><Path directed={east} y={76} rings={['A']} values={east?['2 others','1 other','0 others']:['Start','1 hop','2 hops']}

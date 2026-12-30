@@ -53,9 +53,9 @@ export const applications = [
     lab: 'messages',
     labPrompt: 'Set C to zero and then eight. Compare B with its plain mean. Does A change after this one layer?',
     worked: ['One layer on a two-atom bond', 'Use features 2 and 6, one weight equal to 1 and a rectified activation that clamps only negative totals to zero. After adding the self-links, both row sums are 2. The contribution of each input to each output is 1/√(2×2)=1/2. Both outputs equal 4.'],
-    transfer: ['A middle node with two neighbours', math`For A–B–C with scalar features $(2,0,4)$, self-link row sums are $(2,3,2)$. With weight 1 and the same activation, B receives $2/\sqrt6+0/3+4/\sqrt6=\sqrt6\approx2.45$ feature units. Symmetric normalization differs from taking a plain mean of the three inputs.`],
+    transfer: ['A middle node with two neighbours', math`For A–B–C with scalar features $(2,0,4)$, self-link row sums are $(2,3,2)$. With weight 1 and the same activation, B receives $2/\sqrt6+0/3+4/\sqrt6=\sqrt6\approx2.45$ feature units. Symmetric normalisation differs from taking a plain mean of the three inputs.`],
     exercises: [
-      ['What input does a self-link preserve in the graph convolutional layer?', 'It lets the vertex contribute its own previous feature to the new sum. Its coefficient still depends on normalization.'],
+      ['What input does a self-link preserve in the graph convolutional layer?', 'It lets the vertex contribute its own previous feature to the new sum. Its coefficient still depends on normalisation.'],
       ['Why can uniform-feature six-cycle and two disjoint triangles have identical embeddings in ordinary message passing?', 'Every vertex receives two identical neighbour features in every round. The two graphs have the same number of identical outputs, so a standard order-independent graph readout can agree.'],
     ],
     check: ['Why does replacing trained vertex order leave the output graph score unchanged under a sum readout?', ['Each row’s messages are combined without order and the sum ignores row order', 'An undirected graph has only one ordering of its vertices', 'The layer learns a distinct weight for every vertex name'], 0, 'Relabelling permutes the per-vertex outputs. Summing those outputs is invariant to that permutation.'],

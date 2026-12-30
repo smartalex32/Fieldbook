@@ -12,7 +12,7 @@ export default function Community({ motifs = false }) {
   const [seed, setSeed] = useState(6);
   const result = useMemo(() => communityLab({ pIn, pOut, resolution, seed }), [pIn, pOut, resolution, seed]);
   const { graph, community } = result;
-  const score = value => graph.edges.length ? format(value, 5) : 'No links';
+  const score = value => graph.edges.length ? format(value, 5) : 'Not defined';
   const ordered = [...graph.nodes].sort((a, b) => community[a] - community[b] || a.localeCompare(b));
   const positions = Object.fromEntries(graph.nodes.map((node, i) => [node, [36 + 54 * (i % 10), 58 + Math.floor(i / 10) * 129]]));
   function linkStyle(u, v) {

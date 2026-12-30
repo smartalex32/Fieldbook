@@ -24,8 +24,7 @@ export default function GraphExplorer({ initialFixture = 'mesh', focus, initialS
 }
 
 function Explorer({ fixture, onFixture, focus, initialSource }) {
-  const chooseDirection = focus === 'direction' || focus === 'groups';
-  const [directed, setDirected] = useState(chooseDirection && fixture.directed);
+  const [directed, setDirected] = useState(fixture.directed);
   const [source, setSource] = useState(fixture.nodes.includes(initialSource) ? initialSource : fixture.nodes[0]);
   const [extras, setExtras] = useState([]);
   const graph = makeGraph(fixture.nodes, [...fixture.edges, ...extras.map(i => fixture.optional[i])], directed);
@@ -73,9 +72,10 @@ function Explorer({ fixture, onFixture, focus, initialSource }) {
   if (focus === 'degree') key += ' Extra links have a heavier stroke.';
   if (parity) key = `Squares have odd degree. ${euler.status}.`;
   if (colouring) key = `Shapes show greedy colours. ${cycle.length ? 'Heavy links trace an odd cycle.' : 'Two groups suffice.'}`;
-  const route = parity ? trail(graph) : [];
+  const route = focus === 'trail' ? trail(graph) : [];
   const base = bfsDistances(makeGraph(graph.nodes,graph.edges,!directed),source);
   const changedHops = graph.nodes.filter(node=>base[node]!==distances[node]);
+  const highlightHops = focus === 'direction' ? changedHops : focus === 'distance' && fixture.id === 'mesh' ? ['B','G'] : [];
   return <>
     <StagePair>
       <PlotStage formula={directed ? 'Directed edges' : 'Undirected edges'} status={graph.edges.length + ' edges'}
@@ -88,14 +88,14 @@ function Explorer({ fixture, onFixture, focus, initialSource }) {
       <PlotStage formula={'Hops from ' + source} status={reachable.length + ' of ' + graph.nodes.length + ' reached'}
         captionLeft={`Full bar · ${graph.nodes.length - 1} hops. ${unreachable.length ?
           'No route to ' + unreachable.join(', ') + '.' : 'The source is zero hops away.'}`}>
-        <ScoreBars label="Minimum hops from the source" maximum={graph.nodes.length - 1} selected={source} highlighted={focus==='direction'?changedHops:[]}
+        <ScoreBars label="Minimum hops from the source" maximum={graph.nodes.length - 1} selected={source} highlighted={highlightHops}
           rows={graph.nodes.map(node => [node, distances[node], format(distances[node])])} />
       </PlotStage>
     </StagePair>
     <div className="graph-controls">
       <Select name="Network" value={fixture.id} onChange={onFixture} options={fixtureOptions} />
-      {chooseDirection && <Select name="Read edges as" value={directed ? 'directed' : 'undirected'} onChange={value => setDirected(value === 'directed')}
-        options={[[ 'directed', 'Directed' ], [ 'undirected', 'Undirected' ]]} />}
+      <Select name="Read edges as" value={directed ? 'directed' : 'undirected'} onChange={value => setDirected(value === 'directed')}
+        options={[[ 'directed', 'Directed' ], [ 'undirected', 'Undirected' ]]} />
       <Select name="Source vertex" value={source} onChange={setSource} options={graph.nodes.map(node => [node, node])} />
       <fieldset><legend>Optional edges</legend>{fixture.optional.map(([u, v], i) => <Toggle key={i}
         checked={extras.includes(i)} onChange={enabled => setExtras(current => enabled ? [...current, i] : current.filter(value => value !== i))}>
@@ -103,14 +103,14 @@ function Explorer({ fixture, onFixture, focus, initialSource }) {
       </Toggle>)}</fieldset>
     </div>
     <p className="lab-caption">The network uses the names or initials in the hop chart. Each link takes one hop. The starting vertex counts as reached.</p>
-    {focus==='direction' && <p>Reversing the choice between directed and undirected changes distances for {changedHops.join(', ') || 'no vertices'}. These rows have a coloured border.</p>}
+    {focus==='direction' && <p>Switching between directed and undirected links changes distances for {changedHops.join(', ') || 'no vertices'}. These rows have a coloured border.</p>}
     {focus==='degree' && <>
       <Metrics items={[[ 'Edges',graph.edges.length ],['Degree sum (ends)',2*graph.edges.length]]}/>
       <p>Each cable supplies two ends. Rings around the ends of extra cables mark the changes.</p>
       <p>{graph.nodes.map(n=>n+' = '+degree[n].total).join(' · ')}</p>
     </>}
     {focus==='distance' && <><Metrics items={[[ 'Diameter (hops)',Number.isFinite(diameter)?diameter:'Some pairs unreachable' ]]}/>
-      {fixture.id==='mesh' && <p>From B to G, the shortest route takes {format(bfsDistances(graph,'B').G)} hops. The diameter considers every starting point.</p>}</>}
+      {fixture.id==='mesh' && <p>The marked rows identify B and G. From B to G, the shortest route takes {format(bfsDistances(graph,'B').G)} hops. The diameter considers every starting point.</p>}</>}
     {focus==='groups' && <>
       <Metrics items={[[ 'Components ignoring arrows',components(graph).length ],...(directed?
         [['Strong components',scc.groups.length],['Arrows between groups',scc.edgeCount]]:[])]}/>

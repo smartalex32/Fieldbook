@@ -98,10 +98,10 @@ function ErSweep({ data, mean, share }) {
 }
 
 function WsSweep({ data, rewire }) {
-  const high = Math.max(1, ...data.map(row => Math.max(row.clusteringRatio, row.pathRatio ?? 0)));
+  const high = Math.max(1.25, ...data.map(row => Math.max(row.clusteringRatio, row.pathRatio ?? 0)));
   const current = data.find(row => Math.abs(row.p - rewire) < 1e-8);
   return <PlotStage formula="Relative to ring" status={current ? 'Sample ' + current.index : 'Between samples'}
-    captionLeft="Samples 0–5 use rewiring probabilities 0, 0.01, 0.03, 0.1, 0.3 and 1. The cursor appears at sampled settings.">
+    captionLeft="Samples 0–5 use rewiring probabilities 0, 0.01, 0.03, 0.1, 0.3 and 1. The cursor appears at sampled settings. The ratios below use the slider’s exact setting.">
     <Axes label="Clustering and distance relative to the ring at sampled rewiring settings" fitContainer height={235}
       xLabel="Rewiring sample index" yUnit="Ratio to ring" xTicks={[0, 1, 2, 3, 4, 5]} compactXTicks={[0, 1, 2, 3, 4, 5]}
       xDomain={[0, 5]} yTicks={[0, 0.5, 1]} yDomain={[0, high * 1.04]}>

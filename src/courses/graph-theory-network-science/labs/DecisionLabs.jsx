@@ -23,13 +23,13 @@ export function CableLab(){
  const [ac,setAC]=useState(9);
  const {trees,minimum,winners}=cableTrees(ac);
  const finding=(winners.length===1?'Leave out ':'Choose either omission, ')+winners.map(t=>t.unused).join(' or ')+'. The shortest connected length is '+minimum+' m.';
- return <Experiment title="Two cables per tree" status={winners.length===1?'One minimum':'Two minima'} height={326}
+ return <Experiment title="Two cables per tree" status={winners.length===1?'One minimum':'Two minima'} height={442}
  controls={<Slider name="Cable AC (m)" value={ac} min={1} max={10} onChange={setAC}/>}
  items={trees.map(t=>['Without '+t.unused,t.length+' m'])} finding={finding}
  note="Only three buildings. A dashed cable is omitted. The drawing shows connections. Use the numbers for cable lengths.">
- {trees.map(({unused,length},i)=><g key={unused} transform={'translate('+(i===2?100:i*200)+' '+(i===2?158:0)+')'}>
- <g transform="translate(25 0) scale(.75)"><Triangle ac={ac} omit={unused}/></g>
- {label(100,151,(length===minimum?'Shortest · ':'')+length+' m',length===minimum?teal:undefined)}</g>)}
+ {trees.map(({unused,length},i)=><g key={unused} transform={'translate('+(i===2?100:i*200)+' '+(i===2?211:0)+')'}>
+ <Triangle ac={ac} omit={unused}/>
+ {label(100,202,(length===minimum?'Shortest · ':'')+length+' m',length===minimum?teal:undefined)}</g>)}
  </Experiment>;
 }
 

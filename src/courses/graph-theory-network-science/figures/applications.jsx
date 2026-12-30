@@ -7,7 +7,7 @@ function Loops({xs}){
 }
 
 export function Layer({end}){
- const {input,terms,output}=messages(end);
+ const {input,output}=messages(end);
  const xs=[54,200,346];
  return <>
  {label(200,14,'Input readings with self-links')}
@@ -18,7 +18,7 @@ export function Layer({end}){
  {label(x,226,output[i].toFixed(3),teal)}</g>)}
  {line([22,204],[378,204])}
  {label(200,256,'Output at each relay',teal)}
- {label(200,285,'B gets '+terms[1].slice(1).map(v=>v.toFixed(3)).join(' + ')+' from A and C')}
+ {label(200,285,'B = '+(2+end)+' / √6 ≈ '+output[1].toFixed(3))}
  </>;
 }
 
@@ -45,7 +45,7 @@ export default {
  'branching-limit':['How many routes continue?','In the large tree-like model each arrival leaves three other links. If two thirds of sites fail independently, one onward neighbour remains on average. This is a limit for that model.',259,()=> <Plot curves={[onwardContacts(4)]} xmax={1} ymax={3} ticks={[0,.33,.67,1]} levels={[0,1,2,3]} unit="Expected onward neighbours" xUnit="Fraction removed">
  {(x,y)=><>{line([x(2/3),y(1)],[x(2/3),y(0)],grey,true)}{dot(x(2/3),y(1))}{label(x(2/3),y(1)-30,'2/3 removed',orange)}</>}</Plot>],
  'graph-neural-networks':['Averaging erases the difference','Each relay keeps a link to itself and receives from its neighbour. Both apply the same rule, half of 2 plus half of 6, so both output 4.',187,()=> <>
- <Loops xs={[94,306]}/><Path nodes="AB" x0={94} x1={306} y={77} marks={{A:2,B:6}} values={['A gives 4','B gives 4']}/>
+ <Loops xs={[94,306]}/><Path nodes="AB" x0={94} x1={306} y={77} marks={{A:2,B:6}} values={['A outputs 4','B outputs 4']}/>
  {label(200,158,'2/2 + 6/2 = 4',teal)}</>],
  'weighted-message':['Weight the two ends of each link','Count a self-link once in each row. A and C each have weight sum 2 before scaling, B has 3. B gets (2 + 4)/√6, about 2.449. A plain three-way average gives 2.',306,()=> <Layer end={4}/>],
  'package-proof':['Which packages could the app use?','The import list gives a two-hop path to lexer. It cannot tell us whether any of these packages ran yesterday.',173,()=> <>
