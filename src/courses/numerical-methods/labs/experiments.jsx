@@ -1,5 +1,6 @@
 import React from 'react';
 import { offsets } from '../figures/foundations.jsx';
+import { group, text, box, orange, line } from '../figures/parts.jsx';
 import { Panels } from '../figures/approximation.jsx';
 import { budget, jumps } from '../figures/dynamics.jsx';
 import { clock, trapezia, allowance, descent } from './illustrations.js';
@@ -35,7 +36,18 @@ export default {
       return {
         title: 'Volume',
         status: volume + ' m³',
-        view: <Panels count={n} />,
+        height: 375,
+        view: group(
+          <Panels count={n} />,
+          text(200, 293, 'Extra volume from straight edges'),
+          line(40, 319, 360, 319),
+          box(40, 309, 240 * (volume - 8 / 3), 20, orange, 0.55),
+          text(40, 355, '0'),
+          text(120, 355, '⅓'),
+          text(200, 355, '⅔'),
+          text(280, 355, '1'),
+          text(351, 355, '1⅓ m³'),
+        ),
         result:
           'With ' +
           n +

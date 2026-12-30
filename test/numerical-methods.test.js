@@ -235,3 +235,18 @@ test('staged updates retain the old row and compare the same disturbance', () =>
   }
   for(const step of [0,.2,.25,.5,.6]) descent(step).forEach((x,i)=>close(x,3-3*(1-4*step)**i));
 });
+
+test('the interpolation plot includes every knot and the specified probe near the edge', async () => {
+  const { interpolationProfile } = await import('../src/courses/numerical-methods/labs/models.js');
+  const errors = [];
+  for (const count of [2, 4, 6, 8, 10, 12, 14]) {
+    const { nodes, profile } = interpolationProfile(count);
+    for (const node of nodes) {
+      const row = profile.find(point => point.x === node.x);
+      for (const method of ['linear', 'polynomial', 'spline']) assert.equal(row[method], node.value);
+    }
+    const edge = profile.find(row => Math.abs(row.x - 0.9) < 1e-12);
+    if (count === 6 || count === 12) errors.push(Math.abs(edge.polynomial - edge.exact));
+  }
+  assert.ok(errors[1] > errors[0]);
+});

@@ -17,7 +17,7 @@ export function budget(v) {
       draw(sample((a) => 1000 * allowance(a), 0, 30)),
       line(x(0), y(3), x(30), y(3), orange, '5 3'),
       line(x(v), y(0), x(v), y(1000 * allowance(v)), grey, '4 4'),
-      dot(x(v), y(1000 * allowance(v)), teal, 8),
+      dot(x(v), y(1000 * allowance(v)), teal, 5),
       text(128, 63, 'Miss · 3 L', orange),
       text(289, 182, 'Budget', blue),
     ),
@@ -28,7 +28,7 @@ export function jumps(step) {
     x = (v) => 46 + (v + 9) * 11.5;
   return group(
     text(200, 29, 'Scaled offset after each move'),
-    line(x(3), 42, x(3), 241, teal, '4 4'),
+    line(x(3), 42, x(3), 231, teal, '4 4'),
     values
       .slice(1)
       .map((v, i) =>
@@ -124,7 +124,7 @@ export default {
   ],
   'factor-strip': [
     'A multiplier outside the band amplifies errors',
-    'With rate times step equal to three, only backward Euler shrinks errors. Forward Euler also flips their sign.',
+    'With rate times step equal to three, only backward Euler (BE) shrinks errors. Forward Euler (FE) also flips their sign.',
     212,
     () =>
       group(
@@ -132,7 +132,7 @@ export default {
         [factors.forward, factors.backward, factors.rk4].map((f, i) =>
           group(
             dot(220 + 80 * f, 62 + i * 46, orange, 7),
-            text(i === 0 ? 196 : 115, 67 + i * 46, ['Forward · −2', 'Backward · 0.25', 'Fourth order · 1.375'][i]),
+            text(i === 1 ? 78 : 220, 67 + i * 46, ['FE · −2', 'BE · 0.25', 'RK4 · 1.375'][i]),
           ),
         ),
         text(220, 26, 'No growth'),

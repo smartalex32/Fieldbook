@@ -56,10 +56,9 @@ function Amplification({ z, result }) {
     ]}
     limits={[{ value: 1, tone: tone.rose, pattern: 'dashdot' }]}
     overlay={(x, y, box) => <g>
-      <Label x={box.right - 4} anchor="end" y={y(1) - 8} size={12} fill={tone.rose}>|R| = 1 stability limit</Label>
+      <Label x={box.right - 4} anchor="end" y={box.top + 35} size={12} fill={tone.rose}>|R| = 1 stability limit</Label>
       <Label x={x(-2) - 4} y={box.top + 14} anchor="end" size={12} fill={tone.rose}>FE unstable</Label>
       <line x1={x(RK4_LIMIT)} x2={x(RK4_LIMIT)} y1={y(1) - 16} y2={y(1) + 8} stroke={methods[1][2].color} strokeWidth="2" />
-      <Label x={box.left + 6} y={y(1) + 20} anchor="start" size={12} fill={methods[1][2].color} mono>RK4 −2.79</Label>
       {methods.map(([key, , { color, shape }]) => <Shape key={key} x={x(z)} y={y(Math.min(2.25, Math.abs(result[key])))} shape={shape}
         color={color} size={5.6} />)}
     </g>} />;
@@ -78,7 +77,7 @@ export default function Decay({ stability = false, initialSteps = 8, initialRate
     : oscillating.length ? [`${oscillating.map(([, label]) => label).join(', ').toUpperCase()} OSCILLATES`, 'signal'] : ['ALL DECAY', 'success'];
   const error = key => Math.abs(last[key] - last.exact);
   const takeaway = unstable.length
-    ? `At z = ${z.toFixed(2)} ${unstable.map(([key, label]) => `${label} multiplies by ${result[key].toFixed(3)}`).join(' and ')} each step, so ${unstable.length > 1 ? 'both grow' : 'it grows'} instead of decaying (${unstable.map(([key, label]) => `${label} reaches ${last[key].toPrecision(3)}`).join(', ')} at 4 s), while Backward Euler still decays by ${result.backward.toFixed(3)} per step.`
+    ? `At z = ${z.toFixed(2)} ${unstable.map(([key, label]) => `${label} multiplies by ${result[key].toFixed(3)}`).join(' and ')} each step, so ${unstable.length > 1 ? 'both grow' : 'it grows'} instead of decaying (${unstable.map(([key, label]) => `${label} reaches ${last[key].toPrecision(3)}`).join(', ')} at 4 s), while Backward Euler still multiplies by ${result.backward.toFixed(3)} per step.`
     : result.forward === -1
       ? 'At z = −2, Forward Euler alternates between +1 and −1 without decaying. RK4 and Backward Euler both decay.'
       : `At z = ${z.toFixed(2)} all three methods decay. At 4 s the absolute error is ${sci(error('rk4'))} for RK4 after ${4 * steps} rate evaluations and ${sci(error('forward'))} for Forward Euler after ${steps}.`
@@ -111,7 +110,7 @@ export default function Decay({ stability = false, initialSteps = 8, initialRate
         ]} />
       </PlotStage>
       {stability ? <PlotStage formula={`z = −kh = ${z.toFixed(2)}`} status={`|R| FE ${Math.abs(result.forward).toFixed(2)} · RK4 ${Math.abs(result.rk4).toFixed(2)} · BE ${result.backward.toFixed(2)}`}
-        tone={unstable.length ? 'danger' : 'primary'} captionLeft="Shaded: Forward Euler grows" captionRight="Cursor: current z">
+        tone={unstable.length ? 'danger' : 'primary'} captionLeft="Shading marks Forward Euler growth. The RK4 tick is at −2.79." captionRight="Cursor: current z">
         <Amplification z={z} result={result} />
         <Key label="Amplification key" items={[
           { label: 'Exact factor e^z', color: tone.ink, pattern: 'solid' },

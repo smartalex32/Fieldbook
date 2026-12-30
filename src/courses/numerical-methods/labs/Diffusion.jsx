@@ -50,7 +50,6 @@ function Refinement({ runs, intervals, largeStep }) {
         <line className="gridline" x1={x(log2(n))} x2={x(log2(n))} y1={box.top} y2={box.bottom} />
         <text x={x(log2(n))} y={box.bottom + 18} textAnchor="middle">{n}</text>
       </g>)}
-      <Label x={x(4.4)} y={y(Math.log10(runs.stable[0].error) - 0.5 - 1.5 * Math.log10(2)) + 22} anchor="start" size={12} fill={tone.muted} mono>slope 2</Label>
       {['stable', 'large'].map(key => runs[key].map(run => {
         const current = run.n === intervals && (key === 'large') === largeStep;
         return <Shape key={key + run.n} x={x(log2(run.n))} y={y(Math.log10(run.error))} shape={style[key].shape}
@@ -84,7 +83,7 @@ export default function Diffusion({ verify = false }) {
       : `After only ${steps} steps at ${intervals} intervals it has not yet grown far (error ${sci(error)} K), but it would keep growing with more steps.`}`
     : `At μ = ${mu.toFixed(3)} the explicit update is stable. ${order
       ? `Halving Δx and quartering Δt cut the maximum error from ${sci(coarseError)} to ${sci(error)} K, an observed order of ${order.toFixed(2)}, for ${work.toFixed(1)} times the interior updates.`
-      : `The nodes sit on the dense exact profile with maximum error ${sci(error)} K; refine to 16 and 32 intervals to measure the order.`}`;
+      : `The nodes follow the exact profile with maximum error ${sci(error)} K; refine to 16 and 32 intervals to measure the order.`}`;
   return <NumericLab
     controls={[
       ['Grid', <Slider name="Spatial intervals" value={level} min={0} max={2} format={value => String(GRIDS[value])} onChange={setLevel} />],
@@ -118,10 +117,10 @@ export default function Diffusion({ verify = false }) {
         <Key label="Refinement key" items={[
           { label: 'Stable refinement, μ 0.275', ...style.stable },
           { label: 'Large time step, μ 0.55', ...style.large },
-          { label: 'Second-order slope', ...style.slope },
+          { label: 'Second order · error falls fourfold per doubling', ...style.slope },
         ]} />
       </PlotStage>
-      : <StableError run={matched} />}
+      : <StableError run={matched} seeded={largeStep} />}
     </StagePair>
   </NumericLab>;
 }

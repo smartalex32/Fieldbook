@@ -79,7 +79,7 @@ export function Halvings({ trace, iterations, setIterations, exact }) {
   );
 }
 
-export function StableError({ run }) {
+export function StableError({ run, seeded }) {
   return (
     <PlotStage formula="Stable step with the same starting wave" status={sci(run.error) + ' K'}>
       <Trace
@@ -93,8 +93,8 @@ export function StableError({ run }) {
         lines={[{ data: run.profile.map((r) => [r.x, 1000 * (r.value - r.exact)]), tone: tone.blue }]}
       />
       <p className="lab-caption">
-        A millikelvin (mK) is one thousandth of a kelvin. The smaller step keeps the error small even with the
-        short wave present.
+        A millikelvin (mK) is one thousandth of a kelvin.{' '}
+        {seeded ? 'The smaller step keeps the error small even with the short wave present.' : 'The starting shape is a smooth sine wave.'}
       </p>
     </PlotStage>
   );

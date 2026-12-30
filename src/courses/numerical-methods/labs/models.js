@@ -153,3 +153,12 @@ export function diffuseRod(intervals, largeStep = false, seeded = largeStep) {
   const error = Math.max(...profile.map(({ value, exact: benchmark }) => Math.abs(value - benchmark)));
   return { profile, initialAt, exactAt, duration, error, mu, steps, spacing, updates: steps * interior.length };
 }
+
+// Include actual knots as well as the common comparison grid. Otherwise a drawn
+// segment can miss a zero-error point when the panel count does not divide 400.
+export function interpolationProfile(intervals) {
+  const { nodes, sample } = makeInterpolants(intervals);
+  const grid = Array.from({ length: 401 }, (_, i) => i / 200 - 1);
+  const positions = [...new Set([...grid, ...nodes.map(node => node.x)])].sort((a, b) => a - b);
+  return { nodes, profile: positions.map(x => ({ x, exact: rungeValue(x), ...sample(x) })) };
+}
