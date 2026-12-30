@@ -56,6 +56,16 @@ test('shows the coverage map and provides the three capstone downloads', async (
   }
 });
 
+test('doubling export clears the backlog and updates the spoken rate', async ({ page }) => {
+  await page.goto(base + '/collect-and-sample');
+  const lab = page.locator('.experiment');
+  const rate = lab.getByRole('slider', { name: 'Resumed export' });
+  await expect(rate).toHaveAttribute('aria-valuetext', '2,000 spans/s');
+  for (let i = 0; i < 4; i++) await rate.press('ArrowRight');
+  await expect(rate).toHaveAttribute('aria-valuetext', '4,000 spans/s');
+  await expect(lab).toContainText('It empties 10 s after restart.');
+});
+
 test('distinguishes missing reports from confirmed idle time', async ({ page }) => {
   await page.goto(base + '/store-and-query-telemetry');
   const lab = page.locator('.experiment');
@@ -89,14 +99,16 @@ test('optional fallback changes outcomes while the all-request percentile stays 
   await page.goto(base + '/reliability-evidence');
   await expect(metric(lab, 'Rank 95')).toHaveText('80 ms');
   await expect(metric(lab, 'Good readings')).toHaveText('80 of 100');
+  await expect(lab).toContainText('Select Apply mitigation to return the reading without the overlay.');
   await lab.getByRole('checkbox', { name: 'Apply mitigation' }).press('Space');
   await expect(metric(lab, 'Good readings')).toHaveText('100 of 100');
   await expect(metric(lab, 'Missing map overlays')).toHaveText('20');
   await expect(metric(lab, 'Rank 95')).toHaveText('80 ms');
-    await expect(lab).toContainText('overlay_unavailable');
+  await expect(lab).toContainText('The metadata handler still fails.');
+  await expect(lab).toContainText('overlay_unavailable');
   await expect(metric(lab, 'Correlated event')).toHaveText('overlay unavailable');
   await lab.getByRole('combobox', { name: 'Inspect span' }).selectOption('handler');
   await expect(metric(lab, 'Correlated event')).toHaveText('metadata failed');
-    await expect(lab).toContainText('Handler 503');
+  await expect(lab).toContainText('Handler 503');
   await expect(lab).toContainText('one failed call');
 });

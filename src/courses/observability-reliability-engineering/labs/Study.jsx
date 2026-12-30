@@ -36,7 +36,7 @@ export function Study({ controls, model, Drawing, height, reading, limit, constr
               key={name}
               {...{ name, min, step, value, onChange }}
               max={typeof max === 'function' ? max(values) : max}
-              format={(v) => `${v} ${unit}`.trim()}
+              format={(v) => `${v.toLocaleString('en')} ${unit}`.trim()}
             />
           );
         })}

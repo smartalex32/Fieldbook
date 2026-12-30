@@ -340,7 +340,7 @@ function explainTrace(trace, mitigated) {
   if (degraded)
     return `The metadata handler still fails. The reading now arrives in ${total} with a missing map overlay notice. Rank 95 stays at 80 ms.`;
   if (status === 503)
-    return `The response takes just ${total}, but the failed metadata call prevents the reading from reaching the client.`;
+    return `The response takes just ${total}, but it fails. This version returns an error when the optional map overlay is missing. Select Apply mitigation to return the reading without the overlay.`;
   const late = `${total}, ${elapsedMs - deadlineMs} ms late.`;
   if (evidence.pauseMs)
     return `Preparation takes ${evidence.cpuMs + evidence.pauseMs} ms, including a ${evidence.pauseMs} ms pause. The reading arrives in ${late}`;
