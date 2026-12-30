@@ -25,7 +25,7 @@ export default function EdgeCrack({ length, stress }) {
           <Slider
             name="Remote stress"
             min={40}
-            max={120}
+            max={160}
             step={5}
             value={load}
             onChange={setLoad}
@@ -36,20 +36,20 @@ export default function EdgeCrack({ length, stress }) {
       metrics={[
         ['Stress intensity', result],
         ['Assumed toughness', toughness + ' MPa√m'],
-        ['Remaining gap', (toughness - value).toFixed(2) + ' MPa√m'],
+        ['Remaining gap', value >= toughness ? 'None · toughness reached' : (toughness - value).toFixed(2) + ' MPa√m'],
       ]}
-      headers={['Edge length (mm)', 'Intensity (MPa√m)']}
+      headers={['Edge length (mm)', 'Stress intensity (MPa√m)']}
       rows={[...new Set([0.5, 1, 2, 4, 8, a])]
         .sort((x, y) => x - y)
         .map((v) => [v, openingValue(v, load).toFixed(4)])}
       status={
-        'At ' +
+        value >= toughness ? 'At or above toughness. The crack is expected to run.' : 'At ' +
         load +
         ' MPa, this crack gives ' +
         Math.sqrt(a / 2).toFixed(2) +
         ' times the value for a 2 mm crack.'
       }
-      interpretation="The marker follows the edge crack. The dashed line is the assumed resistance for a matching test. All settings here stay below it. Other failure modes and repeated loading need separate checks."
+      interpretation="The marker follows the edge crack. The dashed line marks the assumed toughness for a matching test. Reaching it predicts sudden crack growth in this model. Other failure modes and repeated loading need separate checks."
     >
       <DualStage>
         <PlotStage formula="Wide plate · opening load" status={a.toFixed(1) + ' mm'}>
@@ -63,7 +63,7 @@ export default function EdgeCrack({ length, stress }) {
             {plateCrack(a, load)}
           </Schematic>
         </PlotStage>
-        <PlotStage formula="Stress intensity at the tip" status={result}>
+        <PlotStage formula="Stress intensity" status={result}>
           <Schematic
             width={400}
             height={241}

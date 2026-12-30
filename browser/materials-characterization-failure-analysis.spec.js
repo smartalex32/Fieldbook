@@ -341,7 +341,9 @@ test('uncertainty, counting and crack controls distinguish the physical quantiti
   await crack.getByRole('slider', { name: 'Edge crack length' }).press('End');
   await expect(crack.locator('.lab-metrics')).toContainText('14.20 MPa√m');
   await crack.getByRole('slider', { name: 'Remote stress' }).press('End');
-  await expect(crack.locator('.lab-metrics')).toContainText('21.31 MPa√m');
+  await expect(crack.locator('.lab-metrics')).toContainText('28.41 MPa√m');
+  await expect(crack.locator('.lab-metrics')).toContainText('None · toughness reached');
+  await expect(crack.locator('p[role=status]')).toContainText('expected to run');
 });
 
 for (const width of [320, 375, 1280]) {

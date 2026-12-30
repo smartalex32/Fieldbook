@@ -4,7 +4,7 @@ import test from 'node:test';
 import { catalog, courses } from '../src/courses.js';
 import course from '../src/courses/materials-characterization-failure-analysis/course.js';
 import {
-  cycleExtremes, filmBand, gaussian, openingValue, projection,
+  creepStrain, loadingStress, proofPoint, energyBin, cycleExtremes, filmBand, gaussian, openingValue, projection,
   braggAngle, dossier, echoDepth, engineeringCurve, fatigueSummary, filmSpectrum, massLoss,
   microstructure, phasePattern, retention, specificEnergy, thermalScan,
 } from '../src/courses/materials-characterization-failure-analysis/labs/models.js';
@@ -25,7 +25,7 @@ test('the planned curriculum, media, sources and assessment targets match the ma
   assert.equal(lessons.filter(lesson => lesson.illustration).length, 30);
   assert.equal(lessons.filter(lesson => lesson.lab).length, 13);
   const drawings = lessons.flatMap(lesson => [lesson.figureId, ...Object.values(lesson.conceptFigures).flat()]);
-  assert.equal(drawings.length, 74);
+  assert.equal(drawings.length, 77);
   assert.equal(new Set(drawings).size, drawings.length);
   for (const lesson of lessons) {
     const headings = lesson.concepts.map(concept => concept.title);
@@ -179,7 +179,7 @@ test('fatigue preserves right-censoring and rejects invalid logarithmic inputs',
   assert.equal(new Set([...runouts.rows, ...observed.rows].map(row => row.id)).size, 6);
   const invalid = fatigueSummary(120, [[0, 'failure'], [-1, 'runout'], [1.5, 'failure'], [3, 'failure']]);
   assert.equal(invalid.omitted, 3);
-  assert.deepEqual(invalid.rows, [{ id: 'A-F120-4', cycles: 3, status: 'failure' }]);
+  assert.deepEqual(invalid.rows, [{ id: 'B-F120-4', cycles: 3, status: 'failure' }]);
   assert.equal(invalid.median, 3);
 });
 
@@ -286,5 +286,25 @@ test('the detector resolves the perpendicular component while the points remain 
   for (let angle = 0; angle <= 60; angle++) {
     const { spacing, along } = projection(angle);
     near(Math.hypot(spacing, along), 10);
+  }
+});
+
+test('overlapping lines, offset crossing, creep chord and toughness boundary use plotted units', () => {
+  assert.deepEqual(energyBin(3), {a:30,b:20,background:10,total:60});
+  const {percent,stress} = proofPoint();
+  near(loadingStress(0.05),100);
+  near(stress,2000*(percent-0.2));
+  near(stress,loadingStress(percent));
+  near(creepStrain(10),0.002);
+  near(creepStrain(30),0.0026);
+  const rise = h=>creepStrain(h+1)-creepStrain(h);
+  assert.ok(rise(0)>rise(10));
+  near(rise(10),rise(29));
+  assert.ok(rise(39)>rise(29));
+  assert.ok(openingValue(8,140)<25 && openingValue(8,145)>25);
+  near(openingValue(8,160),28.40913006924);
+  for (const amplitude of [120,180]) {
+    assert.ok(cycleExtremes(amplitude).high<600);
+    assert.ok(fatigueSummary(amplitude).rows.every(row=>row.id.startsWith('B-F'+amplitude)));
   }
 });

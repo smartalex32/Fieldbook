@@ -133,6 +133,28 @@ export function openingValue(lengthMm, stressMpa) {
   return 1.12 * stressMpa * Math.sqrt(Math.PI * lengthMm / 1000);
 }
 
+// Illustrative loading branch. Strain is in percent, stress in MPa.
+// At 0.09% the slope changes continuously from 2000 MPa per percentage point.
+export function loadingStress(percent) {
+  return percent <= 0.09 ? 2000 * percent : 240 - 60 * Math.exp(-(percent - 0.09) / 0.03);
+}
+
+export function proofPoint() {
+  let low = 0.2, high = 0.33;
+  for (let i=0; i<48; i++) {
+    const mid=(low+high)/2;
+    if (loadingStress(mid) > (mid - 0.2)*2000) low=mid;
+    else high=mid;
+  }
+  return {percent:low, stress:loadingStress(low)};
+}
+
+// Constant slope between the two recorded readings, continuous at each join.
+export function creepStrain(hours) {
+  const steady = 0.002 + (hours-10)*0.00003;
+  return steady - 0.000009 * Math.max(10-hours,0)**2 + 0.000017 * Math.max(hours-30,0)**2;
+}
+
 export function cycleExtremes(amplitude, ratio = 0.1) {
   const high = 2 * amplitude / (1 - ratio);
   const low = high * ratio;
@@ -147,7 +169,7 @@ const fatigueCases = {
 export function fatigueSummary(amplitudeMpa = 120, records) {
   const group = Object.hasOwn(fatigueCases, amplitudeMpa) ? amplitudeMpa : 120;
   const input = records ?? fatigueCases[group];
-  const rows = input.map(([cycles, status], index) => ({ id: 'A-F' + group + '-' + (index + 1), cycles, status }))
+  const rows = input.map(([cycles, status], index) => ({ id: 'B-F' + group + '-' + (index + 1), cycles, status }))
     .filter(({ cycles, status }) => Number.isSafeInteger(cycles) && cycles > 0 && ['failure', 'runout'].includes(status));
   const failures = rows.filter(row => row.status === 'failure').map(row => row.cycles).sort((a, b) => a - b);
   const complete = rows.length > 0 && rows.length === failures.length;

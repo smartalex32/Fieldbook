@@ -88,7 +88,7 @@ export const notation = {
     E: 'Elastic modulus in MPa before conversion to GPa.',
   },
   'fracture-toughness': {
-    K_I: 'Mode I opening crack driving value in MPa√m.',
+    K_I: 'Mode I opening stress intensity in MPa√m.',
     K_Ic: 'Valid plane-strain Mode I fracture toughness in MPa√m.',
     Y: 'Dimensionless geometry factor.',
     σ: 'Remote tensile stress in MPa.',
@@ -119,7 +119,7 @@ export const reference = {
     { title: 'Combined standard uncertainty', lessonId: 'sampling-and-uncertainty', text: math`\(u_c=\sqrt{u_r^2+u_b^2}\) in µm for additive terms with unit sensitivity and no correlation. \(u_c\) is the combined uncertainty. The reading contributes \(u_r\) and calibration contributes \(u_b\).` },
     { title: 'Bragg condition', lessonId: 'x-ray-diffraction', text: math`\(n\lambda=2d\sin\theta\). Integer \(n\) is order. \(\lambda\) is the wavelength and \(d\) the distance between planes, both in nm. Measure \(\theta\) from the plane. The graph reports the scattering angle \(2\theta\) in degrees.` },
     { title: 'Engineering tensile response', lessonId: 'tensile-stress-strain', text: math`Engineering stress \(\sigma=F/A_0\) in MPa for force \(F\) in N and original area \(A_0\) in mm². Strain \(\varepsilon=\Delta L/L_0\) divides extension \(\Delta L\) by original gauge length \(L_0\), both in mm. The initial linear slope gives modulus in MPa.` },
-    { title: 'Opening crack driving value', lessonId: 'fracture-toughness', text: math`Opening stress intensity \(K_I=Y\sigma\sqrt{\pi a}\) in MPa√m for dimensionless geometry factor \(Y\), remote stress \(\sigma\) in MPa and crack length \(a\) in m. Use the stated small-crack and linear-elastic assumptions.` },
+    { title: 'Opening stress intensity', lessonId: 'fracture-toughness', text: math`Opening stress intensity \(K_I=Y\sigma\sqrt{\pi a}\) in MPa√m for dimensionless geometry factor \(Y\), remote stress \(\sigma\) in MPa and crack length \(a\) in m. Use the stated small-crack and linear-elastic assumptions.` },
     { title: 'Cyclic amplitude and ratio', lessonId: 'fatigue-testing', text: math`Stress amplitude \(\sigma_a=(\sigma_{\max}-\sigma_{\min})/2\) in MPa. Use the highest stress \(\sigma_{\max}\) and lowest stress \(\sigma_{\min}\) in one cycle. The ratio \(R=\sigma_{\min}/\sigma_{\max}\) is dimensionless when the maximum stress is nonzero. State temperature, frequency, environment and specimen state.` },
     { title: 'Pulse-echo depth', lessonId: 'ultrasonic-inspection', text: math`Depth \(z=vt_e/2\) in mm for speed \(v\) in mm/µs and corrected round-trip delay \(t_e\) in µs. A normal straight path at constant speed is assumed. Withhold an in-part location if the estimate falls outside the section.` },
   ],

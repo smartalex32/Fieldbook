@@ -1,5 +1,6 @@
+import {runouts} from '../figures/mechanical.jsx';
 import React, { useState } from 'react';
-import { Arrow, DualStage, Lab, Plot, PlotStage, Schematic, Select, Text, number, primary, secondary, tone, warning } from './LabParts.jsx';
+import { Arrow, DualStage, Lab, PlotStage, Schematic, Select, Text, number, primary, secondary, tone } from './LabParts.jsx';
 import { cycleExtremes, fatigueSummary } from './models.js';
 
 // The stress ratio fixes both extrema. The waveform between them is illustrative.
@@ -41,28 +42,19 @@ export default function Fatigue({ amplitude = 120 }) {
     headers={['Specimen', 'Amplitude (MPa)', 'Cycles', 'Outcome', 'Stress ratio']}
     rows={rows.map(record => [record.id, load, record.cycles.toLocaleString('en-US'),
       record.status === 'runout' ? 'Runout · survived through stop' : 'Recorded failure', '0.1'])}
-    interpretation="Both synthetic groups use a stress ratio of 0.1 in dry air at 23 °C and 10 Hz. A filled dot marks failure. A circle and arrow mark survival through the stop. The lab calculates a sample median only when all included lives end in recorded failures. Other cohorts with runouts can support a survival median if the estimated survival falls to one half. Neither teaching group establishes an endurance limit or a production lifetime.">
+    interpretation={'These synthetic groups use a stress ratio of 0.1 in dry air at 23 °C and 10 Hz. The alloy is stronger than A-T1. Every peak stays below its assumed tensile strength of 600 MPa. A solid dot marks failure. An open circle and arrow mark survival through the stop. ' +
+      (median==null ? 'Two specimens survived one million cycles, so the middle life exceeds one million but its value is unknown.' :
+        'All three broke, so the middle life is 300,000 cycles.') + ' Three tests cannot show that a stress is safe forever.'}>
     <DualStage>
       <PlotStage formula="Amplitude = (max − min) ÷ 2" status={load + ' MPa'}
         captionLeft="Two illustrative cycles. The load stays tensile even at its minimum.">
         <LoadingCycle amplitude={Number(load)} />
       </PlotStage>
       <PlotStage formula="Cycles to failure or stop" status={rows.length - failures + ' runouts'} tone={median == null ? 'signal' : 'primary'}>
-        <Plot axes={{ label: 'Fatigue observations at ' + load + ' MPa by specimen and log base 10 cycles',
-          xLabel: 'log₁₀(cycles)', yLabel: 'Specimen row', xDomain: [5, 6.25], yDomain: [0.5, 3.5],
-          xTicks: [5, 5.5, 6], yTicks: [1, 2, 3] }}
-          caption="A step of 1 on the horizontal axis multiplies cycles by 10. Rows keep equal-cycle runouts distinct.">
-          {(x, y) => rows.map((record, index) => {
-            const cx = x(Math.log10(record.cycles));
-            const cy = y(index + 1);
-            return record.status === 'runout'
-              ? <g key={record.id} data-outcome="runout">
-                <circle cx={cx} cy={cy} r="5" fill="var(--plot)" stroke={warning} strokeWidth="2" />
-                <path d={`M${cx + 6} ${cy}h17m-5-4 5 4-5 4`} fill="none" stroke={warning} strokeWidth="2" />
-              </g>
-              : <circle key={record.id} data-outcome="failure" cx={cx} cy={cy} r="5" fill={primary} />;
-          })}
-        </Plot>
+        <Schematic width={400} height={242} label={`Fatigue at ${load} MPa. Each tenfold step takes the same width. ${rows.map(r=>r.id+' '+r.status+' at '+r.cycles).join(', ')}`}>
+          {runouts(Number(load))}
+        </Schematic>
+        <p className="lab-caption">Each tenfold step has equal width. Separate rows keep equal stopping counts visible.</p>
       </PlotStage>
     </DualStage>
   </Lab>;

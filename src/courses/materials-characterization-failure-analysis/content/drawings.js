@@ -78,7 +78,7 @@ const placements = {
   ],
   'compression-hardness-and-impact': [
     ['Check compression geometry and alignment', 'crush-bow'],
-    ['Use a declared hardness scale', 'indent-read'],
+    ['Use a declared hardness scale', ['indent-read', 'rockwell-depth']],
     ['Measure impact energy under matched conditions', 'pendulum-loss'],
   ],
   'fracture-toughness': [
@@ -87,11 +87,12 @@ const placements = {
   ],
   'fatigue-testing': [
     ['Describe the load cycle', 'cycle-extrema'],
+    ['Read the cycles axis by ratios', 'stress-life'],
     ['Keep runouts and avoid unsupported extrapolation', 'runout-arrows'],
   ],
   'creep-testing': [
     ['Hold a condition and measure the other quantity', 'hold-pair'],
-    ['Read the shape and rate', 'rate-segment'],
+    ['Read the shape and rate', ['creep-stages', 'rate-segment']],
   ],
   'look-before-cutting': [
     ['Plan coverage and a reference', 'coverage-gap'],
