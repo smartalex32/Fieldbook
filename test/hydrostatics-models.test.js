@@ -269,3 +269,45 @@ test('station refinement reaches the lesson tolerance at sixteen intervals', () 
     assert.equal(8 - result.trapezoid < 0.01, intervals >= 16);
   }
 });
+
+test('trim and list limits identify which side reaches the deck and why', () => {
+  const trim = pontoonLoading({ ...loadingDefaults, longitudinal: 2.7, hullDepth: .75, ballastMass: 4000 });
+  assert.equal(trim.trimLimits.deck, true);
+  assert.equal(trim.trimLimits.emerges, false);
+  assert.equal(trim.trimLimits.steep, false);
+  assert.equal(trim.listLimits.deck, false);
+  close(trim.freeboard, 1 / 36);
+  close(trim.trimLimits.shift, .096, .001);
+  const list = pontoonLoading({ ...loadingDefaults, transverse: 1.5, payloadHeight: 10 });
+  assert.equal(list.listLimits.steep, true);
+  assert.equal(list.trimAngle, 0);
+  assert.equal(pontoonLoading({ ...loadingDefaults, payloadHeight: 15.05 }).listLimits.stiffness, 'zero');
+  assert.equal(pontoonLoading({ ...loadingDefaults, payloadHeight: 16.05 }).listLimits.stiffness, 'negative');
+});
+
+test('both flooding accounts give the same draft with a fixed or varying flooded volume', () => {
+  const draft = (9 + 1.5) / 18;
+  close(18 * draft - 1.5, 9);
+  for (const density of [1000, 1025]) {
+    const result = floodedPontoon({ density, hullDepth: 1.2, floodedLength: 1.5, permeability: .95 });
+    const added = result.draft * 1.5 * 3 * .95 * density;
+    close((9000 + added) / (18 * density), result.draft);
+    if (density === 1000) close(added, 2803, .5);
+  }
+});
+
+test('the two sealed curves support the marked peaks, positive ranges and work estimates', () => {
+  for (const [hullDepth, peak, arm, zero, area] of [[1.2, 30.6, .425, 72.1, .198], [.75, 18, .204, 44.3, .096]]) {
+    const settings = { ...loadingDefaults, hullDepth };
+    const at = angle => heeledPontoon(settings, angle).rightingArm;
+    close(at(peak), arm, .0005);
+    assert.ok(at(peak - .2) < at(peak) && at(peak + .2) < at(peak));
+    assert.ok(at(zero - .05) > 0 && at(zero + .05) < 0);
+    let sum = 0;
+    for (let i = 0; i < 400; i++) sum += at((i + .5) / 10);
+    close(sum * Math.PI / 1800, area, .0005);
+  }
+  const shifted = angle => heeledPontoon({ ...loadingDefaults, transverse: 1.5 }, angle);
+  assert.ok(shifted(6.27).rightingArm < 0 && shifted(6.28).rightingArm > 0);
+  close(shifted(5).initialArm, -.021, .0005);
+});
