@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { minus } from '../figures/parts.jsx';
 import { Door } from '../figures/applications.jsx';
 import { Profile } from '../figures/fields.jsx';
 import { Lab, Slider } from './GeometryLab.jsx';
@@ -65,7 +66,7 @@ export function DoorLab() {
       }
       items={[
         ['Inset per side', inset.toFixed(2) + ' m'],
-        ['Signed width', spare.toFixed(2) + ' m'],
+        ['Signed width', minus(spare.toFixed(2)) + ' m'],
       ]}
       note="A disk of radius 0.55 m slides between parallel walls. The dashed circle includes the margin. Touching that limit is forbidden."
     >

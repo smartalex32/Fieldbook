@@ -1,6 +1,6 @@
 import React from 'react';
 import { collisionFixture } from '../labs/spatial.js';
-import { blue, grey, label, orange, pair, plane, teal } from './parts.jsx';
+import { blue, grey, label, minus, orange, pair, plane, teal } from './parts.jsx';
 
 function Shelf() {
   const p = plane(28, 148, 43);
@@ -130,8 +130,8 @@ function Boxes({ project = false }) {
         <g key={i}>
           {r.box(lo, 0, hi - lo, 0.15, i ? teal : blue, 0.25)}
           {r.text([(lo + hi) / 2, 0.075], i ? 'B' : 'A')}
-          {r.text([lo, 0], lo, 0, 22)}
-          {r.text([hi, 0], hi, 0, 22)}
+          {r.text([lo, 0], minus(lo), 0, 22)}
+          {r.text([hi, 0], minus(hi), 0, 22)}
         </g>
       ))}
       {r.line(

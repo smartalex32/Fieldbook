@@ -3,6 +3,7 @@ import { HaloLabel, svgColors as c } from '../../../components/lab/FigureKit.jsx
 import { Axes } from '../../../components/lab/PlotKit.jsx';
 import { SectionPlot, T } from '../../../components/lab/SystemPlot.jsx';
 import { Lab, Mark, Plane, Segment, Select, Slider, polygonPoints } from './GeometryLab.jsx';
+import { minus } from '../figures/parts.jsx';
 import { sitesAt } from './constructions.js';
 import { cellJunctions, minimumMeshAngle, quadrilateralDelaunay, voronoiCells } from './planar.js';
 import { scanSensors, buildPointTree, collisionFixture, queryPointTree } from './spatial.js';
@@ -191,6 +192,11 @@ export function QueryLab() {
   const skipped = nearest ? result.nearestSkipped : result.rangeSkipped;
   const direct = scanSensors(sensorPoints, point, nearest ? null : halfWidth);
   const tied = nearest && matches.length > 1;
+  // Keep distant labels still. Close to the query, put each label on the opposite side of its dot.
+  const labelBelow = ([x, y], id) => {
+    if (py !== y && Math.abs(px - x) <= 2 && Math.abs(py - y) <= 2) return y < py;
+    return id === 5 || id === 6;
+  };
   return (
     <Lab
       formula={nearest ? 'Nearest sensors' : 'Closed range'}
@@ -286,7 +292,7 @@ export function QueryLab() {
                   x={x}
                   y={y}
                   label={'S' + (id + 1)}
-                  below={id === 5 || id === 6}
+                  below={labelBelow(sensor, id)}
                   dx={id === 0 ? 12 : id === 1 ? -12 : 0}
                   hollow={!visited.includes(id)}
                   tone={visited.includes(id) ? c.primary : c.muted}
@@ -363,11 +369,11 @@ function Projection({ result }) {
                 />
               </g>
             ))}
-            <path d={`M${x(a[1])} 26V76M${x(b[0])} 26V76`} stroke={c.accent} strokeDasharray="3 2" strokeWidth={1.5} />
+            <path d={`M${x(a[1])} 26V76M${x(b[0])} 26V76`} stroke={c.accent} strokeWidth={1.5} />
             <line x1={x(-1)} x2={x(4.5)} y1={78} y2={78} stroke={c.muted} />
             {[-1, 0, 1, 2, 3, 4].map((t) => (
               <T key={t} x={x(t)} y={96} anchor="middle">
-                {t}
+                {minus(t)}
               </T>
             ))}
             <T x={width - 9} y={96} anchor="end">
@@ -386,7 +392,7 @@ function TestAxis({ result, offset, x, y }) {
   const [a, b] = result.intervalsMetres;
   return (
     <>
-      <Segment points={[along(-1.45), along(4.55)]} x={x} y={y} tone={c.ink} width={1.25} dashed />
+      <Segment points={[along(-1.45), along(4.55)]} x={x} y={y} tone={c.ink} width={1.25} />
       {[a[1], b[0]].map((d, i) => (
         <Mark key={i} point={along(d)} x={x} y={y} tone={c.accent} />
       ))}
@@ -426,7 +432,9 @@ export function CollisionLab() {
       status={result.kind}
       finding={
         !result.candidate
-          ? 'The dashed bounds are already disjoint. The boxes cannot meet.'
+          ? mode === 'aligned'
+            ? 'The bounds coincide with the boxes. The gap along x keeps the boxes apart.'
+            : 'The dashed bounds are already disjoint. The boxes cannot meet.'
           : result.kind === 'separated'
             ? 'The dashed bounds overlap, but the short-axis projections leave a gap. The boxes are separate.'
             : result.kind === 'touch'
@@ -463,7 +471,7 @@ export function CollisionLab() {
         [result.gapMetres < 0 ? 'Overlap' : 'Gap', Math.abs(result.gapMetres).toFixed(2) + ' m'],
         ['Axis shown', result.axis],
       ]}
-      note="Box A stays fixed and box B moves. The thin line and orange marks show the axis and interval ends used below. Fine dashed rectangles show axis-aligned bounding boxes (AABBs). Each preset has its own fixed scale. The separating-axis test (SAT) uses integer centimetres and shared box axes in each preset. A positive gap proves separation; zero with no positive gap is contact. The offset is along x or, for rotated boxes, along their short axis."
+      note="Box A stays fixed and box B moves. The thin solid line is the test axis. Orange marks show the interval ends used below. For aligned boxes the bounds coincide with the boxes. For rotated boxes the dashed rectangles show their axis-aligned bounds (AABBs). Each preset has its own fixed scale. The separating-axis test (SAT) uses integer centimetres and shared box axes in each preset. A positive gap proves separation. Zero with no positive gap means contact. The offset is along x or, for rotated boxes, along their short axis."
     >
       <Axes
         square
@@ -480,8 +488,12 @@ export function CollisionLab() {
       >
         {(x, y) => (
           <g>
-            <Envelope points={result.first} x={x} y={y} />
-            <Envelope points={result.second} x={x} y={y} />
+            {mode === 'rotated' && (
+              <>
+                <Envelope points={result.first} x={x} y={y} />
+                <Envelope points={result.second} x={x} y={y} />
+              </>
+            )}
             <polygon
               points={polygonPoints(result.first, x, y)}
               fill={c.primary}

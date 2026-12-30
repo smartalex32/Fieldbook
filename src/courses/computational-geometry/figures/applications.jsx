@@ -69,17 +69,10 @@ export function Door({ margin = 10, bare = false }) {
         </g>
       ))}
       {label(200, 15, width.toFixed(2) + ' m opening')}
-      {label(59, 137, 'Disk', blue)}
-      {label(59, 159, '1.10 m', blue)}
-      {p.line(
-        [
-          [-0.85, -0.17],
-          [-0.45, -0.17],
-        ],
-        blue,
-        false,
-        1.5,
-      )}
+      {label(59, 148, 'Wall')}
+      {label(341, 148, 'Wall')}
+      {label(150, 137, 'Disk', blue)}
+      {label(150, 159, '1.10 m', blue)}
       {label(
         200,
         296,

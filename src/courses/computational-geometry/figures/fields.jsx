@@ -244,6 +244,9 @@ function Cube() {
           <>
             {label(100, 195, i ? 'Gap' : 'Match')}
             {q.box(0, 0, 1, 1, grey, 0.04)}
+            {back.map((corner, j) => (
+              <g key={j}>{q.text(corner, j % 2 ? '+' : '−', corner[0] ? 18 : -18)}</g>
+            ))}
             {i === 1 && q.shape([a, b, c, d], orange, 0.2, false, 0)}
             {q.line([a, b], blue, false, 5)}
             {q.line([c, d], blue, false, 5)}
@@ -262,7 +265,7 @@ function Cube() {
 export default {
   'cube-pairing': [
     'Match the cut across a shared face',
-    'With one −1 corner and seven +1 corners the zero surface cuts three edges halfway. Join the crossings to form a triangle. Below, two cubes trace the same shared face in solid and dashed lines. Different pairings leave a gap.',
+    'With one −1 corner and seven +1 corners the zero surface cuts three edges halfway. Join the crossings to form a triangle. Below is a different case. The signs alternate around a face shared by two cubes, so there are two ways to join its four crossings. The solid and dashed cuts must agree to avoid a gap.',
     355,
     Cube,
   ],

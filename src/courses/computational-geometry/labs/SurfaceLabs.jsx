@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Arrow, svgColors as c } from '../../../components/lab/FigureKit.jsx';
 import { Lab, Mark, Plane, Segment, Select, Slider, polygonPoints } from './GeometryLab.jsx';
+import { minus } from '../figures/parts.jsx';
 import { saddleCorners, saddleValues } from './constructions.js';
 import { cellContour, meshInspection, sampleCircle, terrainMesh } from './surfaces.js';
 
@@ -92,12 +93,12 @@ export function FieldLab({ initialField = 'circle' }) {
   const level = levelStep / 4;
   const circle = field === 'circle';
   const result = circle ? sampleCircle(resolution, level) : cellContour(saddleCorners, saddleValues, level);
-  const cornerLabels = saddleValues.map(value => value.toString().replace('-', '−'));
+  const cornerLabels = saddleValues.map(minus);
   const pairing = { saddle: 'Four branches meet', 'pair-01': 'Bottom joins right', 'pair-03': 'Bottom joins left' };
   // These preset values and quarter steps are exact in binary64. The model decides connectivity.
   const difference = (saddleValues[0] - level) * (saddleValues[2] - level)
     - (saddleValues[1] - level) * (saddleValues[3] - level);
-  return <Lab formula={circle ? 'r = 1.5 m + level' : 'ac − bd = ' + difference}
+  return <Lab formula={circle ? 'r = 1.5 m + level' : 'ac − bd = ' + minus(difference)}
     status={circle ? result.segments.length + ' segments' : pairing[result.topology]}
     finding={circle
       ? 'At this level the true radius is ' + result.expectedRadius.toFixed(2) + ' m. The straight segments join estimated edge crossings. Change the spacing to compare their fit.'
@@ -110,7 +111,7 @@ export function FieldLab({ initialField = 'circle' }) {
       <Select name="Field example" value={field} onChange={setField}
         options={ [['circle', 'Circle distance'], ['saddle', 'Single saddle cell']] } />
       <Slider name={circle ? 'Level (m)' : 'Level (field units)'} value={levelStep} min={-2} max={2}
-        onChange={setLevelStep} format={value => (value / 4).toFixed(2)} />
+        onChange={setLevelStep} format={value => minus((value / 4).toFixed(2))} />
       {circle && <Slider name="Samples per side" value={resolution} min={3} max={25} step={2} onChange={setResolution} />}
     </>}
     items={circle
@@ -123,7 +124,7 @@ export function FieldLab({ initialField = 'circle' }) {
       ? 'The dashed circle is analytic. Solid pieces separate samples below the level from samples at or above it. A feature hidden entirely between samples can disappear. The plot omits isolated points and merges identical flat segments from neighbouring cells.'
       : 'Labels show samples. The letters a, b, c and d are the samples minus the level, starting at bottom left and moving counterclockwise. Pairing uses the exact sign of ac − bd for these numbers. Crossing positions are approximate. This rule handles one square, not all possible cube cases.'}
   >
-    <Plane label={circle ? 'Circle level set with ' + result.segments.length + ' sampled segments' : 'Single bilinear field cell at level ' + level}
+    <Plane label={circle ? 'Circle level set with ' + result.segments.length + ' sampled segments' : 'Single bilinear field cell at level ' + minus(level)}
       domain={circle ? [-3.3, 3.3] : [-0.25, 1.25]} ticks={circle ? [-3, -2, -1, 0, 1, 2, 3] : [0, 0.25, 0.5, 0.75, 1]}>
       {(x, y) => <g>
         {circle ? <>
