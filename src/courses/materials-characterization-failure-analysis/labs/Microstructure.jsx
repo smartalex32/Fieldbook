@@ -1,6 +1,6 @@
 import React, { useId, useState } from 'react';
 import {
-  DualStage, Lab, PlaybackBar, PlotStage, Schematic, Select, Text, hash, number, tone, usePlayhead,
+  DualStage, Lab, PlaybackBar, PlotStage, Schematic, Select, Text, number, tone, usePlayhead,
 } from './LabParts.jsx';
 import { microstructure } from './models.js';
 
@@ -11,14 +11,6 @@ const OX = 16;
 const OY = 36;
 const opening = 'var(--lab-ink, var(--text))';
 const mark = 'var(--chart-primary)';
-
-function blob(cx, cy, seed) {
-  return Array.from({ length: 8 }, (_, index) => {
-    const angle = index / 8 * Math.PI * 2;
-    const r = 5.5 + 3 * hash(seed * 8 + index, 5);
-    return (index ? 'L' : 'M') + (cx + r * Math.cos(angle) * 1.25).toFixed(1) + ' ' + (cy + r * Math.sin(angle)).toFixed(1);
-  }).join('') + 'Z';
-}
 
 /** Polished section with an equal-area 10 × 10 grid; the scan reveals marked centres row by row. */
 function Field({ active, annotated, rows, marked }) {
@@ -44,9 +36,9 @@ function Field({ active, annotated, rows, marked }) {
     <rect x={OX} y={OY} width={FIELD} height={FIELD} fill="var(--chart-blue)" fillOpacity="0.12" stroke={tone.axis} strokeWidth="1.6" />
     {Array.from({ length: 5 }, (_, ply) => <rect key={ply} x={OX} y={OY + ply * 40} width={FIELD} height={20}
       fill="var(--chart-secondary)" fillOpacity={ply % 2 ? 0.06 : 0.14} />)}
-    {active.voidCells.map(index => <path key={index}
-      d={blob(OX + (index % 10 + 0.5) * CELL, OY + (Math.floor(index / 10) + 0.5) * CELL, index)}
-      fill={opening} fillOpacity="0.78" />)}
+    <g transform={`translate(${OX} ${OY})`}>
+      {active.polygons.map((points,i) => <polygon key={i} points={points.join(' ')} fill={opening} fillOpacity="0.78" />)}
+    </g>
     {annotated && <>
       {Array.from({ length: 11 }, (_, index) => <path key={index}
         d={`M${OX + index * CELL} ${OY}v${FIELD}M${OX} ${OY + index * CELL}h${FIELD}`} stroke={tone.axis} strokeWidth="0.8" />)}
@@ -140,12 +132,13 @@ export default function Microstructure({ field = 'A', overlay = 'annotated', sam
   return <Lab controls={controls} metrics={[
     ['Marked grid centres', counted ? marked + ' / ' + counted : 'No centres counted'],
     ['Sampled area fraction', fraction == null ? 'Unavailable' : number(100 * fraction, 1) + '%'],
+    ['Drawn area in ' + active.id, active.voidCells ? active.areaPercent.toFixed(1) + '%' : 'Unavailable'],
     ['Fields omitted', omitted],
   ]} status={omitted === parts.length ? 'No usable cells remain. Area fraction is unavailable.' : undefined}
     headers={['Section record', 'Full grid points', 'Full grid marked', 'Field width', 'Preparation']}
     rows={parts.map(part => [part.id, part.voidCells ? '100' : 'Excluded', part.voidCells?.length ?? 'Unavailable',
       part.widthUm == null ? 'Unavailable' : part.widthUm + ' µm', 'Polished synthetic C-04 laminate section, equal-area grid'])}
-    interpretation="Count grid centres that land on the assigned openings. Their fraction estimates area on the sampled planes. The drawn area of each mark has no role in the count. The ratio is unitless, so it survives a missing length scale on the same equal-area grid. On a readable field, show annotations to count one row at a time. A second field, if selected, counts in full. The table shows the completed counts.">
+    interpretation="Count grid centres that land on the assigned openings. Their fraction estimates area on the sampled planes. A large opening may catch several centres. A small one can fall between them. Compare the estimate with the area enclosed by all the outlines in the current field. The ratio is unitless, so it survives a missing length scale on the same equal-area grid. On a readable field, show annotations to count one row at a time. A second field, if selected, counts in full. The table shows the completed counts.">
     <DualStage>
       <PlotStage formula="Area fraction ≈ hits ÷ centres" status={active.widthUm ? 'Field 240 µm wide' : active.voidCells ? 'Length scale missing' : 'Unreadable'}
         tone={active.widthUm ? 'primary' : active.voidCells ? 'signal' : 'danger'} captionLeft="Synthetic polished section">

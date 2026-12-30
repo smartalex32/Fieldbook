@@ -6,14 +6,12 @@ const between = (value, low, high) => Number.isFinite(value) && value >= low && 
 const positive = value => Number.isFinite(value) && value > 0;
 const decimals = (value, digits) => Number(value.toFixed(digits));
 
-const voidCells = {
-  A: [11, 12, 22, 36, 45, 46, 55, 87],
-  B: [3, 4, 13, 14, 17, 26, 27, 38, 39, 45, 46, 47, 48, 55, 56, 57, 62, 72, 84, 94],
-};
+import { section } from './sections.js';
+
 const fields = {
-  A: { id: 'C-04-A', voidCells: voidCells.A, widthUm: 240 },
-  B: { id: 'C-04-B', voidCells: voidCells.B, widthUm: 240 },
-  unscaled: { id: 'C-04-A copy', voidCells: voidCells.A, widthUm: null },
+  A: { id: 'C-04-A', ...section('A'), widthUm: 240 },
+  B: { id: 'C-04-B', ...section('B'), widthUm: 240 },
+  unscaled: { id: 'C-04-A copy', ...section('A'), widthUm: null },
   unusable: { id: 'C-04-X', voidCells: null, widthUm: null },
 };
 
@@ -46,31 +44,32 @@ export function gaussian(distance, width) {
   return Math.exp(-4 * Math.LN2 * (distance / width) ** 2);
 }
 
-const patternModes = {
-  diffraction: { start: 35, end: 70, step: 0.1, width: 0.4, baseline: 0.035,
-    lines: { A: [0.2027, 0.1500].map(spacing => braggAngle(spacing)),
-      B: [0.2027, 0.1450].map(spacing => braggAngle(spacing)) } },
-  raman: { start: 300, end: 900, step: 2, width: 8, baseline: 0.035,
-    lines: { A: [400, 600], B: [410, 800] } },
-};
+const spacings = { A: [0.2027, 0.1500], B: [0.2027, 0.1450] };
 
-export function phasePattern({ mode = 'diffraction', mixture = 'A', width, offset = 0 } = {}) {
-  const spectral = mode === 'raman';
-  const config = patternModes[spectral ? 'raman' : 'diffraction'];
-  const fwhm = between(width, spectral ? 4 : 0.2, spectral ? 24 : 1) ? width : config.width;
-  const shift = !spectral && between(offset, -0.4, 0.4) ? offset : 0;
+export function phasePattern({ mixture = 'A', width, offset = 0 } = {}) {
+  const fwhm = between(width, 0.2, 1) ? width : 0.4;
+  const shift = between(offset, -0.4, 0.4) ? offset : 0;
   const candidates = mixture === 'both' ? ['A', 'B'] : [mixture === 'B' ? 'B' : 'A'];
-  const lines = candidates.flatMap(candidate => config.lines[candidate].map((nominal, index) => ({
-    candidate, index: index + 1, nominal, centre: nominal + shift,
-    height: (index === 0 ? 1 : 0.5) / candidates.length,
-  })));
-  const values = Array.from({ length: Math.round((config.end - config.start) / config.step) + 1 }, (_, index) => {
-    const x = decimals(config.start + index * config.step, 2);
-    const intensity = lines.reduce((total, line) => total + line.height *
-      gaussian(x - line.centre, fwhm), config.baseline);
-    return [x, intensity];
+  const lines = candidates.flatMap(candidate => spacings[candidate].map((spacing, index) => {
+    const nominal = braggAngle(spacing);
+    return { candidate, spacing, index: index + 1, nominal, centre: nominal + shift,
+      height: (index === 0 ? 1 : 0.5) / candidates.length };
+  }));
+  const baseline = 0.035;
+  const intensity = x => lines.reduce((sum, line) =>
+    sum + line.height * gaussian(x - line.centre, fwhm), baseline);
+  const values = Array.from({ length: 351 }, (_, i) => {
+    const x = (350+i)/10;
+    return [x, intensity(x)];
   });
-  return { lines, values, baseline: config.baseline, fwhm, shift, candidates };
+  const peaks = lines.filter((line,i) => line.index === 2 || !i);
+  return { lines, peaks, values, baseline, fwhm, shift, candidates, intensity };
+}
+
+export function energyBin(bin) {
+  const a = 30 * gaussian(bin-3,1.35);
+  const b = 40 * gaussian(bin-3.5,1);
+  return {a,b,background:10,total:10+a+b};
 }
 
 const filmRecords = {

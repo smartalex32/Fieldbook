@@ -42,7 +42,7 @@ export default function Thermal({ scan = 'first' }) {
     ]}
     headers={['Temperature (°C)', 'Elapsed (s)', 'Corrected flow (mW)', 'Mass (mg)']}
     rows={rows.map(row => [row.tempC, row.timeS, row.flowMw, row.massMg])}
-    interpretation={view === 'first' ? 'In this synthetic N-04 scan the 100 °C heat feature has no resolved mass loss. Mass falls at higher temperatures. Another measurement would be needed to identify what left.' : 'This synthetic repeat on N-04 starts with the 8.2 mg left after cooling. The heat feature is absent and the mass holds steady. The earlier loss still counts in the history of the film.'}>
+    interpretation={view === 'first' ? 'In this synthetic N-04 scan the 100 °C heat feature has no resolved mass loss. A smaller heat peak near 180 °C comes with mass loss, so it may be linked to material leaving. The 24 J/g covers only the peak from 80 to 120 °C. Another measurement would be needed to identify what left.' : 'This synthetic repeat on N-04 starts with the 8.2 mg left after cooling. The heat feature is absent and the mass holds steady. The earlier loss still counts in the history of the film.'}>
     <PlotStage formula="Heating programme" status={rate + ' °C/min'}
       captionLeft="Schematic pans. The readout follows straight lines between recorded points.">
       <Oven temp={temp} heat={flow} mass={mass} />

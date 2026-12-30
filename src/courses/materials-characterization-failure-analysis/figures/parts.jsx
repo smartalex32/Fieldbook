@@ -76,9 +76,9 @@ export function trace(count, point) {
   return 'M' + Array.from({ length: count + 1 }, (_, i) => point(i / count).join(' ')).join('L');
 }
 // Plot coordinates are data values. Tick lists include both ends of each axis.
-export function plot(xTitle, yTitle, xTicks, yTicks, render) {
+export function plot(xTitle, yTitle, xTicks, yTicks, render, xDomain = xTicks) {
   const map = (a, b, ticks) => (v) => a + ((b - a) * (v - ticks[0])) / (ticks.at(-1) - ticks[0]);
-  const x = map(70, 360, xTicks),
+  const x = map(70, 360, xDomain),
     y = map(178, 41, yTicks);
   return (
     <>

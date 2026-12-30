@@ -9,6 +9,7 @@ const placements = {
   ],
   'sampling-and-uncertainty': [
     ['Sample what the decision covers', 'sample-map'],
+    ['Separate bias from scatter', 'bias-scatter'],
     ['Combine terms on the same basis', 'error-legs'],
   ],
   'what-an-image-shows': [
@@ -16,6 +17,7 @@ const placements = {
     ['Ask what sent the signal', 'signal-source'],
   ],
   'optical-microscopy': [
+    ['Choose how light reaches the piece', 'resolution-pair'],
     ['Plan the prepared plane', 'section-cut'],
     ['Count area on a declared basis', 'point-mask'],
   ],
@@ -33,7 +35,7 @@ const placements = {
   ],
   'crystal-planes-and-wave-paths': [
     ['Follow one extra path', 'crystal-planes-and-wave-paths'],
-    ['Watch what the instrument labels', 'detector-arc'],
+    ['Watch what the instrument labels', ['detector-arc', 'wave-sum']],
   ],
   'x-ray-diffraction': [
     ['Predict an allowed angle', 'bragg-angle'],
@@ -42,15 +44,18 @@ const placements = {
   ],
   'raman-and-infrared': [
     ['Follow the energy that changes', 'photon-shift'],
+    ['Use complementary selection rules', 'bond-motion'],
     ['Compare matched blanks and references', 'blank-spectrum'],
   ],
   'elemental-x-ray-spectroscopy': [
     ['Measure energies emitted from a volume', 'interaction-volume'],
+    ['Match energies to elements', 'element-lines'],
     ['Retain background and overlapping lines', 'overlap-count'],
     ['Separate elemental presence from identity', 'joint-cut'],
   ],
   'what-heating-reveals': [
     ['Specify the temperature history', 'heat-ramp'],
+    ['Read a hold on a graph', 'ramp-hold'],
     ['Separate heat flow from mass', 'two-signals'],
   ],
   'differential-scanning-calorimetry': [

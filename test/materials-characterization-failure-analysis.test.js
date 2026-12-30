@@ -24,8 +24,8 @@ test('the planned curriculum, media, sources and assessment targets match the ma
   assert.equal(units.length, 7);
   assert.equal(lessons.filter(lesson => lesson.illustration).length, 30);
   assert.equal(lessons.filter(lesson => lesson.lab).length, 13);
-  const drawings = lessons.flatMap(lesson => [lesson.figureId, ...Object.values(lesson.conceptFigures)]);
-  assert.equal(drawings.length, 68);
+  const drawings = lessons.flatMap(lesson => [lesson.figureId, ...Object.values(lesson.conceptFigures).flat()]);
+  assert.equal(drawings.length, 74);
   assert.equal(new Set(drawings).size, drawings.length);
   for (const lesson of lessons) {
     const headings = lesson.concepts.map(concept => concept.title);
@@ -100,6 +100,16 @@ test('microstructure counts usable cells independently of scale and excludes unr
   assert.deepEqual([partial.marked, partial.counted, partial.omitted], [20, 100, 1]);
 });
 
+test('the section polygons yield the original grid hits and close but distinct area estimates',()=>{
+  const hits=[[11,12,22,36,45,46,55,87],[3,4,13,14,17,26,27,38,39,45,46,47,48,55,56,57,62,72,84,94]];
+  for(const [i,key] of ['A','B'].entries()){
+    const {voidCells,areaPercent}=microstructure(key).active;
+    assert.deepEqual(voidCells,hits[i]);
+    assert.ok(Math.abs(areaPercent-hits[i].length)<1);
+    assert.notEqual(areaPercent,hits[i].length);
+  }
+});
+
 test('Bragg geometry has a shared line, distinct second lines and an unsupported short spacing', () => {
   near(braggAngle(0.2027), 44.66981001456);
   near(braggAngle(0.15), 61.79894248499);
@@ -117,14 +127,15 @@ test('Bragg geometry has a shared line, distinct second lines and an unsupported
 });
 
 test('pattern broadening, matched spectral blank and invalid selection behave predictably', () => {
-  const narrow = phasePattern({ mode: 'raman', mixture: 'both', width: 4, offset: 0.4 });
-  const broad = phasePattern({ mode: 'raman', mixture: 'both', width: 24 });
-  assert.equal(narrow.values.length, 301);
-  assert.deepEqual(narrow.lines.map(line => line.centre), [400, 600, 410, 800]);
-  assert.equal(narrow.shift, 0);
-  const read = (fixture, x) => fixture.values.find(row => row[0] === x)[1];
-  near(read(narrow, 404), 0.06722656, 5e-9);
-  near(read(broad, 404), 0.91838556, 5e-9);
+  for (const offset of [-0.4,0,0.2,0.4]) {
+    const narrow = phasePattern({mixture:'both',width:0.2,offset});
+    const broad = phasePattern({mixture:'both',width:1,offset});
+    assert.deepEqual(narrow.peaks.map(l=>l.spacing),[0.2027,0.15,0.145]);
+    for (const l of narrow.peaks) {
+      near(l.centre-braggAngle(l.spacing),offset);
+      assert.ok(broad.intensity(l.centre+.3)>narrow.intensity(l.centre+.3));
+    }
+  }
   assert.equal(filmSpectrum().selected.difference, 0.5);
   assert.equal(filmSpectrum('infrared').selected.x, 1730);
   assert.equal(filmSpectrum('infrared', 20).selected.difference, 0.18);

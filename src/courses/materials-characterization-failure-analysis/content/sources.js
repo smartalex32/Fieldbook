@@ -1,6 +1,10 @@
 const source = (label, url) => ({ label, url });
 
 export const sources = {
+  resolution: source('Emory University · Optical resolution and magnification', 'https://faculty.college.emory.edu/sites/weeks/confocal/resolution.html'),
+  energies: source('Lawrence Berkeley National Laboratory · X-Ray Data Booklet, table 1-2', 'https://xdb.lbl.gov/xdb.pdf#page=36'),
+  range: source('Encyclopedia of Materials Characterization · X-ray production in copper, EDS chapter', 'https://glass.rutgers.edu/sites/default/files/uploads/virtual/dir.cullity/brundel-book.pdf#page=199'),
+  modes: source('Colorado State University · Vibrations of Carbon Dioxide and Carbon Disulfide, selection rules', 'https://diverdi.colostate.edu/C477/experiments/quantum%20computation%20of%20CO2/references/comprehensive%20study.pdf'),
   iitm: source('S. Sankaran, IIT Madras/NPTEL · Material Characterization, weeks 1–12', 'https://onlinecourses-archive.nptel.ac.in/noc19_mm08/preview'),
   iitg: source('IIT Guwahati · Chemical Engineering course structure, CL 513 and CL 514, PDF pp. 11–12', 'https://www.iitg.ac.in/chemeng/pdf/ceb972ed64430a4f444128e76aa760ca-02-33-53.pdf#page=11'),
   mit: source('MIT 3.014 · Materials Laboratory, sections on crystal structures, thermodynamic properties and materials vibrations', 'https://ocw.mit.edu/courses/3-014-materials-laboratory-fall-2006/pages/labs/'),

@@ -33,22 +33,22 @@ test.describe('Materials characterization application', () => {
 
     await page.goto(route('x-ray-diffraction'));
     const pattern = page.getByRole('region', { name: 'Compare overlapping material patterns' });
-    await expect(pattern.getByRole('definition').filter({ hasText: /^44\.66981 °$/ })).toBeVisible();
+    await expect(pattern.getByRole('definition').filter({ hasText: /^44\.670 °$/ })).toBeVisible();
     await pattern.getByRole('slider', { name: 'Instrument zero offset' }).press('End');
-    await expect(pattern.getByRole('definition').filter({ hasText: /^45\.06981 °$/ })).toBeVisible();
+    await expect(pattern.getByRole('definition').filter({ hasText: /^45\.070 °$/ })).toBeVisible();
     await pattern.getByRole('combobox', { name: 'Candidate mixture' }).selectOption('both');
     await pattern.getByText('Inspect exact values').press('Enter');
-    await expect(pattern.getByRole('table').getByText('64.17874 °', { exact: true })).toBeVisible();
-    await pattern.getByRole('combobox', { name: 'Pattern type' }).selectOption('raman');
-    await expect(pattern.getByRole('slider', { name: 'Instrument zero offset' })).toHaveCount(0);
-    await expect(pattern.getByRole('table').getByText('410 cm⁻¹', { exact: true })).toHaveCount(2);
-
-    const width = pattern.getByRole('slider', { name: /Gaussian component/ });
+    await expect(pattern.getByRole('table').getByText('64.179 °', { exact: true })).toBeVisible();
+    const width = pattern.getByRole('slider', { name: 'Line width at half height' });
     await width.press('Home');
-    await expect(width).toHaveValue('4');
+    await expect(width).toHaveValue('0.2');
     await width.press('End');
-    await expect(width).toHaveValue('24');
-    await expect(pattern.getByRole('table').getByText('410 cm⁻¹', { exact: true })).toHaveCount(2);
+    await expect(width).toHaveValue('1');
+    await expect(pattern.getByRole('img',{name:/Peak shift \+0.4/})).toHaveCount(2);
+    for(const spacing of ['0.2027','0.1500','0.1450']) {
+      await pattern.getByRole('button',{ name:'Advance scan' }).click();
+      await expect(pattern.getByText('Parallel planes · d = '+spacing+' nm')).toBeVisible();
+    }
 
     await page.goto(route('differential-scanning-calorimetry'));
     const heat = page.getByRole('region', { name: 'Compare heat flow and mass change' });

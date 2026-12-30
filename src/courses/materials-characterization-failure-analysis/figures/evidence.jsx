@@ -1,3 +1,4 @@
+import SignalDepths from './SignalDepths.jsx';
 import React from 'react';
 import {
   c,
@@ -132,15 +133,18 @@ export default {
   ),
   'specimens-and-controls': drawing(
     'Trace both pieces to board E-17',
-    'Schematic plan. The notch fixes the orientation. Photograph the intact board before cutting. Take E-17-A at the suspect contact and retain the half with E-17-B for comparison.',
-    222,
+    'Schematic plan. The notch fixes the orientation. Photograph the intact board before cutting. Section the suspect joint E-17-A and unaffected joint E-17-B along the dashed lines. Keep a second suspect joint intact.',
+    236,
     () => (
       <>
         {line('M35 49H66L76 62L86 49H365V171H35Z', teal, 2, undefined, c.surfaceMuted)}
         {label(74, 32, 'Notch')}
-        {label(203, 32, 'Cut')}
+        {label(203, 32, 'Sections')}
         {label(319, 32, 'E-17')}
-        {line('M200 42V183', warm, 3, '6 4')}
+        {line('M113 155H86V184', ink, 1.5)}
+        {dot(147, 155, 10, warm, 'none')}
+        {line('M113 155H136')}
+        {label(86, 189, 'Kept intact')}
         {pair(
           (i) => (
             <>
@@ -151,7 +155,8 @@ export default {
                 </>
               ))}
               {dot(45, 105, 13, i ? blue : warm, 'none')}
-              {label(0, 208, i ? 'E-17-B · Retained' : 'E-17-A · Suspect')}
+              {line('M21 105H69', warm, 2.4, '5 4')}
+              {label(0, 220, i ? 'E-17-B · Unaffected' : 'E-17-A · Suspect')}
             </>
           ),
           178,
@@ -203,6 +208,61 @@ export default {
       </>
     ),
   ),
+  'bias-scatter': drawing(
+    'Does the group miss the reference?',
+    'Illustrative readings on a 4.00 µm standard. The tight group averages 4.10 µm, a bias of +0.10 µm. The more scattered group averages 4.00 µm.',
+    238,
+    () => {
+      const x = (value) => 200 + 740 * (value - 4);
+      return (
+        <>
+          {label(200, 23, 'Readings on one standard')}
+          {line('M52 178H348')}
+          {[3.8, 3.9, 4, 4.1, 4.2].map((v) => (
+            <g key={v}>
+              {line('M' + x(v) + ' 177v6')}
+              {label(x(v), 202, v)}
+            </g>
+          ))}
+          {label(200, 226, 'Thickness (µm)')}
+          {line('M' + x(4) + ' 39V178', grey, 2, '4 4')}
+          {label(x(4), 48, 'Reference')}
+          {repeat(2, (i) => (
+            <>
+              {label(55, i ? 124 : 84, i ? 'Spread out' : 'Biased', ink, 'start')}
+              {repeat(5, (j) =>
+                dot(x(i ? 4 + (j - 2) * 0.075 : 4.1 + (j - 2) * 0.018), i ? 153 : 80, 4.5, i ? teal : warm),
+              )}
+            </>
+          ))}
+        </>
+      );
+    },
+  ),
+  'resolution-pair': drawing(
+    'Can you separate two points?',
+    'The same two points form one patch in the first view. Enlarging that image doubles the blur too. Only the last view resolves the gap at the larger scale.',
+    172,
+    () =>
+      repeat(3, (i) => (
+        <g transform={'translate(' + (72 + i * 128) + ' 0)'}>
+          {label(0, 25, ['Blurred', '2 × zoom', 'Finer detail'][i])}
+          {plate(-58, 38, 116, 90, grey, 0.08)}
+          {repeat(2, (j) =>
+            repeat(18, (k) => (
+              <circle
+                cx={(j ? 1 : -1) * (i ? 16 : 8)}
+                cy={83}
+                r={(k + 1) * [1.1, 2.2, 0.58][i]}
+                fill={blue}
+                opacity={i === 2 ? 0.18 : 0.05}
+              />
+            )),
+          )}
+          {label(0, 154, i === 2 ? 'Two spots' : 'One patch')}
+        </g>
+      )),
+  ),
   'error-legs': drawing(
     'Two contributions to one band',
     'A right triangle shows how independent contributions combine. The diagonal is √(0.12² + 0.05²) = 0.13 µm. The band runs from 4.05 to 4.31 µm.',
@@ -226,7 +286,7 @@ export default {
   ),
   'signal-source': drawing(
     'One ridge under two lights',
-    'Schematic section through the same ridge. Light from above leaves little shadow. Light from the left puts a shadow to the right. The material has stayed the same.',
+    'Schematic section through the same ridge. Light from straight above leaves no shadow. Light from the left puts a shadow to the right. The material has stayed the same.',
     203,
     () =>
       pair((i) => (
@@ -234,8 +294,8 @@ export default {
           {label(0, 24, i ? 'Side light' : 'Top light')}
           {line('M-78 136H-20L0 91L20 136H78V162H-78Z', grey, 2, null, c.surfaceMuted)}
           {repeat(3, (j) => arrow((j - 1) * 32 - (i ? 47 : 0), 49, (j - 1) * 32, 85, warm, 2.5))}
-          {line(i ? 'M20 135H59' : 'M20 135H23', ink, 6)}
-          {label(0, 190, i ? 'Long shadow' : 'Short shadow')}
+          {i && line('M20 135H59', ink, 6)}
+          {label(0, 190, i ? 'Long shadow' : 'No shadow')}
         </>
       )),
   ),
@@ -247,50 +307,79 @@ export default {
   ),
   'point-mask': drawing(
     'Count the centres inside openings',
-    'Synthetic example with five fields of 40 centres each. The hatched marks identify 12 hits. The estimated section fraction is 12 ÷ 200 = 6%. The lab uses different fields.',
-    202,
+    'Synthetic example with five fields of 40 centres each. In F2 one opening misses every centre and two others catch three centres between them. The five tallies below show 12 hatched hits in all. The estimated section fraction is 12 ÷ 200 = 6%. The lab uses different fields.',
+    432,
     () => (
       <>
-        {repeat(5, (i) => (
-          <g transform={'translate(' + (13 + 76 * i) + ' 38)'}>
-            {label(34, -13, 'F' + (i + 1))}
-            {plate(0, 0, 68, 110, grey, 0.06)}
-            {repeat(40, (j) => (
-              <g transform={'translate(' + (8 + (j % 5) * 13) + ' ' + (9 + Math.floor(j / 5) * 13) + ')'}>
-                {hits[i].includes(j) ? (
-                  <>
-                    {dot(0, 0, 5, warm, c.plot)}
-                    {line('M-3 3L3 -3M-4 0L0 -4M0 4L4 0', warm, 1.6)}
-                  </>
-                ) : (
-                  dot(0, 0, 1.1, grey)
-                )}
-              </g>
-            ))}
-            {label(34, 140, hits[i].length === 1 ? '1 hit' : hits[i].length + ' hits')}
-          </g>
-        ))}
+        <g transform="translate(60 16)">
+          {plate(0, 0, 125, 200, grey, 0.08)}
+          {line(
+            'M2 81L15 75L26 90L11 99L3 96Z M79 107L89 97L119 102L122 120L92 123L77 118Z M41 49L52 41L59 48L55 57L44 56Z',
+            ink,
+            1,
+            null,
+            ink,
+          )}
+          {repeat(4, (i) => line('M' + (25 + i * 25) + ' 0v200', grey, 1))}
+          {repeat(7, (i) => line('M0 ' + (25 + i * 25) + 'h125', grey, 1))}
+          {repeat(40, (i) =>
+            dot(
+              12.5 + (i % 5) * 25,
+              12.5 + Math.floor(i / 5) * 25,
+              hits[1].includes(i) ? 4 : 1.5,
+              hits[1].includes(i) ? warm : grey,
+            ),
+          )}
+          {line('M59 49H138M25 88H138M122 112L138 129', warm, 1.6)}
+          {label(150, 18, 'Field F2', ink, 'start')}
+          {['Missed', 'One hit', 'Two hits'].map((name, i) => (
+            <g key={name}>{label(150, 54 + 40 * i, name, warm, 'start')}</g>
+          ))}
+        </g>
+        <g transform="translate(0 230)">
+          {repeat(5, (i) => (
+            <g transform={'translate(' + (13 + 76 * i) + ' 38)'}>
+              {label(34, -13, 'F' + (i + 1))}
+              {plate(0, 0, 68, 110, grey, 0.06)}
+              {repeat(40, (j) => (
+                <g transform={'translate(' + (8 + (j % 5) * 13) + ' ' + (9 + Math.floor(j / 5) * 13) + ')'}>
+                  {hits[i].includes(j) ? (
+                    <>
+                      {dot(0, 0, 5, warm, c.plot)}
+                      {line('M-3 3L3 -3M-4 0L0 -4M0 4L4 0', warm, 1.6)}
+                    </>
+                  ) : (
+                    dot(0, 0, 1.1, grey)
+                  )}
+                </g>
+              ))}
+              {label(34, 140, hits[i].length === 1 ? '1 hit' : hits[i].length + ' hits')}
+            </g>
+          ))}
+        </g>
       </>
     ),
   ),
   'escape-section': drawing(
     'Two signals from one beam position',
-    'Schematic section of E-17-A. Secondary electrons escape near the surface. Backscattered electrons can return from a wider region. The depths are exaggerated.',
+    'Schematic section of E-17-A. Secondary electrons escape near the surface. Backscattered electrons can return from a wider region. The upper band shows where many backscattered electrons originate. X-rays can emerge from deeper in the interaction volume. Depths are schematic.',
     237,
     () => (
       <>
         {plate(27, 129, 346, 89, grey)}
-        {line('M200 130C119 145 154 208 200 208S281 145 200 130Z', blue, 2, '6 4', c.surfaceMuted)}
-        {plate(177, 129, 46, 7, teal, 0.7)}
+        <SignalDepths x={200} y={129} />
         {arrow(200, 39, 200, 125)}
         {plate(46, 69, 50, 16, teal, 0.4)}
         {plate(284, 50, 56, 16, blue, 0.4)}
-        {arrow(181, 128, 85, 87, teal)}
-        {arrow(218, 159, 302, 67, blue)}
+        {arrow(194, 132, 85, 87, teal)}
+        {arrow(212, 151, 302, 67, blue)}
         {label(200, 26, 'Beam')}
         {label(72, 56, 'Secondary', teal)}
         {label(315, 37, 'Backscattered', blue)}
         {label(94, 192, 'E-17-A')}
+        {line('M230 192L264 183')}
+        {label(314, 173, 'Interaction')}
+        {label(314, 194, 'volume')}
       </>
     ),
   ),
@@ -324,7 +413,7 @@ export default {
   ),
   'transmission-and-force-microscopy': drawing(
     'A path through the film and a path over it',
-    'Schematic views of N-04. Two objects along the same electron path give one projected spot. A force microscope follows the outside of the film.',
+    'Schematic views of N-04. Two objects along the same electron path give one projected spot. The dashed line follows the tip point. Its side catches the step early, adding apparent width.',
     224,
     () =>
       pair((i) => (
@@ -332,9 +421,11 @@ export default {
           {label(0, 24, i ? 'Surface tip' : 'Transmission')}
           {i ? (
             <>
-              {line('M-78 143H-15V110H78V180H-78Z', blue, 2, null, c.surfaceMuted)}
-              {line('M-41 65H65V75H35L20 109L5 75H-41Z', grey, 2, null, c.surfaceMuted)}
-              {line('M-78 128H-29L-15 95H-4', teal, 3, '5 3')}
+              {line('M-78 143H-15V110H78V190H-78Z', blue, 2, null, c.surfaceMuted)}
+              {line('M-41 65H65V75H35L20 110L5 75H-41Z', grey, 2, null, c.surfaceMuted)}
+              {line('M-78 143H-29.14L-15 110H20', teal, 3, '5 3')}
+              {line('M-29.14 148V160M-15 148V160M-29.14 154H-15', warm)}
+              {label(0, 176, 'Extra width from tip', warm, 'middle', 15)}
             </>
           ) : (
             <>
@@ -346,7 +437,7 @@ export default {
               {dot(0, 182, 7, warm)}
             </>
           )}
-          {label(0, 211, i ? 'Outer height' : 'One spot')}
+          {label(0, 211, i ? 'Recorded height' : 'One spot')}
         </>
       )),
   ),

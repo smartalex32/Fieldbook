@@ -1,3 +1,4 @@
+import SignalDepths from './SignalDepths.jsx';
 import React from 'react';
 import {
   c,
@@ -18,7 +19,14 @@ import {
   drawing,
   bars,
 } from './parts.jsx';
-import { filmSpectrum, phasePattern, thermalScan, braggAngle, gaussian } from '../labs/models.js';
+import {
+  energyBin,
+  filmSpectrum,
+  phasePattern,
+  thermalScan,
+  braggAngle,
+  gaussian,
+} from '../labs/models.js';
 
 function scatter(degrees) {
   const a = (degrees * Math.PI) / 180,
@@ -51,7 +59,7 @@ function scatter(degrees) {
       {dot(200, 126, 5, ink)}
       {plate(346, 116 - dy, 20, 20, teal, 0.35)}
       {label(71, 23, 'Incident', blue)}
-      {label(327, 23, 'Detector', teal)}
+      {label(302, 20, 'Detector', teal)}
       {label(78, 115, degrees + '°', warm)}
       {label(293, 132, (2 * degrees).toFixed(degrees === 30 ? 0 : 3) + '°', warm)}
       {label(111, 158, 'Plane')}
@@ -109,7 +117,7 @@ function pairedHeat(i) {
 export default {
   'pattern-axes': drawing(
     'Check the quantity under each peak',
-    'Synthetic traces on separate horizontal scales. A powder line at 44.67° measures a scattering angle. The film peak at 1580 inverse centimetres measures a change in light energy. Heights are relative to each maximum.',
+    'Synthetic traces on separate horizontal scales. A powder line at 44.67° measures a scattering angle. The film peak at 1580 inverse centimetres measures a change in light energy. Heights are relative to each maximum. The illustrative widths at half height are 0.40° and 10 cm⁻¹.',
     235,
     () =>
       pair((i) => (
@@ -123,9 +131,21 @@ export default {
           )}
           {label(-85, 71, 1)}
           {label(-85, 160, 0)}
-          {label(2, 53, i ? '1580' : '44.67')}
-          {label(2, 185, i ? 'Shift (cm⁻¹)' : 'Angle (°)')}
-          {label(0, 217, 'Relative signal')}
+          {label(-76, 48, 'Relative signal', ink, 'start', 15)}
+          {repeat(3, (j) => (
+            <>
+              {line('M' + (-73 + j * 75.5) + ' 155v5')}
+              {label(
+                -73 + j * 75.5,
+                183,
+                i ? 1540 + j * 40 : (43.07 + j * 1.6).toFixed(2),
+                grey,
+                'middle',
+                14,
+              )}
+            </>
+          ))}
+          {label(2, 207, i ? 'Shift (cm⁻¹)' : 'Angle (°)')}
         </>
       )),
   ),
@@ -157,6 +177,35 @@ export default {
     240,
     () => scatter(30),
   ),
+  'wave-sum': drawing(
+    'Add the two arriving waves',
+    'Choose a wavelength of 0.20 nm just for this picture. An extra 0.20 nm brings crest to crest. At 0.10 nm a crest meets a trough. Equal waves then cancel. The powder scan uses a different wavelength.',
+    356,
+    () =>
+      repeat(2, (i) => (
+        <g transform={'translate(0 ' + i * 175 + ')'}>
+          {label(200, 22, i ? 'Half a wave extra · 0.10 nm' : 'One wave extra · 0.20 nm')}
+          {repeat(3, (j) => {
+            const y = 50 + 39 * j,
+              color = [blue, teal, warm][j];
+            return (
+              <>
+                {label(18, y + 5, ['Top', 'Lower', 'Sum'][j], color, 'start')}
+                {line('M85 ' + y + 'H377', grey, 1, '3 4')}
+                {line(
+                  trace(150, (t) => [
+                    85 + t * 292,
+                    y - 15 * Math.sin(6 * Math.PI * t) * [1, i ? -1 : 1, i ? 0 : 2][j],
+                  ]),
+                  color,
+                  2.6,
+                )}
+              </>
+            );
+          })}
+        </g>
+      )),
+  ),
   'bragg-angle': drawing(
     'Locate the first-order powder line',
     'For a spacing of 0.2027 nm, half the wavelength divided by that spacing gives 0.07703 ÷ 0.2027 ≈ 0.38002. The plane angle is 22.335°. The detector reads twice that angle, 44.670°.',
@@ -168,7 +217,8 @@ export default {
         {line('M251 336v-13h13', grey, 1.6)}
         {label(147, 291, '0.2027 nm')}
         {label(323, 301, '0.07703 nm')}
-        {label(164, 361, '22.335°')}
+        {line('M140 336A48 48 0 0 0 136.4 317.8', warm)}
+        {label(201, 329, '22.335°', warm)}
       </>
     ),
   ),
@@ -225,6 +275,8 @@ export default {
               </>
             );
           })}
+          {line('M114 72L' + x(-0.5) + ' ' + y(0.5), teal, 1.5)}
+          {line('M316 72L' + x(0.2) + ' ' + y(0.5), blue, 1.5)}
           {label(114, 66, '1.0°', teal)}
           {label(316, 66, '0.4°', blue)}
         </>
@@ -251,6 +303,29 @@ export default {
       </>
     ),
   ),
+  'bond-motion': drawing(
+    'Two stretches of carbon dioxide',
+    'The arrows show one instant of each vibration. In the symmetric stretch the oxygen atoms move apart together. In the asymmetric stretch the carbon moves against both oxygens. This example explains the rule and makes no claim about the film.',
+    288,
+    () =>
+      repeat(2, (i) => (
+        <g transform={'translate(0 ' + i * 142 + ')'}>
+          {label(200, 24, i ? 'Asymmetric · infrared' : 'Symmetric · Raman')}
+          {line('M105 82H295M105 90H295', grey, 3)}
+          {repeat(3, (j) => {
+            const x = 105 + j * 95;
+            return (
+              <>
+                {dot(x, 86, 20, j === 1 ? blue : teal, c.plot)}
+                {label(x, 92, j === 1 ? 'C' : 'O')}
+                {i || j !== 1 ? arrow(x, 51, x + (i ? (j === 1 ? -52 : 25) : j ? 36 : -36), 51) : null}
+              </>
+            );
+          })}
+          {label(200, 131, i ? 'One lengthens, one shortens' : 'Both bonds lengthen')}
+        </g>
+      )),
+  ),
   'blank-spectrum': drawing(
     'Read both traces at 1580 cm⁻¹',
     'These synthetic N-04 readings share one scale. The supported film reaches 0.70 while the blank reaches 0.20. Subtraction leaves 0.50 units under the matched-support assumption.',
@@ -268,81 +343,118 @@ export default {
   ),
   'interaction-volume': drawing(
     'One beam spot reaches two layers',
-    'Schematic section of E-17-A. The pear-shaped region crosses the boundary. Tin and copper can both emit X-rays that reach the detector from this one beam position.',
+    'Schematic section of E-17-A. The interaction volume crosses the boundary. Its thin surface strip and upper band mark the electron signals seen earlier. X-rays can escape from deeper. Depths are schematic. Tin and copper can both emit X-rays that reach the detector from this one beam position.',
     239,
     () => (
       <>
         {plate(19, 92, 362, 57, teal, 0.22)}
         {plate(19, 149, 362, 65, warm, 0.17)}
-        {line('M169 92C133 110 112 192 169 194S206 110 169 92Z', blue, 2, '5 4', c.surfaceMuted)}
+        <SignalDepths x={169} y={92} />
         {arrow(169, 28, 169, 92, blue)}
         {label(125, 25, 'Beam')}
         {plate(292, 33, 70, 21, grey, 0.3)}
         {label(325, 23, 'Detector')}
         {arrow(183, 120, 304, 55, teal)}
-        {arrow(170, 173, 341, 55, warm)}
+        {arrow(170, 163, 341, 55, warm)}
         {label(70, 124, 'Tin-rich')}
         {label(70, 187, 'Copper')}
       </>
     ),
   ),
-  'overlap-count': drawing(
-    'One bin can include several sources',
-    'Synthetic E-17-A example. The detector adds 30 counts from line A, 20 from line B and 10 background counts. The observed 60 alone cannot tell you that split.',
+  'element-lines': drawing(
+    'Read the energies from E-17-A',
+    'Selected copper and tin lines above a sloping background. The energies are rounded reference values. The widths, heights and background are illustrative.',
     244,
     () =>
-      plot('Energy bin (number)', 'Counts in each bin', [1, 2, 3, 4, 5], [0, 20, 40, 60], (x, y) => (
-        <>
-          {line(
-            trace(100, (t) => [x(1 + 4 * t), y(30 * gaussian(4 * t - 2, 1.35))]),
-            blue,
-            2.6,
-          )}
-          {line(
-            trace(100, (t) => [x(1 + 4 * t), y(40 * gaussian(4 * t - 2.5, 1))]),
-            teal,
-            2.6,
-            '6 4',
-          )}
-          {line('M70 ' + y(10) + 'H360', grey, 2, '3 5')}
-          {dot(x(3), y(60), 5, warm)}
-          {label(122, 63, 'Total at 3', warm)}
-          {label(125, 119, 'A', blue)}
-          {label(307, 103, 'B', teal)}
-          {label(122, 147, 'Background', grey)}
-        </>
-      )),
+      plot('X-ray energy (keV)', 'Relative signal', [0, 2, 4, 6, 8, 10], [0, 0.5, 1], (x, y) => {
+        const peaks = [
+          ['Cu', 0.93, 0.48],
+          ['Sn', 3.44, 0.67],
+          ['Cu', 8.05, 0.82],
+        ];
+        const base = (v) => 0.18 - 0.012 * v;
+        return (
+          <>
+            {line(
+              trace(500, (t) => [
+                x(t * 10),
+                y(peaks.reduce((s, [, e, a]) => s + a * gaussian(10 * t - e, 0.2), base(10 * t))),
+              ]),
+              blue,
+              2.6,
+            )}
+            {line('M70 ' + y(base(0)) + 'L360 ' + y(base(10)), grey, 1.6, '4 4')}
+            {repeat(3, (i) => {
+              const [name, e, a] = peaks[i];
+              return label(x(e), y(base(e) + a) - 10, name + ' ' + e, blue);
+            })}
+            {label(242, 144, 'Background', grey)}
+          </>
+        );
+      }),
+  ),
+  'overlap-count': drawing(
+    'What the detector records',
+    'The outline encloses the total in each synthetic bin. In bin 3, line A gives 30 counts, B gives 20 and the background gives 10. The observed 60 cannot tell you that split.',
+    270,
+    () => (
+      <>
+        {plot(
+          'Energy bin (number)',
+          'Counts in each bin',
+          [1, 2, 3, 4, 5],
+          [0, 20, 40, 60],
+          (x, y) =>
+            repeat(5, (i) => {
+              const { a, b, background, total } = energyBin(i + 1),
+                left = x(i + 1) - 15;
+              return (
+                <>
+                  {plate(left, y(background), 30, y(0) - y(background), grey, 0.5)}
+                  {plate(left, y(background + a), 30, y(background) - y(background + a), blue, 0.6)}
+                  {plate(left, y(total), 30, y(background + a) - y(total), teal, 0.65)}
+                  {plate(left, y(total), 30, y(0) - y(total), ink, 0)}
+                </>
+              );
+            }),
+          [0.5, 5.5],
+        )}
+        {label(72, 257, 'A', blue)}
+        {label(154, 257, 'B', teal)}
+        {label(293, 257, 'Background', grey)}
+      </>
+    ),
   ),
   'joint-cut': drawing(
-    'Two possible sources of the same elements',
-    'Schematic E-17-A sections. The same probe footprint covers copper and tin in both cases. The two elemental signals cannot establish whether a single compound formed.',
-    217,
-    () =>
-      pair((i) => (
-        <>
-          {label(0, 22, i ? 'Adjacent layers' : 'Mixed layer')}
-          {plate(-75, 72, 150, 112, teal, 0.16)}
-          {i
-            ? plate(-75, 128, 150, 56, warm, 0.25)
-            : repeat(24, (j) =>
-                dot(
-                  -60 + (j % 6) * 24,
-                  87 + Math.floor(j / 6) * 27,
-                  5,
-                  (j + Math.floor(j / 6)) % 2 ? warm : teal,
-                ),
-              )}
-          {line('M-43 75V181H43V75Z', blue, 2, '6 4')}
-          {arrow(0, 31, 0, 69, blue)}
-          {i && (
-            <>
-              {label(0, 110, 'Tin')}
-              {label(0, 160, 'Copper')}
-            </>
-          )}
-          {label(0, 210, 'Copper and tin')}
-        </>
-      )),
+    'Three ways to find copper and tin together',
+    'The dashed footprint samples both elements in each section. Only the compound shows a new repeating arrangement here. The pattern illustrates order without specifying a chemical formula.',
+    236,
+    () => (
+      <>
+        {repeat(3, (i) => (
+          <g transform={'translate(' + (71 + 129 * i) + ' 0)'}>
+            {label(0, 24, ['Mixture', 'Layers', 'Compound'][i])}
+            {arrow(0, 34, 0, 65, blue)}
+            {plate(-56, 66, 112, 123, grey, 0.08)}
+            {repeat(30, (j) =>
+              dot(
+                -40 + (j % 5) * 20,
+                78 + Math.floor(j / 5) * 20,
+                6,
+                (i === 0 ? '101000111001110001001110001101'[j] === '1' : i === 1 ? j < 15 : j % 2)
+                  ? teal
+                  : warm,
+              ),
+            )}
+            {line('M-31 68V187H31V68Z', blue, 2, '4 4')}
+          </g>
+        ))}
+        {dot(106, 216, 6, warm)}
+        {label(151, 222, 'Copper', warm)}
+        {dot(240, 216, 6, teal)}
+        {label(274, 222, 'Tin', teal)}
+      </>
+    ),
   ),
   'heat-ramp': drawing(
     'Give the temperature change a duration',
@@ -354,6 +466,23 @@ export default {
           {line('M70 178L360 41', blue, 3)}
           {label(155, 71, '30 °C/min', blue)}
           {dot(215, 109.5)}
+        </>
+      )),
+  ),
+  'ramp-hold': drawing(
+    'Stop the ramp and hold the temperature',
+    'In this separate illustrative programme the temperature starts at 80 °C, rises by 40 °C in 80 seconds and stays at 120 °C for 40 seconds. N-04 continues heating instead.',
+    241,
+    () =>
+      plot('Elapsed time (s)', 'Temperature (°C)', [0, 40, 80, 120], [80, 100, 120, 130], (x, y) => (
+        <>
+          {line('M70 178L' + x(80) + ' ' + y(120), blue, 3)}
+          {line('M' + x(80) + ' ' + y(120) + 'H360', teal, 3)}
+          {dot(70, 178)}
+          {dot(x(80), y(120), 4, teal)}
+          {label(112, 158, 'Start')}
+          {label(144, 72, 'Ramp · 30 °C/min', blue)}
+          {label(310, 52, 'Hold', teal)}
         </>
       )),
   ),
