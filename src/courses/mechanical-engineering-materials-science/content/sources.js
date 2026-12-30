@@ -61,8 +61,8 @@ export const mit3091 = {
   url: 'https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/pages/syllabus/',
 };
 export const structuralSteel = {
-  label: 'MIT · 1.51 Tensile properties of structural steel (ASTM A36 minimum yield 36 ksi, tensile 58–80 ksi)',
-  url: 'https://web.mit.edu/1.51/www/html/properties.html',
+  label: 'SSAB · A36 plate (ASTM A36 minimum yield 36 ksi, tensile 58–80 ksi)',
+  url: 'https://www.ssab.com/en-us/brands-and-products/commercial-steel/structural-steel/astm-a36',
 };
 export const thermalExpansion = {
   label: 'HyperPhysics · Thermal expansion coefficients at 20 °C',
@@ -73,16 +73,16 @@ export const titanium = {
   url: 'https://www.timet.com/documents/datasheets/alpha-and-beta-alloys/timetal-6-4.pdf',
 };
 export const alumina = {
-  label: 'CoorsTek · Advanced alumina, property tables',
-  url: 'https://www.coorstek.com/media/4235/advanced-alumina.pdf',
+  label: 'CoorsTek · Ceramic sensor components, typical properties of AD-995',
+  url: 'https://www.coorstek.com/media/4218/ceramic-sensor-components.pdf#page=2',
 };
 export const astmE8 = {
   label: 'ASTM International · E8/E8M-24 Standard Test Methods for Tension Testing of Metallic Materials',
   url: 'https://store.astm.org/e0008_e0008m-24.html',
 };
 export const astmE399 = {
-  label: 'ASTM International · E399-24 Linear-Elastic Plane-Strain Fracture Toughness of Metallic Materials',
-  url: 'https://store.astm.org/e0399-24.html',
+  label: 'ASTM International · E399 Linear-Elastic Plane-Strain Fracture Toughness of Metallic Materials',
+  url: 'https://store.astm.org/standards/e399',
 };
 export const astmE466 = {
   label: 'ASTM International · E466-21 Conducting Force Controlled Constant Amplitude Axial Fatigue Tests of Metallic Materials',
@@ -90,7 +90,7 @@ export const astmE466 = {
 };
 export const astmE647 = {
   label: 'ASTM International · E647 Measurement of Fatigue Crack Growth Rates, public scope',
-  url: 'https://store.astm.org/standards/e647',
+  url: 'https://store.astm.org/e0647-24.html',
 };
 export const fatigueNotes = {
   label: 'Stanford University · ME111 lecture 26, fatigue, endurance limit and the Goodman line',
@@ -151,4 +151,21 @@ export const corrosionMarine = {
 export const corrosionForms = {
   label: 'MIT OpenCourseWare · 22.39 Integration of Reactor Design, Operations and Safety, Fall 2006, lecture 22 on corrosion',
   url: 'https://ocw.mit.edu/courses/22-39-integration-of-reactor-design-operations-and-safety-fall-2006/resources/lec22_rb',
+};
+
+export const polymerTable = {
+  label: 'Portland State University · Glass transition and melting temperatures',
+  url: 'https://web.cecs.pdx.edu/~wernc/ME240F20/files/ME240%20Lecture%202%208ed.pdf#page=42',
+};
+export const solderDiagram = {
+  label: 'Bucknell University · Transition temperatures, lead–tin phase diagram',
+  url: 'https://www.departments.bucknell.edu/chem_eng/engr240/lab%20handouts/lab%20A%20-%20transition%20temperatures.pdf#page=2',
+};
+export const steelDiagram = {
+  label: 'Florida International University · Phase diagrams, iron and cementite',
+  url: 'https://web.eng.fiu.edu/wangc/EGN3365-9.pdf#page=52',
+};
+export const growthThreshold = {
+  label: 'Nippon Steel · Fatigue of railway axles, measured thresholds at zero stress ratio',
+  url: 'https://www.nipponsteel.com/en/tech/report/nssmc/pdf/105-10.pdf#page=5',
 };

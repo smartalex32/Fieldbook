@@ -109,7 +109,8 @@ const placements = {
   ],
   'fatigue-life-and-sn-curves': [
     ['Cycles, amplitude and the S–N curve', 'cycle-gap'],
-    ['Endurance limit, mean stress and notches', 'fatigue-life-and-sn-curves'],
+    ['Endurance limit', 'fatigue-life-and-sn-curves'],
+    ['Mean stress and notches', 'shift-cycle'],
     ['Variable loading and Miner’s rule', 'life-slices'],
   ],
   'crack-growth-and-damage-tolerance': [
@@ -117,15 +118,17 @@ const placements = {
     ['Cycles to grow from a0 to ac', 'end-crack'],
   ],
   'creep-and-relaxation': [
-    ['Three stages and relaxation', 'creep-traces'],
+    ['Three stages of creep', 'creep-traces'],
+    ['Stress relaxation', 'relax-trace'],
     ['Time–temperature trade-off', 'hot-life'],
   ],
   'atoms-to-microstructure-introduction': [
     ['Structure sets property', 'grain-count'],
-    ['Maps of what forms', 'cool-map'],
+    ['Maps of what forms', 'phase-point'],
   ],
   'bonding-and-crystal-structures': [
     ['Atoms pack in repeating cells', 'bonding-and-crystal-structures'],
+    ['Bonds set stiffness and melting point', 'bond-types'],
     ['Density from the lattice', 'iron-cell'],
   ],
   'defects-slip-and-strengthening': [
@@ -134,10 +137,11 @@ const placements = {
   ],
   'phase-diagrams-and-microstructure': [
     ['A tie line gives compositions and a lever gives amounts', 'phase-diagrams-and-microstructure'],
-    ['Two diagrams to know', 'solder-islands'],
+    ['Two diagrams to know', ['solder-islands', 'steel-corner']],
   ],
   'steel-heat-treatment': [
     ['Cooling rate chooses the structure', 'pearlite-fields'],
+    ['Cooling rate chooses the structure', ['cool-map', 'steel-paths']],
     ['Thick parts do not quench evenly', 'quench-section'],
   ],
   'material-classes-introduction': [
@@ -146,10 +150,12 @@ const placements = {
   ],
   'metals-and-alloys': [
     ['Compare per unit mass', 'tie-areas'],
-    ['Treat the table as typical, not guaranteed', 'tie-masses'],
+    ['Compare per unit mass', 'tie-masses'],
+    ['Typical values are not guaranteed', 'yield-spread'],
   ],
   'polymers-and-viscoelasticity': [
     ['Long chains and three families', 'chain-links'],
+    ['The glass transition and temperature', 'glass-step'],
     ['Viscoelastic response', 'clip-force'],
   ],
   'ceramics-and-glasses': [

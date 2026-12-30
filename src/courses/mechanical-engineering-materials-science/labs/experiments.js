@@ -73,3 +73,19 @@ export function bendAt(x) {
   const q = (x - 200) / 167;
   return { y: 122.5 - 65.5 * q * q, slope: (-131 * q) / 167 };
 }
+
+// Schematic Pb–Sn solvus shapes following the Bucknell diagram. Only the
+// terminal compositions at the eutectic are used for lever calculations.
+export function solubility(t) {
+  const u = t / 183;
+  return { alpha: 1 + 17.3 * u ** 2, beta: 100 - 2.2 * u ** 3 };
+}
+
+// Illustrative constant-load creep in percent. Smooth joins at 20 and 75 hours.
+// The initial 0.5% elastic extension is followed by a decreasing rate, a
+// 0.01%/h straight section and an increasing rate until rupture.
+export function creepStrain(hours) {
+  return (
+    0.5 + 0.01 * hours + 0.5 * (1 - Math.max(0, 1 - hours / 20) ** 3) + Math.max(0, (hours - 75) / 25) ** 3
+  );
+}

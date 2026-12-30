@@ -1,4 +1,4 @@
-import { astmE399, astmE466, astmE647, bucklingLecture, effectiveLength, fatigueChapter, fatigueNotes, mit2001, mit2001Readings, mit3032, mit3032Syllabus, mit311, roylance } from './sources.js';
+import { growthThreshold, astmE399, astmE466, astmE647, bucklingLecture, effectiveLength, fatigueChapter, fatigueNotes, mit2001, mit2001Readings, mit3032, mit3032Syllabus, mit311, roylance } from './sources.js';
 
 export const beamLessons = [
   {
@@ -192,8 +192,8 @@ export const failureLessons = [
     prerequisites: ['tensile-test-and-stress-strain-curve', 'normal-stress-and-strain'],
     lab: 'fracture',
     labOptions: { material: 'al6061' },
-    labPrompt: 'Double the edge crack from 5 to 10 mm at 150 MPa. Does the tip intensity double? Compare it with the toughness of 30 MPa√m.',
-    labModelNote: 'This is linear elastic fracture mechanics for a single through-crack in a wide plate under tension, with an edge crack factor of 1.12. It applies when the plastic zone at the crack tip is small. Toughness values are rounded and depend on thickness, temperature and orientation, so they are illustrations, not design values.',
+    labPrompt: 'Double the edge crack from 5 to 10 mm at 150 MPa. Does the tip intensity double? Compare it with the fracture toughness of 30 MPa√m.',
+    labModelNote: 'This is linear elastic fracture mechanics for a single through-crack in a wide plate under tension, with an edge crack factor of 1.12. It applies when the plastic zone at the crack tip is small. In a narrow plate the factor Y rises as the crack grows, so failure comes sooner. Fracture toughness values are rounded and depend on thickness, temperature and orientation, so they are illustrations, not design values.',
     intuition: 'Does a tiny crack matter at a modest load?',
     concepts: [
       {
@@ -202,16 +202,16 @@ export const failureLessons = [
       },
       {
         title: 'A crack concentrates stress',
-        text: String.raw`Measure an edge crack from the free edge to its tip. In the elastic model, the stress at the tip of a perfectly sharp crack grows without limit. A peak stress value can no longer describe the danger, so fracture mechanics uses a different measure. Fracture mechanics uses the stress intensity factor \[K_I=Y\sigma\sqrt{\pi a},\] with the remote stress \(\sigma\) in MPa, crack length \(a\) in m (half-length for a central crack) and a geometry factor \(Y\) near 1 to 1.12 (dimensionless). The unit is MPa√m. The subscript I stands for mode I, where tension pulls the crack faces apart.`,
+        text: String.raw`Measure an edge crack from the free edge to its tip. In the elastic model, the stress at the tip of a perfectly sharp crack grows without limit. A peak stress value can no longer describe the danger, so fracture mechanics uses the stress intensity factor \[K_I=Y\sigma\sqrt{\pi a},\] with the remote stress \(\sigma\) in MPa, crack length \(a\) in m (half-length for a central crack) and a geometry factor \(Y\) near 1 to 1.12 (dimensionless). The unit is MPa√m. The subscript I stands for mode I, where tension pulls the crack faces apart.`,
       },
       {
         title: 'Fracture toughness and critical crack length',
-        text: String.raw`A material resists fracture up to a critical value \(K_{Ic}\), the fracture toughness. It is measured on specimens thick enough that the material cannot thin at the crack tip, a condition called plane strain, by a test such as ASTM E399. Fracture happens when \(K_I\ge K_{Ic}\), so a crack of length \[a_c=\frac{1}{\pi}\left(\frac{K_{Ic}}{Y\sigma}\right)^2\] is critical at stress \(\sigma\). Tough alloys tolerate long cracks. Glass and ceramics, with \(K_{Ic}\) of order 1–5 MPa√m, fail from flaws a fraction of a millimetre long. Some steels become brittle when cold, so one toughness value does not cover every temperature.`,
+        text: String.raw`A material resists fracture up to a critical value \(K_{Ic}\), the fracture toughness. It is measured on specimens thick enough that the material cannot thin at the crack tip, a condition called plane strain, by a test such as ASTM E399. Fracture happens when \(K_I\ge K_{Ic}\), so a crack of length \[a_c=\frac{1}{\pi}\left(\frac{K_{Ic}}{Y\sigma}\right)^2\] is critical at stress \(\sigma\). Tough alloys tolerate long cracks. Glass and ceramics, with \(K_{Ic}\) of order 1–5 MPa√m, fail from flaws a fraction of a millimetre long. Some steels become brittle when cold, so one fracture toughness value does not cover every temperature.`,
       },
     ],
     examples: [{
       title: 'Two plates at different stresses',
-      text: String.raw`A plate carries \(\sigma=150\) MPa with an edge crack, \(Y=1.12\). For 6061-T6 with \(K_{Ic}\approx30\) MPa√m, \(a_c=\frac{1}{\pi}\left(\frac{30}{1.12(150)}\right)^2=10.2\) mm. For soda-lime glass at 40 MPa with \(K_{Ic}\approx0.75\), \(a_c=\frac{1}{\pi}\left(\frac{0.75}{1.12(40)}\right)^2=0.089\) mm, a scratch you can barely see. A 5 mm crack in the aluminium gives \(K_I=1.12(150)\sqrt{\pi(0.005)}=21.1\) MPa√m, 70% of the toughness.`,
+      text: String.raw`A plate carries \(\sigma=150\) MPa with an edge crack, \(Y=1.12\). For 6061-T6 with \(K_{Ic}\approx30\) MPa√m, \(a_c=\frac{1}{\pi}\left(\frac{30}{1.12(150)}\right)^2=10.2\) mm. For soda-lime glass at 40 MPa with \(K_{Ic}\approx0.75\), \(a_c=\frac{1}{\pi}\left(\frac{0.75}{1.12(40)}\right)^2=0.089\) mm, a scratch you can barely see. A 5 mm crack in the aluminium gives \(K_I=1.12(150)\sqrt{\pi(0.005)}=21.1\) MPa√m, 70% of the fracture toughness.`,
     }],
     questions: [
       {
@@ -224,7 +224,7 @@ export const failureLessons = [
       },
       {
         prompt: 'Why can a ductile steel with a low yield strength still fracture suddenly at a low temperature?',
-        answer: 'Some steels lose toughness when cold, so their K_Ic falls sharply. The critical crack length then shrinks, and a flaw that was safe at room temperature can run unstably. Yield strength and toughness are separate properties.',
+        answer: 'Some steels lose fracture toughness when cold, so their K_Ic falls sharply. The critical crack length then shrinks, and a flaw that was safe at room temperature can run unstably. Yield strength and fracture toughness are separate properties.',
       },
     ],
     takeaways: ['Kt = σmax/σnom for notches. Cracks need K instead.', 'Fracture occurs when K = Yσ√(πa) reaches KIc.', 'The critical crack length falls with the square of stress.'],
@@ -249,8 +249,12 @@ export const failureLessons = [
         text: String.raw`Repeated stress can break a part below its static strength. In a cycle the stress ranges between a maximum and a minimum. The range is the full gap. Amplitude is half that gap. The amplitude is \(\sigma_a=(\sigma_{max}-\sigma_{min})/2\) and the mean is \(\sigma_m=(\sigma_{max}+\sigma_{min})/2\), both in MPa. An S–N curve plots amplitude \(S\) against the number of cycles to failure \(N\) on logarithmic axes. ASTM E466 covers force-controlled, constant-amplitude tests in the predominantly elastic regime. Over the finite-life range, a power law called Basquin’s relation fits it, \(\sigma_a=\sigma_f\,N^{b}\), where \(\sigma_f\) is a fitted stress scale in MPa and \(b\) is a negative dimensionless exponent.`,
       },
       {
-        title: 'Endurance limit, mean stress and notches',
-        text: String.raw`Some steels show a plateau in constant-amplitude tests over the observed range. Below that amplitude, called the endurance limit, they did not fail in testing. The synthetic steel curve adopts such a plateau and calls its start the knee. Synthetic aluminium keeps declining, so compare its amplitude at a stated life such as \(10^8\) cycles. A tensile mean stress shortens life, A fully reversed cycle swings equally either side of zero. The Goodman line converts a cycle with a mean stress into the fully reversed amplitude that does the same damage. \[\sigma_{ar}=\frac{\sigma_a}{1-\sigma_m/\sigma_u}.\] Here \(\sigma_{ar}\) is the equivalent amplitude and \(\sigma_u\) is ultimate tensile strength, both in MPa. The dimensionless fatigue notch factor \(K_f\) multiplies the nominal amplitude for the fatigue calculation. To assess local yielding, use a separate stress or strain check based on the geometry and load. Welds, holes and threads often govern the life of a structure.`,
+        title: 'Endurance limit',
+        text: String.raw`Some steels show a plateau in constant-amplitude tests over the observed range. Below that amplitude, called the endurance limit, they did not fail in testing. The synthetic steel curve adopts such a plateau and calls its start the knee. Synthetic aluminium keeps declining, so compare its amplitude at a stated life such as \(10^8\) cycles.`,
+      },
+      {
+        title: 'Mean stress and notches',
+        text: String.raw`A tensile mean stress shortens life. A fully reversed cycle swings equally either side of zero. The Goodman line converts a cycle with a mean stress into the fully reversed amplitude that does the same damage. \[\sigma_{ar}=\frac{\sigma_a}{1-\sigma_m/\sigma_u}.\] Here \(\sigma_{ar}\) is the equivalent amplitude and \(\sigma_u\) is ultimate tensile strength, both in MPa. The dimensionless fatigue notch factor \(K_f\) multiplies the nominal amplitude for the fatigue calculation. To assess local yielding, use a separate stress or strain check based on the geometry and load. Welds, holes and threads often govern the life of a structure.`,
       },
       {
         title: 'Variable loading and Miner’s rule',
@@ -272,7 +276,7 @@ export const failureLessons = [
       },
       {
         prompt: 'The synthetic steel survives 1000 fully reversed cycles at a stress amplitude of 200 MPa. What does the S–N model predict for continued cycling?',
-        answer: 'The range is the full gap. Amplitude is half that gap. The amplitude is below the 250 MPa proof stress but above the 180 MPa knee. The fit gives a finite life of about 4.1 × 10⁵ cycles, so 1000 cycles are only a small part of that estimate.',
+        answer: 'The 200 MPa amplitude is below the 250 MPa proof stress but above the 180 MPa knee. The fit gives a finite life of about 4.1 × 10⁵ cycles, so 1000 cycles are only a small part of that estimate.',
       },
     ],
     takeaways: ['An S–N curve plots stress amplitude against cycles to failure.', 'Tensile mean stress and notches raise the corrected amplitude. The synthetic aluminium curve has no plateau.', 'Miner’s rule sums n/N and fails at 1, as a rough guide.'],
@@ -289,7 +293,7 @@ export const failureLessons = [
     lab: 'fracture',
     labOptions: { material: 'steel', mode: 'growth' },
     labPrompt: 'Raise the stress range from 100 to 150 MPa. Which end mark stops growth now? Advance to the last cycle and compare the length with the starting millimetre.',
-    labModelNote: 'This synthetic steel example uses the steady-growth Paris law with C = 6.9 × 10⁻¹² (m/cycle)/(MPa√m)³ and dimensionless m = 3. It omits thresholds, load-order effects and near-fracture acceleration. The lab stops at the smaller of the critical crack length and its 50 mm model limit.',
+    labModelNote: 'This synthetic steel example uses the steady-growth Paris law with C = 6.9 × 10⁻¹² (m/cycle)/(MPa√m)³ and dimensionless m = 3. The lab withholds life estimates for an initial ΔK below 3 MPa√m. This teaching cutoff uses the threshold reported for IH04/20 railway axles at R = 0. Other steels and stress ratios can give different thresholds. The model omits load-order effects and near-fracture acceleration. The lab stops at the smaller of the critical crack length and its 50 mm model limit.',
     intuition: 'When could a crack reach a worrying length?',
     concepts: [
       {
@@ -321,7 +325,7 @@ export const failureLessons = [
     ],
     takeaways: ['The Paris law relates steady crack growth per cycle to the stress-intensity range raised to the dimensionless exponent m.', 'At fixed starting and stopping lengths, lowering the stress range increases the predicted growth life.', 'Inspection decisions require measured growth data, service load histories and demonstrated detection capability.'],
     related: ['creep-and-relaxation', 'verification-and-validation-of-structures'],
-    sources: [fatigueChapter, astmE647],
+    sources: [fatigueChapter, astmE647, growthThreshold],
   },
   {
     id: 'creep-and-relaxation',
@@ -337,8 +341,12 @@ export const failureLessons = [
         text: String.raw`Creep is slow permanent deformation under constant stress. It matters at high homologous temperature, the temperature divided by the melting temperature in kelvin, above about 0.4 for metals. Lead creeps at room temperature. Steel needs several hundred degrees. Polymers creep near room temperature, since their softening temperatures are low. Creep strain keeps rising until the part stretches too far or ruptures.`,
       },
       {
-        title: 'Three stages and relaxation',
-        text: 'Under a fixed stretch the pull can fade. That is stress relaxation. A constant-load creep curve has a primary stage where the rate falls, a long secondary stage with a nearly steady rate, and a tertiary stage where the rate accelerates to rupture. Designers often limit the secondary-stage rate or the time to a strain such as 1%. Stress relaxation is the same flow under fixed strain. A bolt tightened at high temperature loses preload as its elastic strain converts into creep strain, and a gasket seal can fall below its sealing stress.',
+        title: 'Three stages of creep',
+        text: 'After an immediate elastic stretch, a constant-load creep curve has a primary stage where the rate falls, a long secondary stage with a nearly steady rate, and a tertiary stage where the rate accelerates to rupture. Designers often limit the secondary-stage rate or the time to a strain such as 1%.',
+      },
+      {
+        title: 'Stress relaxation',
+        text: 'Now keep the stretch fixed. Stress falls with time as the material flows. This is stress relaxation. A bolt tightened at high temperature loses preload as its elastic strain converts into creep strain, and a gasket seal can fall below its sealing stress.',
       },
       {
         title: 'Time–temperature trade-off',

@@ -18,8 +18,15 @@ export function significant(value, digits = 3) {
   if (!Number.isFinite(value)) return '—';
   if (value === 0) return '0';
   const magnitude = Math.abs(value);
-  if (magnitude >= 1e5 || magnitude < 1e-3) return value.toExponential(digits - 1).replace('e+', ' × 10^').replace('e-', ' × 10^−');
+  if (magnitude >= 1e5 || magnitude < 1e-3) {
+    const [base, power] = value.toExponential(digits - 1).split('e');
+    return base + ' × 10' + superscript(Number(power));
+  }
   return Number(value.toPrecision(digits)).toString();
+}
+
+function superscript(n) {
+  return Array.from(String(n), c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
 }
 
 export function cyclesText(cycles) {
@@ -27,7 +34,7 @@ export function cyclesText(cycles) {
   if (!Number.isFinite(cycles)) return '—';
   if (cycles < 1000) return String(Math.round(cycles));
   const exponent = Math.floor(Math.log10(cycles));
-  const digits = String(exponent).split('').map(digit => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]).join('');
+  const digits = superscript(exponent);
   return `${(cycles / 10 ** exponent).toFixed(1)} × 10${digits}`;
 }
 
@@ -35,6 +42,7 @@ function Marker({ shape, x, y, tone, hollow }) {
   const common = { fill: hollow ? 'var(--plot)' : tone, stroke: tone, strokeWidth: 2.2 };
   if (shape === 'square') return <rect x={x - 5} y={y - 5} width="10" height="10" {...common} />;
   if (shape === 'diamond') return <path d={`M${x} ${y - 7}L${x + 7} ${y}L${x} ${y + 7}L${x - 7} ${y}Z`} {...common} />;
+  if (shape === 'down') return <path d={`M${x} ${y}l-6 -10h12Z`} {...common} />;
   if (shape === 'triangle') return <path d={`M${x} ${y - 7}L${x + 7} ${y + 5}L${x - 7} ${y + 5}Z`} {...common} />;
   return <circle cx={x} cy={y} r="5.5" {...common} />;
 }
@@ -42,12 +50,12 @@ function Marker({ shape, x, y, tone, hollow }) {
 // A line chart with optional markers, vertical guides and halo-backed labels. Colours come from PlotKit tokens.
 // Inside a PlotStage the chart fits its container (one viewBox unit per CSS pixel) and puts the
 // y unit above the axis, so tick labels stay legible at 320 px.
-export default function LabPlot({ label, series = [], points = [], vlines = [], hlines = [], bands = [], xTicks, yTicks, compactXTicks, xTickLabels,
+export default function LabPlot({ label, series = [], points = [], vlines = [], hlines = [], bands = [], xTicks, yTicks, compactXTicks, xTickLabels, yTickLabels,
   xLabel, yLabel, height = 262, overlay, extraLegend = [] }) {
   const named = series.filter(line => line.name);
   const legend = [...named.map(line => [line.name + (line.dash ? ' (dashed)' : ''), line.tone, line.dash ? 'dashed' : 'solid']), ...extraLegend];
   return <>
-    <Axes fitContainer height={height} label={label} xTicks={xTickLabels ? [] : xTicks} compactXTicks={xTickLabels ? [] : compactXTicks} yTicks={yTicks}
+    <Axes fitContainer height={height} label={label} xTicks={xTickLabels ? [] : xTicks} compactXTicks={xTickLabels ? [] : compactXTicks} yTicks={yTickLabels ? [] : yTicks}
       xDomain={[xTicks[0], xTicks.at(-1)]} yDomain={[yTicks[0], yTicks.at(-1)]} xLabel={xLabel} yUnit={yLabel}>
       {(x, y, top, bottom, left, right) => <>
         {bands.map((band, index) => {
@@ -55,6 +63,10 @@ export default function LabPlot({ label, series = [], points = [], vlines = [], 
           const y2 = Math.min(bottom, y(Math.max(yTicks[0], band.from)));
           return y2 > y1 && <rect key={'b' + index} x={left} width={right - left} y={y1} height={y2 - y1} fill={band.tone} fillOpacity="0.12" />;
         })}
+        {yTickLabels && yTicks.map((tick, index) => <g key={tick}>
+          <line className="gridline" x1={left} x2={right} y1={y(tick)} y2={y(tick)} />
+          <text x={left - 6} y={y(tick) + 4} textAnchor="end">{yTickLabels[index]}</text>
+        </g>)}
         {xTickLabels && xTicks.map((tick, index) => <g key={tick} className={compactXTicks && !compactXTicks.includes(tick) ? 'wide-axis-tick' : undefined}>
           <line className="gridline" x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} />
           <text x={x(tick)} y={bottom + 18} textAnchor={index === xTicks.length - 1 ? 'end' : 'middle'}>{xTickLabels[index]}</text>

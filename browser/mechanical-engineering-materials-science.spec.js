@@ -227,7 +227,9 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     for (let step = 0; step < 10; step += 1) await amplitude.press('ArrowLeft');
     const start = plot.locator('text').filter({ hasText: /^10³$/ });
     const end = plot.locator('text').filter({ hasText: /^5 × 10⁸$/ });
-    await expect(end).toBeVisible();
+    await expect(plot.getByText('10⁶', { exact: true })).toBeVisible();
+    await expect(plot.getByText('10⁸', { exact: true })).toBeVisible();
+    if (width >= 1000) await expect(end).toBeVisible();
     const left = Number(await start.getAttribute('x'));
     const right = Number(await end.getAttribute('x'));
     for (const [stress, cycles, readout] of [[100, 210142987, '2.1 × 10⁸'], [105, 117332827, '1.2 × 10⁸']]) {

@@ -1,4 +1,4 @@
-import { buckledOffset } from '../labs/experiments.js';
+import { buckledOffset, solubility } from '../labs/experiments.js';
 import { trace } from './parts.jsx';
 import { Arrow, HaloLabel, svgColors as c } from '../../../components/lab/FigureKit.jsx';
 
@@ -235,7 +235,7 @@ export default {
   'phase-diagrams-and-microstructure': {
     title: 'Lead–tin eutectic diagram with a tie line',
     caption:
-      'The eutectic is at 183 °C and 61.9 wt% Sn. At 183 °C the solid solutions contain 18.3 wt% Sn (alpha) and 97.8 wt% Sn (beta). The inset isolates the limiting tie line as the temperature approaches 183 °C from above. A 40 wt% Sn alloy lies between the alpha and liquid endpoints, with mass fractions of of 21.9 ÷ 43.6 = 50.2% alpha and 49.8% liquid.',
+      'The eutectic is at 183 °C and 61.9 wt% Sn. At 183 °C the solid solutions contain 18.3 wt% Sn (alpha) and 97.8 wt% Sn (beta). The inset isolates the limiting tie line as the temperature approaches 183 °C from above. A 40 wt% Sn alloy lies between the alpha and liquid endpoints, with mass fractions of 21.9 ÷ 43.6 = 50.2% alpha and 49.8% liquid. Each solid holds less of the other metal as it cools. Boundaries between the marked values are schematic.',
     viewBox: '0 0 400 380',
     body: () => {
       const px = (composition) => 52 + composition * 3.2;
@@ -266,7 +266,14 @@ export default {
           />
           <Line d={`M${px(18.3)} ${py(183)}H${px(97.8)}`} tone={accent} width={3.5} />
           <Line
-            d={`M${px(18.3)} ${py(183)}V${py(10)}M${px(97.8)} ${py(183)}V${py(10)}`}
+            d={['alpha', 'beta']
+              .map((side) =>
+                trace(60, (f) => {
+                  const temp = 183 * f;
+                  return [px(solubility(temp)[side]), py(temp)];
+                }),
+              )
+              .join(' ')}
             tone={structure}
             width={2}
             dash="5 4"
@@ -285,7 +292,7 @@ export default {
           <T x={px(44)} y={py(275)} anchor="middle">
             Liquid
           </T>
-          <T x={px(4)} y={py(140)} anchor="start">
+          <T x={px(5)} y={py(140)} anchor="middle">
             α
           </T>
           <Line d={`M${px(99)} ${py(150)}h14`} tone={structure} width={1.5} />
@@ -317,11 +324,6 @@ export default {
           <T x={34} y={290} size={14}>
             Limiting tie line at 183 °C, approached from above
           </T>
-          <Line
-            d={`M${px(18.3) - 9} ${tie - 22}L${px(18.3)} ${tie}M${px(61.9) - 22} ${tie - 22}L${px(61.9)} ${tie}`}
-            tone={primary}
-            width={3}
-          />
           <path
             d={`M${px(18.3)} ${tie}H${px(61.9)}`}
             fill="none"

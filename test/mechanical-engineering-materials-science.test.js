@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import { passedUnitAssessment, readLearningRecords, scoreAssessment } from '../src/learning.js';
-import { midspanShape, midspanSlope, buckledOffset, bendAt, responseRatio, reactions, rotor, impact, column, solder, clipForce, ply, expansion, quote } from '../src/courses/mechanical-engineering-materials-science/labs/experiments.js';
+import { solubility, creepStrain, midspanShape, midspanSlope, buckledOffset, bendAt, responseRatio, reactions, rotor, impact, column, solder, clipForce, ply, expansion, quote } from '../src/courses/mechanical-engineering-materials-science/labs/experiments.js';
 import course from '../src/courses/mechanical-engineering-materials-science/course.js';
 import { results, resultsText } from '../src/courses/mechanical-engineering-materials-science/content/case.js';
 import { candidates, materials } from '../src/courses/mechanical-engineering-materials-science/content/materials-data.js';
@@ -264,7 +264,7 @@ test('the planned drawings sit beside existing explanations, without duplicate k
     }
     return [lesson.figureId, ...Object.values(lesson.conceptFigures).flat()];
   });
-  assert.equal(ids.length, 107);
+  assert.equal(ids.length, 115);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(lessons.filter(item => item.lab).length, 18);
 });
@@ -335,4 +335,19 @@ test('beam slopes follow the shapes and the supports change the first buckling m
     near(buckledOffset(0, factor), 0);
     near(buckledOffset(1, factor), factor === 2 ? 1 : 0, 1e-8);
   }
+});
+
+test('solubility falls on cooling and the constant-load creep rate slows, holds and accelerates', () => {
+  near(solubility(183).alpha, 18.3);
+  near(solubility(183).beta, 97.8);
+  for (let t = 1; t <= 183; t++) {
+    assert.ok(solubility(t).alpha > solubility(t - 1).alpha);
+    assert.ok(solubility(t).beta < solubility(t - 1).beta);
+  }
+  near(creepStrain(0), 0.5);
+  near(creepStrain(100), 3);
+  const gain = start => creepStrain(start + 5) - creepStrain(start);
+  assert.ok(gain(0) > gain(10) && gain(10) > gain(20));
+  near(gain(20), gain(70));
+  assert.ok(gain(95) > gain(80) && gain(80) > gain(70));
 });

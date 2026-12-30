@@ -103,35 +103,273 @@ export function relaxation(hours) {
     </>
   );
 }
+
 export function fibres(percent) {
   const { along, across } = ply(percent);
   return (
     <>
-      {plate(26, 44, 348, 92, grey, 0.14)}
-      {percent > 0 &&
-        repeat(10, (i) => (
-          <rect
-            x={26 + (i + 0.5) * 34.8 - (17.4 * percent) / 100}
-            y={44}
-            width={(34.8 * percent) / 100}
-            height={92}
-            fill={blue}
-            opacity={0.77}
-          />
-        ))}
-      {label(200, 26, percent ? percent + '% fibre by volume' : 'Matrix only')}
-      {label(77, 167, 'Along')}
-      {arrow(138, 161, 138 + (240 * along) / 185, 161, blue, 5)}
-      {label(77, 209, 'Across')}
-      {arrow(138, 203, 138 + (240 * across) / 185, 203, teal, 5)}
-      {label(241, 251, 'Modulus (GPa)')}
-      {label(134, 228, '0')}
-      {label(373, 228, '185')}
-      {line('M138 147V217M378 147V217', grey, 1.3, '4 4')}
+      {label(200, 22, percent ? percent + '% fibre by volume' : 'Matrix only')}
+      {pair((i) => {
+        const value = i ? across : along,
+          col = i ? teal : blue;
+        return (
+          <>
+            {plate(-46, 76, 92, 72, grey, 0.14)}
+            {percent > 0 &&
+              repeat(8, (j) => (
+                <rect
+                  x={-46 + 11.5 * (j + 0.5 - percent / 200)}
+                  y={76}
+                  width={(11.5 * percent) / 100}
+                  height={72}
+                  fill={blue}
+                  opacity={0.8}
+                />
+              ))}
+            {repeat(2, (j) => {
+              const sign = j ? 1 : -1;
+              return i
+                ? arrow(46 * sign, 112, 82 * sign, 112)
+                : arrow(0, 112 + 36 * sign, 0, 112 + 72 * sign);
+            })}
+            {label(0, 207, i ? 'Across' : 'Along', col)}
+            {label(0, 230, value.toFixed(value >= 100 ? 1 : 2) + ' GPa', col)}
+            {line('M-78 251H78', grey, 1)}
+            <rect x="-78" y="244" width={(156 * value) / 185} height="14" fill={col} />
+            {label(-78, 278, '0')}
+            {label(78, 278, '185')}
+          </>
+        );
+      })}
+      {label(200, 304, 'Modulus (GPa)')}
     </>
   );
 }
+
 export default {
+  'phase-point': drawing(
+    'Find the phases at one temperature',
+    'This schematic alloy has one solid phase. At 50% of metal B and 700 °C, the marked sample contains liquid and solid together. Cooling straight down takes it into the all-solid region.',
+    243,
+    () =>
+      plot('Metal B by mass (%)', 'Temperature (°C)', [0, 50, 100], [500, 600, 700, 800, 900], (x, y) => (
+        <>
+          {repeat(2, (i) =>
+            line(
+              trace(80, (t) => [x(100 * t), y(550 + 300 * t + (i ? 1 : -1) * 320 * t * (1 - t))]),
+              i ? blue : teal,
+              3,
+            ),
+          )}
+          {line('M215 109.5V178', warm, 1.5, '3 4')}
+          {dot(215, 109.5, 5, warm)}
+          {label(114, 84, 'Liquid', blue)}
+          {label(282, 154, 'Solid', teal)}
+          {label(202, 57, 'Liquid + solid')}
+          {line('M202 63L214 103', warm, 1.5)}
+        </>
+      )),
+  ),
+  'bond-types': drawing(
+    'Four ways to hold atoms together',
+    'In a metal, electrons move among positive ions. In an ionic solid, neighbours have opposite charges. Covalent bonds share electron pairs along particular directions. Weak attractions link neighbouring polymer chains.',
+    301,
+    () => (
+      <>
+        {pair((i) => (
+          <>
+            {!i && plate(-77, 17, 154, 94, teal, 0.14)}
+            {repeat(3, (j) =>
+              repeat(2, (k) => {
+                const x = -51 + j * 51,
+                  y = 42 + 44 * k,
+                  negative = i && (k + j) % 2;
+                return (
+                  <>
+                    {dot(x, y, 15, negative ? warm : blue, c.plot)}
+                    {label(x, y + 5, negative ? '−' : '+', negative ? warm : blue)}
+                  </>
+                );
+              }),
+            )}
+            {!i &&
+              repeat(4, (j) => (
+                <>
+                  {dot(-44 + j * 29, 64, 2, teal)}
+                  {dot(-26 + (j % 2) * 52, 32 + 53 * Math.floor(j / 2), 2, teal)}
+                </>
+              ))}
+            {label(0, 136, i ? 'Alternating ions' : 'Mobile electrons')}
+          </>
+        ))}
+        {repeat(3, (i) => {
+          const a = (i * 2 * Math.PI) / 3 - Math.PI / 2;
+          return (
+            <g transform={'translate(102 217) rotate(' + (a * 180) / Math.PI + ')'}>
+              {line('M0 0H54', grey)}
+              {dot(54, 0, 11, blue, c.plot)}
+              {dot(27, -5, 2, warm)}
+              {dot(27, 5, 2, warm)}
+            </g>
+          );
+        })}
+        {dot(102, 217, 11, blue, c.plot)}
+        {repeat(2, (i) => (
+          <g transform={'translate(0 ' + (182 + 60 * i) + ')'}>
+            {line('M229 0H365', blue, 3)}
+            {repeat(6, (j) => dot(229 + j * 27, 0, 6, blue, c.plot))}
+          </g>
+        ))}
+        {repeat(4, (i) => line('M' + (256 + i * 27) + ' 190v44', teal, 2, '3 5'))}
+        {label(102, 285, 'Shared pairs')}
+        {label(298, 285, 'Weak links')}
+      </>
+    ),
+  ),
+  'steel-corner': drawing(
+    'Find the phases in 0.40% carbon steel',
+    'Read the dashed tie line just above 727 °C. Ferrite at 0.022% carbon and austenite at 0.76% bracket the 0.40% steel. Below 727 °C, ferrite and cementite coexist. Curved boundaries in this iron–cementite diagram are schematic.',
+    314,
+    () => {
+      const x = (c) => 74 + 370 * c,
+        y = (t) => 235 - (t - 650) * 0.64,
+        tie = y(727);
+      return (
+        <>
+          {label(36, 23, 'Temperature (°C)', grey, 'start')}
+          {line('M74 40V235H371')}
+          {line(
+            trace(80, (t) => [x(0.76 * t * t), y(912 - 185 * t)]),
+            blue,
+            3,
+          )}
+          {line(
+            trace(60, (t) => [x(0.022 * t), y(912 - 185 * t)]),
+            teal,
+            2,
+          )}
+          {line(
+            trace(60, (t) => [x(0.022 * (1 - t) ** 2), y(727 - 77 * t)]),
+            teal,
+            2,
+          )}
+          {line('M' + x(0.022) + ' ' + tie + 'H371', grey, 2)}
+          {label(65, tie + 5, '727', grey, 'end')}
+          {label(65, y(912) + 5, '912', grey, 'end')}
+          {line('M' + x(0.022) + ' ' + (tie - 5) + 'H' + x(0.76), warm, 3, '6 4')}
+          {repeat(3, (j) => {
+            const v = [0.022, 0.4, 0.76][j];
+            return (
+              <>
+                {line('M' + x(v) + ' ' + (tie - 5) + 'V238', grey, 1.5, '4 4')}
+                {dot(x(v), tie - 5, 4, j === 1 ? warm : grey)}
+                {label(x(v), 259, ['0.022', '0.40', '0.76'][j], j === 1 ? warm : grey)}
+              </>
+            );
+          })}
+          {label(29, 126, 'Ferrite', teal)}
+          {arrow(37, 133, 76, 139, teal, 1.5)}
+          {label(270, 84, 'Austenite', blue)}
+          {label(134, 150, 'Ferrite +')}
+          {label(149, 170, 'austenite')}
+          {label(228, 220, 'Ferrite + cementite')}
+          {label(220, 296, 'Carbon by mass (%)')}
+        </>
+      );
+    },
+  ),
+  'steel-paths': drawing(
+    'Three paths down from austenite',
+    'Schematic paths for a 0.40% carbon steel. Slow cooling leaves time for ferrite and pearlite. An intermediate path can give bainite. A fast quench can leave mostly martensite. Real products can be mixtures. Tempering the quenched steel reduces hardness and usually increases toughness.',
+    309,
+    () => (
+      <>
+        {label(34, 22, 'Temperature', grey, 'start')}
+        {line('M43 38V196H371')}
+        {label(216, 220, 'Elapsed time · log scale')}
+        {label(239, 53, 'Start in austenite')}
+        {repeat(3, (i) => {
+          const end = [115, 220, 350][i],
+            col = [warm, teal, blue][i];
+          return (
+            <>
+              {line(
+                trace(80, (t) => [
+                  44 + (end - 44) * t,
+                  59 + (125 * (1 - Math.exp(-3 * t ** 3))) / (1 - Math.exp(-3)),
+                ]),
+                col,
+                3,
+                i === 1 ? '7 3' : undefined,
+              )}
+              {dot(end, 184, 4, col)}
+              {label(end - 12, 168, ['Fast', 'Medium', 'Slow'][i], col, 'end')}
+              {label(
+                41,
+                246 + 24 * i,
+                ['Fast → mostly martensite', 'Medium → bainite possible', 'Slow → ferrite + pearlite'][i],
+                col,
+                'start',
+              )}
+            </>
+          );
+        })}
+      </>
+    ),
+  ),
+  'glass-step': drawing(
+    'Crystals support a softened polymer',
+    'Compare each polymer relative to its own glass transition (Tg). Acrylic softens sharply around 105 °C. High-density polyethylene softens near −90 °C but its crystals help carry the load until melting near 137 °C. These curves show the trend only.',
+    279,
+    () => (
+      <>
+        {label(32, 24, 'Relative stiffness', grey, 'start')}
+        {line('M43 38V207H375')}
+        {line('M159 38V212M321 38V212', grey, 1.5, '4 4')}
+        {repeat(2, (i) =>
+          line(
+            trace(120, (t) => {
+              const x = 44 + 326 * t;
+              const drop = (centre) => 1 / (1 + Math.exp((centre - x) / 7));
+              return [x, 57 + 12 * t + (i ? 49 * drop(159) + 78 * drop(321) : 119 * drop(159))];
+            }),
+            i ? teal : blue,
+            3,
+            i ? '6 4' : undefined,
+          ),
+        )}
+        {label(159, 231, 'Tg')}
+        {label(321, 231, 'Melting')}
+        {label(246, 98, 'Partly crystalline', teal)}
+        {label(242, 169, 'Amorphous', blue)}
+        {label(210, 260, 'Rising temperature →')}
+      </>
+    ),
+  ),
+  'yield-spread': drawing(
+    'What does the supplier guarantee?',
+    'Each dot is one invented plate test. The middle result is 280 MPa. The SSAB A36 minimum of 36 ksi is about 248 MPa. A measured 260 MPa clears that minimum even though it lies below the middle of the sample.',
+    244,
+    () => {
+      const x = (n) => 42 + (n - 240) * 4;
+      return (
+        <>
+          {label(204, 24, 'Yield stress (MPa)')}
+          {line('M42 176H362')}
+          {repeat(5, (j) => label(42 + 80 * j, 202, 240 + 20 * j))}
+          {line('M74 65V176', warm, 2, '6 4')}
+          {label(74, 55, 'Minimum 248', warm)}
+          {line('M202 84V176', teal, 2, '5 3')}
+          {label(235, 75, 'Typical 280', teal)}
+          {[260, 270, 275, 280, 285, 290, 300].map((v, i) => (
+            <g key={v}>{repeat([1, 2, 3, 5, 3, 2, 1][i], (j) => dot(x(v), 164 - 16 * j, 5, blue))}</g>
+          ))}
+          {label(201, 231, 'One dot per test')}
+        </>
+      );
+    },
+  ),
+
   'grain-count': drawing(
     'Count grains across the same width',
     'In a 100 micrometre (µm) strip, two 50 µm grains or ten 10 µm grains fit across. Each change of orientation is a boundary that can interrupt sliding inside the metal.',
@@ -177,46 +415,83 @@ export default {
     ),
   ),
   'defects-slip-and-strengthening': drawing(
-    'Follow the end of an extra row',
-    'Read from left to right. The highlighted half-plane ends at the dashed slip plane. As atoms change neighbours, this defect travels two spacings of 0.25 nm each, or 0.5 nm.',
-    209,
-    () =>
-      repeat(3, (i) => (
-        <g transform={`translate(${70 + i * 130} 0)`}>
-          {label(0, 25, ['Start', '0.25 nm', '0.50 nm'][i])}
-          {repeat(6, (row) =>
-            repeat(row < 3 ? 7 : 6, (col) => {
-              const extra = row < 3 && col === 2 + i;
-              return dot(
-                (col - (row < 3 ? 3 : 2.5)) * 17,
-                52 + row * 22,
-                extra ? 6 : 5,
-                extra ? warm : grey,
-                extra ? warm : c.plot,
-              );
-            }),
-          )}
-          {line('M-57 107H57', blue, 2, '5 4')}
-          {arrow(-32, 186, 32, 186, warm)}
-        </g>
-      )),
+    'Follow the extra half-plane to the edge',
+    'The extra column ends above the dashed slip plane. As neighbours change, its end moves one 0.25 nm spacing to the right. Only after it leaves the crystal does a step appear. The upper half has slipped by one spacing.',
+    251,
+    () => (
+      <>
+        {repeat(3, (i) => {
+          const core = 2 + i,
+            done = i === 2;
+          // Above the plane there is one extra site. Lower rows spread out near
+          // the core, returning to one-to-one matching away from the defect.
+          const x = (col, row) => {
+            if (done) return -51 + 17 * col;
+            if (row < 3) return -51 + 17 * col;
+            return (
+              -51 +
+              17 * (col + (col < core ? 0 : 1)) +
+              (col === core - 1 ? 1 : col === core ? -1 : 0) * (5 + row - 3)
+            );
+          };
+          const y = (r) => 58 + r * 20;
+          return (
+            <g transform={'translate(' + (69 + 131 * i) + ' 0)'}>
+              {label(0, 23, ['Start', '+0.25 nm', 'Step'][i])}
+              {arrow(-35, 38, 35, 38, teal, 2)}
+              {repeat(6, (col) =>
+                line(
+                  trace(5, (t) => {
+                    const r = Math.round(5 * t);
+                    const j = !done && r < 3 && col >= core ? col + 1 : col;
+                    return [x(j, r), y(r)];
+                  }),
+                  grey,
+                  1.6,
+                ),
+              )}
+              {!done && line('M' + x(core, 0) + ' 58v40', warm, 4)}
+              {line('M-59 108H59', blue, 1.4, '4 3')}
+              {repeat(6, (r) =>
+                repeat(r < 3 ? 7 : 6, (col) => {
+                  const extra = r < 3 && !done && col === core;
+                  return dot(x(col, r), y(r), extra ? 5 : 4, extra ? warm : grey, extra ? warm : c.plot);
+                }),
+              )}
+              {done && line('M51 58V98', grey, 1.6)}
+              {done && line('M34 117V107H51V97', warm, 3)}
+              {arrow(35, 178, -35, 178, teal, 2)}
+            </g>
+          );
+        })}
+        {label(96, 209, 'Defect moves', warm)}
+        {arrow(165, 204, 260, 204, warm)}
+        {label(200, 238, 'Opposing arrows apply shear', teal)}
+      </>
+    ),
   ),
   'grain-barrier': drawing(
     'Smaller grains, higher yield stress',
     'Convert micrometres to metres before using 100 + 0.6 ÷ √d. The assumed yield stress rises from 185 MPa at 50 µm to 290 MPa at 10 µm.',
     242,
     () =>
-      plot('Grain diameter (µm)', 'Yield stress (MPa)', [10, 20, 30, 40, 50], [150, 200, 250, 300], (x, y) => (
-        <>
-          {line(
-            trace(80, (t) => [x(10 + 40 * t), y(100 + 0.6 / Math.sqrt((10 + 40 * t) * 1e-6))]),
-            blue,
-            3,
-          )}
-          {label(140, 66, '290 MPa')}
-          {label(314, 119, '185 MPa')}
-        </>
-      )),
+      plot(
+        'Grain diameter (µm)',
+        'Yield stress (MPa)',
+        [10, 20, 30, 40, 50],
+        [150, 200, 250, 300],
+        (x, y) => (
+          <>
+            {line(
+              trace(80, (t) => [x(10 + 40 * t), y(100 + 0.6 / Math.sqrt((10 + 40 * t) * 1e-6))]),
+              blue,
+              3,
+            )}
+            {label(140, 66, '290 MPa')}
+            {label(314, 119, '185 MPa')}
+          </>
+        ),
+      ),
   ),
   'solder-islands': drawing(
     'Where the rest of the alpha forms',
@@ -249,14 +524,13 @@ export default {
   ),
   'handle-cut': drawing(
     'A cutting tool and a choice of grips',
-    'The metal blade carries the load and a ceramic insert resists wear. A grip might be a polymer or a composite. In the composite, fibres meet the surrounding material at an interface. A uniform glass would have just one phase.',
+    'The metal blade carries the load and a ceramic insert resists wear. A grip might be a polymer or a composite. In the composite, fibres meet the surrounding material at an interface.',
     240,
     () => (
       <>
         {line('M15 51H218V96H87Q36 96 15 51Z', grey, 2, undefined, c.surfaceMuted)}
         {line('M64 86H218V96H87Z', warm, 2, undefined, warm)}
         {plate(218, 44, 159, 60, teal, 0.28)}
-        {repeat(5, (i) => line('M' + (240 + i * 28) + ' 52v44', teal))}
         {label(104, 32, 'Metal blade')}
         {label(294, 29, 'Polymer grip')}
         {label(132, 122, 'Ceramic insert', warm)}
@@ -268,9 +542,9 @@ export default {
     ),
   ),
   'mass-cubes': drawing(
-    'Equal volumes on a balance',
-    'A litre is 0.001 m³. Multiply by density to get 7.85 kg of steel or 2.70 kg of aluminium. The blocks have identical dimensions.',
-    218,
+    'Same volume, different mass, nearly equal stiffness per kilogram',
+    'A litre is 0.001 m³. Multiply by density to get 7.85 kg of steel or 2.70 kg of aluminium. Divide modulus by density. The results differ by less than 1%.',
+    311,
     () =>
       pair((i) => (
         <>
@@ -284,6 +558,9 @@ export default {
           )}
           {label(-18, 122, '1 litre')}
           {label(0, 197, i ? '2.70 kg' : '7.85 kg')}
+          {label(0, 224, i ? '69 GPa' : '200 GPa')}
+          {plate(-74, 239, (148 * (i ? 69 / 2700 : 200 / 7850)) / 0.026, 16, i ? teal : blue, 0.42)}
+          {label(0, 282, i ? '25.6 MJ/kg' : '25.5 MJ/kg')}
         </>
       )),
   ),
@@ -349,7 +626,7 @@ export default {
   ),
   'ceramic-flaws': drawing(
     'Compare two surface flaws',
-    'For the same assumed toughness of 4 MPa√m and edge factor of 1.12, increasing the flaw from 30 to 100 µm drops the estimated fracture stress from 368 to 201 MPa. The openings are enlarged.',
+    'For the same assumed fracture toughness of 4 MPa√m and edge factor of 1.12, increasing the flaw from 30 to 100 µm drops the estimated fracture stress from 368 to 201 MPa. The openings are enlarged.',
     218,
     () =>
       pair((i) => (
@@ -398,8 +675,8 @@ export default {
   ),
   'fibre-axes': drawing(
     'Pull along or across the same fibres',
-    'At 60% fibre the weighted average along the fibres gives 139.4 GPa. Adding the flexibilities across them gives 8.55 GPa after inversion. These are ideal bounds.',
-    263,
+    'At 60% fibre the weighted average along the fibres gives 139.4 GPa. Adding the flexibilities across them gives 8.55 GPa after inversion. The arrows show the pull. The bars use one scale for both ideal bounds.',
+    316,
     () => fibres(60),
   ),
 };

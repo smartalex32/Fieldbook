@@ -1,6 +1,6 @@
 import React from 'react';
 import { beamResponse, criticalCrackLength, stressIntensity, parisCycles } from '../labs/models.js';
-import { column, buckledOffset, bendAt } from '../labs/experiments.js';
+import { creepStrain, column, buckledOffset, bendAt } from '../labs/experiments.js';
 import {
   arrow,
   blue,
@@ -107,6 +107,53 @@ function crack(edge, width) {
 const centre = beamResponse({ kind: 'ss-point', span: 4, load: 10, modulus: 200, inertia: 2e-5 });
 const limit = criticalCrackLength(30, 150, 1.12) * 1000;
 export default {
+  'relax-trace': drawing(
+    'Hold the stretch fixed instead',
+    'With the stretch locked, a second specimen needs less stress to hold its length. In this illustrative test the stress falls from 100 MPa to 60 MPa in 100 hours.',
+    242,
+    () =>
+      plot('Time (h)', 'Stress (MPa)', [0, 50, 100], [0, 30, 60, 100], (x, y) => (
+        <>
+          {line(
+            trace(70, (t) => [x(100 * t), y(100 * 0.6 ** t)]),
+            teal,
+            3,
+          )}
+          {dot(x(100), y(60), 5, teal)}
+          {label(221, 141, 'Fixed strain', teal)}
+        </>
+      )),
+  ),
+  'shift-cycle': drawing(
+    'The same swing around a higher mean',
+    'Each cycle swings 100 MPa above and below its mean. For the example steel with ultimate strength 450 MPa, a mean of 100 MPa gives a fully reversed equivalent of 100 ÷ (1 − 100/450) = 128.6 MPa.',
+    301,
+    () => (
+      <>
+        {plot('Time (cycles)', 'Stress (MPa)', [0, 0.5, 1], [-100, 0, 100, 200], (x, y) =>
+          repeat(2, (i) => {
+            const mean = 100 * i,
+              col = i ? teal : blue;
+            return (
+              <>
+                {line('M70 ' + y(mean) + 'H360', col, 1.75, '5 4')}
+                {line(
+                  trace(80, (t) => [x(t), y(mean + 100 * Math.sin(2 * Math.PI * t))]),
+                  col,
+                  3,
+                )}
+                {label(i ? 290 : 143, y(mean) - 7, 'Mean ' + mean, col)}
+              </>
+            );
+          }),
+        )}
+        {label(200, 261, 'Equivalent reversed swing')}
+        {label(200, 286, '±100 MPa', blue, 'end')}
+        {label(217, 286, '±128.6 MPa', teal, 'start')}
+      </>
+    ),
+  ),
+
   'strut-bow': drawing(
     'A sideways bow under a straight push',
     'Compare a pinned strut before instability and at its buckling load. A small disturbance can now bend the strut sideways. The movement is enlarged.',
@@ -425,7 +472,7 @@ export default {
       )),
   ),
   'critical-mark': drawing(
-    'Find the crossing with toughness',
+    'Find the crossing with fracture toughness',
     'At 150 MPa and an edge factor of 1.12, the intensity reaches 30 MPa√m at (30 ÷ 168)² ÷ π metres, about 10.15 mm. Beyond this point the model predicts fracture.',
     242,
     () =>
@@ -439,7 +486,7 @@ export default {
           {line('M70 ' + y(30) + 'H360', warm, 2, '6 4')}
           {line('M' + x(limit) + ' ' + y(30) + 'V178', grey, 2, '4 4')}
           {dot(x(limit), y(30), 5, warm)}
-          {label(138, 58, 'Toughness', warm)}
+          {label(160, 61, 'Fracture toughness', warm)}
         </>
       )),
   ),
@@ -541,25 +588,52 @@ export default {
       )),
   ),
   'creep-traces': drawing(
-    'Hold stress or hold strain',
-    'Over the same illustrative 100 hours, a fixed stress lets strain rise from 1 to 2%. At fixed strain, stress falls from 100 to 60 MPa. These are separate tests.',
-    231,
-    () =>
-      pair((i) => (
-        <>
-          {label(0, 25, i ? 'Fixed strain' : 'Fixed stress')}
-          {label(0, 55, i ? 'Stress (MPa)' : 'Strain (%)')}
-          {line('M-48 70V172H79')}
-          {line(i ? 'M-48 79Q-15 144 79 147' : 'M-48 147Q-14 91 79 79', i ? teal : blue, 3)}
-          {label(-71, 84, i ? '100' : '2')}
-          {label(-71, 153, i ? '60' : '1')}
-          {label(-48, 198, '0')}
-          {label(65, 198, '100 h')}
-        </>
-      )),
+    'From first stretch to rupture at fixed load',
+    'In this teaching example the initial elastic stretch is 0.5%. Creep slows until 20 hours, adds 0.01 percentage points per hour until 75 hours, then speeds up. The specimen ruptures at 3% after 100 hours.',
+    314,
+    () => (
+      <>
+        {plot('Time (h)', 'Strain (%)', [0, 20, 50, 75, 100], [0, 0.5, 1, 2, 3], (x, y) => (
+          <>
+            {line('M70 178V' + y(0.5), warm, 5)}
+            {repeat(2, (j) => line('M' + x(j ? 75 : 20) + ' 41V178', grey, 1.5, '5 4'))}
+            {repeat(3, (j) => {
+              const [a, b] = [
+                [0, 20],
+                [20, 75],
+                [75, 100],
+              ][j];
+              return (
+                <>
+                  {line(
+                    trace(80, (t) => {
+                      const hours = a + t * (b - a);
+                      return [x(hours), y(creepStrain(hours))];
+                    }),
+                    [blue, teal, warm][j],
+                    3,
+                  )}
+                  {label(x((a + b) / 2), 149, ['I', 'II', 'III'][j])}
+                </>
+              );
+            })}
+            {dot(x(100), y(3), 5, warm)}
+            {label(304, 36, 'Rupture', warm)}
+            {label(166, 60, 'Elastic jump', warm)}
+            {arrow(111, 67, 73, 163, warm, 1.6)}
+          </>
+        ))}
+        {repeat(3, (j) => (
+          <g transform={'translate(' + (67 + 133 * j) + ' 0)'}>
+            {label(0, 263, ['I · Primary', 'II · Secondary', 'III · Tertiary'][j], [blue, teal, warm][j])}
+            {label(0, 290, ['Slowing', 'Steady', 'Faster'][j])}
+          </g>
+        ))}
+      </>
+    ),
   ),
   'hot-life': drawing(
-    'A cooler test at the same stress',
+    'Predict a cooler life from a hot test',
     'At 800 K the parameter is 800 × (20 + 3) = 18 400. At 750 K the same value gives 10 raised to (18 400 ÷ 750 − 20), about 34 145 hours. This is an extrapolation.',
     240,
     () =>

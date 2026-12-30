@@ -69,7 +69,7 @@ export default {
     summary: 'Compare the four main material classes before choosing among them.',
     preparation: 'The unit uses bonding, defects and the stress–strain curve from earlier units. Fracture toughness from the failure unit is needed for ceramics.',
     concepts: [
-      ['Four families, four personalities', 'Why choose a different material for a handle and its blade? We group materials by what holds them together. Many metals combine strength with toughness and can be shaped. Polymers are light and easy to form. Many are soft and sensitive to temperature and time. Many ceramics are hard and heat-resistant but can crack with little warning. Composites combine two materials to get a mix none has alone.'],
+      ['Four families, four personalities', 'Why choose a different material for a handle and its blade? We group materials by what holds them together. Many metals combine strength with high fracture toughness and can be shaped. Polymers are light and easy to form. Many are soft and sensitive to temperature and time. Many ceramics are hard and heat-resistant but can crack with little warning. Composites combine two materials to get a mix none has alone.'],
       ['Compare per kilogram', 'Parts that move or fly cost more when heavy. Dividing a property by density shows which material gives the most stiffness or strength per kilogram. The answer often surprises people. Steel, aluminium and titanium have almost the same stiffness per kilogram.'],
     ],
   },

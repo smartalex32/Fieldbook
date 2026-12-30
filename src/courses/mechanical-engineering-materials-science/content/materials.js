@@ -1,4 +1,4 @@
-import { alumina, ashbyData, astmE399, crystalData, ironCarbon, mit3032, mit3091, mit311, phaseDiagrams, roylance, structuralSteel, titanium } from './sources.js';
+import { polymerTable, solderDiagram, steelDiagram, alumina, ashbyData, astmE399, crystalData, ironCarbon, mit3032, mit3091, mit311, phaseDiagrams, roylance, structuralSteel, titanium } from './sources.js';
 
 export const structureLessons = [
   {
@@ -60,7 +60,7 @@ export const structureLessons = [
       },
       {
         title: 'Dislocations let planes slide one row at a time',
-        text: 'Estimates for shearing a perfect crystal give a stress of the order of a tenth of the shear modulus. Annealed metals yield at a tiny fraction of that. Plastic flow happens by dislocation motion on close-packed planes, one row of bonds at a time, much like the wrinkle moving along a rug. FCC metals have many such slip systems, so they are usually ductile. Ceramics have strong directional bonds and few mobile dislocations at room temperature, so they crack before they can flow.',
+        text: 'Estimates for shearing a perfect crystal give a stress of the order of a tenth of the shear modulus. Annealed metals yield at a tiny fraction of that. Plastic flow happens by dislocation motion on close-packed planes, one row of bonds at a time, much like the wrinkle moving along a rug. FCC metals have many such slip systems, so they are usually ductile. Directional covalent bonds and the repulsion of like charges in ionic crystals make slip difficult. Many ceramics therefore crack before they can flow at room temperature.',
       },
       {
         title: 'Four ways to strengthen a metal',
@@ -140,7 +140,7 @@ export const structureLessons = [
     ],
     takeaways: ['A tie line gives phase compositions and the lever rule gives mass fractions.', 'Pb–Sn eutectic: 183 °C, 61.9 wt% Sn. Fe–C eutectoid: 727 °C, 0.76 wt% C.', 'Phase diagrams assume equilibrium.'],
     related: ['steel-heat-treatment', 'manufacturing-processes'],
-    sources: [phaseDiagrams, ironCarbon, mit3091],
+    sources: [solderDiagram, steelDiagram, phaseDiagrams, ironCarbon, mit3091],
   },
   {
     id: 'steel-heat-treatment',
@@ -153,11 +153,11 @@ export const structureLessons = [
     concepts: [
       {
         title: 'Cooling rate chooses the structure',
-        text: 'Pearlite is a mixture of ferrite and iron carbide in layers. At sufficiently high temperature the steel in this example becomes fully austenitic. Austenite is the face-centred cubic (FCC) iron phase with carbon dissolved in it. The temperature for complete transformation depends on the carbon content. Cooled slowly, it transforms to soft pearlite and ferrite. Faster cooling gives finer pearlite and then bainite, a harder mixture of ferrite and cementite. Cooling fast enough to suppress diffusion-driven transformations can produce martensite. The carbon has no time to leave, so the lattice is distorted and strongly resists dislocation motion. Time–temperature diagrams map which structure forms for a given cooling path.',
+        text: 'Pearlite is a mixture of ferrite and iron carbide in layers. At sufficiently high temperature the steel in this example becomes fully austenitic. Austenite is the face-centred cubic (FCC) iron phase with carbon dissolved in it. The temperature for complete transformation depends on the carbon content. In the illustrative rate comparison, cooling through 100 K takes 100 seconds at 1 K/s and only 10 seconds at 10 K/s. Neither rate by itself specifies the resulting structure. Cooled slowly, it transforms to soft pearlite and ferrite. Faster cooling gives finer pearlite and then bainite, a harder mixture of ferrite and cementite. Cooling fast enough to suppress diffusion-driven transformations can produce martensite. The carbon has no time to leave, so the lattice is distorted and strongly resists dislocation motion. Time–temperature diagrams map which structure forms for a given cooling path.',
       },
       {
         title: 'Martensite is hard and brittle until tempered',
-        text: 'Fresh martensite is very hard and brittle, with high internal stress. Tempering reheats it to a moderate temperature for a set time. Carbon forms fine carbides, internal stress relaxes, strength falls somewhat and toughness rises. A higher tempering temperature gives a softer, tougher steel. Annealing and normalising use slow or air cooling from austenite to give soft, uniform structures and relieve stress after forming or welding.',
+        text: 'Fresh martensite is very hard and brittle, with high internal stress. Tempering reheats it to a moderate temperature for a set time. Carbon forms fine carbides, internal stress relaxes, strength falls somewhat and toughness rises. For this example, a higher tempering temperature generally gives a softer, tougher steel. Annealing and normalising use slow or air cooling from austenite to give soft, uniform structures and relieve stress after forming or welding.',
       },
       {
         title: 'Thick parts do not quench evenly',
@@ -200,11 +200,11 @@ export const classLessons = [
       },
       {
         title: 'Compare per unit mass',
-        text: String.raw`When weight matters, divide a property by density. Specific stiffness is \(E/\rho\), with \(E\) in Pa and \(\rho\) in kg/m³, in J/kg. Specific strength is \(\sigma_y/\rho\). For the lab values, A36 steel has \(E/\rho=25.5\) MJ/kg, aluminium 25.6 and titanium 25.7. The three have nearly the same specific stiffness. Titanium’s advantage is specific strength, 187 kJ/kg against 32 for A36 and 102 for 6061-T6.`,
+        text: String.raw`When weight matters, divide a property by density. Specific stiffness is \(E/\rho\), with \(E\) in Pa and \(\rho\) in kg/m³, in J/kg. Specific strength is \(\sigma_y/\rho\). For the values used in this course, A36 steel has \(E/\rho=25.5\) MJ/kg, aluminium 25.6 and titanium 25.7. The three have nearly the same specific stiffness. Titanium’s advantage is specific strength, 187 kJ/kg against 32 for A36 and 102 for 6061-T6.`,
       },
       {
-        title: 'Treat the table as typical, not guaranteed',
-        text: 'Alloy designations, tempers and product forms set the real properties, and values vary with thickness and direction. Handbook values are typical. Specifications give minimums that a supplier guarantees. Welding can lower the strength of a heat-treated alloy near the weld. Use the governing specification for design.',
+        title: 'Typical values are not guaranteed',
+        text: 'Alloy designations, tempers and product forms set the real properties, and values vary with thickness and direction. Handbook values are typical. A specification may set a minimum that a supplier guarantees. For example, the SSAB A36 plate data sheet specifies a minimum yield stress of 36 ksi (about 248 MPa) and a tensile strength of 58–80 ksi. One ksi is 1000 pounds per square inch. Our 250 and 450 MPa are teaching values. Welding can lower the strength of a heat-treated alloy near the weld. Use the governing specification for design.',
       },
     ],
     examples: [{
@@ -243,7 +243,7 @@ export const classLessons = [
       },
       {
         title: 'The glass transition and temperature',
-        text: 'Near the glass transition, sections of a polymer chain can move more easily. Below its glass transition temperature (Tg) a polymer is stiff and glassy. Above Tg the chains move easily and it becomes soft or rubbery. A part must work well away from Tg. A plastic that is tough in summer can be brittle in a cold store, and a part that is stiff at room temperature can sag under load in a warm room.',
+        text: 'Near the glass transition, sections of a polymer chain can move more easily. The disordered regions are glassy below the transition temperature (Tg) and soften as they pass through it. Amorphous plastics such as acrylic (PMMA) soften sharply near Tg, about 105 °C for this example. High-density polyethylene is partly crystalline. Even above its Tg of roughly −90 °C, crystals help it stay solid until they melt near 137 °C. The temperatures depend on grade and test conditions. A plastic that is tough in summer can be brittle in a cold store, and a part that is stiff at room temperature can sag under load in a warm room.',
       },
       {
         title: 'Viscoelastic response',
@@ -264,22 +264,22 @@ export const classLessons = [
         answer: 'e^(−t/τ) = e^(−2) = 0.135. About 13.5% of the original tension remains if the single-term model applies.',
       },
     ],
-    takeaways: ['Thermoplastics remelt, thermosets do not and elastomers recoil.', 'Tg separates glassy and rubbery behaviour.', 'Viscoelastic stiffness depends on time and temperature.'],
+    takeaways: ['Thermoplastics remelt, thermosets do not and elastomers recoil.', 'Tg marks softening in the disordered regions of a polymer.', 'Viscoelastic stiffness depends on time and temperature.'],
     related: ['composites', 'material-selection-indices'],
-    sources: [mit3032, mit3091],
+    sources: [polymerTable, mit3032, mit3091],
   },
   {
     id: 'ceramics-and-glasses',
     title: 'Ceramics and glasses',
     summary: 'See why hard, stiff ceramics are strong only when flaws are small.',
-    outcome: 'Estimate the tensile strength of a ceramic from its toughness and flaw size.',
+    outcome: 'Estimate the tensile strength of a ceramic from its fracture toughness and flaw size.',
     minutes: 11,
     prerequisites: ['stress-concentration-and-fracture'],
     intuition: 'Why does a chipped cup break more easily?',
     concepts: [
       {
         title: 'Hard, stiff and brittle',
-        text: 'Ceramics are compounds of metals with oxygen, nitrogen or carbon, such as alumina and silicon carbide. Their ionic or covalent bonds are strong and directional, so they are stiff, hard, stable at high temperature and chemically inert. The same bonds make slip difficult. A ceramic cracks before it deforms plastically, and its toughness is low, often 3–5 MPa√m for technical ceramics and under 1 for glass.',
+        text: 'Ceramics are inorganic, non-metallic materials, such as alumina and silicon carbide. Their bonds are strong. Covalent bonds have fixed directions, and in ionic crystals sliding can push like charges together. Both make slip difficult. Many ceramics are stiff and hard but crack before they deform plastically. For the examples here, take a fracture toughness of 4 MPa√m for alumina and 0.75 MPa√m for glass.',
       },
       {
         title: 'Flaws set the strength',
@@ -287,12 +287,12 @@ export const classLessons = [
       },
       {
         title: 'Loaded in compression or cooled quickly',
-        text: 'Opening a flaw concentrates the pull at its tip. Cracks tend to close under compression, so ceramics are much stronger in compression than in tension. Brittle parts are best loaded so that tension is avoided. Sudden temperature change causes thermal shock, because the surface and core change length by different amounts. Glass is an amorphous ceramic, meaning its atoms have no regular crystal order and it has no grains. Tempering puts the surface of glass in compression, which closes small surface cracks and raises its practical tensile strength.',
+        text: 'Opening a flaw concentrates the pull at its tip. Cracks tend to close under compression, so ceramics are much stronger in compression than in tension. Brittle parts are best loaded so that tension is avoided. Sudden temperature change causes thermal shock, because the surface and core change length by different amounts. Glass is an amorphous ceramic, meaning its atoms have no regular crystal order and it has no grains. Toughened glass is heated and then its surfaces are cooled quickly. The surface ends up in compression, which holds small cracks closed. This is also called tempered glass. The steel treatment from the earlier lesson changes the steel’s internal structure instead.',
       },
     ],
     examples: [{
       title: 'Alumina strength from flaw size',
-      text: String.raw`With \(K_{Ic}=4\) MPa√m and \(Y=1.12\), a 30 µm flaw gives \(\sigma_f=4/[1.12\sqrt{\pi(30\times10^{-6})}]=368\) MPa. A 100 µm flaw gives 201 MPa. The strength of alumina is quoted near 300 MPa in bending tests, which sit between these values.`,
+      text: String.raw`With \(K_{Ic}=4\) MPa√m and \(Y=1.12\), a 30 µm flaw gives \(\sigma_f=4/[1.12\sqrt{\pi(30\times10^{-6})}]=368\) MPa. A 100 µm flaw gives 201 MPa. The 300 MPa bending strength used in this course is a teaching value between these estimates. A different product can give a different result. CoorsTek lists 379 MPa for its AD-995 grade.`,
     }],
     questions: [
       {
@@ -318,7 +318,7 @@ export const classLessons = [
     intuition: 'Why does a fishing rod bend differently across its fibres?',
     lab: 'fibres',
     labPrompt: 'Reduce the fibre share from 60% to 40%. Which modulus falls more in gigapascals?',
-    labModelNote: 'Use perfectly bonded continuous fibres at 230 GPa in a 3.5 GPa matrix. These two loading rules give ideal bounds.',
+    labModelNote: 'Use perfectly bonded continuous fibres at 230 GPa in a 3.5 GPa matrix. These two loading rules give ideal bounds. The model treats the fibre as equally stiff in every direction. Real carbon fibre is much less stiff across its width, so measured values can differ.',
     concepts: [
       {
         title: 'Strong fibres in a light matrix',

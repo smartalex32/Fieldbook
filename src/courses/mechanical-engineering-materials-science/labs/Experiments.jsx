@@ -276,8 +276,8 @@ export function FibreLab() {
     { along, across } = ply(share);
   return (
     <Bench
-      title="Along the fibres"
-      height={266}
+      title="Ply modulus · along first"
+      height={316}
       controls={
         <Slider
           name="Fibre volume fraction"
@@ -298,7 +298,7 @@ export function FibreLab() {
           ? 'Along the fibres, both materials stretch by the same fraction. Across them, the softer matrix contributes most of the stretch in this model.'
           : 'Without fibres, both rules give the matrix modulus.'
       }
-      note="The blue strips run vertically. The arrows below compare the two moduli on one scale. This assumes perfect bonding and ignores defects."
+      note="The blue strips run vertically. Arrows show the pull. Both bars use the same scale. The model assumes perfect bonding and the same fibre modulus in both directions."
     >
       {fibres(share)}
     </Bench>
