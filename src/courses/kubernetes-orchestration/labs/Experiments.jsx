@@ -334,7 +334,7 @@ export function Health() {
       height={143}
       summary={
         data.candidate === null
-          ? 'Revision a remains. No reader tests the proposed change.'
+          ? 'Revision ' + data.live + ' remains. No reader tests the proposed change.'
           : data.candidate
             ? 'Revision matches and the reader passes its check.'
             : 'Revision matches but the reader fails its check.'
@@ -343,7 +343,7 @@ export function Health() {
         ['Revision', apply === 'Yes' ? 'Synced' : 'Unapplied'],
         ['Candidate ready', data.candidate === null ? 'Unknown' : Number(data.candidate) + ' of 1'],
       ]}
-      note="Start at a with v1. Compare revision records even when c restores v1. Each applied revision gets a trial reader in this exercise. One attempt, no retries, pruning or data changes."
+      note="Revision b starts from a. Revision c starts from b and restores v1. Each applied revision gets a trial reader in this exercise. One attempt, no retries, pruning or data changes."
       controls={
         <>
           <Choice name="Revision" options={['b · v2', 'c · v1']} value={target} onChange={setTarget} />
@@ -372,7 +372,8 @@ export function Quorum() {
         data.live +
         ' of three voters left, the group ' +
         (data.majority ? 'can' : 'cannot') +
-        ' reach the required two votes.'
+        ' reach the required two votes.' +
+        (data.majority ? ' The voters can agree on new records.' : ' Kubernetes cannot save changes or place new Pods. Running readers may keep serving.')
       }
       items={[
         ['Quorum', data.majority ? 'Yes' : 'No'],

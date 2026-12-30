@@ -65,7 +65,7 @@ export function ReconciliationLab() {
   const [apiReachable, setApiReachable] = useState(true);
   const step = useSteps(startReconciliation());
   return <LabInstrument className="cedar-lab">
-    <p><strong>Cedar replica request.</strong> Two Cedar Pods are available at step 0. The default desired count is three.</p>
+    <p><strong>Cedar replica request.</strong> Two Cedar Pods are available at step 0. The requested count is {desired}.</p>
     <ReconciliationStage state={step.state} apiReachable={apiReachable} />
     <TracePlayback key={desired + '-' + apiReachable} step={step} initial={startReconciliation(desired)}
       transition={state => reconcile(state, apiReachable)} />
@@ -96,7 +96,7 @@ export function SchedulingLab() {
   const [location, setLocation] = useState('any');
   const placement = placePod({ cpu, memory, location });
   return <LabInstrument className="cedar-lab">
-    <p><strong>Cedar workers.</strong> Place one additional Pod requesting 500 mCPU and 512 MiB by default. East and West each have resident Pods.</p>
+    <p><strong>Cedar workers.</strong> Place one additional Pod requesting {cpu} mCPU and {memory} MiB. East and West each have resident Pods.</p>
     <SchedulingStage placement={placement} cpu={cpu} memory={memory} location={location} />
     <ControlGroup title="New Pod requirements">
       <Slider name="CPU request" value={cpu} onChange={setCpu} min={250} max={1500} step={250}
@@ -143,7 +143,7 @@ export function NetworkLab() {
   const [caseId, setCaseId] = useState('healthy');
   const route = traceRequest({ selectorMatches: caseId !== 'selector', podsReady: caseId !== 'unready' });
   return <LabInstrument className="cedar-lab">
-    <p><strong>Cedar request routing.</strong> Start with two ready Pods behind one ordinary internal Service. Change the selected case and find the first failed check.</p>
+    <p><strong>Cedar request routing.</strong> The Service has {route.ready} ready backends. Check the name lookup, then follow the request to the first failure or its destination.</p>
     <NetworkStage key={caseId} route={route} />
     <ControlGroup title="Forwarding checks">
       <label className="lab-control">Request case{' '}
@@ -228,19 +228,19 @@ export function RecoveryLab() {
   const request = response ? (response.passed ? 'Passed' : 'Failed') : 'Untested';
   const action = !diagnosed ? 'Inspect evidence' : repaired ? 'Verify request' : 'Apply selected repair';
   return <LabInstrument className="cedar-lab">
-    <p><strong>Cedar recovery rehearsal.</strong> Three replicas desired, two available. Gather evidence before applying the selected repair. Changing the fault starts a new trace.</p>
-    <RecoveryStage state={step.state} />
+    <p><strong>Cedar recovery rehearsal.</strong> Three replicas desired, {step.state.available} available. Gather evidence before applying the selected repair. Changing the fault starts a new trace.</p>
+    <RecoveryStage state={step.state} repair={repair} sample={responseCase} />
     <ControlGroup title="Response plan">
       <label className="lab-control">Simulated fault{' '}
         <select value={fault} onChange={event => restart(event.target.value)}>
-          <option value="release">Rejected readiness after release</option>
+          <option value="release">Failed readiness</option>
           <option value="worker">Lost worker</option>
         </select>
       </label>
       <label className="lab-control">Selected repair{' '}
         <select value={repair} disabled={!diagnosed || repaired} onChange={event => setRepair(event.target.value)}>
-          <option value="revert">Review and revert template</option>
-          <option value="capacity">Restore eligible capacity</option>
+          <option value="revert">Revert template</option>
+          <option value="capacity">Add capacity</option>
         </select>
       </label>
       {repaired && <label className="lab-control">Simulated index response{' '}
@@ -263,6 +263,7 @@ export function RecoveryLab() {
     <p><strong>Representative request.</strong> <code>{cedarRequest.target}</code> {cedarRequest.route}</p>
     <p><strong>Expected.</strong> HTTP {cedarRequest.status}, record {cedarRequest.record}, index {cedarRequest.index}.</p>
     <p><strong>Observed response.</strong> {responseLabel(response)}</p>
+    {fault === 'worker' && <p className="lab-model-note">Ordinary Pods usually have a five-minute grace period after Kubernetes marks a node unreachable. This trace begins after that wait and the first replacement.</p>}
     <p className="lab-model-note">The selected repair jumps to the next settled snapshot. The synthetic storage, worker and request observations belong to this rehearsal. The trace retains the last 16 entries.</p>
   </LabInstrument>;
 }

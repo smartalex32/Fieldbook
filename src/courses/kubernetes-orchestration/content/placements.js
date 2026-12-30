@@ -108,6 +108,7 @@ const placements = {
   'extend-with-operators': {
     'Extend the vocabulary of the API': 'stored-request',
     'Put repeated operational knowledge in a controller': 'restart-lookup',
+    'Review ownership and deleting with data present': 'request-deletion',
   },
   'reconcile-from-git': {
     'Pull a version that can be identified later': 'reconcile-from-git',
@@ -130,11 +131,11 @@ const placements = {
   'operate-a-restricted-site': {
     'List which artefacts and services must be local': 'cold-supply',
     'Assign an owner to each infrastructure dependency': 'operate-a-restricted-site',
-    'Plan for control-plane and data recovery': 'rack-votes',
+    'Plan for control-plane and data recovery': ['rack-votes','separate-backups'],
   },
   'rehearse-cedar': {
     'Make the release claim falsifiable': 'maintenance-slot',
-    'Rehearse a success and a failure': 'rehearsal-plot',
+    'Rehearse a success and a failure': ['rehearsal-plot','repair-comparison'],
     'Separate proof of placement, health and recoverability': 'restore-witness',
   },
 };

@@ -66,7 +66,7 @@ test('the course follows the planned order, preparation, media and assessment ta
   const visualPlan = readFileSync(new URL('../docs/kubernetes-orchestration-visual-plan.md', import.meta.url), 'utf8');
   const plannedFigures = [...visualPlan.matchAll(/^- (?:Keep|Replace|Add) .([a-z-]+). after /gm)].map(match => match[1]);
   const drawings = lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)].flat());
-  const additions = ['context-scope', 'filter-score', 'reclaim-disc'];
+  const additions = ['context-scope', 'filter-score', 'reclaim-disc', 'request-deletion', 'separate-backups', 'repair-comparison'];
   assert.deepEqual(drawings.filter(id => !additions.includes(id)), plannedFigures);
   assert.deepEqual(drawings.filter(id => additions.includes(id)), additions);
   assert.equal(labIds.size, 16);
@@ -198,6 +198,10 @@ test('each repair changes the expected revision or placement and verifies a sepa
     const verified = advanceRecovery(repaired, correct);
     assert.match(observed.event, evidence);
     assert.match(stalled.event, /Still blocked/);
+    assert.equal(stalled.attempt, incorrect);
+    assert.equal(repaired.attempt, correct);
+    if (fault === 'release') assert.match(observed.event, /setting added in v2/);
+    else assert.deepEqual(stalled.room, { cpu: 250, memory: 256, needCpu: 500, needMemory: 512 });
     assert.deepEqual([stalled.available, stalled.response, stalled.release], [2, null, initialRevision]);
     assert.deepEqual([repaired.available, repaired.response, repaired.release], [3, null, repairedRevision]);
     assert.deepEqual(repaired.endpoints.map(endpoint => endpoint.address), endpointAddresses.map(ip => `192.0.2.${ip}:8080`));
@@ -316,6 +320,8 @@ test('repeated delivery can undo scaling, a retry reuses work and sync alone can
     assert.equal(result.recorded,stop==='After status');
   }
   assert.equal(sync('b',false,true).candidate,null);
+  assert.equal(sync('c',false,true).live,'b');
+  assert.equal(sync('b',false,true).live,'a');
   assert.equal(sync('b',true,false).candidate,false);
   assert.equal(sync('c',true,true).live,'c');
 });

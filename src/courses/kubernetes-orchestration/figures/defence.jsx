@@ -250,7 +250,7 @@ export const defence = {
       {page(34,48)}
       {command(57,48,i?159:306,48)}
       {gates(172,48,i?false:null)}
-      {!i && label(172,54,'!',c.warning,'middle',18)}
+      {!i && <><circle cx={172} cy={48} r={11} fill={c.warning} /><path d="M172 41V50M172 52V55" stroke={c.plot} strokeWidth={3} /></>}
       {i===1 && line('M185 48H310',c.axis,'5 4')}
       {pod(333,48,i?'–':'A',i?'missing':'placed')}
       {label(172,87,i?'Breaks rule · rejected':'Breaks rule · admitted',i?c.danger:c.warning)}

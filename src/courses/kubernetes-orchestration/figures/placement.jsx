@@ -115,9 +115,9 @@ export function Stair({ data = recommend(400, 60, 3), fixed = false }) {
         <>
           {label(204, 40, '54–66% · hold by default', c.secondary)}
           {dot(x(85), y(5), c.accent, 7)}
-          {label(167, 83, '80% → 4')}
+          {label(126, 83, '80% → 4')}
           {label(309, 83, '85% → 5')}
-          {line('M204 91L254 130M301 91L276 112', c.muted)}
+          {line('M155 91L250 134M301 91L278 115', c.muted)}
         </>
       ) : (
         capped < raw && dot(x(percent), y(capped), c.violet, 7)
@@ -397,7 +397,7 @@ export const placement = {
       {label(300, 22, 'After')}
       {[0,1,2].map(i => <g key={i} transform={`translate(0 ${i*98})`}>
         {label(200, 50, ['More copies', 'More mCPU per copy', 'Another node'][i])}
-        {arrow(178, 89, 213, 89)}
+        {arrow(i === 2 ? 187 : 178, 89, 213, 89)}
         {[0,1].map(j => <g key={j} transform={`translate(${j*208} 0)`}>
           {i===1 ? <>
             {bar(14,71,j?146:73,34,c.violet)}

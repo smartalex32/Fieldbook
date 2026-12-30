@@ -190,11 +190,13 @@ export function RolloutStage({ state, options }) {
   </Stage>;
 }
 
-export function RecoveryStage({ state }) {
+export function RecoveryStage({ state, repair, sample }) {
   const { repaired, diagnosed, response, endpoints, available, desired, release } = state;
-  const status = response ? response.passed ? 'Verified' : 'Stale index' : repaired ? 'Awaiting test' : diagnosed ? 'Choose repair' : 'Gather evidence';
-  return <Stage height={291} formula={`${release.revision} · ${available} of ${desired} available`} status={status}
-    tone={response ? response.passed ? 'success' : 'danger' : 'signal'}
+  const failed = state.attempt && !repaired;
+  const attemptLabel = state.attempt === 'revert' ? 'Tried revert' : 'Tried capacity';
+  const status = failed ? 'Still blocked' : response ? response.passed ? 'Verified' : 'Stale index' : repaired ? 'Awaiting test' : diagnosed ? 'Choose repair' : 'Gather evidence';
+  return <Stage height={447} formula={`${release.revision} · ${available} of ${desired} available`} status={status}
+    tone={failed ? 'danger' : response ? response.passed ? 'success' : 'danger' : 'signal'}
     label={`${available} ready endpoints. ${status}. ${state.event}`}
     captionLeft="Readiness restores the backend count. The index check tells you whether readers have the right data.">
     {['Fault', 'Inspect', 'Repair', 'Verify'].map((name, i) => {
@@ -204,7 +206,8 @@ export function RecoveryStage({ state }) {
       return <g key={name}>
         {i > 0 && <Arrow x1={x - 85} x2={x - 15} y1={29} y2={29} color={color} dashed={done ? undefined : '5 4'} />}
         <circle cx={x} cy={29} r={11} fill={color} fillOpacity={done ? .8 : .08} stroke={color} strokeWidth="2" />
-        <Label x={x} y={61} color={color}>{name}</Label>
+        {i === 2 && failed && <Block x={x} y={29} />}
+        <Label x={x} y={61} color={i === 2 && failed ? c.danger : color}>{name}</Label>
       </g>;
     })}
     <Zone x={10} y={80} w={380} h={92} color={c.axis} />
@@ -212,12 +215,29 @@ export function RecoveryStage({ state }) {
       const endpoint = endpoints[i];
       const x = 76 + 124 * i;
       return <g key={i}>
-        <Pod x={x} y={116} dashed={!endpoint} color={endpoint?.ready ? c.secondary : c.danger} mark={endpoint ? release.version : '?'} />
+        <Pod x={x} y={116} dashed={!endpoint} color={endpoint?.ready ? c.secondary : c.danger} mark={!endpoint ? '?' : !endpoint.ready ? 'C' : release.version} />
         <Label x={x} y={158} size={14}>{!endpoint ? 'Unassigned' : endpoint.ready ? 'Ready' : 'Unready'}</Label>
       </g>;
     })}
-    <Label x={200} y={191}>{response ? 'Reply from ' + response.backend : 'No reply sampled'}</Label>
-    <g transform="translate(0 17)">
+    {state.fault === 'worker' ? <>
+      <Zone x={12} y={183} w={226} h={65} color={c.primary} />
+      <Label x={125} y={207}>East · free</Label>
+      <Label x={125} y={232}>{state.room.cpu} mCPU · {state.room.memory} MiB</Label>
+      <Zone x={249} y={183} w={140} h={65} dashed={!repaired} color={repaired ? c.secondary : c.danger} />
+      <Label x={319} y={207}>{repaired ? 'West-R' : 'West lost'}</Label>
+      {repaired ? <Label x={319} y={232}>C placed</Label> : <Block x={319} y={230} />}
+      <Label x={200} y={274}>C needs {state.room.needCpu} mCPU · {state.room.needMemory} MiB</Label>
+    </> : <>
+      <Zone x={12} y={183} w={376} h={65} color={repaired ? c.secondary : c.danger} />
+      <Label x={200} y={207}>{repaired ? 'v1 restored · checks pass' : 'v2-c · readiness failed'}</Label>
+      <Label x={200} y={232}>{!diagnosed ? 'Inspect the log' : repaired ? 'Compatible setting restored' : 'New setting fails on restart'}</Label>
+      <Label x={200} y={274}>Worker healthy</Label>
+    </>}
+    <Label x={200} y={299} color={failed ? c.danger : c.primary}>
+      {failed ? attemptLabel + ' · blocked' : repaired ? 'Repair applied' : diagnosed ? 'Choose a repair' : 'Check the cause first'}
+    </Label>
+    <Label x={200} y={323}>{response ? 'Reply from ' + response.backend : repaired ? 'Next test · ' + sample + ' index' : diagnosed ? 'Selected · ' + (repair === 'revert' ? 'revert template' : 'add capacity') : 'No reply sampled'}</Label>
+    <g transform="translate(0 156)">
     <Station x={10} y={196} w={160} name="Edge request" detail={response ? 'HTTP ' + response.status : 'Untested'} />
     <Arrow x1={172} y1={223} x2={228} y2={223} color={response ? c.primary : c.muted} dashed={response ? undefined : '5 3'} />
     <Station x={230} y={196} w={160} name="Index" detail={response ? response.index : 'Awaiting result'} color={!response ? c.muted : response.passed ? c.secondary : c.danger} />

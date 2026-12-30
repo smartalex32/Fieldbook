@@ -73,7 +73,7 @@ export function backup(stop, verified) {
 }
 
 export function sync(target, apply, ready) {
-  return { target, live: apply ? target : 'a', candidate: apply ? ready : null, ready };
+  return { target, live: apply ? target : target === 'c' ? 'b' : 'a', candidate: apply ? ready : null, ready };
 }
 
 export function voters(paired, lost) {

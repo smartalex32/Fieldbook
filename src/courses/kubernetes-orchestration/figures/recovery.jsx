@@ -6,20 +6,10 @@ import { startRecovery } from '../labs/recovery.js';
 import { LedgerRails } from './placement.jsx';
 import { Restore } from './access.jsx';
 
-function Samples({ route = false }) {
+function Samples() {
   return (
     <>
-      {route ? (
-        <>
-          {label(56, 25, 'Edge 443')}
-          {arrow(102, 20, 146, 20)}
-          {label(200, 25, 'Service 80')}
-          {arrow(253, 20, 294, 20)}
-          {label(345, 25, 'Pod 8080')}
-        </>
-      ) : (
-        label(200, 25, 'Same search · expected index-042')
-      )}
+      {label(200, 25, 'Same search · expected index-042')}
       {[cedarResponses.stale, cedarResponses.approved].map(({ record, status, index }, i) => (
         <g key={index} transform={'translate(0 ' + i * 77 + ')'}>
           {label(53, 74, record)}
@@ -119,7 +109,7 @@ export const recovery = {
   ],
   'node-or-pull': [
     'Two Pending Pods stop at different steps',
-    'Neither reader has started. Only cedar-b has a machine. Check the placement of cedar-a and the image download for cedar-b.',
+    'Both are in the Pending phase. Only cedar-b has a machine. Its status line shows ImagePullBackOff. Check the placement of cedar-a and the image download for cedar-b.',
     209,
     () => (
       <>
@@ -141,31 +131,24 @@ export const recovery = {
   ],
   'evidence-span': [
     'Which minutes can you still see?',
-    'The sample is three minutes later than the event. Retained logs start at minute four. Neither can reconstruct the pressure at minute two.',
-    200,
-    () => (
-      <>
-        {['Event', 'Restart', 'Logs', 'Sample'].map((s, i) => (
-          <g key={s}>
-            {label(9, 32 + i * 38, s, c.ink, 'start')}
-            {i !== 2 && line('M94 ' + (27 + i * 38) + 'H369', c.grid)}
-            {i === 2 ? (
-              <>
-                {line('M94 103H156M233 103H314', c.axis, '4 4')}
-                {bar(314, 94, 55, 18, c.secondary)}
-                {label(194, 108, 'Missing')}
-              </>
-            ) : (
-              dot(94 + 55 * [2, 3, 0, 5][i], 27 + i * 38, i ? c.primary : c.danger, 6)
-            )}
-          </g>
-        ))}
-        {label(10, 184, 'Minutes', c.ink, 'start')}
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <g key={i}>{label(94 + 55 * i, 184, i)}</g>
-        ))}
-      </>
-    ),
+    'Memory runs short at minute two and the container restarts at minute three. Its previous log is no longer kept. Current logs start at minute four. A sample at minute five cannot tell us how high memory use rose at minute two.',
+    254,
+    () => <>
+      {['Memory spike','Restart','Previous log','Current log','Sample'].map((s,i) => {
+        const y=27+42*i;
+        return <g key={s}>
+          {label(8,y+5,s,c.ink,'start')}
+          {line(`M142 ${y}H377`,c.grid)}
+          {i===2 ? <>
+            {zone(142,y-14,141,28,c.axis,true)}
+            {label(212,y+5,'No longer kept',c.muted,'middle',14)}
+          </> : i===3 ? bar(330,y-9,47,18,c.secondary) :
+          dot(142+47*[2,3,0,0,5][i],y,i?c.primary:c.danger,6)}
+        </g>;
+      })}
+      {label(10,239,'Minutes',c.ink,'start')}
+      {[0,1,2,3,4,5].map(i=><g key={i}>{label(142+47*i,239,i)}</g>)}
+    </>,
   ],
   'endpoint-check': [
     'What a successful lookup leaves open',
@@ -190,7 +173,7 @@ export const recovery = {
   ],
   'twin-shortfall': [
     'One short, for two different reasons',
-    'After a restart on r18 the third copy has a machine but fails readiness. On r17 East already took B. Just 250 mCPU and 256 MiB remain, too little for C.',
+    'After a restart on cedar-r18 the third copy has a machine but fails readiness. On cedar-r17 East already took B. Just 250 mCPU and 256 MiB remain, too little for C.',
     205,
     () => (
       <>
@@ -213,12 +196,34 @@ export const recovery = {
   'verify-index': [
     'Repeat the normal edge search',
     'Follow CED-42 from port 443 to port 80 and on to 8080. Both replies report success. Only index-042 passes the content check.',
-    195,
-    () => <Samples route />,
+    267,
+    () => [cedarResponses.stale,cedarResponses.approved].map(({index},i) =>
+      <g key={index} transform={`translate(0 ${133*i})`}>
+        {label(14,23,'CED-42 · HTTP 200',c.ink,'start')}
+        {label(349,23,index,i?c.secondary:c.danger)}
+        {device(35,66,'laptop')}
+        {device(119,66,'gateway')}
+        {device(202,66,'router')}
+        {pod(282,66,'R','ready')}
+        {disc(366,66)}
+        {arrow(60,66,91,66)}
+        {arrow(147,66,175,66)}
+        {arrow(228,66,259,66)}
+        {arrow(305,66,338,66)}
+        {label(35,113,'Client')}
+        {label(119,106,'Edge')}
+        {label(119,125,'443')}
+        {label(202,106,'Service')}
+        {label(202,125,'80')}
+        {label(282,106,'Pod')}
+        {label(282,125,'8080')}
+        {check(366,112,!!i)}
+      </g>),
+
   ],
   'cold-supply': [
     'Start with an empty image cache',
-    'Both required Cedar images are on the local mirror. Two required minus two available leaves zero outside downloads. Starting cold exposes missing content.',
+    'Both required Cedar images are in the local registry. Check the registry certificate and login before the pull. Two required minus two available leaves zero outside downloads. Starting cold exposes missing content.',
     163,
     () => (
       <>
@@ -228,8 +233,11 @@ export const recovery = {
         {label(48, 124, 'Outside')}
         {disc(183, 69)}
         {label(183, 25, 'v1 + v2')}
-        {label(183, 124, 'Local mirror')}
+        {label(183, 124, 'Registry')}
         {command(211, 69, 299, 69)}
+        {check(254,69)}
+        {label(260,35,'Trust',c.secondary)}
+        {label(260,99,'Login',c.secondary)}
         {device(330, 69, 'server')}
         {label(330, 124, 'Empty cache')}
       </>
@@ -237,30 +245,33 @@ export const recovery = {
   ],
   'operate-a-restricted-site': [
     'A local release and a local search',
-    'The agent gets the release and the worker gets the image inside the site. The reader uses the mounted index. The local name service and clock must work with the outside link down.',
-    245,
-    () => (
-      <>
-        {zone(8, 10, 384, 223, c.axis, true)}
-        {label(200, 32, 'Local names and clock')}
-        {disc(64, 83)}
-        {label(64, 124, 'Mirror')}
-        {command(91, 83, 277, 83)}
-        {label(181, 68, 'Release')}
-        {device(307, 83, 'server')}
-        {label(307, 123, 'Controller')}
-        {command(83, 102, 176, 158)}
-        {label(139, 149, 'Image')}
-        {pod(200, 179, 'R')}
-        {label(200, 220, 'Worker')}
-        {device(46, 179, 'laptop')}
-        {arrow(73, 179, 176, 179)}
-        {label(91, 208, 'Search', c.accent)}
-        {arrow(225, 179, 305, 179)}
-        {disc(334, 179)}
-        {label(332, 220, 'Index')}
-      </>
-    ),
+    'The delivery agent fetches the release from the Git mirror. The worker gets the image from the registry after checking trust and login. The reader searches the mounted index. The local name service and clock must keep working.',
+    321,
+    () => <>
+      {zone(8,10,384,300,c.axis,true)}
+      {label(200,34,'Local names and clock')}
+      {disc(71,78)}
+      {label(71,120,'Git mirror')}
+      {command(99,78,274,78)}
+      {label(186,66,'Release')}
+      {device(305,78,'server')}
+      {label(305,120,'Delivery agent')}
+      {disc(79,166)}
+      {label(79,208,'Image registry')}
+      {command(106,166,275,166)}
+      {check(185,166)}
+      {label(185,149,'Trust + login')}
+      {device(305,166,'server')}
+      {label(305,205,'Worker')}
+      {device(64,253,'laptop')}
+      {arrow(91,253,177,253)}
+      {label(111,288,'Search',c.accent)}
+      {pod(201,253,'R')}
+      {label(201,294,'Reader')}
+      {arrow(226,253,302,253)}
+      {disc(332,253)}
+      {label(332,294,'Index')}
+    </>,
   ],
   'rack-votes': [
     'Lose the first rack',
@@ -278,6 +289,37 @@ export const recovery = {
         ))}
       </>
     ),
+  ],
+  'separate-backups': [
+    'One backup cannot restore both',
+    'The etcd snapshot contains Kubernetes records, including Secrets and volume claims. Protect it. The index files need their own copy and a separate recovery test.',
+    197,
+    () => ['etcd','Index volume'].map((name,i) =>
+      <g key={name} transform={`translate(0 ${i*97})`}>
+        {disc(65,38,i?c.violet:c.primary)}
+        {label(65,82,name)}
+        {arrow(94,38,293,38)}
+        {label(192,25,i?'Copy files':'Save records')}
+        {disc(324,38,i?c.violet:c.primary)}
+        {label(324,82,i?'Index backup':'Protected copy')}
+      </g>),
+  ],
+  'repair-comparison': [
+    'Two paths back to three',
+    'Start each row separately. A v2 setting fails on restart, so the first repair restores compatible v1. In the second case a new worker gives C a slot without a revision change. Verify the served index after each repair.',
+    294,
+    () => ['Revert template','Add West-R'].map((action,i) =>
+      <g key={action} transform={`translate(0 ${i*146})`}>
+        {label(200,23,action)}
+        {arrow(176,76,218,76)}
+        {[0,1].map(j => <g key={j} transform={`translate(${j*225} 0)`}>
+          {zone(6,40,163,72)}
+          {[0,1,2].map(n => <g key={n}>
+            {pod(33+51*n,76,i||j?'v1':'v2',n===2&&!j?(i?'waiting':'failed'):'ready')}
+          </g>)}
+          {label(87,136,j?'3 ready':i?'C waiting':'C unready')}
+        </g>)}
+      </g>),
   ],
   'maintenance-slot': [
     'Which worker can take the first new copy?',

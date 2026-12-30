@@ -106,7 +106,7 @@ function Control() {
     {pod(271, 319, 'A', 'ready')}
     {device(57, 319, 'laptop')}
     {arrow(85, 319, 247, 319)}
-    {label(133, 305, 'Search', c.accent)}
+    {label(111, 305, 'Search', c.accent)}
   </>;
 }
 
