@@ -80,9 +80,9 @@ The time constant $\tau$ is in seconds. If the inflow changes to a new constant 
         title: 'Balance forces in one response direction',
         text: math`For small displacements in a single structural mode, a linear mass–spring–damper model balances three forces against the applied load.
 
-$$m u''+c u'+k_s u=F(t).$$
+$$m \ddot u+c \dot u+k_s u=F(t).$$
 
-Displacement $u$ is in metres, time $t$ in seconds, effective mass $m>0$ in kilograms, viscous damping coefficient $c\ge0$ in $\mathrm{N\,s/m}$, stiffness $k_s>0$ in $\mathrm{N/m}$, and applied force $F$ in newtons. Each term has units of force. A **second-order** equation needs two initial conditions, here displacement and velocity. The mode approximation holds where one response shape dominates and the structure remains approximately linear. The same equation form can describe an electrical charge with coefficients set by inductance, resistance and inverse capacitance and a voltage input.`,
+One dot over $u$ gives velocity and two dots give acceleration. Displacement $u$ is in metres, time $t$ in seconds, effective mass $m>0$ in kilograms, viscous damping coefficient $c\ge0$ in $\mathrm{N\,s/m}$, stiffness $k_s>0$ in $\mathrm{N/m}$, and applied force $F$ in newtons. Each term has units of force. A **second-order** equation needs two initial conditions, here displacement and velocity. The mode approximation holds where one response shape dominates and the structure remains approximately linear. The same equation form can describe an electrical charge with coefficients set by inductance, resistance and inverse capacitance and a voltage input.`,
       },
       {
         title: 'The roots classify free motion',
@@ -119,7 +119,7 @@ Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequen
       { prompt: 'For the example, what fraction of the free-response envelope remains after another 0.50 s?', answer: math`The envelope ratio is $e^{-(2\ \mathrm{s^{-1}})(0.50\ \mathrm s)}=e^{-1}\approx0.368$. This compares envelopes, so the instantaneous displacements can also differ because of the oscillation phase.` },
       { prompt: 'A 1,000 kg oscillator has stiffness 40,000 N/m and damping 4,000 N·s/m. A 100 N force drives it at 6 rad/s. What is the steady displacement amplitude?', answer: math`The complex stiffness is $(4000+24{,}000i)\ \mathrm{N/m}$ and has magnitude about $24{,}331\ \mathrm{N/m}$. Divide the 100 N force amplitude by the stiffness magnitude to get about $4.11\ \mathrm{mm}$. This drive happens to equal the damped free frequency, which need not maximize the forced response.` },
       { prompt: 'A driven oscillator has complex stiffness \\((4000+24{,}000i)\\) N/m at 6 rad/s. What is the phase of its steady displacement relative to the force?', answer: math`The stiffness angle is $\arctan(24/4)\approx80.5^\circ$. The displacement is the force divided by that complex stiffness, so it lags the force by about $80.5^\circ$.` },
-      { prompt: 'Under a constant 100 N load, what displacement remains after the transient dies?', answer: math`Set $u'$ and $u''$ to zero. The equilibrium is $u=100/(40{,}000)=0.0025\ \mathrm m=2.5\ \mathrm{mm}$ for the stated linear stiffness.` },
+      { prompt: 'Under a constant 100 N load, what displacement remains after the transient dies?', answer: math`Set $\dot u$ and $\ddot u$ to zero. The equilibrium is $u=100/(40{,}000)=0.0025\ \mathrm m=2.5\ \mathrm{mm}$ for the stated linear stiffness.` },
     ],
     knowledgeCheck: check('second-order-check', 'Check free and forced response',
       item('forcing-frequency', 'After transients fade in a positively damped linear bridge model, what sets the frequency of motion under a continuing single-tone load?',
