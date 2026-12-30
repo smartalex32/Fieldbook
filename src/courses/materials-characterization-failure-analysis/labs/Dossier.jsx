@@ -1,24 +1,47 @@
 import React, { useState } from 'react';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
-import { DualStage, Lab, PlotStage, Select, number } from './LabParts.jsx';
-import { referenceLoadKn, retentionGate } from '../content/composite-case.js';
+import { DualStage, Lab, PlotStage, Schematic, Select, number } from './LabParts.jsx';
+import { coverage, mappedArea } from '../figures/inspection.jsx';
+import { mapComparison } from '../figures/investigation.jsx';
+import { label } from '../figures/parts.jsx';
+import { baselineAreaMm2, referenceLoadKn, retentionGate } from '../content/composite-case.js';
 import { dossier, dossierCases, echoDelays, echoDepth } from './models.js';
 import { EchoPlot, echoChoices, echoMessages } from './Ultrasound.jsx';
 
 const loadChoices = [[ '216', '216 kN · Returned C-17' ], [ '304', '304 kN · Alternate test' ]];
 
-function RecordTrail({ result, step, load }) {
+function InspectionMap({ step, preload }) {
+  const intake = step === 1;
+  const comparison = step === 4;
+  const note = intake
+    ? 'The hatched strip at the insert was missed. U1 will be ' + (preload ? 'available' : 'withheld') + ' at step 2.'
+    : (preload ? 'U1 covers 24 mm².' : 'Hatching marks a missing map. The area is unknown.') +
+      (comparison ? ' U2 covers 60 mm². Align both views on the insert ring.' : '');
+  return <PlotStage formula={intake ? 'Original scan coverage' : 'Acquired maps'} status="C-17" captionLeft={note}>
+    <Schematic width={400} height={216} label={'C-17 inspection. ' + note}>
+      {intake ? coverage() : comparison ? mapComparison(preload) :
+        <g transform="translate(200 0)">
+          {label(0, 25, preload ? 'U1 · Before' : 'U1 · Withheld')}
+          {mappedArea(preload ? baselineAreaMm2 : null)}
+        </g>}
+    </Schematic>
+  </PlotStage>;
+}
+
+function RecordTrail({ result, step, load, selectRecord }) {
   const [activeId, time, kind, observation] = result.active;
   const pass = result.retention >= retentionGate;
   return <DualStage>
-    <PlotStage formula="Inspection timeline" status={`Step ${step} of 4`} captionLeft="Local time · only released records are shown">
+    <PlotStage formula="Inspection timeline" status={`Step ${step} of 4`} captionLeft="Local time · select a record to read its observation">
       <ol className="dossier-timeline" aria-label="Released records">
         {result.records.map(([id, stamp, name, , revision]) => {
           const withheld = revision === 'Unavailable';
           return <li key={id} data-state={withheld ? 'withheld' : id === activeId ? 'active' : 'released'}
             aria-current={id === activeId ? 'step' : undefined}>
             <time className="dossier-time">{stamp}</time>
-            <span className="dossier-entry"><strong>{id}</strong><br />{withheld ? 'Record withheld' : name}</span>
+            <button type="button" className="dossier-entry" aria-pressed={id===activeId} onClick={()=>selectRecord(id)}>
+              <strong>{id}</strong><br />{withheld ? 'Record withheld' : name}
+            </button>
           </li>;
         })}
         {step < 4 && <li data-state="locked"><span className="dossier-time">Next</span>
@@ -26,7 +49,7 @@ function RecordTrail({ result, step, load }) {
       </ol>
     </PlotStage>
     <PlotStage formula="Selected record" status={time}>
-      <article className="evidence-record">
+      <article className="evidence-record" aria-live="polite">
         <h3>{activeId} · {kind}</h3>
         <p>{result.title}</p>
         <p>{observation}</p>
@@ -55,15 +78,18 @@ export default function Dossier({ caseId = 'composite', stage = 1, hasPreload = 
   const [loadKn, setLoad] = useState(load === 304 ? '304' : '216');
   const composite = caseKey === 'composite';
   const caseWithEcho = composite && step >= 2 && preload;
-  const result = dossier(caseKey, step, preload, Number(loadKn));
+  const [selection, selectRecord] = useState(null);
+  const released = dossier(caseKey, step, preload, Number(loadKn));
+  const active = released.records.find(([id])=>id===selection) ?? released.active;
+  const result = {...released,active};
   const localisation = echoDepth(caseWithEcho ? echoDelays[echoKey] : null);
   const kind = result.active[2];
   const controls = <>
-    <Select label="Case file" value={caseKey} change={setCase}
+    <Select label="Case file" value={caseKey} change={key=>{selectRecord(null);setCase(key)}}
       choices={Object.entries(dossierCases).map(([key, item]) => [key, item.title])} />
-    <Slider name="Evidence step" value={step} min={1} max={4} onChange={setStep}
+    <Slider name="Evidence step" value={step} min={1} max={4} onChange={value=>{selectRecord(null);setStep(value)}}
       format={value => value + ' of 4 · ' + (composite && value === 3
-        ? 'Opposite-face inspection and load' : dossierCases[caseKey].records[value - 1][2])} />
+        ? 'Second scan and load' : dossierCases[caseKey].records[value - 1][2])} />
     {composite && <label className="characterization-checkbox">
       <input type="checkbox" checked={preload} onChange={event => setPreload(event.target.checked)} />
       Pre-load map available
@@ -78,8 +104,8 @@ export default function Dossier({ caseId = 'composite', stage = 1, hasPreload = 
     ...(caseWithEcho ? [['Trial trace depth from face A', localisation.depth != null ? number(localisation.depth) + ' mm' : 'Unavailable']] : []),
     ...(composite && step === 4 ? [['Mapped indication change', result.areaChange == null
       ? 'Unavailable without U1' : '+' + number(result.areaChange) + ' mm²']] : []),
-    ['Retention / teaching gate', result.retention == null ? 'Awaiting an applicable result' :
-      number(result.retention) + '% / ' + retentionGate + '%'],
+    ...(composite ? [['Retention / teaching gate', result.retention == null ? 'Awaiting an applicable result' :
+      number(result.retention) + '% / ' + retentionGate + '%']] : []),
   ]}
     status={step === 4 && composite ? result.disposition : undefined}
     headers={['Record', 'Local time', 'Revision', 'Type', 'Synthetic observation']}
@@ -87,7 +113,8 @@ export default function Dossier({ caseId = 'composite', stage = 1, hasPreload = 
     interpretation={step < 4
       ? 'Proceed to the next record and ask which hypotheses would give the same observation.'
       : result.alternatives + ' ' + result.followup}>
-    <RecordTrail result={result} step={step} load={loadKn} />
+    <RecordTrail result={result} step={step} load={loadKn} selectRecord={selectRecord} />
+    {composite && <InspectionMap step={step} preload={preload} />}
     {result.timing && <p className="lab-caption">{result.timing}</p>}
     {caseWithEcho && <>
       <p className="lab-caption">The plot shows a trial trace. Changing it leaves the acquired U1 map and its recorded delay unchanged.</p>

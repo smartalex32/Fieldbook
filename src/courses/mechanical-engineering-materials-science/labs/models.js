@@ -194,6 +194,21 @@ export function beamSummary(options) {
   };
 }
 
+// One sag range for the elevation and plot. Move out by whole steps only
+// when the peak would leave the frame, so a load change can move the line.
+export function beamView(span, maxDeflectionMm) {
+  const extent = Math.max(4, span);
+  let depth = 12;
+  while (Number.isFinite(maxDeflectionMm) && maxDeflectionMm > depth) depth *= 4;
+  return {
+    extent,
+    depth,
+    rescaled: depth > 12,
+    xTicks: [0, extent / 4, extent / 2, 3 * extent / 4, extent],
+    yTicks: [0, depth / 4, depth / 2, 3 * depth / 4, depth],
+  };
+}
+
 // ---------------------------------------------------------------- Plane stress (Mohr's circle)
 
 // Positive σ is tension. Positive τxy acts in +y on the +x face. The element rotates anticlockwise by θ.
@@ -212,7 +227,7 @@ export function planeStress(sigmaX, sigmaY, tauXY, thetaDegrees = 0) {
     principalAngle,
     sigmaXPrime: centre + half * Math.cos(2 * theta) + tauXY * Math.sin(2 * theta),
     sigmaYPrime: centre - half * Math.cos(2 * theta) - tauXY * Math.sin(2 * theta),
-    tauPrime: -half * Math.sin(2 * theta) + tauXY * Math.cos(2 * theta),
+    tauPrime: thetaDegrees === principalAngle ? 0 : -half * Math.sin(2 * theta) + tauXY * Math.cos(2 * theta),
     // Plane stress with σz = 0.
     vonMises: Math.sqrt(sigmaX ** 2 - sigmaX * sigmaY + sigmaY ** 2 + 3 * tauXY ** 2),
     tresca: Math.max(Math.abs(centre + radius - (centre - radius)), Math.abs(centre + radius), Math.abs(centre - radius)),
@@ -286,11 +301,16 @@ export function parisCycles({ range, initial, final, geometry = 1, coefficient =
 
 export const indices = {
   'stiff-tie': { name: 'Stiff, light tie', symbol: 'E/ρ', axis: 'modulus', exponent: 1, score: (m) => m.modulus * 1e9 / m.density },
-  'stiff-beam': { name: 'Stiff, light beam', symbol: 'E^½/ρ', axis: 'modulus', exponent: 0.5, score: (m) => (m.modulus * 1e9) ** 0.5 / m.density },
-  'stiff-plate': { name: 'Stiff, light plate', symbol: 'E^⅓/ρ', axis: 'modulus', exponent: 1 / 3, score: (m) => (m.modulus * 1e9) ** (1 / 3) / m.density },
+  'stiff-beam': { name: 'Stiff, light beam', symbol: '√E/ρ', axis: 'modulus', exponent: 0.5, score: (m) => (m.modulus * 1e9) ** 0.5 / m.density },
+  'stiff-plate': { name: 'Stiff, light plate', symbol: '∛E/ρ', axis: 'modulus', exponent: 1 / 3, score: (m) => (m.modulus * 1e9) ** (1 / 3) / m.density },
   'strong-tie': { name: 'Strong, light tie', symbol: 'σ/ρ', axis: 'strength', exponent: 1, score: (m) => m.strength * 1e6 / m.density },
-  'strong-beam': { name: 'Strong, light beam', symbol: 'σ^⅔/ρ', axis: 'strength', exponent: 2 / 3, score: (m) => (m.strength * 1e6) ** (2 / 3) / m.density },
+  'strong-beam': { name: 'Strong, light beam', symbol: '∛(σ²)/ρ', axis: 'strength', exponent: 2 / 3, score: (m) => (m.strength * 1e6) ** (2 / 3) / m.density },
 };
+
+// Scale the fraction first so that the 100% setting always includes the best score.
+export function indexThreshold(best, threshold) {
+  return best * (threshold / 100);
+}
 
 // Rank candidates by an index. The mass of a component that meets the requirement scales as 1/index with
 // the other design variables fixed, so the mass relative to a reference material is index_ref / index.
@@ -389,4 +409,13 @@ export function compositeModulus(fibre, matrix, fibreFraction) {
 // Lever rule: fraction of the phase on the left of the tie line, for overall composition `overall`.
 export function leverRule(overall, left, right) {
   return (right - overall) / (right - left);
+}
+
+// Keep the rounded control and the displayed strain in step. The last step is the exact fracture strain.
+export function tensileControl(material, strain) {
+  const maximum = material.fractureStrain;
+  const steps = Math.ceil(maximum / (material.id === 'a36' ? 0.00025 : material.ductile ? 0.001 : 0.00001));
+  const sliderValue = Math.min(steps, Math.round(strain / maximum * steps));
+  const fromStep = value => value === steps ? maximum : maximum * value / steps;
+  return { maximum, steps, sliderValue, fromStep, applied: fromStep(sliderValue) };
 }

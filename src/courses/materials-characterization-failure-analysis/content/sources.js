@@ -1,6 +1,10 @@
 const source = (label, url) => ({ label, url });
 
 export const sources = {
+  resolution: source('Emory University · Optical resolution and magnification', 'https://faculty.college.emory.edu/sites/weeks/confocal/resolution.html'),
+  energies: source('Lawrence Berkeley National Laboratory · X-Ray Data Booklet, table 1-2', 'https://xdb.lbl.gov/xdb.pdf#page=36'),
+  range: source('Encyclopedia of Materials Characterization · X-ray production in copper, EDS chapter', 'https://glass.rutgers.edu/sites/default/files/uploads/virtual/dir.cullity/brundel-book.pdf#page=199'),
+  modes: source('Colorado State University · Vibrations of Carbon Dioxide and Carbon Disulfide, selection rules', 'https://diverdi.colostate.edu/C477/experiments/quantum%20computation%20of%20CO2/references/comprehensive%20study.pdf'),
   iitm: source('S. Sankaran, IIT Madras/NPTEL · Material Characterization, weeks 1–12', 'https://onlinecourses-archive.nptel.ac.in/noc19_mm08/preview'),
   iitg: source('IIT Guwahati · Chemical Engineering course structure, CL 513 and CL 514, PDF pp. 11–12', 'https://www.iitg.ac.in/chemeng/pdf/ceb972ed64430a4f444128e76aa760ca-02-33-53.pdf#page=11'),
   mit: source('MIT 3.014 · Materials Laboratory, sections on crystal structures, thermodynamic properties and materials vibrations', 'https://ocw.mit.edu/courses/3-014-materials-laboratory-fall-2006/pages/labs/'),
@@ -20,10 +24,13 @@ export const sources = {
   nist: source('D. R. Black et al., NIST · Certification of Standard Reference Material 660c', 'https://www.nist.gov/publications/certification-standard-reference-material-660c-powder-diffraction'),
   npl: source('NPL and National Graphene Institute · Characterisation of the Structure of Graphene, Good Practice Guide 145 landing page', 'https://www.npl.co.uk/resources/gpgs/graphene-structure-characterisation'),
   eds: source('JEOL · Energy dispersive X-ray spectroscopy, sampled volume and peak identification', 'https://www.jeol.com/words/semterms/20121024.013500.php'),
+  escape: source('JEOL · Escape depth of electron and X-ray signals', 'https://www.jeol.com/words/semterms/20121024.054958.php'),
+  rockwell: source('NIST SP 960-5 · Rockwell hardness and the two depth readings', 'https://www.metallurgy.nist.gov/reports/recommendedpractice/SP960_5.pdf'),
+  striker: source('NIST SP 960-4 · Centring a Charpy specimen relative to the striker and anvils', 'https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication960-4.pdf#page=19'),
   backscatter: source('JEOL · Backscattered electron, composition and channeling contrast', 'https://www.jeol.com/words/emterms/20121023.083257.php'),
   nde: source('P. A. Howell, NASA Langley · NDE Methods and Capabilities Handbook, composite defects and inspection limits', 'https://ntrs.nasa.gov/citations/20205002325'),
   damage: source('NASA Langley · Nondestructive Damage Characterization, ultrasound, computed tomography and compression after impact', 'https://ddtrb.larc.nasa.gov/damage-characterization/'),
-  detection: source('NASA-STD-5009C · Scope of nondestructive evaluation for fracture-critical metallic components', 'https://standards.nasa.gov/node/249'),
+  detection: source('NASA-STD-5009C · Detection requirement NER 2 for fracture-critical hardware', 'https://standards.nasa.gov/sites/default/files/standards/NASA/C/0/2023-08-03-NASA-STD-5009C-Approved.pdf#page=16'),
   ultrasound: source('ISO 16810:2024, ed. 2 · Public scope of ultrasonic testing general principles', 'https://www.iso.org/standard/86362.html'),
   radiography: source('ASNT · Radiographic testing, basic principles and limitations', 'https://www.asnt.org/what-is-nondestructive-testing/methods/radiographic-testing'),
   corrosion: source('NASA Kennedy Space Center · Forms of Corrosion, galvanic attack and pitting', 'https://public.ksc.nasa.gov/corrosion/forms-of-corrosion/'),

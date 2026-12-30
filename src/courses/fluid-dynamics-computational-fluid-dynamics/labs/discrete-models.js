@@ -59,7 +59,8 @@ export function diffusionProfile(method, intervals) {
     Math.abs(value * speeds[i + 1] - speeds[i] - speeds[i + 2] - rhs[i])));
   const rmsError = Math.sqrt(Array.from({ length: 256 }, (_, i) => (i + 0.5) / 256)
     .reduce((sum, y) => sum + (velocity(y) - exactVelocity(y)) ** 2, 0) / 256);
-  return { h, points: positions.map((y, i) => [y, speeds[i]]), velocity, residual, rmsError };
+  const maxPointError = Math.max(...locations.map((y, i) => Math.abs(values[i] - exactVelocity(y))));
+  return { maxPointError, h, points: positions.map((y, i) => [y, speeds[i]]), velocity, residual, rmsError };
 }
 
 // Only estimate order under a single leading power of h and a fixed ratio of 2.
@@ -69,10 +70,10 @@ export function threeGridEstimate(coarse, medium, fine) {
   const later = medium - fine;
   const negligible = 1e-9 * Math.max(1, Math.abs(coarse), Math.abs(medium), Math.abs(fine));
   if (Math.abs(later) <= negligible || Math.abs(earlier) <= negligible) {
-    return { status: 'A grid difference is negligible. Order is indeterminate.' };
+    return { status: 'A grid difference is negligible. Order is indeterminate' };
   }
   const ratio = earlier / later;
-  if (!Number.isFinite(ratio) || ratio <= 1) return { status: 'Changes reverse or fail to shrink. Order is indeterminate.' };
+  if (!Number.isFinite(ratio) || ratio <= 1) return { status: 'Changes reverse or fail to shrink. Order is indeterminate' };
   const order = Math.log2(ratio);
   const extrapolated = fine - later / (ratio - 1);
   const uncertainty = 1.25 * Math.abs(fine - extrapolated);

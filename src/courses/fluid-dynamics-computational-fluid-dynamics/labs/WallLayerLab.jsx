@@ -8,21 +8,13 @@ import { blasiusSpeed, boundaryLayer, stagnationRatios } from './flow-models.js'
 const fluids = { water: 1e-6, air: 1.5e-5 };
 const fluidChoices = [['water', 'Teaching water'], ['air', 'Standard dry air']];
 const plateStations = samples(0, 0.5, 41);
-const probeHeights = samples(0.08, 1, 8);
 
 export default function WallLayerLab({ initialView = 'plate' }) {
-  const [view, setView] = useState(initialView);
-  return <CfdLab>
-    <Controls>
-      <LabSelect name="Regime view" value={view} onChange={setView}
-        choices={[['plate', 'Laminar boundary layer'], ['gas', 'Compressible air']]} />
-    </Controls>
-    {view === 'plate' ? <PlateProfile /> : <GasRatios />}
-  </CfdLab>;
+  return <CfdLab>{initialView === 'gas' ? <GasRatios /> : <PlateProfile />}</CfdLab>;
 }
 
 /** Plate in side view. The layer edge is drawn to its own exaggerated vertical scale. */
-function PlateBench({ fluid, speed, distance, reynolds }) {
+function PlateBench({ fluid, speed, distance }) {
   const nu = fluids[fluid];
   const left = 40;
   const right = 336;
@@ -33,32 +25,38 @@ function PlateBench({ fluid, speed, distance, reynolds }) {
   const edge = x => wall - lift * 5 * Math.sqrt(nu * Math.max(x, 0) / speed);
   const station = px(distance);
   const thickness = wall - edge(distance);
+  // Keep adjacent arrowheads distinct even at the thinnest upstream station.
+  const count = Math.max(2, Math.min(8, Math.floor(thickness / 7)));
+  const probeHeights = samples(1 / count, 1, count);
   const transitionAt = 5e5 * nu / speed;
+  // Leave a gap in the transition guide where it would cross the station reading.
+  const screen = px(transitionAt);
+  const nearReading = Math.abs(screen - station) < 65;
   const exaggeration = lift / ((right - left) / 0.5);
   return <Schematic height={250} label={'Side view of a smooth plate with the 99 percent layer edge growing downstream and the velocity profile at ' +
     distance.toFixed(2) + ' m'}>
-    {[70, 102, 134].map(y => <Arrow key={y} x1={8} y1={y - 54} x2={36} y2={y - 54} color={ink.fluid} width={1.8} head={6.5} />)}
-    <Tag x={8} y={102} anchor="start" size={13} fill={ink.muted}>U</Tag>
+    {[72, 94, 116].map(y => <Arrow key={y} x1={8} y1={y} x2={56} y2={y} color={ink.fluid} width={1.8} head={6.5} />)}
+    <Tag x={8} y={138} anchor="start" size={13} fill={ink.muted}>U</Tag>
     <path d={'M' + plateStations.map(x => px(x) + ' ' + edge(x)).join('L')} fill="none" stroke={ink.tracer} strokeWidth="2.2" strokeDasharray="6 4" />
     <path d={'M' + plateStations.map(x => px(x) + ' ' + edge(x)).join('L') + `L${right} ${wall}L${left} ${wall}Z`} fill={ink.tracer} fillOpacity="0.1" />
-    {transitionAt < 0.5 && <>
-      <path d={`M${px(transitionAt)} ${wall}V44`} stroke={ink.limit} strokeWidth="2" strokeDasharray="8 3 2 3" />
-      <Tag x={Math.min(px(transitionAt), 300)} y={36} size={13} fill={ink.limit}>Transition screen</Tag>
+    {transitionAt <= 0.5 && <>
+      <path d={`M${screen} ${wall}V${nearReading ? 70 : 35}`} stroke={ink.limit} strokeWidth="2" strokeDasharray="8 3 2 3" />
+      <Tag x={Math.min(screen, 318)} y={25} size={13} fill={ink.limit}>Transition screen</Tag>
     </>}
+    <line x1={station} x2={station} y1="64" y2={wall - thickness - 14} stroke={ink.tracer} strokeWidth="1.2" />
     <path d={`M${station} ${wall}V${wall - thickness - 14}`} stroke={ink.muted} strokeDasharray="2 3" />
     {probeHeights.map(fraction => {
       const height = thickness * fraction;
       const u = blasiusSpeed(5 * fraction);
-      return <Arrow key={fraction} x1={station} y1={wall - height} x2={station + 4 + 44 * u} y2={wall - height}
-        color={ink.reference} width={1.4} head={5.5} />;
+      return <Arrow key={fraction} x1={station} y1={wall - height} x2={station + 48 * u} y2={wall - height}
+        color={ink.reference} width={1.4} head={Math.min(5.5, 24 * u)} />;
     })}
     <rect x={left} y={wall} width={right - left} height="7" fill={ink.wall} />
     <path d={`M${left} ${wall}l-6 7h6`} fill={ink.wall} />
     <Tag x={station} y={wall + 26}>{'x ' + distance.toFixed(2) + ' m'}</Tag>
-    <Tag x={station > 250 ? station - 6 : station + 6} y={wall - thickness - 16}
-      anchor={station > 250 ? 'end' : 'start'} size={14} mono fill={ink.tracer}>{'δ ' + (1000 * thickness / lift).toFixed(2) + ' mm'}</Tag>
+    <Tag x={station} y={56} size={14} mono fill={ink.tracer}>{'δ₉₉ ' + (1000 * thickness / lift).toFixed(2) + ' mm'}</Tag>
     <Tag x={left} y={wall + 46} anchor="start" size={13} fill={ink.muted}>{'Leading edge · heights × ' + exaggeration.toFixed(0)}</Tag>
-    <Tag x={392} y={wall + 46} anchor="end" size={13} mono fill={ink.muted}>{'Re_x ' + reynolds.toExponential(1)}</Tag>
+
   </Schematic>;
 }
 
@@ -67,24 +65,24 @@ function PlateProfile() {
   const [speed, setSpeed] = useState(0.5);
   const [distance, setDistance] = useState(0.2);
   const { reynolds, scale, thickness, skinFriction } = boundaryLayer(speed, distance, fluids[fluid]);
-  const maxHeight = 8 * scale * 1000;
+  const maxHeight = fluid === 'water' ? 8 : 32;
   const thicknessMm = thickness * 1000;
   const thicknessTick = Number(thicknessMm.toPrecision(2));
   const sampleSpeed = heightMm => speed * blasiusSpeed(heightMm / (1000 * scale));
   const screened = reynolds >= 500000;
   return <>
     <DualStage>
-      <PlotStage formula="δ ≈ 5 √(ν x / U)" status={screened ? 'TRANSITION SCREEN' : 'LAMINAR REFERENCE'} tone={screened ? 'signal' : 'success'}>
-        <PlateBench fluid={fluid} speed={speed} distance={distance} reynolds={reynolds} />
+      <PlotStage formula="δ₉₉ ≈ 5 √(ν x / U)" status={screened ? 'TRANSITION SCREEN' : 'LAMINAR REFERENCE'} tone={screened ? 'signal' : 'success'}>
+        <PlateBench fluid={fluid} speed={speed} distance={distance} />
       </PlotStage>
-      <PlotStage formula="u/U = F′(η) · η = y √(U / ν x)" status={'δ ' + thicknessMm.toFixed(2) + ' mm'} tone={screened ? 'signal' : 'primary'}>
+      <PlotStage formula="u/U depends only on η = y / √(νx/U)" status={'δ ' + thicknessMm.toFixed(2) + ' mm'} tone={screened ? 'signal' : 'primary'}>
         <Chart label="Laminar Blasius velocity versus height and its approximate 99 percent thickness"
           xLabel="Speed fraction u/U" yLabel="Height (mm)" xDomain={[0, 1]} yDomain={[0, maxHeight]}
-          xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={[0, thicknessTick]}>
+          xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={thicknessTick < 0.12 * maxHeight ? [0, maxHeight] : [0, thicknessTick, maxHeight]}>
           {(x, y) => <>
             <PlotLine name="Approximate 99% thickness" x={x} y={y} tone="limit" points={[[0, thicknessMm], [1, thicknessMm]]} />
-            <PlotLine name="Blasius similarity" x={x} y={y} points={samples(0, 8, 81)
-              .map(eta => [blasiusSpeed(eta), eta * scale * 1000])} />
+            <PlotLine name="Blasius similarity" x={x} y={y} points={samples(0, maxHeight, 161)
+              .map(height => [sampleSpeed(height) / speed, height])} />
           </>}
         </Chart>
         <SeriesKey entries={[['Blasius similarity reference', 'reference'], ['Approximate 99% thickness', 'limit']]} />
@@ -101,12 +99,12 @@ function PlateProfile() {
       ? 'Transition screen reached · establish the flow regime before using this estimate'
       : 'Laminar reference · check surface and inlet conditions'}</p>
     <Metrics items={[
-      ['Local Reynolds number', reynolds.toFixed(0)],
+      ['Local Reynolds number', reynolds.toLocaleString('en-GB', { maximumFractionDigits: 0 })],
       ['Approximate 99% thickness', thicknessMm.toFixed(3) + ' mm'],
       ['Local skin-friction coefficient', skinFriction.toFixed(6)],
     ]} />
     <Takeaway>The slowed layer thickens with the square root of distance and thins as speed rises. Air has about 15 times the kinematic viscosity of water, so its layer is roughly four times thicker at the same speed and station.</Takeaway>
-    <p className="lab-caption">Blasius similarity reference, integrated in the browser. This teaching profile assumes a steady laminar layer on a smooth aligned plate, with zero pressure gradient. A separated or turbulent layer requires different physics.</p>
+    <p className="lab-caption">Arrow length shows local speed relative to the incoming stream. Fewer arrows fit inside a thin layer. The chart covers 0 to {maxHeight} mm for this fluid. Switching fluid changes the vertical scale in both views. Beyond eight similarity lengths the plot holds the outer speed at its last calculated value. This teaching profile assumes a steady laminar layer on a smooth aligned plate, with zero pressure gradient. A separated or turbulent layer requires different physics.</p>
     <ExactValues label="Velocity samples in the plate model" columns={['Height (mm)', 'Speed (m/s)', 'Speed fraction u/U']}
       rows={[['Wall', 0], ['2 mm probe', 2], ['Approximate thickness', thicknessMm]].map(([name, height]) =>
         [name + ' · ' + height.toFixed(3), sampleSpeed(height).toFixed(5), (sampleSpeed(height) / speed).toFixed(5)])} />

@@ -76,6 +76,9 @@ for (const width of [320, 1280]) {
       const intro = unit.lessons[0];
       const practice = unit.lessons.find(lesson => !lesson.intro);
       await page.goto(base + practice.id);
+      await expect(main.getByRole('heading', { level: 1 })).toHaveText(practice.title);
+      // The lesson moves focus on the next frame. Let that finish before using the sidebar.
+      await page.evaluate(() => new Promise(requestAnimationFrame));
       const preparation = (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true });
       await preparation.press('Enter');
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);
@@ -150,8 +153,8 @@ test('placement and rollout explain physical and readiness blocks', async ({ pag
   for (let index = 0; index < 4; index++) await advance.press('Enter');
   await expect(status).toContainText('Blocked by readiness');
   await expect(page.locator('.lab-metrics')).toContainText('Availability floor2');
-  await expect(page.locator('.lab-metrics')).toContainText('Available replicas3');
-  await expect(page.getByText(/Four targeted − two required available/)).toBeVisible();
+  await expect(page.locator('.lab-metrics')).toContainText('Available replicas2');
+  await expect(page.locator('.lab-metrics')).toContainText('Occupied slots3 / 4');
   await page.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   for (let index = 0; index < 12; index++) await advance.press('Enter');
   await expect(page.locator('.lab-metrics')).toContainText('Old / new available0 / 3');
@@ -172,6 +175,7 @@ for (const colorScheme of ['light', 'dark']) {
       await repair.selectOption('capacity');
       await page.getByRole('button', { name: 'Apply selected repair' }).tap();
       await expect(status).toContainText('Still blocked');
+      await expect(page.locator('.cedar-diagram')).toContainText('Tried capacity');
       await repair.selectOption('revert');
       await page.getByRole('button', { name: 'Apply selected repair' }).tap();
       await expect(page.getByText(/Observed revision cedar-r19/)).toBeVisible();
@@ -184,6 +188,7 @@ for (const colorScheme of ['light', 'dark']) {
       await expect(status).toContainText('West is lost with Catalogue B and C');
       await page.getByRole('button', { name: 'Inspect evidence' }).tap();
       await expect(status).toContainText('no eligible capacity');
+      await expect(page.locator('.cedar-diagram')).toContainText('250 mCPU · 256 MiB');
       await repair.selectOption('capacity');
       await page.getByRole('button', { name: 'Apply selected repair' }).tap();
       await expect(status).toContainText('West-R');
@@ -256,4 +261,53 @@ test('both equation tooltips define the quantities and units', async ({ page }) 
     await page.keyboard.press('Escape');
     await expect(equation).toBeFocused();
   }
+});
+
+test('Cedar distinguishes missing evidence, a stale sample and an old snapshot', async ({page}) => {
+  await page.setViewportSize({ width: 320, height: 840 });
+  await page.goto(base + 'rehearse-cedar');
+  const lab = page.locator('.experiment');
+  const outcome = lab.locator('.cedar-status');
+  await expect(outcome).toContainText('Wrong reply');
+  await lab.getByLabel('Edge reply').selectOption('Absent');
+  await lab.getByLabel('Snapshot time').selectOption('10:00');
+  await expect(outcome).toContainText('No sample. Backup too old.');
+  await lab.getByLabel('Edge reply').selectOption('Approved');
+  await lab.getByLabel('Snapshot time').selectOption('10:05');
+  await expect(outcome).toContainText('three checks pass');
+  await lab.getByLabel('Maintenance').selectOption('Off');
+  await expect(lab.locator('.lab-metrics')).toContainText('First placements2');
+  await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+  await expect(outcome).toContainText('Wrong reply');
+  await fits(page, 320);
+});
+
+test('Cedar prompts change the selector, ratio, volume and live revision in the plots', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  const lab = page.locator('.experiment');
+  const plot = lab.locator('.lab-stage-plot');
+  await page.goto(base + 'read-api-objects');
+  await lab.getByRole('combobox', { name: 'Tier', exact: true }).selectOption('any');
+  await expect(plot).toContainText('app=cedar');
+  await expect(plot).toContainText('2 of 3');
+  await expect(plot).not.toContainText('app=cedar,tier=');
+
+  await page.goto(base + 'scale-work-and-nodes');
+  const use = lab.getByRole('slider', { name: 'Use per reader' });
+  for (let i = 0; i < 5; i++) await use.press('ArrowRight');
+  await expect(plot).toContainText('Before rounding: 4.25');
+  await expect(plot).toContainText('5 copies');
+
+  await page.goto(base + 'bind-persistent-data');
+  await lab.getByRole('combobox', { name: 'Old disc size (GiB)', exact: true }).selectOption('40');
+  await lab.getByRole('combobox', { name: 'Storage', exact: true }).selectOption('New delayed');
+  await lab.getByRole('combobox', { name: 'Reader', exact: true }).selectOption('East');
+  for (const label of ['Old · index', '40 GiB', 'New · empty', '10 GiB']) {
+    await expect(plot.locator('.cedar-diagram')).toContainText(label);
+  }
+  await page.goto(base + 'reconcile-from-git');
+  await lab.getByRole('combobox', { name: 'Revision', exact: true }).selectOption('c · v1');
+  await lab.getByRole('combobox', { name: 'Apply revision', exact: true }).selectOption('No');
+  await expect(plot).toContainText('b · v2');
+  await expect(lab.locator('.cedar-status')).toContainText('Revision b remains');
 });

@@ -50,13 +50,12 @@ export default function DiscretizationLab() {
   const [intervals, setIntervals] = useState(4);
   const profiles = useMemo(() => Object.entries(methods).map(([id, label]) =>
     ({ id, label, ...diffusionProfile(id, intervals) })), [intervals]);
-  const best = profiles.reduce((a, b) => (a.rmsError <= b.rmsError ? a : b));
   return <CfdLab>
     <DualStage>
       <PlotStage formula="ν d²u/dy² + f = 0 · u(0) = u(1) = 0" status={intervals + ' INTERVALS'}>
         <GridBench intervals={intervals} />
       </PlotStage>
-      <PlotStage formula="u_exact = sin(π y)" status={'BEST ' + best.label.toUpperCase()} tone="success">
+      <PlotStage formula="u_exact = sin(π y)" status="THREE PROFILES">
         <Chart label="Exact sine velocity and three discrete profiles" xLabel="Across gap (m)" yLabel="Velocity (m/s)"
           xDomain={[0, 1]} yDomain={[0, 1.15]} xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={[0, 0.5, 1]}>
           {(x, y) => <>
@@ -73,9 +72,12 @@ export default function DiscretizationLab() {
       <LabSelect name="Intervals or cells" value={intervals} onChange={value => setIntervals(Number(value))}
         choices={grids.map(value => [value, value + ' across the gap'])} />
     </Controls>
-    <Metrics items={profiles.map(({ label, rmsError }) => [label + ' RMS profile error', rmsError.toFixed(6) + ' m/s'])} />
-    <Takeaway>All three methods solve the same balance but store the answer in different places: at nodes, as cell averages or as weights on hat functions. At four intervals their profiles visibly disagree. Doubling the intervals cuts each error by about four, the signature of second-order accuracy.</Takeaway>
-    <p className="lab-caption">Manufactured reference: a 1 m gap, stationary walls, kinematic viscosity 0.01 m²/s and a sine velocity with 1 m/s amplitude. The applied acceleration makes that exact solution possible. The three 1D discretizations solve only the steady diffusion balance. Root mean square (RMS) profile error measures the typical size of the speed difference across the gap.</p>
+    <Metrics items={profiles.flatMap(({ id, label, rmsError, maxPointError }) => [
+      [label + ' RMS profile error', rmsError.toFixed(6) + ' m/s'],
+      [label + (id === 'volume' ? ' largest error at a cell centre' : ' largest error at a node'), maxPointError.toFixed(7) + ' m/s'],
+    ])} />
+    <Takeaway>Doubling the number of intervals halves the spacing. Here each RMS profile error falls to about a quarter of its previous value. The largest error at a stored point can fall faster. The finite element nodes are nearly exact here, but the straight lines between them cut below the curve.</Takeaway>
+    <p className="lab-caption">The reference uses a 1 m gap, stationary walls, kinematic viscosity 0.01 m²/s and a sine velocity with 1 m/s amplitude. The applied acceleration makes that exact solution possible. The three 1D discretisations solve only the steady diffusion balance. Root mean square (RMS) profile error measures the typical size of the speed difference across the gap.</p>
     <ExactValues label="Profile samples after linear reconstruction" columns={['Position (m)', 'Exact speed (m/s)', ...profiles.map(({ label }) => label + ' (m/s)')]}
       rows={[0, 0.125, 0.25, 0.5, 0.75, 1].map(position => [position.toFixed(3), exactVelocity(position).toFixed(6),
         ...profiles.map(({ velocity }) => velocity(position).toFixed(6))])} />

@@ -114,9 +114,3 @@ export function interpolate(points, x) {
   }
   return points.at(-1)[1];
 }
-
-/** Deterministic pseudo-random value in [0, 1) so drawn specimens stay put between renders. */
-export function hash(index, salt = 0) {
-  const value = Math.sin(index * 127.1 + salt * 311.7) * 43758.5453;
-  return value - Math.floor(value);
-}

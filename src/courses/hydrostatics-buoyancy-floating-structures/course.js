@@ -25,7 +25,7 @@ export default {
       'Check displacement and restoring moments against independent geometry and outline a validation test.',
     ],
     prerequisites: [
-      { label: 'Required preparation', note: 'Read a linear graph, convert metres and kilograms, find rectangle area and rearrange a one-step equation. The course teaches the nautical concepts from the start.' },
+      { label: 'Required preparation', note: 'Read a linear graph, convert metres and kilograms, find rectangle area, use sine, cosine and tangent on a calculator and rearrange a one-step equation. The course teaches the nautical concepts from the start.' },
       { label: 'Optional refresher · Pressure and buoyancy', courseId: 'physics-for-engineers', lessonId: 'pressure-and-buoyancy', note: 'Review force per area before working through water pressure.' },
       { label: 'Optional refresher · Rigid-body rotation', courseId: 'physics-for-engineers', lessonId: 'rigid-body-rotation', note: 'Review moment arms before checking static balance.' },
       { label: 'Optional refresher · Point and polygon position', courseId: 'computational-geometry', lessonId: 'polygon-containment', note: 'Review points on and inside a boundary before clipping a cross section.' },

@@ -26,14 +26,12 @@ function breakdown(result) {
   };
 }
 
-function niceMax(value) {
-  const power = 10 ** Math.floor(Math.log10(value));
-  return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(step => step * power).find(step => step >= value);
-}
+// At 720 burst hours and 20,000 GB the largest bill is 5,296 credits.
+const max = 5600;
+const labelHalo = { paintOrder: 'stroke', stroke: plotFill, strokeWidth: 4, strokeLinejoin: 'round' };
 
 function CostBars({ result, cheapest }) {
   const parts = breakdown(result);
-  const max = niceMax(Math.max(result.owned, result.cloud, result.hybrid) * 1.05);
   return <SectionPlot height={196}
     label={'Monthly totals by component: ' + Object.keys(parts).map(key => `${optionNames[key]} ${credit(result[key])}`).join(', ') + '.'}>
     {width => {
@@ -44,8 +42,9 @@ function CostBars({ result, cheapest }) {
       const rowY = index => (narrow ? 26 : 14) + index * (narrow ? 58 : 50);
       const tickValues = [0, max / 2, max];
       return <>
+        <line x1={left} x2={right} y1={170} y2={170} stroke={muted} />
         {tickValues.map(value => <g key={value}>
-          <line x1={x(value)} x2={x(value)} y1={6} y2={176} stroke="var(--lab-grid, var(--chart-grid))" />
+          <line x1={x(value)} x2={x(value)} y1={170} y2={176} stroke={muted} />
           <T x={x(value)} y={190} anchor={value === 0 ? 'start' : value === max ? 'end' : 'middle'} size={11}>{fixed(value, 0)} cr</T>
         </g>)}
         {Object.entries(parts).map(([key, items], index) => {
@@ -79,14 +78,13 @@ const textWidth = (text, size = 11) => String(text).length * size * 0.6;
 function TransferSensitivity({ burstHours, transferGB, result }) {
   const atZero = estimateMonthlyCost(burstHours, 0);
   const atMax = estimateMonthlyCost(burstHours, maxTransfer);
-  const max = niceMax(Math.max(atMax.cloud, atMax.hybrid, atMax.owned) * 1.04);
   const crossing = key => (atZero.owned - atZero[key]) / transferRate;
   const yStep = max / 4;
   return <SectionPlot height={250}
     label={`Monthly total against billable transfer at ${burstHours} h of burst. Cloud and hybrid rise by ${transferRate} cr per GB; owned stays at ${atZero.owned} cr. Current transfer ${transferGB} GB.`}>
     {width => {
       const { frame, sx, sy, box } = chartFrame({
-        width, height: 250, left: 50,
+        width, height: 250, left: 50, right: 54,
         x: { domain: [0, maxTransfer], ticks: [0, 5000, 10000, 15000, 20000].map(value => [value, value === 0 ? '0' : value / 1000 + 'k']), title: 'Transfer (GB/month)' },
         y: { domain: [0, max], ticks: [0, 1, 2, 3, 4].map(index => [index * yStep, fixed(index * yStep, 0)]), title: 'Monthly total (cr)' },
       });
@@ -96,19 +94,19 @@ function TransferSensitivity({ burstHours, transferGB, result }) {
         {frame}
         {['owned', 'cloud', 'hybrid'].map(key => <path key={key} d={lineFor(key)} stroke={optionTones[key]} strokeWidth={key === 'owned' ? 2 : 2.6}
           strokeDasharray={key === 'owned' ? '7 4' : key === 'hybrid' ? '9 3 2 3' : undefined} fill="none" />)}
+        <line x1={px} x2={px} y1={box.top} y2={box.bottom} stroke={ink} strokeOpacity=".5" strokeDasharray="2 3" />
         {['cloud', 'hybrid'].map(key => {
           const gb = crossing(key);
           if (gb < 0 || gb > maxTransfer) return null;
           return <g key={key}>
             <circle cx={sx(gb)} cy={sy(atZero.owned)} r="4.5" fill={plotFill} stroke={optionTones[key]} strokeWidth="2" />
-            <T x={sx(gb)} y={sy(atZero.owned) + (key === 'cloud' ? -10 : 20)} anchor={sx(gb) < box.left + 24 ? 'start' : 'middle'} tone={optionTones[key]} weight={650} size={11}>{fixed(gb, 0)}</T>
+            <T {...labelHalo} x={sx(gb)} y={sy(atZero.owned) + (key === 'cloud' ? -31 : 39)} anchor={sx(gb) < box.left + 24 ? 'start' : 'middle'} tone={optionTones[key]} weight={650} size={11}>{fixed(gb, 0)}</T>
           </g>;
         })}
-        <line x1={px} x2={px} y1={box.top} y2={box.bottom} stroke={ink} strokeOpacity=".5" strokeDasharray="2 3" />
         {['owned', 'cloud', 'hybrid'].map(key => <circle key={key} cx={px} cy={sy(result[key])} r="4" fill={optionTones[key]} stroke={plotFill} strokeWidth="1.8" />)}
-        <T x={box.right - 4} y={sy(atMax.cloud) + (atMax.cloud >= atMax.hybrid ? -7 : 16)} anchor="end" tone={wave} weight={650}>cloud</T>
-        <T x={box.right - 4} y={sy(atMax.hybrid) + (atMax.hybrid > atMax.cloud ? -7 : 16)} anchor="end" tone={violet} weight={650}>hybrid</T>
-        <T x={box.right - 4} anchor="end" y={sy(atZero.owned) + 16} tone={muted} weight={650}>owned</T>
+        <T x={box.right + 5} y={sy(atMax.cloud) + (atMax.cloud >= atMax.hybrid ? -5 : 12)} tone={wave} weight={650}>cloud</T>
+        <T x={box.right + 5} y={sy(atMax.hybrid) + (atMax.hybrid > atMax.cloud ? -5 : 12)} tone={violet} weight={650}>hybrid</T>
+        <T x={box.right + 5} y={sy(atZero.owned) + 12} tone={muted} weight={650}>owned</T>
       </>;
     }}
   </SectionPlot>;
@@ -119,8 +117,13 @@ export function CostLab() {
   const [transferGB, setTransferGB] = useState(2000);
   const result = estimateMonthlyCost(burstHours, transferGB);
   const cheapest = lowestCostOptions(result);
+  const compare = (name, cost) => {
+    const gap = cost - result.owned;
+    return gap === 0 ? name + ' matches the owned price.' :
+      name + ' costs ' + credit(Math.abs(gap)) + (gap < 0 ? ' less' : ' more') + ' than owned.';
+  };
   return <SystemLab>
-    <PlotStage formula="slot-h × 0.40 cr + GB × 0.08 cr + fixed charges"
+    <PlotStage formula="rented slot-h × 0.40 cr + billed GB × 0.08 cr + fixed cost"
       status={`Lowest · ${cheapest.map(key => optionNames[key]).join(' + ')} ${fixed(result[cheapest[0]], 0)} cr`} tone="primary"
       captionLeft="720 h window · matched service scope" captionRight="Fictional credits">
       <div className="lab-dual-stage">
@@ -140,7 +143,7 @@ export function CostLab() {
       ['Hybrid', credit(result.hybrid), cheapest.includes('hybrid') ? 'success' : undefined],
       ['Billable transfer charge', credit(result.transfer)],
     ]} /></div>
-    <Takeaway>Transfer adds the same charge to cloud and hybrid, so it only changes how they compare with owned capacity. Burst hours change the gap between cloud and hybrid.</Takeaway>
+    <Takeaway>{compare('Hybrid', result.hybrid)} {compare('Cloud', result.cloud)} Both include {credit(result.transfer)} for transfer.</Takeaway>
     <p className="lab-caption">The baseline uses {result.baselineSlotHours} slot-h in a 720 h window. Cloud-only rents {result.cloudBurstSlotHours} slot-h for the burst. Hybrid rents {result.hybridBurstSlotHours} slot-h and serves the other half with spare local slots. Both rented options use the same billed transfer assumption. Credits are fictional.</p>
   </SystemLab>;
 }

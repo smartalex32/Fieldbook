@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { courseHref } from '../src/catalog.js';
-import { checkCourseExperience } from './fixtures/course-experience.js';
+import { labelProblems } from './fixtures/label-problems.js';
+import { checkCourseExperience, expectLessonFigures } from './fixtures/course-experience.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const courseId = 'advanced-materials-nanotechnology';
@@ -86,8 +87,16 @@ test.describe('Advanced Materials lab acceptance', () => {
   test('visible chart markers and decision states agree with the independent witnesses', async ({ page }) => {
     await page.goto(base + '/surface-area-at-small-scales');
     const surface = page.getByRole('region', { name: 'Expose surface at fixed volume' });
+    await expect(surface.getByRole('slider', { name: 'Pieces along each edge' })).toHaveValue('2');
+    await surface.getByRole('slider', { name: 'Separation' }).press('Home');
+    await expect(surface.getByText('Pieces touching')).toBeVisible();
     await expect(surface.locator('circle[data-point-label="Selected area gain 1 times"]')).toBeVisible();
-    await surface.getByRole('slider', { name: 'Subdivisions per edge' }).press('ArrowRight');
+    await expect(surface.getByText('6.000e+4 nm²')).toBeVisible();
+    await surface.getByRole('button', { name: /Separate/ }).click();
+    await expect(surface.getByText('1.200e+5 nm²')).toBeVisible();
+    await surface.getByRole('slider', { name: 'Pieces along each edge' }).press('Home');
+    await expect(surface.locator('circle[data-point-label="Selected area gain 1 times"]')).toBeVisible();
+    await surface.getByRole('slider', { name: 'Pieces along each edge' }).press('ArrowRight');
     await expect(surface.locator('circle[data-point-label="Selected area gain 2 times"]')).toBeVisible();
     await expect(surface.getByText('1.200e+8 m⁻¹')).toBeVisible();
 
@@ -99,11 +108,18 @@ test.describe('Advanced Materials lab acceptance', () => {
     await penalty.press('ArrowRight');
     await expect(transport.locator('circle[data-point-label="Selected thermal total 700 K/W"]')).toBeVisible();
     await expect(transport.getByText('30.0 mΩ')).toBeVisible();
+    await expect(transport.getByText('×1.50')).toBeVisible();
+    await expect(transport.getByText('×1.17')).toBeVisible();
+    await expect(transport.getByText('Thermal · strip dominates')).toBeVisible();
+    await expect(transport.getByText('Thermal resistance · contacts 29%')).toBeVisible();
+    await expect(transport.getByText('Electrical resistance · contacts 67%')).toBeVisible();
 
     await page.goto(base + '/composite-load-sharing');
     const composite = page.getByRole('region', { name: 'Compare composite load sharing' });
-    await expect(composite.getByText('49.80 GPa', { exact: true })).toHaveCount(2);
-    await expect(composite.getByText('4.92 GPa', { exact: true })).toBeVisible();
+    const metrics = composite.locator('.lab-metrics');
+    await expect(metrics.getByText('49.80 GPa', { exact: true })).toHaveCount(2);
+    await expect(composite.getByRole('img', { name: /Process estimate 49.80 GPa/ })).toBeVisible();
+    await expect(metrics.getByText('4.92 GPa', { exact: true })).toBeVisible();
     const baseline = composite.locator('circle[data-point-label="Selected process estimate 49.80 GPa"]');
     await expect(baseline).toBeVisible();
     const initialY = await baseline.getAttribute('cy');
@@ -117,7 +133,8 @@ test.describe('Advanced Materials lab acceptance', () => {
     await composite.getByRole('combobox', { name: 'Alignment' }).selectOption('spatial');
     await composite.getByRole('slider', { name: 'Reinforcement modulus' }).press('Home');
     await transfer.press('Home');
-    await expect(composite.getByText('2.60 GPa', { exact: true })).toBeVisible();
+    await expect(metrics.getByText('2.60 GPa', { exact: true })).toBeVisible();
+    await expect(composite.getByRole('img', { name: /Process estimate 2.60 GPa/ })).toBeVisible();
     await expect(composite.getByText(/falls below the perfectly bonded solid comparison/)).toBeVisible();
     const fibre = composite.getByRole('slider', { name: 'Fibre volume in the solids' });
     await fibre.press('End');
@@ -154,6 +171,11 @@ test.describe('Advanced Materials lab acceptance', () => {
     const retention = selection.getByRole('slider', { name: 'Minimum wet stiffness retention' });
     for (let index = 0; index < 5; index++) await retention.press('ArrowRight');
     await expect(selection.getByText('Metal is the lightest passing option.')).toBeVisible();
+    for (let index = 0; index < 6; index++) await retention.press('ArrowRight');
+    await expect(selection.getByText('No candidate passes all constraints.')).toBeVisible();
+    await expect(tieGuide).toHaveCount(0);
+    for (let index = 0; index < 6; index++) await retention.press('ArrowLeft');
+    await expect(tieGuide).toBeVisible();
     await expect(selection.locator('g[data-candidate-result="Laminate fails"] path')).toBeVisible();
     await selection.getByRole('slider', { name: 'Maximum dry mass' }).press('Home');
     await expect(selection.getByText('No candidate passes all constraints.')).toBeVisible();
@@ -176,24 +198,131 @@ test.describe('Advanced Materials lab acceptance', () => {
     }
   });
 
-  test('static figures keep their labels in frame at 320px with enlarged text', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 800 });
-    for (const lesson of course.lessons.filter(item => item.illustration)) {
-      await page.goto('/' + courseHref(course, lesson));
-      await page.evaluate(async () => {
-        document.documentElement.style.fontSize = '200%';
-        await document.fonts.ready;
-      });
-      const svg = page.locator('.static-illustration > svg');
-      await expect(svg).toBeVisible();
-      const clipped = await svg.evaluate(figure => {
-        const { width, height } = figure.viewBox.baseVal;
-        return Array.from(figure.querySelectorAll('text')).filter(text => {
-          const box = text.getBBox();
-          return box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height;
-        }).map(text => text.textContent);
-      });
-      expect(clipped, lesson.id).toEqual([]);
+  for (const [width, colorScheme] of [[320, 'light'], [375, 'dark']]) {
+    test('all materials drawings fit with enlarged text at ' + width + 'px', async ({ page }) => {
+      test.setTimeout(90_000);
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      for (const lesson of course.lessons) {
+        await test.step(lesson.title, async () => {
+          await page.goto('/' + courseHref(course, lesson));
+          await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
+          await expectLessonFigures(page, lesson);
+          if (lesson.lab) await expect(page.locator('.lab-stage-plot').first()).toBeVisible();
+          await page.evaluate(async () => {
+            document.documentElement.style.fontSize = '200%';
+            await document.fonts.ready;
+          });
+          // Measure rendered positions, including translations inside the drawing.
+          const svg = page.locator('.static-illustration > svg, .experiment svg:visible');
+          await expect(svg.first()).toBeVisible();
+          await expect.poll(() => svg.evaluateAll(labelProblems)).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        });
+      }
+    });
+  }
+});
+
+test('materials prompts change visible values and reset on a narrow phone', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 375, height: 820 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  for (const [id, initial, next, action, index = 0] of [
+    ['thickness', '1015 GPa', '680 GPa', 33],
+    ['squares', '90.00 Ω', '45.00 Ω', 'End', 1],
+    ['supports', '1.00 W', '0.40 W', 'Home'],
+    ['filter', '+2 points', '-13 points', '30'],
+    ['electrode', '200.00 mAh/g', '150.00 mAh/g', 'End'],
+    ['repairs', '6 MJ', '0 MJ', 6],
+  ]) {
+    const lesson = course.lessons.find(item => item.lab === id);
+    await page.goto('/' + courseHref(course, lesson));
+    const lab = page.locator('.experiment');
+    const metrics = lab.locator('.lab-metrics dd').last();
+    await expect(metrics).toContainText(initial);
+    const control = lab.getByRole('slider').nth(index);
+    if (typeof action === 'number') {
+      for (let i = 0; i < action; i++) await control.press('ArrowRight');
+    } else if (id === 'filter') {
+      await lab.getByRole('combobox').selectOption(action);
+    } else {
+      await control.press(action);
     }
-  });
+    await expect(metrics).toContainText(next);
+    if (id === 'repairs') {
+      await expect(lab).toContainText('Both use the same energy.');
+      for (let i = 0; i < 3; i++) await control.press('ArrowRight');
+      await expect(lab).toContainText('Replacing panels saves 3 MJ.');
+    }
+    await expect.poll(() => lab.locator('svg:visible').evaluateAll(labelProblems)).toEqual([]);
+    await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+    await expect(metrics).toContainText(initial);
+  }
+});
+
+test('counting and phase steps keep the complete result distinct from the current step', async ({ page }) => {
+  const lab = page.locator('.experiment');
+  await page.goto(base + '/bonds-and-repeat-cells');
+  await expect(lab.getByText('Nothing counted yet')).toBeVisible();
+  await lab.getByRole('combobox').selectOption('face');
+  await lab.getByRole('button', { name: 'Reset playback' }).press('Enter');
+  const step = lab.getByRole('button', { name: 'Count next' });
+  const metrics = lab.locator('.lab-metrics');
+  await expect(metrics).toContainText('Counting…');
+  await expect(lab).not.toContainText('4 atoms per conventional cell');
+  await step.press('Enter');
+  await expect(metrics).toContainText('Counting…');
+  await expect(lab.getByRole('img', { name: /Running total 1 atom per cell/ })).toBeVisible();
+  await step.press('Enter');
+  await expect(lab.getByRole('img', { name: /Running total 4 atoms per cell/ })).toBeVisible();
+  await expect(metrics).toContainText('4 atoms per conventional cell');
+  for (const structure of ['body', 'simple', 'graphene']) {
+    await lab.getByRole('combobox').selectOption(structure);
+    await expect.poll(() => lab.locator('svg:visible').evaluateAll(labelProblems)).toEqual([]);
+  }
+
+  await page.goto(base + '/carbon-forms-and-oxide');
+  for (const form of ['stack', 'tube', 'oxide', 'reduced']) {
+    await lab.getByRole('combobox').selectOption(form);
+    await expect.poll(() => lab.locator('svg:visible').evaluateAll(labelProblems)).toEqual([]);
+    if (form === 'stack') {
+      await expect(lab.locator('.lab-metrics dd').last()).toHaveText('3 shown');
+      await expect(lab.getByText('3 sheets · 2 gaps to cross')).toBeVisible();
+      const gapToRowRatio = await lab.locator('svg.materials-schematic').first().evaluate(svg => {
+        const rows = [...new Set([...svg.querySelectorAll('circle')].map(site => site.getBoundingClientRect().y))]
+          .sort((a, b) => a - b);
+        const gaps = rows.slice(1).map((y, i) => y - rows[i]).sort((a, b) => b - a);
+        return gaps[1] / gaps[2];
+      });
+      expect(gapToRowRatio).toBeGreaterThanOrEqual(2);
+    }
+  }
+
+  await page.goto(base + '/quantum-confinement');
+  const well = lab.getByRole('img', { name: /Hard-wall well/ });
+  const markers = lab.locator('[data-point-label^="Selected level"]');
+  await expect(markers).toHaveCount(2);
+  const spacing = () => markers.evaluateAll(points =>
+    Math.abs(points[0].cy.baseVal.value - points[1].cy.baseVal.value));
+  const initialSpacing = await spacing();
+  await lab.getByRole('slider', { name: 'Well width' }).press('Home');
+  await expect.poll(spacing).toBeCloseTo(4 * initialSpacing);
+  const density = well.locator('polygon').first();
+  const profile = await density.getAttribute('points');
+  const next = lab.getByRole('button', { name: 'Advance phase' });
+  const second = well.locator('polyline').last();
+  const initial = await second.getAttribute('points');
+  await next.press('Enter');
+  await next.press('Enter');
+  await expect(lab).toContainText('Level 1 phase 45°');
+  await expect(second).not.toHaveAttribute('points', initial);
+  await expect(density).toHaveAttribute('points', profile);
+  await next.press('Enter');
+  await next.press('Enter');
+  await expect(lab).toContainText('Level 1 phase 90°');
+  await expect(density).toHaveAttribute('points', profile);
+  const heights = await well.locator('polyline').first().evaluate(line =>
+    Array.from(line.points, point => point.y));
+  expect(new Set(heights).size).toBe(1);
 });

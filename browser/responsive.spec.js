@@ -21,7 +21,9 @@ test.describe('phone viewport and touch', () => {
     await expect(page.getByRole('button', { name: 'Open navigation' })).toBeInViewport();
 
     await jump.getByRole('button', { name: 'Illustrations', exact: true }).tap();
-    const expand = page.getByRole('button', { name: 'Expand diagram' }).first();
+    // Drawings can appear in any order, so name one: the first button may change while it is open.
+    const expand = page.getByRole('figure').filter({ hasText: 'Slant range is the direct line' })
+      .getByRole('button', { name: 'Expand diagram' });
     await expand.tap();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();

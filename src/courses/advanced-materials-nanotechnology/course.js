@@ -6,6 +6,10 @@ import { functionalSystems, manufacturing } from './content/manufacturing.js';
 import { glossary, reference } from './content/reference.js';
 import { selection, service } from './content/service.js';
 
+function trial(title, name) {
+  return { title, Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module[name] }))) };
+}
+
 function unit(id, title, lessons) {
   return { id, title, lessons, assessment: assessments[id] };
 }
@@ -88,8 +92,14 @@ export default {
     'surface-scaling': { title: 'Expose surface at fixed volume', Component: lazy(() => import('./labs/SurfaceScaling.jsx')) },
     confinement: { title: 'Compare confined energy levels', Component: lazy(() => import('./labs/Confinement.jsx')) },
     transport: { title: 'Trace electrical and thermal resistance', Component: lazy(() => import('./labs/Transport.jsx')) },
+    thickness: trial('Change the reporting thickness', 'Thickness'),
     'carbon-forms': { title: 'Compare carbon architectures', Component: lazy(() => import('./labs/CarbonForms.jsx')) },
+    squares: trial('Count squares along a film', 'Squares'),
     composite: { title: 'Compare composite load sharing', Component: lazy(() => import('./labs/Composite.jsx')) },
+    supports: trial('Follow heat through the supports', 'Supports'),
+    filter: trial('Test the window at two angles', 'Filter'),
+    electrode: trial('Weigh the whole electrode', 'Electrode'),
+    repairs: trial('Count six years of service', 'Repairs'),
     'material-selection': { title: 'Screen enclosure materials', Component: lazy(() => import('./labs/Selection.jsx')) },
   },
 };

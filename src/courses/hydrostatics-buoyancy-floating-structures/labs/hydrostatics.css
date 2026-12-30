@@ -1,5 +1,5 @@
 .hydro-lab .lab-controls {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 }
 
 .hydro-lab .lab-control,
@@ -138,3 +138,5 @@
   font: 500 0.75rem/1.4 var(--mono);
   overflow-wrap: anywhere;
 }
+
+.hydro-lab .extra-legend { flex-wrap: wrap; padding: 0.5rem; }

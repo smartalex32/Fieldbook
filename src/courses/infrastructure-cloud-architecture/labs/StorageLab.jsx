@@ -10,10 +10,10 @@ const quantity = (value, unit) => fixed(value, Number.isInteger(value) ? 0 : 2) 
 const sizes = Array.from({ length: 41 }, (_, index) => 2 ** (index * 8 / 40));
 const compact = value => value === 1000000 ? '1M' : value >= 1000 ? +(value / 1000).toFixed(1) + 'k' : value >= 1 ? fixed(value, 0) : fixed(value, value >= 0.1 ? 1 : 2);
 const sizeTicks = [1, 4, 16, 64, 256].map(value => [value, value + ' kB']);
-const narrowSizeTicks = [1, 4, 16, 64, 256].map(value => [value, value === 256 ? '256 kB' : String(value)]);
+const narrowSizeTicks = [1, 4, 16, 64, 256].map(value => [value, String(value)]);
 
 const limitNames = {
-  ops: 'Fixture operation rate',
+  ops: 'Device operation rate',
   inFlight: 'In-flight operations / service time',
   bytes: 'Byte path',
 };
@@ -25,7 +25,7 @@ function ceilings(fixture, inFlight, sizeKB) {
 }
 
 const tones = { ops: signal, inFlight: violet, bytes: secondary };
-const dashes = { ops: '7 4', inFlight: '3 3', bytes: '9 3 2 3' };
+const dashes = { ops: '7 7', inFlight: '3 11', bytes: '9 3 2 3' };
 
 function CeilingPlot({ fixture, inFlight, requestKB, result, bytes }) {
   const unit = bytes ? 'MB/s' : 'ops/s';
@@ -38,8 +38,8 @@ function CeilingPlot({ fixture, inFlight, requestKB, result, bytes }) {
     label={`${bytes ? 'Byte rate' : 'Operation rate'} against request size on logarithmic axes. The achievable envelope is the lowest of the operation, in-flight and byte-path ceilings. At ${requestKB} kB it is ${quantity(current, unit)}.`}>
     {width => {
       const { frame, sx, sy, box } = chartFrame({
-        width, height: 238, left: 46,
-        x: { domain: [1, 256], log: true, ticks: width < 420 ? narrowSizeTicks : sizeTicks, title: 'Request size (log scale)' },
+        width, height: 238, left: 46, top: width < 320 ? 42 : 24,
+        x: { domain: [1, 256], log: true, ticks: width < 420 ? narrowSizeTicks : sizeTicks, title: width < 420 ? 'Size in kB (log scale)' : 'Request size (log scale)' },
         y: { domain: yDomain, log: true, ticks: yTicks, title: unit + ' (log scale)' },
       });
       const clamp = value => Math.min(box.bottom, Math.max(box.top, value));
@@ -50,15 +50,15 @@ function CeilingPlot({ fixture, inFlight, requestKB, result, bytes }) {
       }).join('');
       const px = sx(requestKB);
       const py = sy(current);
-      const anchor = px > box.right - 110 ? 'end' : 'start';
       return <>
         {frame}
         <path d={envelope + `L${box.right} ${box.bottom}L${box.left} ${box.bottom}Z`} fill={wave} fillOpacity=".1" />
-        {Object.keys(tones).map(key => <path key={key} d={line(key)} fill="none" stroke={tones[key]} strokeWidth="1.8" strokeDasharray={dashes[key]} />)}
-        <path d={envelope} fill="none" stroke={wave} strokeWidth="3" strokeLinejoin="round" />
+        <path d={envelope} fill="none" stroke={wave} strokeWidth="6" strokeOpacity=".36" strokeLinejoin="round" />
+        {Object.keys(tones).map(key => <path key={key} d={line(key)} fill="none" stroke={tones[key]} strokeWidth="2.2"
+          strokeDasharray={dashes[key]} strokeDashoffset={key === 'inFlight' ? -9 : 0} />)}
         <line x1={px} x2={px} y1={box.top} y2={box.bottom} stroke={ink} strokeOpacity=".35" strokeDasharray="2 3" />
         <circle cx={px} cy={py} r="5.5" fill={wave} stroke={plotFill} strokeWidth="2.5" />
-        <T x={px + (anchor === 'end' ? -9 : 9)} y={Math.max(box.top + 12, py - 9)} anchor={anchor} tone={ink} weight={650}>{quantity(+fixed(current, current < 10 ? 2 : 0), unit)}</T>
+        <T x={box.right} y={14} anchor="end" tone={wave} weight={650}>{quantity(+fixed(current, current < 10 ? 2 : 0), unit)}</T>
       </>;
     }}
   </SectionPlot>;
@@ -112,18 +112,18 @@ export function StorageLab() {
       ['In flight ÷ service time', violet, 'dotted'], ['Byte-path ceiling', secondary, 'dashdot']]} />
     <BottleneckGauge {...props} />
     <ControlGroup title="Storage workload">
-      <Select name="Storage fixture" value={fixture} onChange={setFixture}
+      <Select name="Storage type" value={fixture} onChange={setFixture}
         options={Object.entries(storageFixtures).map(([id, item]) => [id, item.label])} />
       <Slider name="Request size (kB)" value={requestKB} min={1} max={256} onChange={setRequestKB} format={v => quantity(v, 'kB')} />
       <Slider name="Operations in flight" value={inFlight} min={1} max={32} onChange={setInFlight} />
     </ControlGroup>
-    <p>Fixture limits · {serviceMs} ms service time, {maxOpsPerSecond} ops/s, {maxMBPerSecond} MB/s.</p>
+    <p>Device limits · {serviceMs} ms service time, {maxOpsPerSecond} ops/s, {maxMBPerSecond} MB/s.</p>
     <div aria-live="polite"><Metrics items={[
       ['Estimated operation rate', quantity(result.opsPerSecond, 'ops/s'), 'primary'],
       ['Estimated byte rate', quantity(result.mbPerSecond, 'MB/s')],
       ['Limiting resources', result.limits.join(' and '), result.limits.includes('Byte path') ? 'signal' : undefined],
     ]} /></div>
-    <Takeaway>Small requests are usually limited by how many operations can finish, so more in flight helps. Large requests fill the byte path first, and then extra concurrency changes nothing.</Takeaway>
+    <Takeaway>{result.limits.length > 1 ? 'Several limits coincide. Lifting only one leaves the others in place.' : result.limits.includes('Byte path') ? 'The link is full. More operations in flight cannot move extra bytes.' : result.limits.includes('Device operation rate') ? 'The device is at its operation limit. Adding more work in flight cannot increase that rate.' : 'The number in flight limits this run. Overlap more operations to raise the rate until another limit takes over.'}</Takeaway>
     <p className="lab-caption">These synthetic ceilings use equal-size requests and fixed mean service time. Queueing and overhead can reduce observed rates.</p>
   </SystemLab>;
 }

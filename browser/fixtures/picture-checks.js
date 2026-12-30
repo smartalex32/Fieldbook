@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { courseHref } from '../../src/courses.js';
 import { expectLessonFigures } from './course-experience.js';
 import { labelProblems } from './label-problems.js';
+import { outsideAxes } from './outside-axes.js';
 
 const pictures = '.static-illustration > svg:visible, .experiment .lab-figure svg:visible';
 
@@ -27,34 +28,11 @@ function emptyCurves(drawings) {
     .map(path => `empty curve "${path.getAttribute('d')}" in ${drawing.getAttribute('aria-label') ?? drawing.querySelector('title')?.textContent}`));
 }
 
-/** Curves, areas and points that leave the axes of their chart, which can happen well inside the picture. Straight guide lines may leave them, and a clipped group cannot. */
-function outsideAxes(drawings) {
-  return drawings.flatMap(drawing => [...drawing.querySelectorAll('g > path')].flatMap(axes => {
-    const corner = /^M([\d.-]+) ([\d.-]+)V([\d.-]+)H([\d.-]+)$/.exec(axes.getAttribute('d') ?? '')?.slice(1).map(Number);
-    if (!corner || axes.getAttribute('stroke-width') !== '1.4' || !axes.previousElementSibling?.querySelector('line')) return [];
-    const [left, top, bottom, right] = corner;
-    const data = [];
-    for (let next = axes.nextElementSibling; next; next = next.nextElementSibling) {
-      const shapes = next.matches('g') ? next.querySelectorAll('circle, rect, path') : [next];
-      for (const shape of shapes) {
-        if (shape.matches('circle, rect, path[stroke-linecap="round"], path[fill-opacity]') && !(shape.matches('[stroke-linecap]') && /[HV]/.test(shape.getAttribute('d')))) data.push(shape);
-      }
-    }
-    return data.filter(shape => !shape.closest('[clip-path], clipPath')).flatMap(shape => {
-      const box = shape.getBBox();
-      const point = shape.tagName === 'circle' && { x: box.x + box.width / 2, y: box.y + box.height / 2, width: 0, height: 0 };
-      const { x, y, width, height } = point || box;
-      const over = Math.max(left - x, x + width - right, top - y, y + height - bottom);
-      return over > 1 ? [`${shape.tagName} is ${over.toFixed(1)} units outside the axes: ${drawing.getAttribute('aria-label') ?? drawing.querySelector('title')?.textContent}`] : [];
-    });
-  }));
-}
-
 export async function expectSound(page, where) {
   const drawings = page.locator(pictures);
   expect(await drawings.evaluateAll(emptyCurves), where).toEqual([]);
   expect(await drawings.evaluateAll(shapesOutside), where).toEqual([]);
-  expect(await drawings.evaluateAll(outsideAxes), where).toEqual([]);
+  expect(await drawings.evaluateAll(outsideAxes, { nested: true, ignoreClipped: true }), where).toEqual([]);
   expect(await drawings.evaluateAll(labelProblems), where).toEqual([]);
 }
 

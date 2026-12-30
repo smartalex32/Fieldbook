@@ -3,6 +3,7 @@ import { courseHref } from '../src/courses.js';
 import course from '../src/courses/power-systems-engineering/course.js';
 import { expectLessonFigures } from './fixtures/course-experience.js';
 import { labelProblems } from './fixtures/label-problems.js';
+import { outsideAxes } from './fixtures/outside-axes.js';
 
 const power = '/#course/power-systems-engineering/';
 
@@ -66,26 +67,6 @@ function emptyCurves(drawings) {
       return !/^M.*[a-z]/i.test(d) || /NaN|undefined|Infinity/.test(d);
     })
     .map(path => `empty curve "${path.getAttribute('d')}" in ${drawing.getAttribute('aria-label') ?? drawing.querySelector('title')?.textContent}`));
-}
-
-/** Curves, areas and points that leave the axes of their chart, which can happen well inside the picture. Straight guide lines may leave them. */
-function outsideAxes(drawings) {
-  return drawings.flatMap(drawing => [...drawing.querySelectorAll('g > path')].flatMap(axes => {
-    const corner = /^M([\d.-]+) ([\d.-]+)V([\d.-]+)H([\d.-]+)$/.exec(axes.getAttribute('d') ?? '')?.slice(1).map(Number);
-    if (!corner || axes.getAttribute('stroke-width') !== '1.4' || !axes.previousElementSibling?.querySelector('line')) return [];
-    const [left, top, bottom, right] = corner;
-    const data = [];
-    for (let next = axes.nextElementSibling; next; next = next.nextElementSibling) {
-      if (next.matches('circle, rect, path[stroke-linecap="round"], path[fill-opacity]') && !(next.matches('[stroke-linecap]') && /[HV]/.test(next.getAttribute('d')))) data.push(next);
-    }
-    return data.flatMap(shape => {
-      const box = shape.getBBox();
-      const point = shape.tagName === 'circle' && { x: box.x + box.width / 2, y: box.y + box.height / 2, width: 0, height: 0 };
-      const { x, y, width, height } = point || box;
-      const over = Math.max(left - x, x + width - right, top - y, y + height - bottom);
-      return over > 1 ? [`${shape.tagName} is ${over.toFixed(1)} units outside the axes: ${drawing.getAttribute('aria-label') ?? drawing.querySelector('title')?.textContent}`] : [];
-    });
-  }));
 }
 
 async function expectSound(page, where) {

@@ -72,6 +72,10 @@ export function sinusoidalPower(voltageRms, currentRms, lagDegrees) {
   return { apparent, active: apparent * factor, reactive: apparent * Math.sin(lag), factor };
 }
 
+// Ten approximately equal logarithmic steps per decade, including the worked ratios.
+export const cornerRatios = [0.1, 0.125, 0.16, 0.2, 0.25, 0.315, 0.4, 0.5, 0.63, 0.8,
+  1, 1.25, 1.6, 2, 2.5, 3.15, 4, 5, 6.3, 8, 10, 12.5, 16, 20, 25, 31.5, 40, 50, 63, 80, 100];
+
 // The two frequency-response functions accept hertz, with SI component values.
 export function rcLowPass(frequencyHz, resistance, capacitance) {
   const ratio = 2 * Math.PI * frequencyHz * resistance * capacitance;
@@ -92,4 +96,43 @@ export function seriesRlcFilter(frequencyHz, resistance, inductance, capacitance
     phaseDegrees: -Math.atan2(reactance, resistance) * 180 / Math.PI,
     impedanceMagnitude,
   };
+}
+
+// A 6 V source holds both branches at the same voltage. Currents in mA.
+export function fork(kilohms) {
+  const first = 6;
+  const second = 6 / kilohms;
+  return { first, second, total: first + second, kilohms };
+}
+
+export function transformer(ratio) {
+  const secondary = 12 / ratio;
+  const outputCurrent = secondary / 4;
+  return { turns: 2 * ratio, secondary, outputCurrent, inputCurrent: outputCurrent / ratio, power: secondary * outputCurrent };
+}
+
+export function limiter(input) {
+  const output = Math.min(input, 0.7);
+  return { input, output, milliamps: input - output };
+}
+
+export function sampledTone(rate) {
+  const apparent = Math.abs(50 - rate * Math.round(50 / rate));
+  const wave = (ms, frequency = 50) => Math.cos(2 * Math.PI * frequency * ms / 1000);
+  const samples = Array.from({ length: Math.floor(rate * .05) + 1 }, (_, i) => {
+    const ms = i * 1000 / rate;
+    return [ms, wave(ms)];
+  });
+  return { apparent, rate, samples, wave };
+}
+
+export function switchDrive(duty) {
+  return { duty, average: 5 * duty, off: 1 - duty };
+}
+
+export function halfPowerEdges(resistance, inductance, capacitance) {
+  const width = resistance / (2 * Math.PI * inductance);
+  const centre = 1 / (2 * Math.PI * Math.sqrt(inductance * capacitance));
+  const midpoint = Math.hypot(centre, width / 2);
+  return { low: midpoint - width / 2, high: midpoint + width / 2, width, centre };
 }

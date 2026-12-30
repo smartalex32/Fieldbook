@@ -5,7 +5,7 @@ import course from '../src/courses/advanced-materials-nanotechnology/course.js';
 import { catalog } from '../src/courses.js';
 import {
   alignments, atomicStructures, carbonForms, compositeModulus, cubeScaling, wellProfile, screenEnclosures,
-  stiffnessIndex, stripTransport, wellLevels,
+  stiffnessIndex, stripTransport, wellLevels, electrodeCapacity, filmStrip, filterTest, panelEnergy, sheetConvention, supportLoss,
 } from '../src/courses/advanced-materials-nanotechnology/labs/models.js';
 
 const plan = readFileSync(new URL('../docs/advanced-materials-nanotechnology-course-plan.md', import.meta.url), 'utf8');
@@ -81,6 +81,7 @@ test('each assessment has a usable key and a lesson to revisit', () => {
 
 test('structure views expose specific counts for geometric models', () => {
   assert.equal(atomicStructures.body.share, '2 atoms per conventional cell');
+  assert.equal(atomicStructures.graphene.share, '2 atoms per primitive cell');
   assert.equal(atomicStructures.face.share, '4 atoms per conventional cell');
   assert.equal(carbonForms.tube.layers, '1 wall');
   assert.notEqual(carbonForms.oxide.topology, carbonForms.reduced.topology);
@@ -175,4 +176,70 @@ test('models reject invalid geometry, masses and material inputs before calculat
   assert.throws(() => stiffnessIndex(-40, 1.5, 'panel'), RangeError);
   assert.throws(() => stiffnessIndex(40, 0, 'panel'), RangeError);
   assert.throws(() => stiffnessIndex(40, 1.5, 'sphere'), RangeError);
+});
+
+test('each materials figure has one named concept and one stable drawing ID', () => {
+  const ids = new Set();
+  for (const lesson of lessons) {
+    assert.equal(lesson.illustration, true);
+    const entries = [[lesson.figureAfter, lesson.figureId], ...Object.entries(lesson.conceptFigures)];
+    assert.ok(entries.length >= 2);
+    assert.equal(new Set(entries.map(([title]) => title)).size, entries.length);
+    for (const [title, id] of entries) {
+      assert.equal(lesson.concepts.filter(concept => concept.title === title).length, 1);
+      assert.ok(id && !ids.has(id), id);
+      ids.add(id);
+    }
+  }
+  assert.equal(ids.size, 87);
+  assert.equal(lessons.filter(lesson => lesson.lab).length, 13);
+});
+
+test('thickness changes the bulk equivalents while force per width stays fixed', () => {
+  for (let step = 60; step <= 120; step++) {
+    const t = step / 200;
+    const result = sheetConvention(t);
+    near(result.modulus * t, 340);
+    near(result.strength * t, 42);
+  }
+  near(sheetConvention(0.335).strength, 125.37313433);
+  near(sheetConvention(0.4).strength, 105);
+  near(sheetConvention(0.4).modulus, 850);
+  near(sheetConvention(0.5).strength, 84);
+  near(sheetConvention(0.5).modulus, 680);
+  assert.throws(() => sheetConvention(0), RangeError);
+});
+
+test('film squares include partial tiles and give the same result at equal aspect ratio', () => {
+  for (const [length, width, squares] of [[30, 10, 3], [30, 20, 1.5], [10, 20, 0.5], [60, 5, 12], [60, 20, 3]]) {
+    assert.deepEqual(filmStrip(length, width), { squares, resistance: 30 * squares });
+  }
+  assert.throws(() => filmStrip(30, 0), RangeError);
+});
+
+test('supports add independent paths and optical requirements keep opposite directions', () => {
+  for (let n = 0; n <= 4; n++) {
+    const result = supportLoss(n);
+    near(result.total, 0.4 + 0.3 * n);
+    near(result.supports + result.insulation, result.total);
+  }
+  assert.throws(() => supportLoss(1.5), RangeError);
+  assert.deepEqual(filterTest(0), { desired: 90, glare: 8, margin: 2 });
+  assert.deepEqual(filterTest(30), { desired: 82, glare: 23, margin: -13 });
+  assert.throws(() => filterTest(15), RangeError);
+});
+
+test('electrode capacity keeps the same charge and six-year totals cross at 12 MJ', () => {
+  for (let i = 0; i <= 16; i++) {
+    const result = electrodeCapacity(i / 20);
+    near(result.charge, 240);
+    near(result.perGram * (0.8 + i / 20), 240);
+  }
+  near(electrodeCapacity(0.4).perGram, 200);
+  near(electrodeCapacity(0.8).perGram, 150);
+  for (const [repair, saving] of [[0, 12], [6, 6], [12, 0], [15, -3], [20, -8]]) {
+    assert.deepEqual(panelEnergy(repair), { replacement: 54, durable: 54 - saving, saving });
+  }
+  assert.throws(() => panelEnergy(-1), RangeError);
+  assert.throws(() => electrodeCapacity(NaN), RangeError);
 });

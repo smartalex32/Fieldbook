@@ -50,6 +50,38 @@ for (const width of [320, 1280]) {
       await expect(sweep).not.toBeChecked();
     });
 
+    test('playback still reaches the boundary when two frames arrive before React draws', async ({ page }) => {
+      await page.goto(base + 'conic-trajectories');
+      const lab = page.getByRole('region', { name: labName });
+      await lab.getByRole('slider', { name: 'Eccentricity' }).fill('1.4');
+      await lab.getByRole('slider', { name: 'True anomaly' }).fill('106');
+      // Hold back animation frames, then run them in one task. The boundary is 0.6015° away:
+      // the first step passes it, while the second falls just short if it starts from 106° again.
+      await page.evaluate(() => {
+        const nativeFrame = window.requestAnimationFrame;
+        const nativeCancel = window.cancelAnimationFrame;
+        const waiting = new Map();
+        let id = 1e9;
+        window.requestAnimationFrame = callback => (waiting.set(++id, callback), id);
+        window.cancelAnimationFrame = key => { if (!waiting.delete(key)) nativeCancel.call(window, key); };
+        window.runHeldFrames = times => {
+          for (const time of times) {
+            const due = [...waiting.values()];
+            waiting.clear();
+            for (const callback of due) callback(time);
+          }
+          window.requestAnimationFrame = nativeFrame;
+          for (const callback of waiting.values()) nativeFrame.call(window, callback);
+          waiting.clear();
+        };
+      });
+      await lab.getByRole('button', { name: 'Play playback' }).click();
+      await expect(lab.getByRole('button', { name: 'Pause playback' })).toBeVisible();
+      await page.evaluate(() => window.runHeldFrames([1000, 1016.8, 1033.4]));
+      await expect(lab.getByRole('button', { name: 'Play playback' })).toBeDisabled();
+      await expect(metric(lab, /^Radius/)).toHaveText('28,000 km');
+    });
+
     test('the node turns, two phase splits agree and the equatorial node disappears', async ({ page }) => {
       await page.goto(base + 'classical-elements');
       const lab = page.getByRole('region', { name: labName });

@@ -4,7 +4,7 @@ export function question(id, lessonId, prompt, choices, correct, explanation) {
 
 export function lesson({
   id, title, outcome, intuition, prerequisites = [], concepts, example, application, practice, check,
-  sources, lab, labPrompt, labModelNote, figureAfter,
+  sources, lab, labPrompt, labModelNote,
 }) {
   const practiceItems = typeof practice[0] === 'string' ? [practice] : practice;
   return {
@@ -26,8 +26,6 @@ export function lesson({
       questions: [question('decision', id, ...check)],
     },
     sources,
-    illustration: Boolean(figureAfter),
-    figureAfter,
     lab,
     labPrompt,
     labModelNote,

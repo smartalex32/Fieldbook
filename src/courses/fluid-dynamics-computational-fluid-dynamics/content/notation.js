@@ -24,7 +24,7 @@ export const equationNotation = {
   },
   'mass-and-continuity': {
     ρ: density, U: meanSpeed, Q: 'Volumetric flow rate in cubic metres per second.',
-    A: 'Pipe section area in square metres.', t: time,
+    A: 'Pipe section area in square metres.', t: time, u: 'Fluid velocity in metres per second.',
   },
   'momentum-and-energy': {
     Δ: 'Difference between two readings.', p: pressure, 'Δp': pressureLoss, ρ: density, u: speed,
@@ -34,7 +34,7 @@ export const equationNotation = {
   'euler-and-navier-stokes': {
     ρ: density, μ: dynamicViscosity, p: pressure, t: time, u: 'Velocity in metres per second.',
     D: 'Rate following a moving parcel when used in D/Dt.', y: 'Distance across the sliding layers in metres.',
-    τ: 'Shear stress in pascals.',
+    τ: 'Shear stress in pascals.', g: 'Acceleration due to gravity in metres per second squared.',
   },
   'reynolds-and-similarity': {
     ρ: density, μ: dynamicViscosity, ν: kinematicViscosity, U: meanSpeed, Re: reynolds,
@@ -42,7 +42,7 @@ export const equationNotation = {
   },
   'laminar-pipe-reference': {
     ρ: density, μ: dynamicViscosity, U: meanSpeed, u: 'Axial velocity in metres per second.',
-    r: 'Radial distance from the pipe centre in metres.', R: 'Pipe radius in metres.',
+    Re: reynolds, r: 'Radial distance from the pipe centre in metres.', R: 'Pipe radius in metres.',
     L: 'Tap span in metres.', D: 'Circular bore diameter in metres.', p: pressure,
     Δ: 'Difference between two readings.', 'Δp': pressureLoss,
     Q: 'Volumetric flow rate in cubic metres per second.',
@@ -57,7 +57,7 @@ export const equationNotation = {
     U: freestreamSpeed, ν: kinematicViscosity, Re: reynolds, ρ: density,
     C_f: 'Local skin-friction coefficient. Dimensionless.', τ_w: 'Local wall shear stress in pascals.',
     y: 'Distance normal to the plate in metres.', x: 'Distance from the leading edge in metres.',
-    η: 'Dimensionless Blasius similarity coordinate.', δ_99: 'Approximate 99% layer thickness in metres.',
+    u: 'Local speed along the plate in metres per second.', η: 'Dimensionless Blasius similarity coordinate.', δ_99: 'Approximate 99% layer thickness in metres.',
   },
   'pressure-drag-and-lift': {
     U: freestreamSpeed, u: 'Local surface speed in metres per second.', ρ: density, p: pressure,

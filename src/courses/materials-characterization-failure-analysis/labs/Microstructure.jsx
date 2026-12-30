@@ -1,6 +1,6 @@
 import React, { useId, useState } from 'react';
 import {
-  DualStage, Lab, PlaybackBar, PlotStage, Schematic, Select, Text, hash, number, tone, usePlayhead,
+  DualStage, Lab, PlaybackBar, PlotStage, Schematic, Select, Text, number, tone, usePlayhead,
 } from './LabParts.jsx';
 import { microstructure } from './models.js';
 
@@ -10,14 +10,13 @@ const CELL = FIELD / 10;
 const OX = 16;
 const OY = 36;
 const opening = 'var(--lab-ink, var(--text))';
-const mark = 'var(--chart-primary)';
-
-function blob(cx, cy, seed) {
-  return Array.from({ length: 8 }, (_, index) => {
-    const angle = index / 8 * Math.PI * 2;
-    const r = 5.5 + 3 * hash(seed * 8 + index, 5);
-    return (index ? 'L' : 'M') + (cx + r * Math.cos(angle) * 1.25).toFixed(1) + ' ' + (cy + r * Math.sin(angle)).toFixed(1);
-  }).join('') + 'Z';
+// The thin rim keeps the cross legible even where an arm extends beyond a pore.
+function Hit({ x, y }) {
+  const cross = 'M-5 -5l10 10m0-10-10 10';
+  return <g transform={`translate(${x} ${y})`} strokeLinecap="round">
+    <path d={cross} stroke={opening} strokeWidth="5" />
+    <path d={cross} stroke={tone.plot} strokeWidth="2.8" />
+  </g>;
 }
 
 /** Polished section with an equal-area 10 × 10 grid; the scan reveals marked centres row by row. */
@@ -44,9 +43,9 @@ function Field({ active, annotated, rows, marked }) {
     <rect x={OX} y={OY} width={FIELD} height={FIELD} fill="var(--chart-blue)" fillOpacity="0.12" stroke={tone.axis} strokeWidth="1.6" />
     {Array.from({ length: 5 }, (_, ply) => <rect key={ply} x={OX} y={OY + ply * 40} width={FIELD} height={20}
       fill="var(--chart-secondary)" fillOpacity={ply % 2 ? 0.06 : 0.14} />)}
-    {active.voidCells.map(index => <path key={index}
-      d={blob(OX + (index % 10 + 0.5) * CELL, OY + (Math.floor(index / 10) + 0.5) * CELL, index)}
-      fill={opening} fillOpacity="0.78" />)}
+    <g transform={`translate(${OX} ${OY})`}>
+      {active.polygons.map((points,i) => <polygon key={i} points={points.join(' ')} fill={opening} fillOpacity="0.78" />)}
+    </g>
     {annotated && <>
       {Array.from({ length: 11 }, (_, index) => <path key={index}
         d={`M${OX + index * CELL} ${OY}v${FIELD}M${OX} ${OY + index * CELL}h${FIELD}`} stroke={tone.axis} strokeWidth="0.8" />)}
@@ -56,10 +55,10 @@ function Field({ active, annotated, rows, marked }) {
         const x = OX + (index % 10 + 0.5) * CELL;
         const y = OY + (row + 0.5) * CELL;
         return active.voidCells.includes(index)
-          ? <path key={index} d={`M${x - 5} ${y - 5}l10 10m0-10-10 10`} stroke={mark} strokeWidth="2.6" strokeLinecap="round" />
+          ? <Hit key={index} x={x} y={y} />
           : <rect key={index} x={x - 1.4} y={y - 1.4} width="2.8" height="2.8" fill={tone.muted} />;
       })}
-      {scanned < 10 && <rect x={OX} y={OY + scanned * CELL} width={FIELD} height={CELL} fill="none" stroke={mark} strokeWidth="2" />}
+      {scanned < 10 && <rect x={OX} y={OY + scanned * CELL} width={FIELD} height={CELL} fill="none" stroke="var(--chart-primary)" strokeWidth="2" />}
     </>}
     {active.widthUm
       ? <g>
@@ -68,7 +67,7 @@ function Field({ active, annotated, rows, marked }) {
       </g>
       : <Text x={OX} y={OY + FIELD + 22} anchor="start" size={13} fill={tone.danger}>scale bar missing</Text>}
     <g transform="translate(232 54)">
-      <path d="M2 -9l10 10m0-10-10 10" stroke={mark} strokeWidth="2.6" strokeLinecap="round" />
+      <Hit x={7} y={-4} />
       <Text x={20} y={-1} anchor="start" size={12.5}>on opening</Text>
       <rect x={5.5} y={18.5} width="3" height="3" fill={tone.muted} />
       <Text x={20} y={25} anchor="start" size={12.5}>on solid</Text>
@@ -140,14 +139,15 @@ export default function Microstructure({ field = 'A', overlay = 'annotated', sam
   return <Lab controls={controls} metrics={[
     ['Marked grid centres', counted ? marked + ' / ' + counted : 'No centres counted'],
     ['Sampled area fraction', fraction == null ? 'Unavailable' : number(100 * fraction, 1) + '%'],
+    ['Drawn area in ' + active.id, active.voidCells ? active.areaPercent.toFixed(1) + '%' : 'Unavailable'],
     ['Fields omitted', omitted],
   ]} status={omitted === parts.length ? 'No usable cells remain. Area fraction is unavailable.' : undefined}
     headers={['Section record', 'Full grid points', 'Full grid marked', 'Field width', 'Preparation']}
     rows={parts.map(part => [part.id, part.voidCells ? '100' : 'Excluded', part.voidCells?.length ?? 'Unavailable',
       part.widthUm == null ? 'Unavailable' : part.widthUm + ' µm', 'Polished synthetic C-04 laminate section, equal-area grid'])}
-    interpretation="Count grid centres that land on the assigned openings. Their fraction estimates area on the sampled planes. The drawn dark pixel area has no role in the count. The ratio is unitless, so it survives a missing length scale on the same equal-area grid. Play the scan to count one row at a time. A second field, if selected, counts in full. The table shows the completed counts.">
+    interpretation="Count grid centres that land on the assigned openings. Their fraction estimates area on the sampled planes. A large opening may catch several centres. A small one can fall between them. Compare the estimate with the area enclosed by all the outlines in the current field. The ratio is unitless, so it survives a missing length scale on the same equal-area grid. On a readable field, show annotations to count one row at a time. A second field, if selected, counts in full. The table shows the completed counts.">
     <DualStage>
-      <PlotStage formula="A_A ≈ P_P = marked ÷ points" status={active.widthUm ? 'Field 240 µm wide' : active.voidCells ? 'Length scale missing' : 'Unreadable'}
+      <PlotStage formula="Area fraction ≈ hits ÷ centres" status={active.widthUm ? 'Field 240 µm wide' : active.voidCells ? 'Length scale missing' : 'Unreadable'}
         tone={active.widthUm ? 'primary' : active.voidCells ? 'signal' : 'danger'} captionLeft="Synthetic polished section">
         <Field active={active} annotated={annotated} rows={rows} marked={counts[0].marked} />
         {active.voidCells && annotated && <div className="characterization-stage-foot">

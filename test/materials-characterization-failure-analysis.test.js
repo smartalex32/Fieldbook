@@ -4,8 +4,9 @@ import test from 'node:test';
 import { catalog, courses } from '../src/courses.js';
 import course from '../src/courses/materials-characterization-failure-analysis/course.js';
 import {
+  creepStrain, loadingStress, proofPoint, energyBin, cycleExtremes, filmBand, gaussian, openingValue, projection,
   braggAngle, dossier, echoDepth, engineeringCurve, fatigueSummary, filmSpectrum, massLoss,
-  microstructure, phasePattern, retention, specificEnergy, thermalScan,
+  microstructure, phasePattern, powderGrains, retention, specificEnergy, thermalScan,
 } from '../src/courses/materials-characterization-failure-analysis/labs/models.js';
 
 const plan = readFileSync(new URL('../docs/materials-characterization-failure-analysis-course-plan.md', import.meta.url), 'utf8');
@@ -21,8 +22,16 @@ test('the planned curriculum, media, sources and assessment targets match the ma
   const plannedIds = [...outline.matchAll(/^\| `([a-z-]+)` \|/gm)].map(match => match[1]);
   assert.deepEqual(lessons.map(lesson => lesson.id), plannedIds);
   assert.equal(units.length, 7);
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 7);
-  assert.equal(lessons.filter(lesson => lesson.lab).length, 9);
+  assert.equal(lessons.filter(lesson => lesson.illustration).length, 30);
+  assert.equal(lessons.filter(lesson => lesson.lab).length, 13);
+  const drawings = lessons.flatMap(lesson => [lesson.figureId, ...Object.values(lesson.conceptFigures).flat()]);
+  assert.equal(drawings.length, 82);
+  assert.equal(new Set(drawings).size, drawings.length);
+  for (const lesson of lessons) {
+    const headings = lesson.concepts.map(concept => concept.title);
+    const positions = [lesson.figureAfter, ...Object.keys(lesson.conceptFigures)].map(title => headings.indexOf(title));
+    assert.ok(positions.every((index, i) => index >= 0 && (!i || index > positions[i - 1])), lesson.id);
+  }
   const known = new Set();
   for (const unit of units) {
     const [opening] = unit.lessons;
@@ -91,6 +100,16 @@ test('microstructure counts usable cells independently of scale and excludes unr
   assert.deepEqual([partial.marked, partial.counted, partial.omitted], [20, 100, 1]);
 });
 
+test('the section polygons yield the original grid hits and close but distinct area estimates',()=>{
+  const hits=[[11,12,22,36,45,46,55,87],[3,4,13,14,17,26,27,38,39,45,46,47,48,55,56,57,62,72,84,94]];
+  for(const [i,key] of ['A','B'].entries()){
+    const {voidCells,areaPercent}=microstructure(key).active;
+    assert.deepEqual(voidCells,hits[i]);
+    assert.ok(Math.abs(areaPercent-hits[i].length)<1);
+    assert.notEqual(areaPercent,hits[i].length);
+  }
+});
+
 test('Bragg geometry has a shared line, distinct second lines and an unsupported short spacing', () => {
   near(braggAngle(0.2027), 44.66981001456);
   near(braggAngle(0.15), 61.79894248499);
@@ -107,15 +126,37 @@ test('Bragg geometry has a shared line, distinct second lines and an unsupported
   assert.equal(phasePattern({ offset: 1 }).shift, 0);
 });
 
+test('only grains with the right phase, spacing and tilt light up at a powder peak', () => {
+  const fixed = powderGrains(['A', 'B']);
+  assert.equal(fixed.length, 9);
+  assert.ok(fixed.every(grain => !grain.active));
+  for (const [mixture, expected] of [
+    ['both', [[2, 7], [5], [8]]], ['A', [[2], [5]]], ['B', [[7], [8]]],
+  ]) {
+    for (const offset of [-0.4, 0, 0.4]) {
+      const { candidates, peaks } = phasePattern({ mixture, offset });
+      const specimen = fixed.filter(grain => candidates.includes(grain.candidate));
+      assert.deepEqual(peaks.map(peak => {
+        const grains = powderGrains(candidates, peak);
+        assert.deepEqual(grains.map(grain => ({ ...grain, active: false })), specimen);
+        const lit = grains.filter(grain => grain.active);
+        assert.ok(lit.every(grain => grain.tilt === 0 && grain.spacing === peak.spacing));
+        return lit.map(grain => grain.id);
+      }), expected);
+    }
+  }
+});
+
 test('pattern broadening, matched spectral blank and invalid selection behave predictably', () => {
-  const narrow = phasePattern({ mode: 'raman', mixture: 'both', width: 4, offset: 0.4 });
-  const broad = phasePattern({ mode: 'raman', mixture: 'both', width: 24 });
-  assert.equal(narrow.values.length, 301);
-  assert.deepEqual(narrow.lines.map(line => line.centre), [400, 600, 410, 800]);
-  assert.equal(narrow.shift, 0);
-  const read = (fixture, x) => fixture.values.find(row => row[0] === x)[1];
-  near(read(narrow, 404), 0.06722656, 5e-9);
-  near(read(broad, 404), 0.91838556, 5e-9);
+  for (const offset of [-0.4,0,0.2,0.4]) {
+    const narrow = phasePattern({mixture:'both',width:0.2,offset});
+    const broad = phasePattern({mixture:'both',width:1,offset});
+    assert.deepEqual(narrow.peaks.map(l=>l.spacing),[0.2027,0.15,0.145]);
+    for (const l of narrow.peaks) {
+      near(l.centre-braggAngle(l.spacing),offset);
+      assert.ok(broad.intensity(l.centre+.3)>narrow.intensity(l.centre+.3));
+    }
+  }
   assert.equal(filmSpectrum().selected.difference, 0.5);
   assert.equal(filmSpectrum('infrared').selected.x, 1730);
   assert.equal(filmSpectrum('infrared', 20).selected.difference, 0.18);
@@ -159,7 +200,7 @@ test('fatigue preserves right-censoring and rejects invalid logarithmic inputs',
   assert.equal(new Set([...runouts.rows, ...observed.rows].map(row => row.id)).size, 6);
   const invalid = fatigueSummary(120, [[0, 'failure'], [-1, 'runout'], [1.5, 'failure'], [3, 'failure']]);
   assert.equal(invalid.omitted, 3);
-  assert.deepEqual(invalid.rows, [{ id: 'A-F120-4', cycles: 3, status: 'failure' }]);
+  assert.deepEqual(invalid.rows, [{ id: 'B-F120-4', cycles: 3, status: 'failure' }]);
   assert.equal(invalid.median, 3);
 });
 
@@ -193,8 +234,8 @@ test('dossier reveals records in acquisition order and preserves O1 when the U1 
   const throughLoad = [...throughOpposite, 'C-17-L1', 'C-18-L1'];
   assert.deepEqual(ids(dossier('composite', 3)), throughLoad);
   const loaded = dossier('composite', 3);
-  assert.equal(loaded.active, loaded.records.at(-1));
-  assert.equal(loaded.active[1], '10:20');
+  assert.equal(loaded.active[0], 'C-17-O1');
+  assert.equal(loaded.records.at(-1)[1], '10:40');
   assert.equal(loaded.mapDepth, 15);
   assert.equal(dossier('composite', 1).mapDepth, null);
   assert.equal(dossier('composite', 3, false).mapDepth, null);
@@ -203,6 +244,7 @@ test('dossier reveals records in acquisition order and preserves O1 when the U1 
   const withdrawn = dossier('composite', 4, false);
   assert.deepEqual(ids(full), finalIds);
   assert.deepEqual(ids(withdrawn), finalIds);
+  assert.deepEqual(full.records.slice(4,8).map(r=>r[1]),['10:20','10:40','11:05','11:35']);
   assert.equal(full.areaChange, 36);
   assert.equal(withdrawn.areaChange, null);
   assert.equal(withdrawn.retention, full.retention);
@@ -221,5 +263,70 @@ test('dossier reveals records in acquisition order and preserves O1 when the U1 
   for (const [id, time, kind, observation] of full.records.slice(0, -1)) {
     assert.ok(course.capstone.task.includes(`| ${id} | ${time} · ${kind}`));
     assert.ok(course.capstone.task.includes(observation));
+  }
+});
+
+test('independent uncertainties widen the interval without moving the film reading', () => {
+  const nominal = filmBand(0.05);
+  near(nominal.low, 4.05);
+  near(nominal.high, 4.31);
+  near(filmBand(0).combined, 0.12);
+  near(filmBand(0.16).combined, 0.20);
+  near(filmBand(0.20).combined, 0.2332380758);
+  near(filmBand(0.20).centre, nominal.centre);
+});
+
+test('each pattern component has the declared full width between half-height points', () => {
+  for (const width of [0.2, 0.4, 1, 4, 8, 24]) {
+    near(gaussian(0, width), 1);
+    near(gaussian(-width / 2, width), 0.5);
+    near(gaussian(width / 2, width), 0.5);
+  }
+});
+
+test('opening intensity follows square root length and a proportional change in remote stress', () => {
+  near(openingValue(2, 80), 7.10228251731);
+  near(openingValue(8, 80), 2 * openingValue(2, 80));
+  near(openingValue(0.5, 40), 1.77557062933);
+  near(openingValue(8, 120), 21.30684755193);
+});
+
+test('fatigue amplitudes preserve the assigned ratio and the separate bracket example', () => {
+  const bracket = cycleExtremes(80, 1 / 9);
+  near(bracket.low, 20);
+  near(bracket.mean, 100);
+  near(bracket.high, 180);
+  near(cycleExtremes(120).high, 800 / 3);
+  near(cycleExtremes(180).high, 400);
+  near(cycleExtremes(180).low, 40);
+});
+
+test('the detector resolves the perpendicular component while the points remain 10 mm apart', () => {
+  near(projection(0).spacing, 0);
+  near(projection(30).spacing, 5);
+  near(projection(60).spacing, 8.66025403784);
+  for (let angle = 0; angle <= 60; angle++) {
+    const { spacing, along } = projection(angle);
+    near(Math.hypot(spacing, along), 10);
+  }
+});
+
+test('overlapping lines, offset crossing, creep chord and toughness boundary use plotted units', () => {
+  assert.deepEqual(energyBin(3), {a:30,b:20,background:10,total:60});
+  const {percent,stress} = proofPoint();
+  near(loadingStress(0.05),100);
+  near(stress,2000*(percent-0.2));
+  near(stress,loadingStress(percent));
+  near(creepStrain(10),0.002);
+  near(creepStrain(30),0.0026);
+  const rise = h=>creepStrain(h+1)-creepStrain(h);
+  assert.ok(rise(0)>rise(10));
+  near(rise(10),rise(29));
+  assert.ok(rise(39)>rise(29));
+  assert.ok(openingValue(8,140)<25 && openingValue(8,145)>25);
+  near(openingValue(8,160),28.40913006924);
+  for (const amplitude of [120,180]) {
+    assert.ok(cycleExtremes(amplitude).high<600);
+    assert.ok(fatigueSummary(amplitude).rows.every(row=>row.id.startsWith('B-F'+amplitude)));
   }
 });

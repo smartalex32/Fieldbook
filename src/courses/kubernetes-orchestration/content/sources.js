@@ -4,6 +4,9 @@ const k = (label, path) => ({ label: 'Kubernetes · ' + label, url: docs + path 
 const ref = (label, url) => ({ label, url });
 
 export const s = {
+  diff: k('kubectl diff · options and exit codes', 'reference/kubectl/generated/kubectl_diff/'),
+  jobs: k('Jobs · repeated execution', 'concepts/workloads/controllers/job/'),
+  logCommand: k('kubectl logs · container selection and previous output', 'reference/kubectl/generated/kubectl_logs/'),
   components: k('Kubernetes Components · control plane and nodes', 'concepts/overview/components/'),
   objects: k('Objects in Kubernetes · spec, status and required fields', 'concepts/overview/working-with-objects/'),
   labels: k('Labels and Selectors · label selectors', 'concepts/overview/working-with-objects/labels/#label-selectors'),
@@ -48,6 +51,8 @@ export const s = {
   admission: k('Pod Security Admission · modes and labels', 'concepts/security/pod-security-admission/'),
   users: ref('Kubernetes v1.37 snapshot · Pod user namespace requirements', v137Snapshot + 'docs/concepts/workloads/pods/user-namespaces.md'),
   rootless: ref('Kubernetes v1.37 · KubeletInUserNamespace beta announcement', 'https://kubernetes.io/blog/2026/09/04/kubernetes-v1-37-rootless-beta/'),
+  helmSupport: ref('Helm 3 end of life', 'https://docs.helm.sh/blog/helm-v3-end-of-life/'),
+  helmTemplate: ref('Helm · Local template rendering', 'https://helm.sh/docs/helm/helm_template/'),
   charts: ref('Helm v3 · Charts, templates, values and custom resource definitions', 'https://helm.sh/docs/v3/topics/charts/'),
   helm: ref('Helm v3 · Using Helm, concepts and releases', 'https://helm.sh/docs/v3/intro/using_helm/'),
   overlays: k('Kustomize · bases and overlays', 'tasks/manage-kubernetes-objects/kustomization/'),

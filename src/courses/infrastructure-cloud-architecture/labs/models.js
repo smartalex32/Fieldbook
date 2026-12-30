@@ -32,7 +32,7 @@ export const storageTicks = {
 export function estimateStorage(fixture, requestKB, inFlight) {
   const { serviceMs, maxOpsPerSecond, maxMBPerSecond } = storageFixtures[fixture];
   const caps = {
-    'Fixture operation rate': maxOpsPerSecond,
+    'Device operation rate': maxOpsPerSecond,
     'In-flight operations / service time': inFlight * 1000 / serviceMs,
     'Byte path': maxMBPerSecond * 1000 / requestKB,
   };
@@ -44,15 +44,16 @@ export function estimateStorage(fixture, requestKB, inFlight) {
   };
 }
 
+export const initialWorkers = 2;
+export const workerRate = 50; // Jobs per second at full service capacity.
+
 export function estimateCapacity(demandPerSecond, startupSeconds, replicaLimit) {
-  const initialReplicas = 2;
-  const workerRate = 50; // Jobs/s at full service capacity.
   const plannedWorkerRate = 35; // 70% of full service capacity.
-  const requestedReplicas = Math.max(initialReplicas, Math.ceil(demandPerSecond / plannedWorkerRate));
+  const requestedReplicas = Math.max(initialWorkers, Math.ceil(demandPerSecond / plannedWorkerRate));
   const readyReplicas = Math.min(requestedReplicas, replicaLimit);
   const capacity = readyReplicas * workerRate;
   // When the limit leaves the initial pool unchanged, the input interval is still a useful observation window.
-  const backlog = Math.max(0, demandPerSecond - initialReplicas * workerRate) * startupSeconds;
+  const backlog = Math.max(0, demandPerSecond - initialWorkers * workerRate) * startupSeconds;
   const surplus = capacity - demandPerSecond;
   const drainSeconds = surplus < 0 || (surplus === 0 && backlog > 0)
     ? null
@@ -71,8 +72,7 @@ export const recoveryObjectives = { timeMinutes: 90, pointMinutes: 30 };
 
 export function estimateRecovery(scenario, pools, backupIntervalMinutes, restoreGbitPerSecond) {
   if (scenario !== 'site-loss') {
-    const survivingPools = scenario === 'pool-loss' ? pools - 1 : pools;
-    const survivingCapacity = survivingPools * 60;
+    const { capacity: survivingCapacity } = poolMargin(pools, scenario === 'pool-loss', 90);
     return { survivingCapacity, shortfall: Math.max(0, 90 - survivingCapacity) };
   }
 
@@ -81,7 +81,7 @@ export function estimateRecovery(scenario, pools, backupIntervalMinutes, restore
   const copyLagMinutes = 5;
   const restoreMinutes = restoreGbitPerSecond === 0
     ? null
-    : fixedMinutes + (restoreVolumeGB * 8) / restoreGbitPerSecond / 60;
+    : fixedMinutes + transferMinutes(restoreVolumeGB, restoreGbitPerSecond);
   const dataAgeMinutes = backupIntervalMinutes + copyLagMinutes;
   return {
     restoreMinutes,
@@ -106,4 +106,63 @@ export function lowestCostOptions(result) {
   const options = ['owned', 'cloud', 'hybrid'];
   const minimum = Math.min(...options.map(key => result[key]));
   return options.filter(key => result[key] === minimum);
+}
+
+// Synthetic Alder Basin limits. Data rates and capacities use decimal units.
+export function tileRate(inputMB, processor) {
+  const fromInput = inputMB / 20;
+  return { inputMB, processor, fromInput, rate: Math.min(fromInput, processor), knee: processor * 20 };
+}
+
+export function guestFit(guests, platform) {
+  return { guests, platform, spare: 64 - platform - guests * 12 };
+}
+
+export function zoneWork(lost, resilient) {
+  const live = lost === 'None' ? 6 : 3;
+  const reachable = lost !== 'A' || resilient;
+  return { lost, resilient, live, reachable, working: reachable ? live : 0 };
+}
+
+export function reviewPlan(route, replace, copied) {
+  return { route, replace, copied, tiles: !replace || copied ? 12 : 0 };
+}
+
+export function poolMargin(pools, loss, demand) {
+  const survivors = pools - Number(loss);
+  const capacity = survivors * 60;
+  return { pools, survivors, demand, capacity, margin: capacity - demand };
+}
+
+// Eight bits per byte. No path at zero sustained rate.
+export function transferMinutes(gigabytes, gigabitsPerSecond) {
+  return gigabitsPerSecond > 0 ? gigabytes * 8 / gigabitsPerSecond / 60 : null;
+}
+
+export function race(rate, queue) {
+  const transfer = transferMinutes(90, rate);
+  const finish = transfer === null ? null : transfer + queue + 10;
+  return { rate, queue, transfer, finish, margin: finish === null ? null : 35 - finish };
+}
+
+export function buffer(minutes, free) {
+  const needed = 4 * minutes;
+  return { minutes, free, needed, fills: free / 4, unmet: Math.max(0, needed - free) };
+}
+
+export function storm(design, connected, canWait) {
+  const local = { Owned: 12, Hybrid: 8, Cloud: 0 }[design];
+  const remote = 12 - local;
+  const reachable = local + (connected ? remote : 0);
+  const localRaw = local >= 4;
+  const delayed = 12 - reachable;
+  return { local, remote, connected, reachable, localRaw, delayed, passes: localRaw && (canWait || !delayed) };
+}
+
+/** Queue length under the lab's constant-rate assumptions. */
+export function backlogAt(t, demand, startup, result) {
+  const growth = Math.max(0, demand - initialWorkers * workerRate);
+  if (t <= startup) return growth * t;
+  const net = demand - result.capacity;
+  return Math.max(0, result.backlog + net * (t - startup));
 }
