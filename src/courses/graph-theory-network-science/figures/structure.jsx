@@ -236,7 +236,7 @@ export default {
   ],
   'euler-and-hamilton': [
     'Four places with odd counts',
-    'Each curve represents a different bridge. The counts add to 3 + 5 + 3 + 3 = 14 ends. A single trail can have only two unpaired ends, so it cannot use all seven bridges once.',
+    'Each line is a different river crossing. The counts add to 3 + 5 + 3 + 3 = 14 ends. A single trail can have only two unpaired ends, so it cannot use all seven bridges once.',
     274,
     Bridges,
   ],

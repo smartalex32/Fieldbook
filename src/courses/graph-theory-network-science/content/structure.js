@@ -73,7 +73,7 @@ export const structure = [
     ],
     lab: 'graph-explorer', labOptions: { focus: 'trail', initialFixture: 'konigsberg' },
     labPrompt: 'Add North–South. Where must an open trail start and end? Follow the suggested trail.',
-    worked: ['Seven bridges of Königsberg', 'Treat each land mass as a vertex and each bridge as a separate edge. The degrees are 3, 5, 3 and 3. Four odd degrees rule out an Euler trail. Adding North–South changes two degrees from 3 to 4, leaving the Island and East as the two ends of a possible trail.'],
+    worked: ['Seven bridges of Königsberg', 'Treat each land mass as a vertex and each river crossing as a separate edge. The degrees are 3, 5, 3 and 3. Four odd degrees rule out an Euler trail. Adding North–South changes two degrees from 3 to 4, leaving the Island and East as the two ends of a possible trail.'],
     transfer: ['Six stops with many connections', 'A simple graph has six vertices and minimum degree 3. Since 3 equals half the vertex count, Dirac’s condition guarantees a Hamiltonian cycle. It gives no parity verdict for an Euler tour.'],
     exercises: [
       ['A connected undirected graph has exactly two odd vertices, U and V. Where can an Euler trail start?', 'It can start at U or V. The other odd vertex must be the end.'],

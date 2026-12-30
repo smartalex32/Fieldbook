@@ -5,7 +5,7 @@ import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
 import { cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
-import { betweenness, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
+import { betweenness, centralityBars, centralityRows, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
 import { communityLab, degreePairs, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
 import { cutCapacity, flowLab, matchingLab, maxFlow, rerouteCrate } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
 import {
@@ -233,6 +233,24 @@ test('spectral layouts and tied centrality scores leave room for labelled vertic
   }
 });
 
+test('each centrality table value agrees with its bar at every tested damping on all three networks', () => {
+  assert.equal(centralityFixtures.length, 3);
+  for (const graph of centralityFixtures) {
+    for (const alpha of [0, 0.85, 0.95]) {
+      const choices = Object.entries(measures);
+      const rows = centralityRows(graph, alpha, choices);
+      assert.equal(rows.length, graph.nodes.length);
+      for (const [column, [key]] of choices.entries()) {
+        const { bars } = centralityBars(graph, key, alpha);
+        const byId = new Map(bars.map(([id, , text]) => [id, text]));
+        for (const [id, ...cells] of rows) {
+          assert.equal(cells[column], byId.get(id), graph.id + ' ' + key + ' at ' + id + ' damping ' + alpha);
+        }
+      }
+    }
+  }
+});
+
 test('centrality distinguishes hub, centre and broker and ranks the mesh with unit total mass', () => {
   const winners = ['degree', 'closeness', 'betweenness'].map(name => rank(measures[name].score(hubBrokerCentre))[0][0]);
   assert.deepEqual(winners, ['H', 'C', 'B']);
@@ -447,6 +465,9 @@ test('seeded draws match the claims at both ends of each comparison', () => {
     return [m, giantFraction];
   }), [[21,.2],[43,.725],[92,1]]);
   const ring = measure(wattsStrogatz(40,4,0,12));
+  const initial = measure(wattsStrogatz(40,4,.1,22));
+  near(initial.averagePath / ring.averagePath, .68, .01);
+  near(initial.clustering / ring.clustering, .90, .01);
   const changed = measure(wattsStrogatz(40,4,.1,12));
   near(changed.averagePath / ring.averagePath, .628, .001);
   near(changed.clustering / ring.clustering, .602, .001);

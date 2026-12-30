@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
-import { layoutPositions, measures, pagerank, rank } from './centrality-model.js';
+import { centralityBars, centralityRows, layoutPositions, measures } from './centrality-model.js';
 import { centralityFixtures } from './fixtures.js';
 import { format } from './graph-core.js';
 import { DataTable, GraphView, ScoreBars, Select } from './lab-kit.jsx';
@@ -14,9 +14,8 @@ export default function Centrality({ initialFixture = 'mesh', initialMeasure = '
   const [alpha, setAlpha] = useState(0.85);
   const [index, setIndex] = useState(0);
   const graph = centralityFixtures.find(entry => entry.id === fixtureId);
-  const result = measure === 'pagerank' ? pagerank(graph, alpha) : { scores: measures[measure].score(graph) };
-  const { scores } = result;
-  const ranking = rank(scores);
+  const result = centralityBars(graph, measure, alpha);
+  const { scores, bars: ranking } = result;
   const maximum = ranking[0][1];
   const winners = ranking.filter(([, value]) => Math.abs(value - maximum) < 1e-8).map(([node]) => node);
   const node = graph.nodes[index];
@@ -32,7 +31,7 @@ export default function Centrality({ initialFixture = 'mesh', initialMeasure = '
         captionLeft={measure === 'pagerank' && alpha === 0 ? 'Every step jumps uniformly. All pages have the same probability.' :
           'The longest bar leads. The outlined row follows the ring.'}>
         <ScoreBars label="Scores in descending order" maximum={measure === 'pagerank' ? 1 : maximum} selected={node}
-          rows={ranking.map(([id, value]) => [id, value, format(value, 6)])} />
+          rows={ranking} />
       </PlotStage>
     </StagePair>
     <div className="graph-controls">
@@ -54,9 +53,4 @@ export default function Centrality({ initialFixture = 'mesh', initialMeasure = '
     <DataTable label="Scores for this network" columns={['Vertex', ...choices.map(([,entry]) => entry.label)]}
       rows={centralityRows(graph, alpha, choices)} />
   </LabInstrument>;
-}
-
-function centralityRows(graph, alpha, choices) {
-  const scores = choices.map(([,entry]) => entry.score(graph, alpha));
-  return graph.nodes.map(node => [node, ...scores.map(score => format(score[node], 6))]);
 }

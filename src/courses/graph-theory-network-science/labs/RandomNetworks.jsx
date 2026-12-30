@@ -11,6 +11,14 @@ const generators = [
   ['er', 'Erdős–Rényi'], ['ws', 'Watts–Strogatz'], ['ba', 'Barabási–Albert'],
 ];
 
+function ratioFinding(result, ring) {
+  const distance = result.averagePath / ring.averagePath;
+  const clustering = result.clustering / ring.clustering;
+  if (Math.abs(distance - clustering) < 1e-8) return 'Both ratios are equal.';
+  if (Math.min(distance, clustering) >= 1) return 'Neither ratio has fallen.';
+  return distance < clustering ? 'Mean distance fell further.' : 'Clustering fell further.';
+}
+
 export default function RandomNetworks({ initialModel = 'er', statisticsOnly = false }) {
   const model = initialModel;
   const [n, setSize] = useState(40);
@@ -18,7 +26,7 @@ export default function RandomNetworks({ initialModel = 'er', statisticsOnly = f
   const [k, setDegree] = useState(4);
   const [rewire, setRewire] = useState(0);
   const [m, setNewEdges] = useState(2);
-  const [seed, setSeed] = useState(12);
+  const [seed, setSeed] = useState(model === 'ws' ? 22 : 12);
   const p = mean / (n - 1);
 
   const graph = useMemo(() => model === 'er' ? erdosRenyi(n, p, seed)
@@ -63,7 +71,7 @@ export default function RandomNetworks({ initialModel = 'er', statisticsOnly = f
       {model === 'ba' && <Slider name="New edges per vertex" min={1} max={5} value={m} onChange={setNewEdges} />}
     </div>
     {ring && <>
-      <p>Ratios at the selected probability. The starting ring is 1. A full bar is {ratioLimit}.</p>
+      <p>The starting ring is 1. A full bar is {ratioLimit}. {ratioFinding(result, ring)} A single draw can differ from the usual pattern.</p>
       <ScoreBars label="Ratios to the original ring" maximum={ratioLimit}
         rows={[['Clustering', result.clustering / ring.clustering], ['Distance', result.averagePath / ring.averagePath]]
           .map(([name, ratio]) => [name, ratio, format(ratio, 4)])} />

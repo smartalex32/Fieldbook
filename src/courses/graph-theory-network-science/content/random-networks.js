@@ -52,7 +52,7 @@ export const randomNetworks = [
       ['Use a comparable baseline', math`For a sufficiently large ring without wraparound triangles beyond the local neighbourhood, baseline clustering is $C_0=3(k-2)/[4(k-1)]$. Here $k$ is the initial degree. Compare clustering and mean distance with their ring values and with a random comparison using the same size and comparable edge count. Use the same pair-selection rule and compare the share included when some pairs are unreachable.`],
     ],
     lab: 'random-graph', labOptions: { initialModel: 'ws' },
-    labPrompt: 'Raise rewiring from 0 to 0.1. Compare the two ratios to the original ring. Which falls further in this draw?',
+    labPrompt: 'With seed 22, raise rewiring from 0 to 0.1. Which ratio falls further? Now change the seed to 12. Does this unusual draw reverse the result?',
     worked: ['Forty teams with four neighbours each', 'At rewiring 0 there are 40×4/2=80 edges and clustering 3×2/(4×3)=0.5. At rewiring 0.05, the expected number of rewired edges is 80×0.05=4 when valid targets are available. The edge count stays 80. A shortcut between distant parts of the ring can affect many pairs.'],
     transfer: ['Interpret two observed ratios', 'A seeded run reports mean distance 0.55 of the ring baseline and clustering 0.90 of its baseline. In this draw mean distance fell 45% and clustering fell 10%. Repeat over seeds before estimating typical behaviour.'],
     exercises: [
