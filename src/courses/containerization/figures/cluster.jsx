@@ -321,7 +321,7 @@ export function Waves({ model = waves(12, 3) }) {
   return (
     <>
       <Label x={200} y={20}>
-        {rounds} waves · 30 seconds each
+        {rounds} {rounds === 1 ? 'wave' : 'waves'} · 30 seconds each
       </Label>
       {Array.from({ length: workers }, (_, i) => (
         <g key={i} transform={`translate(0 ${34 + i * 31})`}>
@@ -676,7 +676,7 @@ export function Pending({ model = scale(4, 75, 50, 5) }) {
   return (
     <>
       <Label x={200} y={20}>
-        {current} × {use} ÷ {target} → {suggested} copies
+        {current} × {use} ÷ {target} → {suggested} {suggested === 1 ? 'copy' : 'copies'}
       </Label>
       {Array.from({ length: Math.max(slots, suggested) }, (_, i) => (
         <g key={i} transform={`translate(${14 + 31 * (i % 12)} ${36 + 32 * Math.floor(i / 12)})`}>
@@ -685,7 +685,7 @@ export function Pending({ model = scale(4, 75, 50, 5) }) {
         </g>
       ))}
       <Label x={200} y={51 + 32 * Math.ceil(Math.max(slots, suggested) / 12)}>
-        {slots} slots · {waiting} waiting
+        {slots} {slots === 1 ? 'slot' : 'slots'} · {waiting} waiting
       </Label>
     </>
   );

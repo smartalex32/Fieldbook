@@ -34,7 +34,7 @@ export function Label({
 /** Small mono heading such as "IMAGE · read-only". */
 export function Tag({ x = 12, y, tone = c.muted, anchor = 'start', children }) {
   return (
-    <Label x={x} y={y} anchor={anchor} tone={tone} size={12.5} weight={700} mono>
+    <Label x={x} y={y} anchor={anchor} tone={tone} size={14} weight={700} mono>
       {children}
     </Label>
   );
@@ -107,7 +107,7 @@ export function Frame({ x, y, w, h, tone = neutral, label, dash = '6 4', labelTo
         strokeDasharray={dash}
       />
       {label && (
-        <Tag x={labelX} y={y + 17} anchor={labelAnchor} tone={labelTone ?? tone}>
+        <Tag x={labelX} y={y + 17} anchor={labelAnchor} tone={labelTone ?? c.ink}>
           {label}
         </Tag>
       )}

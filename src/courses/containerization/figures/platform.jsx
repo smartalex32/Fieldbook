@@ -791,10 +791,10 @@ export function ServiceMesh() {
         inbound
       </Label>
       <Label x={200} y={298} size={13.5} tone={c.muted} weight={550}>
-        Sidecar mode. Ambient mode uses a
+        First leg · outbound call captured
       </Label>
       <Label x={200} y={316} size={13.5} tone={c.muted} weight={550}>
-        node-level tunnel instead.
+        Last leg · inbound call delivered
       </Label>
     </>
   );
