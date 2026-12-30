@@ -136,7 +136,7 @@ export default function ObjectiveSearch({ initialSurface = 'wells' }) {
             [px - 16, py, 'end'], [px + 16, py, 'start'],
             [px, py - 15], [px, py + 24],
             // Leave room for a rejected step running diagonally out of a top corner.
-            [px - 38, py + 14, 'end'], [px + 38, py + 14, 'start'],
+            ...(rejected && i === steps ? [[px - 38, py + 14, 'end'], [px + 38, py + 14, 'start']] : []),
           ]);
           if (tag) numbered.push({ label, tag, px, py });
         }
