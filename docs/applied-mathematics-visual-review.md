@@ -1,5 +1,7 @@
 # Applied Mathematics visual review
 
+> This records the first pass, merged in [#113](https://github.com/smartalex32/Fieldbook/pull/113). The full rebuild in [#150](https://github.com/smartalex32/Fieldbook/pull/150) replaced many of these drawings and labs. See the [current counts](visual-refresh.md#where-things-stand).
+
 The [design language](visualization-design-language.md) and the [Physics and Cloud review](physics-cloud-visual-review.md) set the reference for this pass. The seven courses have 167 lessons. Of those, 71 use one of 41 labs, 49 include static illustrations and 13 have both. Check each of the 107 distinct routes because the question, defaults and available space can vary even when the lab code is shared. The engineering functions lesson includes two drawings.
 
 ## Baseline and design decisions

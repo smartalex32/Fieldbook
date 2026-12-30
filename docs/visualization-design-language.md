@@ -89,4 +89,39 @@ Use the [completion checks](development.md#completion-checks) and [validation co
 - **Regression checks.** Test model boundaries in Node. In Playwright, check chart text against the SVG frame and nearby labels as well as the page width. Verify a meaningful change and a reset. See the [cross-course visual tests](../browser/physics-cloud-visuals.spec.js) for examples.
 - **Handoff.** Record the routes, widths, themes, input methods, expected result, observed result and any remaining limitations. Include representative screenshots for visual review. Ask an independent reviewer to verify the teaching claim and the drawing against the same example.
 
+## Faults that reviews often find
+
+Independent reviews of the published courses kept finding these. Check for each one before you ask for a review.
+
+**Disagreement**
+
+- The drawing, caption, lesson, practice answer and lab give different numbers, directions, orders or names.
+- A caption, heading or prompt still describes the old drawing after a redraw.
+- A sentence under a lab is true only at the default settings, or the takeaway ignores one of the controls.
+- A lab uses different symbols from its lesson.
+
+**A picture that misleads**
+
+- Two curves or paths have no direct label, so a reader can swap them.
+- One colour or line style has two meanings, or the caption names a shade that reverses in the dark theme.
+- The picture measures the wrong thing, such as bar length showing time when the text compares power.
+- Steps at the same height look simultaneous when they are not.
+- An estimate is used beyond the range where it holds. Calculate the exact answer too, and say where the estimate stops being good.
+- An invented teaching value is presented as a real or typical one.
+
+**A lab that does not show the change**
+
+- After the step in the prompt, the view rescales or moves by only a pixel or two.
+- A control does nothing at one end, a curve leaves its axes, or a readout shows `NaN`.
+- The lab opens in a state where the prompt cannot be followed.
+- A lab shared by several lessons shows ideas that only a later lesson teaches.
+- A label stays in place while the object it names moves.
+
+**A gap in the teaching**
+
+- The hardest paragraph in a lesson has no drawing.
+- No worked example shows the skill that the lesson outcome promises.
+- An everyday comparison teaches the wrong idea.
+- A glossary or equation pop-up opens a different meaning of the word or symbol.
+
 The [Physics and Cloud review](physics-cloud-visual-review.md) shows how these decisions apply across eleven courses. The [Applied Mathematics review](applied-mathematics-visual-review.md) includes examples of tied solutions, undefined angles and numerical errors that exceed the plot range. The [Computer Systems review](computer-systems-visual-review.md) covers message exchanges, timelines, state changes and drawings placed next to each concept.

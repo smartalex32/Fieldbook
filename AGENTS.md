@@ -1,5 +1,6 @@
 # Fieldbook
 
+- **Current status and open follow-ups** are in the [visual refresh record](docs/visual-refresh.md), with the rules for changing published courses and the review method.
 - **Course research and planning** use the [course agent brief](docs/course-agent-brief.md) to document entry assumptions, preparation at each stage, and the lesson sequence before authoring. Use the [roadmap](docs/course-roadmap.md) for scope and status.
 - **Course development assignments** follow the [provider roles and handoff guidance](docs/course-agent-brief.md#provider-roles-and-handoff) for authorised workstreams.
 - **Lesson planning, writing, and review** apply the [plain-English standard](docs/course-expectations.md#plain-english-at-every-level) from the outline and first draft through review, for every course and level.
