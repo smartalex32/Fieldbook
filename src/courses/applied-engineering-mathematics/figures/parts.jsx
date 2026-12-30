@@ -41,23 +41,26 @@ export const group = (...items) => (
 // Tick lists include both ends so that the scale stays fixed throughout an experiment.
 export function chart(xLabel, xTicks, yLabel, yTicks, draw, h = 172, top = 42) {
   return (
-    <FigurePlot
-      x={62}
-      y={top}
-      w={308}
-      h={h}
-      xDomain={[xTicks[0], xTicks.at(-1)]}
-      yDomain={[yTicks[0], yTicks.at(-1)]}
-      {...{ xTicks, yTicks, xLabel, yLabel }}
-    >
-      {(x, y) =>
-        draw(x, y, (points, ...style) =>
-          path(
-            points.map(([a, b]) => [x(a), y(b)]),
-            ...style,
-          ),
-        )
-      }
-    </FigurePlot>
+    <>
+      {text(18, top - 20, yLabel, ink, 'start')}
+      <FigurePlot
+        x={62}
+        y={top}
+        w={308}
+        h={h}
+        xDomain={[xTicks[0], xTicks.at(-1)]}
+        yDomain={[yTicks[0], yTicks.at(-1)]}
+        {...{ xTicks, yTicks, xLabel }}
+      >
+        {(x, y) =>
+          draw(x, y, (points, ...style) =>
+            path(
+              points.map(([a, b]) => [x(a), y(b)]),
+              ...style,
+            ),
+          )
+        }
+      </FigurePlot>
+    </>
   );
 }
