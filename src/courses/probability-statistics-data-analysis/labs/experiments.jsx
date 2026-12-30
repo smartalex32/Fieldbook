@@ -147,9 +147,9 @@ export default {
         title: 'Complete pairs',
         status: String(pairCount(d)),
         result:
-          'A ' +
+          'A target of ' +
           d +
-          ' s target gives ' +
+          ' s gives ' +
           ((28.02 / d) ** 2).toFixed(2) +
           ' before rounding up. Halving the target quadruples the unrounded requirement.',
       };
