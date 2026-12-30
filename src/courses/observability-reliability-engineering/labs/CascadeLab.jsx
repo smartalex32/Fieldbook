@@ -16,7 +16,7 @@ export default function CascadeLab() {
   const sum = key => rows.reduce((total, row) => total + row[key], 0);
   const drops = sum('dropped');
   const last = rows.at(-1);
-  const peak = Math.max(10, ...rows.map(row => row.attempts), ...rows.map(row => row.served), waitingSlots);
+  const peak = 40; // At most twenty fresh attempts and twenty retries.
   const step = Math.ceil(peak / 20) * 5;
 
   return <SystemLab>
