@@ -93,7 +93,7 @@ export function ScaleLab() {
       Drawing={Pending}
       height={(m) => 70 + 32 * Math.ceil(Math.max(m.slots, m.suggested) / 12)}
       reading={({ suggested, waiting }) =>
-        `Rounding up suggests ${suggested} copies. ${waiting ? `${waiting} would wait for room (hollow circles).` : 'They all fit.'}`
+        `Rounding up suggests ${suggested} ${suggested === 1 ? 'copy' : 'copies'}. ${waiting ? `${waiting} would wait for room (hollow circles).` : suggested === 1 ? 'It fits.' : 'They all fit.'}`
       }
       note="Total slots cannot fall below the starting count. The ratio ignores tolerance, missing samples, stabilisation and policy limits."
     />

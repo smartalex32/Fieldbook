@@ -19,7 +19,7 @@ import { cycleAvailability, fastBurn, observedShare, serviceLevel } from './mode
 
 const percent = (fraction) => `${(100 * fraction).toFixed(2)}%`;
 const hours = (value) => `${value} h`;
-const requests = (value) => `${value} requests`;
+const requests = (value) => `${value} ${value === 1 ? 'request' : 'requests'}`;
 
 function Cycle({ up, down, availability }) {
   const total = up + down;
@@ -236,8 +236,10 @@ export function ObjectiveLab() {
         {!hasTraffic
           ? 'An empty window gives no evidence of success or failure.'
           : remaining < 0
-            ? `The service missed its objective by ${-remaining} requests.`
-            : `${remaining} more failures would use up this window’s allowance.`}
+            ? `The service missed its objective by ${requests(-remaining)}.`
+            : remaining === 0
+              ? 'The service meets the objective exactly. No allowance remains.'
+              : `${remaining} more ${remaining === 1 ? 'failure' : 'failures'} would use up this window’s allowance.`}
       </Takeaway>
       <p className="lab-caption">
         The measured window contains 50,000 eligible attempts when traffic is enabled. All eligible outcomes are

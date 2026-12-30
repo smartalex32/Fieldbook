@@ -46,7 +46,9 @@ export function RetryLab() {
       height={290}
       controls={[range('Client retries', 1, 0, 3), range('Mesh retries', 1, 0, 3)]}
       calculate={attempts}
-      reading={({ clients, sends, total }) => `${clients} × ${sends} = ${total} possible sends to the backend.`}
+      reading={({ clients, sends, total }) =>
+        `${clients} × ${sends} = ${total} possible ${total === 1 ? 'send' : 'sends'} to the backend.`
+      }
       note="Every attempt fails in a way that allows another try. Both limits include retries only. No shared deadline or delay between tries."
     />
   );

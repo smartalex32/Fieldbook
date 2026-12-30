@@ -430,7 +430,8 @@ export default function TraceLab({ initialScenario = 'baseline' }) {
         Resource window {sample.windowStartMs} to {sample.windowEndMs} ms, matched by time and component. The
         reading service used {resources['readings-api'].cpuTimeMs} ms of processor time, paused for{' '}
         {resources['readings-api'].gcPauseMs} ms and held {resources['readings-api'].residentMiB} mebibytes in
-        memory. The database examined {resources['readings-db'].rowsExamined} rows. Transport took{' '}
+        memory. The database examined {resources['readings-db'].rowsExamined}{' '}
+        {resources['readings-db'].rowsExamined === 1 ? 'row' : 'rows'}. Transport took{' '}
         {resources['metadata-client'].transportWaitMs} ms.
       </p>
       <Takeaway>
