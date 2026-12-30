@@ -99,3 +99,43 @@ export function markers(event, reattach) {
   const mounted = privateFile || (event === 'Replace' && reattach);
   return { event, privateFile, detached, mounted, local: Number(privateFile) + Number(mounted) };
 }
+
+// Start with a ready container. Stop observing at the first action.
+export function checks(fault, count) {
+  const failed = fault !== 'Healthy';
+  const action = failed && count >= 3;
+  return {
+    fault,
+    count,
+    tested: failed ? Math.min(count, 3) : count,
+    eligible: action ? 0 : 1,
+    restarts: Number(action && fault === 'Liveness'),
+  };
+}
+export function packing(cpu, memory) {
+  const byCpu = Math.floor(2000 / cpu),
+    byMemory = Math.floor(2048 / memory);
+  return { cpu, memory, byCpu, byMemory, count: Math.min(byCpu, byMemory) };
+}
+export function waves(jobs, workers) {
+  const rounds = Math.ceil(jobs / workers);
+  return { jobs, workers, rounds, seconds: 30 * rounds, empty: rounds * workers - jobs };
+}
+// Minutes 1, 2 and 3 stand for projection, reload and Pod replacement.
+export function setting(source, minute) {
+  const file = source === 'File';
+  return {
+    source,
+    minute,
+    input: minute >= (file ? 1 : 3) ? 'v2' : 'v1',
+    app: minute >= (file ? 2 : 3) ? 'v2' : 'v1',
+  };
+}
+export function endpoints(selector, ready) {
+  const listed = selector === 'pages' ? 2 : 0;
+  return { selector, listed, ready, eligible: Math.min(ready, listed) };
+}
+export function scale(current, use, target, slots) {
+  const suggested = Math.ceil((current * use) / target);
+  return { current, use, target, slots, suggested, waiting: Math.max(0, suggested - slots) };
+}

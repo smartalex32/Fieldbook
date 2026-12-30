@@ -16,7 +16,7 @@ export function Experiment({ controls, calculate, Drawing, height, reading, note
         <svg
           role="img"
           aria-label={result}
-          viewBox={`0 0 400 ${height}`}
+          viewBox={`0 0 400 ${typeof height === 'function' ? height(model) : height}`}
           style={{ width: '100%', maxWidth: 540, display: 'block', margin: 'auto' }}
         >
           <Drawing model={model} />

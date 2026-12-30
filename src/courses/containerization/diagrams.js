@@ -95,6 +95,110 @@ export const diagrams = {
     title: 'Two containers read one volume',
     caption: 'The first renderer writes preview-v2. Its replacement reads that same marker. A separate web request tests whether it can serve a page.',
   },
+  'desired-gap': {
+    title: 'The target survives a host loss',
+    caption: 'The shared record still asks for three copies of version one. Only two remain. A controller requests one replacement.',
+  },
+  'cluster-control-loop': {
+    title: 'Five observations of one copy',
+    caption: 'Node A is worker-a in the supplied record. The Pod exists before it has a node. Only the last column shows one ready container out of one.',
+  },
+  'voter-majority': {
+    title: 'How many votes are enough?',
+    caption: 'Filled dots form the smallest majority. Three and four voters can each lose one. Five can lose two if the remaining voters can communicate.',
+  },
+  'shared-socket': {
+    title: 'Two listeners share one address',
+    caption: 'The main server reaches its helper on local port 81. Port 80 on the same address and protocol is already in use here.',
+  },
+  'probe-tracks': {
+    title: 'Alive throughout, ready for five seconds',
+    caption: 'Startup succeeds at 10 seconds. Pages is ready from 15 until the failed check at 20. No restart occurs.',
+  },
+  'cpu-period': {
+    title: 'A busy thread meets a time limit',
+    caption: 'A 500 millicore limit gives 500 ÷ 1,000 × 100 = 50 milliseconds of execution here. The thread stays alive through the wait.',
+  },
+  'two-rulers': {
+    title: 'Fill both resources together',
+    caption: 'Eight requests fit by processor time, four by memory. The stripes show four Pods using all memory but only half the processor allowance.',
+  },
+  'placement-pair': {
+    title: 'Which machines pass both tests?',
+    caption: 'Each pair shows free processor time above free memory. A and C reach both dotted marks. B has 400 millicores and needs another 100.',
+  },
+  'fragmented-room': {
+    title: 'Spare capacity on separate nodes',
+    caption: 'The two nodes have 1,200 millicores free between them. Each falls 300 short of the 900 that one Pod needs.',
+  },
+  'version-turn': {
+    title: 'Four copies across two versions',
+    caption: 'Three old copies plus one new copy can still serve four shares of work if all are ready.',
+  },
+  'rollout-band': {
+    title: 'One extra copy is still starting',
+    caption: 'The active ceiling is 4 + 1 = 5. Four copies can serve, above the floor of 4 − 1 = 3. The new copy has yet to become available.',
+  },
+  'canary-fan': {
+    title: 'Who sees the new version?',
+    caption: 'Each mark is a request. One diamond in twenty sends 5% to the trial version. A full switch sends all twenty there.',
+  },
+  'conversion-waves': {
+    title: 'Three workers convert twelve documents',
+    caption: 'Each row is a worker. Each numbered task takes 30 seconds. Four waves finish in 120 seconds.',
+  },
+  'cleanup-overlap': {
+    title: 'Two policies for the second start',
+    caption: 'A 75-minute run overlaps the next hourly start by 15 minutes if both can run. Forbid skips that scheduled start while the earlier Job is active.',
+  },
+  'agent-coverage': {
+    title: 'A new node needs an agent',
+    caption: 'A fourth eligible machine takes the agent count from three to four. The separate Pages target stays at three.',
+  },
+  'claim-fit': {
+    title: 'A disk in the wrong zone',
+    caption: 'The volume satisfies the 10 gibibyte claim but only attaches in zone A. A candidate in B can reach none of this storage.',
+  },
+  'stateful-workloads': {
+    title: 'A disk for each stable name',
+    caption: 'The claim template provisions 2 × 10 = 20 GiB. The dashed link needs database replication. With a governing headless Service, name lookup normally publishes a replacement address once the Pod is ready.',
+  },
+  'settings-lag': {
+    title: 'When does the program change?',
+    caption: 'The setting changes at minute zero, the mounted file at one and Pages at two. The environment stays at v1 until Pod replacement at three.',
+  },
+  'credential-split': {
+    title: 'Three permissions, three destinations',
+    caption: 'The worker pulls an image, the application queries a database and a service account grants a separate identity at the cluster interface. Revoking the pull grant need not end a query.',
+  },
+  'service-discovery': {
+    title: 'One connection to a ready endpoint',
+    caption: 'This separate example has three addresses. The name resolves to a virtual address. The solid line reaches one ready Pod. The other ready Pod is an alternative. The crossed path is unavailable.',
+  },
+  'headless-answers': {
+    title: 'One address or two?',
+    caption: 'In this single-network example the ordinary Service returns one virtual address. A headless Service exposes two ready addresses and the caller chooses a peer.',
+  },
+  'tunnel-check': {
+    title: 'Two ways to check a page',
+    caption: 'In the cluster a connection to port 8080 goes through Service forwarding to port 80. A local forward selects one Pod and bypasses those forwarding rules.',
+  },
+  'ingress-and-gateway': {
+    title: 'Two paths share one entrance',
+    caption: 'The platform team runs the secured listener on 443. Application teams manage the routes for / and /render. Each route needs a working Service with ready destinations.',
+  },
+  'entry-break': {
+    title: 'Two requests fail at different points',
+    caption: 'Call A fails the certificate check. Hollow marks show stages it never reaches. Call B matches a route but finds zero ready destinations.',
+  },
+  'ratio-steps': {
+    title: 'Rounding creates a step at 75%',
+    caption: 'With four copies and a 50% target, a filled end includes 75% at six copies. The hollow end excludes it from seven. At 76%, 6.08 rounds up to seven.',
+  },
+  'pending-scale': {
+    title: 'Six suggested, five slots',
+    caption: 'Each square holds one copy. The sixth, shown as a hollow circle, waits. A request for more copies cannot create another machine.',
+  },
   'delivery-pipeline': {
     title: 'One digest in both environments',
     caption: 'A reviewed commit is tested and built, and the registry records the image digest. Staging and production run that same digest. Each environment supplies its own settings, such as replica count and database address.',
@@ -114,21 +218,5 @@ export const diagrams = {
   'isolation-options': {
     title: 'Where application requests go',
     caption: 'A container’s system calls go straight to the shared host kernel, separated by namespaces and cgroups. A VM-backed workload calls its own guest kernel, which reaches the host through hardware virtualisation.',
-  },
-  'cluster-control-loop': {
-    title: 'From desired state to a worker node',
-    caption: 'Every component works through the API server, which stores state in etcd. (1) A client submits the Deployment. (2) Controllers create the Pod. (3) The scheduler binds it to a node. (4) The kubelet starts the container through the runtime. (5) A passing readiness probe marks the Pod Ready.',
-  },
-  'stateful-workloads': {
-    title: 'Persistent identity and storage',
-    caption: 'Each StatefulSet replica keeps its name. With the headless Service shown here, DNS normally publishes a replacement Pod’s address once it is ready. A claim template gives each replica its own storage claim. Each claim binds to a volume backed by a disk in one zone. The database itself must replicate data between replicas.',
-  },
-  'service-discovery': {
-    title: 'A stable name and replaceable backends',
-    caption: 'The client looks up the Service name and gets a virtual address. Forwarding rules send each connection to an address listed as ready in the EndpointSlice. Pod C fails its readiness probe, so it gets no traffic.',
-  },
-  'ingress-and-gateway': {
-    title: 'A shared listener, separate routes',
-    caption: 'Public DNS sends the client to the gateway’s address. The platform team owns the HTTPS listener and its certificate. App teams own routes that match a path and send traffic to their Service, which still needs ready endpoints.',
   },
 };

@@ -2,8 +2,8 @@ import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
 import { diagrams } from './diagrams.js';
 import { Container, Guest, Pids, KernelIsolation, UserMap, RuntimeStack, Bundle, Echo, Drain, Layers, Buried, Cache, Sieve, PlatformFork, Transfer, Detection, Location, Network, Tunnel, HeaderSpace, Return, Persistence, Compose, Marker } from './figures/local.jsx';
+import { Gap, ControlLoop, Majority, Socket, ProbeTracks, Cpu, Packing, Placement, Fragment, Version, Band, Canary, Waves, Cleanup, Coverage, Claim, Stateful, Settings, Identities, Service, Answers, Forward, IngressGateway, Break, Ratio, Pending } from './figures/cluster.jsx';
 import { DeliveryPipeline, ArtifactTrust, OperatorsGitOps, ServiceMesh, IsolationOptions } from './figures/platform.jsx';
-import { ControlLoop, StatefulWorkloads, ServiceDiscovery, IngressGateway } from './figures/cluster.jsx';
 
 const figures = {
   'what-is-a-container': [Container, 196],
@@ -30,15 +30,37 @@ const figures = {
   'persistent-data': [Persistence, 211],
   'compose-a-stack': [Compose, 340],
   'renderer-marker': [Marker, 166],
+  'desired-gap': [Gap, 157],
+  'cluster-control-loop': [ControlLoop, 256],
+  'voter-majority': [Majority, 180],
+  'shared-socket': [Socket, 186],
+  'probe-tracks': [ProbeTracks, 190],
+  'cpu-period': [Cpu, 106],
+  'two-rulers': [Packing, 218],
+  'placement-pair': [Placement, 282],
+  'fragmented-room': [Fragment, 174],
+  'version-turn': [Version, 167],
+  'rollout-band': [Band, 181],
+  'canary-fan': [Canary, 151],
+  'conversion-waves': [Waves, 166],
+  'cleanup-overlap': [Cleanup, 192],
+  'agent-coverage': [Coverage, 219],
+  'claim-fit': [Claim, 208],
+  'stateful-workloads': [Stateful, 258],
+  'settings-lag': [Settings, 252],
+  'credential-split': [Identities, 205],
+  'service-discovery': [Service, 273],
+  'headless-answers': [Answers, 204],
+  'tunnel-check': [Forward, 231],
+  'ingress-and-gateway': [IngressGateway, 359],
+  'entry-break': [Break, 123],
+  'ratio-steps': [Ratio, 241],
+  'pending-scale': [Pending, 111],
   'delivery-pipeline': [DeliveryPipeline, 350],
   'artifact-trust': [ArtifactTrust, 352],
   'operators-and-gitops': [OperatorsGitOps, 392],
   'service-mesh': [ServiceMesh, 326],
   'isolation-options': [IsolationOptions, 352],
-  'cluster-control-loop': [ControlLoop, 370],
-  'stateful-workloads': [StatefulWorkloads, 370],
-  'service-discovery': [ServiceDiscovery, 350],
-  'ingress-and-gateway': [IngressGateway, 358],
 };
 
 export default function Illustration({ lesson, figure = lesson.primaryFigure ?? lesson.id }) {

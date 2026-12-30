@@ -41,7 +41,13 @@ export default {
     orchestration, operations, platforms,
   ],
   glossary,
-    labs: {
+      labs: {
+    'probe-gate': { title: 'Follow repeated health checks', Component: lazy(() => import('./ClusterLabs.jsx').then(m => ({ default: m.ProbeLab }))) },
+    'packed-node': { title: 'Fit complete Pods on one node', Component: lazy(() => import('./ClusterLabs.jsx').then(m => ({ default: m.PackingLab }))) },
+    'batch-waves': { title: 'Schedule parallel conversions', Component: lazy(() => import('./ClusterLabs.jsx').then(m => ({ default: m.WavesLab }))) },
+    'read-settings': { title: 'Follow a setting into Pages', Component: lazy(() => import('./ClusterLabs.jsx').then(m => ({ default: m.SettingsLab }))) },
+    'endpoint-choice': { title: 'Filter destinations for Pages', Component: lazy(() => import('./ClusterLabs.jsx').then(m => ({ default: m.ServiceLab }))) },
+    'scaling-preview': { title: 'Check a scaling suggestion', Component: lazy(() => import('./ClusterLabs.jsx').then(m => ({ default: m.ScaleLab }))) },
     'drain-window': { title: 'Finish a request before shutdown', Component: lazy(() => import('./LocalLabs.jsx').then(m => ({ default: m.DrainLab }))) },
     'layer-view': { title: 'Hide a folder or leave it out', Component: lazy(() => import('./LocalLabs.jsx').then(m => ({ default: m.LayerLab }))) },
     'cache-boundary': { title: 'Find the first changed input', Component: lazy(() => import('./LocalLabs.jsx').then(m => ({ default: m.CacheLab }))) },
