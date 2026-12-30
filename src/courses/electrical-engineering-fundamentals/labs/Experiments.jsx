@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { StagePair, PlotStage } from '../../../components/lab/LabBench.jsx';
+import { Arrow } from '../../../components/lab/FigureKit.jsx';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
 import { Bench, Schematic, Trace, tone } from '../../../components/lab/Apparatus.jsx';
 import { Fork, Windings, Clip, Samples, Drive } from '../figures/experiments.jsx';
@@ -9,8 +10,8 @@ const experiments = {
   fork: {
     initial: 2, min: 1, max: 6, step: 1, name: 'Second resistance', unit: 'kΩ', solve: fork, View: Fork,
     read: s => [['First branch', '6 mA'], ['Second branch', s.second.toFixed(2)+' mA'], ['Source current', s.total.toFixed(2)+' mA']],
-    explain: s => 'Both branches still have 6 V across them. The second takes '+s.second.toFixed(2)+' mA, so the first branch and the source carry different currents.',
-    note: 'Arrow lengths use one current scale. The source supplies the sum of the two branch currents.',
+    explain: s => 'The first branch stays at 6 mA because it still has 6 V across 1 kΩ. The second takes '+s.second.toFixed(2)+' mA, so the first branch and the source carry different currents.',
+    note: 'Thicker arrows show larger currents on the same scale. The source supplies the sum of the two branch currents.',
   },
   turns: {
     initial: 3, min: 1, max: 6, step: 1, name: 'Primary turns per secondary turn', unit: 'to 1', solve: transformer, View: Windings,
@@ -35,10 +36,15 @@ const experiments = {
     explain: s => s.rate<100 ? 'Both curves pass through every sample. The lower frequency '+s.apparent+' Hz can masquerade as the original.' :
       s.rate===100 ? 'The samples alternate between the two extremes. This boundary case depends on phase. A sine starting at zero would give all zero samples.' :
       'The 50 Hz tone is below half the sample rate. Its apparent frequency stays at 50 Hz.',
-    note: 'The dots show the first 50 ms. The frequency marker gives the lowest matching non-negative frequency. Its height does not estimate signal strength.',
-    Plot: ({state}) => <Trace label="Apparent frequency compared with the sampling limit" xLabel="Frequency (Hz)" yLabel="Relative height"
+    note: 'The dots show the first 50 ms. The ring marks the original tone. Below 100 samples per second the arrow reflects it across half the sample rate to the lowest matching frequency. Its height does not estimate signal strength.',
+    Plot: ({state}) => <Trace label={`Original tone at 50 Hz, half rate at ${state.rate/2} Hz and apparent tone at ${state.apparent} Hz`} xLabel="Frequency (Hz)" yLabel="Relative height"
       xRange={[0,80]} xTicks={[0,20,40,60,80]} yRange={[0,1.2]} yTicks={[0,1]}
-      lines={[{name:'Apparent tone',data:[[state.apparent,0],[state.apparent,1]],tone:tone.teal}]}
+      lines={[{name:'Apparent tone',data:[[state.apparent,0],[state.apparent,1]],tone:tone.teal},
+        {name:'Original tone',data:[[50,0],[50,1]],tone:tone.blue,pattern:'dashed'}]}
+      overlay={(x,y)=><>
+        <circle cx={x(50)} cy={y(1)} r="7" stroke={tone.blue} strokeWidth="2" fill="none" />
+        {state.rate<100 && <Arrow x1={x(50)} y1={y(.65)} x2={x(state.apparent)} y2={y(.65)} color={tone.blue} head={7} />}
+      </>}
       limits={[{name:'Half the sample rate',vertical:true,value:state.rate/2,tone:tone.amber}]}
       markers={[{at:[state.apparent,1],tone:tone.ink}]} />,
   },

@@ -76,7 +76,7 @@ test('divider current, time constants and half-power width track the selected ci
   await expect(lab).toContainText('1.667 V');
   const load = lab.getByRole('slider', { name: 'Load resistance' });
   await load.press('ArrowRight');
-  await load.press('ArrowRight');
+  await expect(load).toHaveAttribute('aria-valuetext', '20 kΩ');
   await expect(lab).toContainText('2.000 V');
   await page.goto(route + 'rc-rl-transients');
   const resistance = lab.getByRole('slider', { name: 'Series resistance' });
@@ -137,4 +137,49 @@ test('each new experiment reaches the comparison requested in its lesson', async
   await expect(lab).toContainText('2.381 V');
   await lab.getByRole('slider', { name: 'Load resistance' }).press('End');
   await expect(lab).toContainText('2.488 V');
+});
+
+test('electric and magnetic flux open distinct definitions', async ({page}) => {
+  for (const [lesson, term, unit] of [
+    ['charge-field-voltage', 'Electric flux', 'V·m'],
+    ['transformers', 'magnetic flux', 'webers'],
+  ]) {
+    await page.goto(route + lesson);
+    await page.getByRole('button', {name:term,exact:true}).first().click();
+    await expect(page.getByRole('tooltip')).toContainText(unit);
+    await expect(page.getByRole('button', {name:'flux',exact:true})).toHaveCount(0);
+  }
+});
+
+test('the divider shows volts to three decimals without exposing later port concepts', async ({page}) => {
+  await page.goto(route + 'series-parallel');
+  const lab = page.locator('.experiment');
+  await expect(lab.locator('.lab-metrics')).toContainText('2.500 V');
+  await expect(lab.locator('.lab-metrics dt')).toHaveCount(5);
+  await lab.getByRole('checkbox').check();
+  await expect(lab.locator('.lab-metrics')).toContainText('1.667 V');
+  await expect(lab).not.toContainText(/output resistance|R_th|mV/i);
+});
+
+test('the first AC labs give voltage its own scale and teach gain before decibels', async ({page}) => {
+  const lab=page.locator('.experiment');
+  await page.goto(route+'ac-phasors');
+  await expect(lab.getByRole('slider')).toHaveCount(2);
+  const voltage=lab.getByRole('slider',{name:'RMS voltage'});
+  await voltage.press('End');
+  await expect(lab.locator('.lab-metrics')).toContainText('14.14 V');
+  await page.goto(route+'impedance');
+  await expect(lab.getByRole('slider')).toHaveCount(1);
+  await expect(lab.getByRole('combobox')).toHaveCount(0);
+  await expect(lab).not.toContainText(/dB|half power|passband|RLC/i);
+  await expect(lab.locator('.lab-metrics')).toContainText('0.7071');
+  await page.goto(route+'op-amps-filters');
+  const ratio=lab.getByRole('slider',{name:'Frequency ratio'});
+  await ratio.press('Home');
+  for (let i=1;i<=21;i++) {
+    await ratio.press('ArrowRight');
+    if (i===7) await expect(lab.locator('.lab-metrics')).toContainText('-0.97 dB');
+  }
+  await expect(ratio).toHaveAttribute('aria-valuetext','12.5 × corner');
+  await expect(lab.locator('.lab-metrics')).toContainText('-21.97 dB');
 });

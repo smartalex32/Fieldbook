@@ -16,23 +16,22 @@ const pxPerSecondPerMilliamp = 5;
 /* ───────────────────────── Voltage, current and resistance ───────────────────────── */
 
 function OhmScene({ voltage, resistance, current, power, offset }) {
-  const loop = [[70, 64], [330, 64], [330, 196], [70, 196], [70, 64]];
-  const heat = Math.min(1, power / 0.25);
-  return <Schematic height={252}
+  const loop = [[70, 100], [70, 64], [330, 64], [330, 196], [70, 196], [70, 160]];
+  const heat = Math.min(1, power / 0.05);
+  return <Schematic height={215}
     label={`A ${fixed(voltage, 1)} volt source drives ${fixed(current * 1000, 3)} milliamps through a ${resistance} ohm resistor, which turns ${fixed(power * 1000, 2)} milliwatts into heat.`}>
-    <Label x={12} y={24} anchor="start" size={15}>Circuit</Label>
+    <Label x={12} y={24} anchor="start" size={17}>Circuit</Label>
     <rect x={312} y={96} width={36} height={68} rx="8" fill={tone.rose} fillOpacity={0.05 + 0.35 * heat} />
     <Wire points={[[70, 100], [70, 64], [330, 64], [330, 100]]} />
     <Wire points={[[330, 160], [330, 196], [70, 196], [70, 160]]} />
     <Source from={[70, 160]} to={[70, 100]} />
     <Resistor from={[330, 100]} to={[330, 160]} />
     {current > 0 && <Flow points={loop} offset={offset} color={tone.blue} />}
-    <Label x={103} y={136} anchor="start" size={15} mono>{fixed(voltage, 1) + ' V'}</Label>
-    <Label x={292} y={126} anchor="end" size={15} mono>{resistance + ' Ω'}</Label>
-    <Label x={292} y={146} anchor="end" size={14} weight={500} fill={tone.rose} mono>{fixed(power * 1000, 1) + ' mW'}</Label>
+    <Label x={103} y={136} anchor="start" size={17} mono>{fixed(voltage, 1) + ' V'}</Label>
+    <Label x={292} y={119} anchor="end" size={17} mono>{resistance + ' Ω'}</Label>
+    <Label x={292} y={150} anchor="end" size={17} weight={500} fill={tone.rose} mono>{fixed(power * 1000, 1) + ' mW'}</Label>
     {current > 0 && <Arrow x1={170} y1={44} x2={230} y2={44} color={tone.blue} width={2.4} head={9} />}
-    <Label x={200} y={36} size={15} fill={tone.blue} mono>{'I ' + fixed(current * 1000, 2) + ' mA'}</Label>
-    <Label x={200} y={232} size={13.5} weight={500} fill={tone.muted}>dots move at a pace set by the current</Label>
+    <Label x={200} y={36} size={17} fill={tone.blue} mono>{'I ' + fixed(current * 1000, 2) + ' mA'}</Label>
   </Schematic>;
 }
 
@@ -45,26 +44,30 @@ export function OhmLab() {
   return <Bench
     controls={<>
       <Slider name="Source voltage" value={voltage} min={0} max={5} step={0.1} format={volts} onChange={setVoltage} />
-      <Slider name="Resistance" value={resistance} min={100} max={2000} step={100} format={ohms} onChange={setResistance} />
+      <Slider name="Resistance" value={resistance} min={500} max={2000} step={100} format={ohms} onChange={setResistance} />
     </>}
     metrics={[['Current', milliamps(current)], ['Power', (power * 1000).toFixed(2) + ' mW']]}
     takeaway="For a fixed resistor, current rises in a straight line with voltage. At fixed voltage, doubling resistance halves the current and the heating power."
-    notes="Ideal voltage source and linear resistor at a fixed temperature. The dot marks the selected voltage on the current–voltage line. Reference lines show 500 Ω and 2,000 Ω.">
+    notes="Ideal voltage source and linear resistor at a fixed temperature. The orange point marks the selected voltage on the current–voltage line. Reference lines show 500 Ω and 2,000 Ω.">
     <StagePair>
-      <PlotStage formula="I = V / R" status={current > 0 ? `${fixed(current * 1000, 2)} mA` : 'NO CURRENT'} tone={current > 0 ? 'primary' : 'signal'}>
+      <PlotStage formula="P = V × I" status={`${fixed(power * 1000, 1)} mW`}>
         <OhmScene voltage={voltage} resistance={resistance} current={current} power={power} offset={playhead.time} />
         <Playback playhead={playhead} readout={current > 0 ? 'Current flow · paced by I' : 'No current to show'} />
       </PlotStage>
-      <PlotStage formula="P = V I" status={`${fixed(power * 1000, 1)} mW`}
-        captionLeft={`Slope 1/R = ${fixed(1000 / resistance, 2)} mA/V`} captionRight="Dot: selected voltage">
+      <PlotStage formula="I = V / R" status={`${fixed(current * 1000, 2)} mA`}
+        captionLeft={`Slope 1/R = ${fixed(1000 / resistance, 2)} mA/V`} captionRight="Orange point at selected voltage">
         <Trace label="Resistor current versus voltage with the selected operating point and reference resistances"
-          xLabel="Voltage (V)" yLabel="Current (mA)" xRange={[0, 5]} yRange={[0, 52]}
-          xTicks={[0, 1, 2, 3, 4, 5]} yTicks={[0, 10, 20, 30, 40, 50]}
+          xLabel="Voltage (V)" yLabel="Current (mA)" xRange={[0, 5]} yRange={[0, 12]}
+          xTicks={[0, 1, 2, 3, 4, 5]} compactXTicks={[0, 1, 2, 3, 4, 5]} yTicks={[0, 2, 4, 6, 8, 10, 12]}
           lines={[
             { name: `Selected ${resistance} Ω`, data: line(resistance), tone: tone.blue, width: 3 },
             { name: '500 Ω', data: line(500), tone: tone.muted, pattern: 'dashed', width: 1.6 },
             { name: '2,000 Ω', data: line(2000), tone: tone.muted, pattern: 'dotted', width: 1.8 },
           ]}
+          overlay={(x,y)=><>
+            <Label x={x(3.4)} y={y(6.8)-21} size={13}>500 Ω</Label>
+            <Label x={x(3.4)} y={y(1.7)+18} size={13}>2,000 Ω</Label>
+          </>}
           cursor={voltage}
           markers={[{ at: [voltage, current * 1000], tone: tone.amber }]} />
       </PlotStage>
@@ -76,16 +79,15 @@ export function OhmLab() {
 
 const upper = 10_000;
 const logTicks = [5, 10, 20, 50, 100, 200, 500, 1000];
-const compactLogTicks = [5, 20, 100];
+const compactLogTicks = [5, 10, 20, 100];
 
 function DividerScene({ voltage, lower, load, connected, result, offset }) {
   const top = 62;
   const bottom = 206;
   const node = [214, top];
   const pace = amps => amps * 1000 * 60;
-  return <Schematic height={262}
+  return <Schematic height={239}
     label={`Divider with a ${fixed(voltage, 1)} volt source, a 10 kilohm upper leg and a ${lower} kilohm lower leg. The load of ${load} kilohms is ${connected ? 'connected' : 'open'}. Output ${volts(result.outputVoltage)}. Supply current ${milliamps(result.sourceCurrent)}, lower-leg current ${milliamps(result.lowerCurrent)} and load current ${milliamps(result.loadCurrent)}.`}>
-    <Label x={12} y={24} anchor="start" size={15}>Divider circuit</Label>
     <Wire points={[[46, 104], [46, top], [86, top]]} />
     <Wire points={[[150, top], [340, top], [340, 80]]} />
     <Wire points={[[214, top], [214, 104]]} />
@@ -104,17 +106,13 @@ function DividerScene({ voltage, lower, load, connected, result, offset }) {
     {result.lowerCurrent > 0 && <Flow points={[[214, top], [214, bottom]]} offset={offset * pace(result.lowerCurrent)} color={tone.blue} />}
     {result.loadCurrent > 0 && <Flow points={[[214, top], [340, top], [340, bottom], [214, bottom]]} offset={offset * pace(result.loadCurrent)} color={tone.teal} />}
     {result.sourceCurrent > 0 && <Flow points={[[214, bottom], [46, bottom], [46, 164]]} offset={offset * pace(result.sourceCurrent)} color={tone.blue} />}
-    <Label x={118} y={44} size={14.5} mono>10 kΩ</Label>
-    <Label x={22} y={140} anchor="middle" size={14} mono>{fixed(voltage, 1)}</Label>
-    <Label x={22} y={156} anchor="middle" size={13} weight={500} fill={tone.muted}>V</Label>
-    <Label x={226} y={138} anchor="start" size={14.5} mono>{lower + ' kΩ'}</Label>
-    <Label x={318} y={166} anchor="end" size={14.5} mono fill={connected ? tone.teal : tone.muted}>{load + ' kΩ'}</Label>
-    <Label x={352} y={104} anchor="start" size={13.5} weight={500} fill={tone.muted}>{connected ? 'closed' : 'open'}</Label>
-    <Label x={214} y={44} size={15} fill={tone.amber} mono>{volts(result.outputVoltage)}</Label>
-    <Label x={226} y={196} anchor="start" size={13.5} fill={tone.blue} mono>{milliamps(result.lowerCurrent)}</Label>
-    <Label x={130} y={226} size={13.5} fill={tone.blue} mono>{milliamps(result.sourceCurrent) + ' supply'}</Label>
-    {connected && <Label x={340} y={226} size={13.5} fill={tone.teal} mono>{milliamps(result.loadCurrent)}</Label>}
-    <Label x={200} y={252} size={13.5} weight={500} fill={tone.muted}>0 V return · dots paced by each branch current</Label>
+    <Label x={118} y={44} size={17} mono>10 kΩ</Label>
+    <Label x={72} y={140} anchor="start" size={17} mono>{fixed(voltage, 1) + ' V'}</Label>
+    <Label x={196} y={103} anchor="end" size={17} mono>{lower + ' kΩ'}</Label>
+    <Label x={322} y={170} anchor="end" size={17} mono fill={connected ? tone.teal : tone.muted}>{load + ' kΩ'}</Label>
+    <Label x={323} y={104} anchor="end" size={17} fill={tone.muted}>{connected ? 'Closed' : 'Open'}</Label>
+    <Label x={214} y={44} size={17} fill={tone.amber} mono>{result.outputVoltage.toFixed(3)+' V'}</Label>
+    <Label x={145} y={226} size={17}>0 V return</Label>
   </Schematic>;
 }
 
@@ -133,29 +131,30 @@ export function DividerLab({ initialLoad = 10, initiallyConnected = false, showP
     return [exponent, loaded(10 ** exponent)];
   });
   const drop = result.openVoltage > 0 ? 1 - result.outputVoltage / result.openVoltage : 0;
-  const yTop = 5;
+  const lowerPair = connected ? 1 / (1 / lowerResistance + 1 / loadResistance) : lowerResistance;
   return <Bench
     controls={<>
       <Slider name="Source voltage" value={voltage} min={0} max={5} step={0.1} format={volts} onChange={setVoltage} />
       <Slider name="Lower leg" value={lowerResistance} min={5} max={20} step={1} format={value => value + ' kΩ'} onChange={setLowerResistance} />
-      <Slider name="Load resistance" value={loadResistance} min={5} max={1000} step={5} format={value => value + ' kΩ'} onChange={setLoadResistance} />
+      <Slider name="Load resistance" value={logTicks.indexOf(loadResistance)} min={0} max={logTicks.length - 1}
+        format={index => logTicks[index] + ' kΩ'} onChange={index => setLoadResistance(logTicks[index])} />
       <label className="lab-toggle"><input type="checkbox" checked={connected} onChange={event => setConnected(event.target.checked)} /> Connect load</label>
     </>}
     metrics={[
-      ['Output voltage', volts(result.outputVoltage), connected && drop > 0.1 ? 'signal' : undefined],
-      ['Output to 1 mV', result.outputVoltage.toFixed(3) + ' V'],
+      ['Output voltage', result.outputVoltage.toFixed(3) + ' V', connected && drop > 0.1 ? 'signal' : undefined],
       ['Supply current', milliamps(result.sourceCurrent)],
       ['Lower-leg current', milliamps(result.lowerCurrent)],
       ['Load current', milliamps(result.loadCurrent)],
       ['Open-circuit output', volts(result.openVoltage)],
     ]}
     takeaway={voltage === 0 ? 'Both branches are at zero volts. No current flows.' :
-      connected ? 'The load draws current through the upper resistor. A load equal to the output resistance halves the open voltage.' :
+      connected ? (showPort ? 'A load equal to the output resistance halves the open voltage.' :
+        'The load gives current a second path. The lower pair has less resistance than the lower leg alone, so the output voltage falls.') :
         'The open switch leaves the lower leg alone. The ring predicts ' + preview.outputVoltage.toFixed(3) + ' V if the load is connected.'}
-    notes={showPort ? 'On the port line, each extra milliamp lowers the output by ' + outputKilohms.toFixed(3) + ' V. The two lower currents add to the supply current.'
-      : 'The two lower currents add to the supply current. Equal widths on the load axis represent equal ratios of resistance.'}>
+    notes={showPort ? 'On the port line, each extra 0.1 mA lowers the output by ' + (outputKilohms / 10).toFixed(3) + ' V. The two lower currents add to the supply current.'
+      : 'With the switch open, the lower pair means just the lower resistor. Close it to put the load in parallel with that resistor. Equal widths on the load axis represent equal ratios of resistance.'}>
     <StagePair>
-      <PlotStage formula="I_supply = I_lower + I_load" status={connected ? `LOADED · ${fixed(100 * drop, 1)}% SAG` : 'OPEN CIRCUIT'}
+      <PlotStage formula="Supply current = lower current + load current" status={connected ? `LOADED · ${fixed(100 * drop, 1)}% SAG` : 'OPEN CIRCUIT'}
         tone={connected && drop > 0.1 ? 'signal' : connected ? 'primary' : 'success'}>
         <DividerScene voltage={voltage} lower={lowerResistance} load={loadResistance} connected={connected} result={result} offset={playhead.time} />
         <Playback playhead={playhead} readout="Dots paced by branch current" />
@@ -164,20 +163,20 @@ export function DividerLab({ initialLoad = 10, initiallyConnected = false, showP
         status={connected ? 'LOAD CONNECTED' : 'OPEN PORT'}>
         <Trace label="Terminal voltage versus current delivered to the load"
           xLabel="Load current (mA)" yLabel="Terminal voltage (V)" xRange={[0,.5]} yRange={[0,3.5]}
-          xTicks={[0,.1,.2,.3,.4,.5]} yTicks={[0,1,2,3]}
+          xTicks={[0,.1,.2,.3,.4,.5]} compactXTicks={[0,.1,.2,.3,.4,.5]} yTicks={[0,1,2,3]}
           lines={[{ name:'Port line', data:[[0,result.openVoltage],[voltage/10,0]], tone:tone.teal }]}
+          limits={voltage > 0 ? [{name:'Load equals output resistance', value:voltage/20, vertical:true, tone:tone.muted, pattern:'dotted'}] : []}
           markers={[{ name:'Present output', at:[result.loadCurrent*1000,result.outputVoltage], tone:tone.ink }]}
           overlay={(x,y)=>!connected && <circle cx={x(preview.loadCurrent*1000)} cy={y(preview.outputVoltage)}
             r="6" fill="none" stroke={tone.amber} strokeWidth="2.5" />} />
-      </PlotStage> : <PlotStage formula="V_out = V_oc · R_L / (R_L + R_th)" status={`R_th ${fixed(outputKilohms, 2)} kΩ`}
-        captionLeft={`Open circuit ${volts(result.openVoltage)}`} captionRight={connected ? 'Dot: connected load' : 'Ring: load if connected'}>
-        <Trace label="Divider output voltage against load resistance on a logarithmic axis, with the open-circuit voltage and the output resistance marked"
-          xLabel="Load resistance (kΩ, log scale)" yLabel="Output voltage (V)" xRange={[Math.log10(5), 3]} yRange={[0, yTop]}
-          xTicks={[]} yTicks={[0, 1, 2, 3, 4, 5]}
+      </PlotStage> : <PlotStage formula="Output = supply × lower pair / (10 kΩ + lower pair)" status={`Lower pair ${fixed(lowerPair, 2)} kΩ`}
+        captionLeft={`Open circuit ${volts(result.openVoltage)}`} captionRight={connected ? 'Dot at connected load' : 'Ring if connected'}>
+        <Trace label="Divider output voltage against load resistance on a logarithmic axis, with the open-circuit voltage marked"
+          xLabel="Load resistance (kΩ, log scale)" yLabel="Output voltage (V)" xRange={[Math.log10(5), 3]} yRange={[0, 3.5]}
+          xTicks={[]} yTicks={[0, 1, 2, 3]}
           lines={[{ name: 'Loaded output', data: curve, tone: tone.teal }]}
           limits={[
             { name: 'Open-circuit output', value: result.openVoltage, tone: tone.amber },
-            ...(outputKilohms >= 5 ? [{ name: 'Load equals output resistance', value: Math.log10(outputKilohms), vertical: true, tone: tone.muted, pattern: 'dotted' }] : []),
           ]}
           cursor={Math.log10(loadResistance)}
           overlay={(x, y, { top, bottom }) => <g>

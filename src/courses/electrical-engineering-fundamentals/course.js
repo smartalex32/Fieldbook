@@ -80,11 +80,11 @@ export default {
       Component: lazy(() => import('./labs/CircuitsLab.jsx').then(module => ({ default: module.DividerLab }))),
     },
     transients: {
-      title: 'RC, RL and RLC step responses',
+      title: 'Compare step responses',
       Component: lazy(() => import('./labs/ResponseLabs.jsx').then(module => ({ default: module.TransientLab }))),
     },
     phasors: {
-      title: 'Phase, waveforms and AC power',
+      title: 'Compare AC waveforms',
       Component: lazy(() => import('./labs/ResponseLabs.jsx').then(module => ({ default: module.PhasorLab }))),
     },
     'frequency-response': {
