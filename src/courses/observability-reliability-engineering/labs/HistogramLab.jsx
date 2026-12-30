@@ -197,7 +197,7 @@ function CumulativePanel({ result, coarse, onTime }) {
                 <circle cx={sx(bound)} cy={sy(count)} r="5" fill={violet} stroke={plotFill} strokeWidth="2" />
                 <T
                   x={sx(bound) + (bound === 500 ? -12 : 7)}
-                  y={sy(count) + (count > 80 ? 17 : -9)}
+                  y={sy(count) + (count >= 98 ? 30 : count > 80 ? 18 : -9)}
                   anchor={bound === 500 ? 'end' : 'start'}
                   tone={violet}
                   size={11}
@@ -251,10 +251,12 @@ export default function HistogramLab() {
       <Legend
         items={[
           ['Raw observations', wave],
-          ['Bound and stored count', violet, 'dashed'],
+          ['Bucket bound', violet, 'dashed'],
+          ['Stored count', violet, 'dot'],
           ['Rank 95 and its bucket', signal, 'band'],
           ['250 ms contract', danger],
-          ['Raw total and mean marker', secondary, 'dot'],
+          ['Running total of raw values', secondary],
+          ['Mean', secondary, 'triangle'],
         ]}
       />
       <ControlGroup title="Observations and buckets">

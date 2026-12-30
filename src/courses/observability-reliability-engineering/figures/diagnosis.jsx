@@ -50,33 +50,74 @@ export function Gap({ model }) {
   );
 }
 function Waterfalls({ cases }) {
+  const tones = {
+    prepare: c.violet,
+    database: c.warning,
+    metadata: c.primary,
+    handler: c.ink,
+    finish: c.secondary,
+  };
+  const end = cases.length * 89 + 71;
   return (
     <>
-      <Tracks
-        x={96}
-        w={282}
-        y={14}
-        domain={[0, 300]}
-        ticks={[0, 60, 120, 180, 240, 300]}
-        unit="Milliseconds from request start"
-        tracks={cases.map(([label, key]) => {
-          const { criticalPath, spans } = replayRequest(key, 0);
-          return {
-            label,
-            spans: criticalPath.map((k) => {
-              const { start, duration } = spans.find((s) => s.key === k);
-              return {
-                from: start,
-                to: start + duration,
-                label: duration >= 40 ? String(duration) : null,
-                tone: { prepare: c.violet, metadata: c.primary, database: c.warning, finish: c.secondary }[k],
-              };
-            }),
-          };
-        })}
-      />
-      <Label x={200} y={cases.length * 42 + 78}>
-        Prepare · longer call · return (10 ms)
+      {['Prepare', 'Database', 'Return', 'Metadata client', 'Handler inside client'].map((label, i) => {
+        const x = [14, 145, 291, 14, 188][i],
+          y = i < 3 ? 16 : 41;
+        return (
+          <g key={label}>
+            <Bar x={x} y={y - 8} w={20} h={11} tone={tones[Object.keys(tones)[[0, 1, 4, 2, 3][i]]]} fill={0.7} />
+            <Label x={x + 28} y={y + 3} anchor="start" size={14}>
+              {label}
+            </Label>
+          </g>
+        );
+      })}
+      {cases.map(([name, key], i) => {
+        const { spans, elapsedMs, evidence } = replayRequest(key, 0);
+        const clues = {
+          cpu: `CPU ${evidence.cpuMs} ms`,
+          memory: `Pause ${evidence.pauseMs} ms`,
+          network: `Transport wait ${evidence.transportMs} ms`,
+          database: `${evidence.rowsExamined.toLocaleString('en')} rows examined`,
+          dependency: 'metadata_failed',
+        };
+        return (
+          <g key={key} transform={`translate(0 ${i * 89 + 59})`}>
+            <Label x={14} y={14} anchor="start">
+              {name} · {elapsedMs} ms
+            </Label>
+            <Label x={14} y={33} anchor="start" size={14} tone={c.muted}>
+              {clues[key]}
+            </Label>
+            {spans.slice(1).map((s) => {
+              const x = 20 + s.start * 1.2,
+                w = s.duration * 1.2;
+              const handler = s.key === 'handler';
+              return (
+                <g key={s.key}>
+                  <Bar
+                    x={x}
+                    y={handler ? 65 : s.key === 'metadata' ? 61 : 41}
+                    w={w}
+                    h={handler ? 8 : 16}
+                    tone={tones[s.key]}
+                    fill={handler ? 1 : 0.46}
+                  />
+                  {handler && key === 'dependency' && <Cross x={x + w / 2} y={69} color={c.danger} />}
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+      <Line d={`M20 ${end}H380`} />
+      {[0, 60, 120, 180, 240, 300].map((t) => (
+        <Label key={t} x={20 + t * 1.2} y={end + 21}>
+          {t}
+        </Label>
+      ))}
+      <Label x={200} y={end + 46}>
+        Milliseconds from request start
       </Label>
     </>
   );
@@ -84,19 +125,19 @@ function Waterfalls({ cases }) {
 export const Same = () => (
   <Waterfalls
     cases={[
-      ['CPU', 'cpu'],
-      ['Transport', 'network'],
+      ['CPU work', 'cpu'],
+      ['Network delay', 'network'],
     ]}
   />
 );
 export const Five = () => (
   <Waterfalls
     cases={[
-      ['CPU', 'cpu'],
-      ['Pause', 'memory'],
-      ['Transport', 'network'],
-      ['Scan', 'database'],
-      ['Error 503', 'dependency'],
+      ['CPU work', 'cpu'],
+      ['Memory pressure', 'memory'],
+      ['Network delay', 'network'],
+      ['Database scan', 'database'],
+      ['Dependency error', 'dependency'],
     ]}
   />
 );
@@ -147,7 +188,11 @@ export function Outcomes({ model }) {
   return (
     <>
       <Label x={12} y={20} anchor="start">
-        100 starts · crosses fail, rings lack a map
+        {model.degraded
+          ? 'Rings mark missing map overlays'
+          : model.errors || model.late
+            ? 'Crosses are late or failed readings'
+            : 'All 100 readings meet the goal'}
       </Label>
       <Hundred
         y={44}
@@ -435,7 +480,7 @@ export function FastErrors() {
             <Label x={54} y={49}>
               {after ? 'No map' : '503'}
             </Label>
-            <Label x={222} y={78}>
+            <Label x={222} y={38}>
               80 ms · status 200
             </Label>
             <Line d="M362.1 34v68" tone={c.ink} width={3} />
@@ -443,7 +488,7 @@ export function FastErrors() {
         );
       })}
       <Label x={200} y={249}>
-        Ordered by time · rank 1 to 100
+        Fastest to slowest · rank 1 to 100
       </Label>
     </>
   );

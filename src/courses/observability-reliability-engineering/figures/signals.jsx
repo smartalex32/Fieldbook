@@ -1,7 +1,7 @@
 import React from 'react';
 import { Arrow, Axis, Bar, c, Clock, Dot, exchangeTone, Fields, Label, Line } from './parts.jsx';
 import { seriesCount, histogram } from '../labs/models.js';
-import { replayRequest } from '../capstone/station-model.mjs';
+import { isCriticalSpan, replayRequest } from '../capstone/station-model.mjs';
 
 export function Journey() {
   const lanes = [40, 126, 219, 308];
@@ -125,11 +125,11 @@ export function Gauge() {
           </Label>
         </g>
       ))}
-      <Label x={278} y={71} tone={c.primary}>
-        Taken
+      <Label x={258} y={71} tone={c.primary}>
+        Counter · taken
       </Label>
-      <Label x={292} y={125} tone={c.secondary}>
-        Busy
+      <Label x={144} y={124} tone={c.secondary}>
+        UpDownCounter · busy
       </Label>
     </>
   );
@@ -223,39 +223,60 @@ export function Series({ model = seriesCount(4, 3, 5, 1) }) {
 }
 export function Buffered() {
   return (
-    <Clock
-      end={300}
-      ticks={[0, 100, 200, 260, 300]}
-      rows={[
-        ['Event', 0, 200, c.primary, '200 ms'],
-        ['Observed', 200, 260, c.secondary, '60 ms'],
-      ]}
-    />
+    <>
+      <Line d="M20 72H380" />
+      <Line d="M260 51V39H332V51" tone={c.axis} />
+      <Label x={296} y={24}>
+        60 ms delay
+      </Label>
+      <Dot x={260} y={72} r={6} />
+      <Dot x={332} y={72} r={6} tone={c.secondary} />
+      <Line d="M260 80v14h-25" tone={c.primary} />
+      <Label x={227} y={99} anchor="end" tone={c.primary}>
+        Happened · 200 ms
+      </Label>
+      <Line d="M332 80v40h-25" tone={c.secondary} />
+      <Label x={299} y={125} anchor="end" tone={c.secondary}>
+        First seen · 260 ms
+      </Label>
+      <Label x={20} y={62} anchor="start">
+        Request starts · 0 ms
+      </Label>
+    </>
   );
 }
 export function Parent() {
   return (
     <>
-      {['A', 'B'].map((s, i) => (
-        <g key={s} transform={`translate(0 ${i * 100})`}>
-          <Label x={12} y={20} anchor="start">
-            Outgoing call from {s}
+      {['A', 'B', 'C'].map((s, i) => (
+        <g key={s} transform={`translate(0 ${i * 125})`}>
+          <Bar x={14} y={5} w={138} h={33} tone={c.axis} />
+          <Label x={83} y={27}>
+            Service {s}
           </Label>
-          <Fields
-            x={12}
-            y={31}
-            w={376}
-            items={['00', 'Trace T', 'Parent ' + s, 'Flags'].map((label, j) => ({
-              label,
-              size: [1, 3, 2, 1][j],
-              note: [2, 32, 16, 2][j],
-              tone: j === 2 ? c.accent : c.primary,
-            }))}
-          />
+          {i < 2 && (
+            <>
+              <Label x={257} y={27} tone={c.accent}>
+                Span {s}
+              </Label>
+              <Arrow x1={257} x2={257} y1={32} y2={58} color={c.accent} />
+              <Arrow x1={83} x2={83} y1={39} y2={128} color={c.primary} />
+              <Fields
+                x={28}
+                y={60}
+                w={333}
+                items={['00', 'Trace T', 'Parent ' + s, 'Flags'].map((label, j) => ({
+                  label,
+                  size: [1, 2.6, 2, 1.1][j],
+                  tone: j === 2 ? c.accent : c.primary,
+                }))}
+              />
+            </>
+          )}
         </g>
       ))}
-      <Label x={200} y={216}>
-        Hexadecimal characters per field
+      <Label x={200} y={315}>
+        Field lengths · 2, 32, 16, 2 hex characters
       </Label>
     </>
   );
@@ -277,7 +298,7 @@ export function Join() {
       </Label>
       <Arrow x1={283} x2={283} y1={141} y2={105} color={c.accent} />
       <Label x={283} y={163}>
-        T/B · metadata_timeout
+        T/B · database_timeout
       </Label>
     </>
   );
@@ -382,7 +403,7 @@ function Lookup({ scenario = 'baseline', nested = false }) {
       names[s.key],
       s.start,
       s.start + s.duration,
-      trace.criticalPath.includes(s.key) ? c.primary : c.secondary,
+      isCriticalSpan(trace, s.key) ? c.primary : c.secondary,
     ]);
   return (
     <Clock rows={rows} end={300} ticks={[0, 50, 100, 150, 200, 250, 300]} limit={{ at: 250, label: 'Deadline' }} />

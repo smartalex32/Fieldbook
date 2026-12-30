@@ -68,7 +68,7 @@ const figures = {
   'reset-trace': [Reset, 240],
   'label-lattice': [Series, 225],
   'buffered-log': [Buffered, 142],
-  'parent-change': [Parent, 232],
+  'parent-change': [Parent, 330],
   'join-record': [Join, 181],
   'ranked-tail': [Tail, 241],
   'bucket-differences': [Differences, 207],
@@ -102,7 +102,7 @@ const figures = {
   'restore-check': [RestoreCheck, 240],
   'matched-slices': [Matched, 259],
   'handler-gap': [Gap, 278],
-  'same-latency': [Same, 177],
+  'same-latency': [Same, 308],
   'warm-reader': [Warm, 228],
   'blind-session': [Blind, 149],
   'controlled-fault': [Controlled, 383],
@@ -114,7 +114,7 @@ const figures = {
   'offline-gap': [OfflineGap, 215],
   'buffer-volume': [Volume, 241],
   'fixed-offer': [Offer, 205],
-  'five-causes': [Five, 304],
+  'five-causes': [Five, 575],
   'fast-errors': [FastErrors, 266],
 };
 

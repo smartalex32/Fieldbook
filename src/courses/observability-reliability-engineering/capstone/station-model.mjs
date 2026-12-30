@@ -30,7 +30,7 @@ export function nearestRank(values, fraction) {
 }
 
 function faultAtSlot(scenario, slot, mitigated) {
-  return !mitigated && slot % 5 === 0 ? scenario : 'baseline';
+  return (!mitigated || scenario === 'dependency') && slot % 5 === 0 ? scenario : 'baseline';
 }
 
 // This simulated sampler uses fixed-duration resource windows and no trace IDs.
@@ -49,7 +49,7 @@ export function sampleStationResources(scenario, mitigated = false) {
           residentMiB: fault === 'memory' ? 480 : 96,
         },
         'readings-db': { rowsExamined: fault === 'database' ? 5000 : 1 },
-        'metadata-client': { transportWaitMs: scenario === 'dependency' && slot % 5 === 0 ? 10 : fault === 'network' ? 220 : 20 },
+        'metadata-client': { transportWaitMs: fault === 'dependency' ? 10 : fault === 'network' ? 220 : 20 },
         'station-metadata': { failedCalls: fault === 'dependency' ? 1 : 0 },
       },
     };
@@ -68,10 +68,9 @@ export function meetsStationObjective(request, expectedStation) {
 export function replayRequest(scenario, requestIndex, mitigated = false) {
   const station = requestIndex % 2 === 0 ? 'north' : 'south';
   const traceId = (requestIndex + 1).toString(16).padStart(32, '0');
-  const affected = scenario !== 'baseline' && requestIndex % 5 === 0;
   const active = faultAtSlot(scenario, requestIndex, mitigated);
-  const overlayUnavailable = affected && scenario === 'dependency';
-  const dependencyFailed = active === 'dependency';
+  const overlayUnavailable = active === 'dependency';
+  const dependencyFailed = overlayUnavailable && !mitigated;
   const cpuMs = active === 'cpu' ? 210 : 10;
   const pauseMs = active === 'memory' ? 220 : 0;
   const residentMiB = active === 'memory' ? 480 : 96;
@@ -91,23 +90,32 @@ export function replayRequest(scenario, requestIndex, mitigated = false) {
     { key: 'handler', label: 'Metadata handler', parent: 'metadata', start: prepMs + transportMs / 2, duration: handlerMs },
     { key: 'finish', label: 'Return reading', parent: 'api', start: elapsedMs - 10, duration: 10 },
   ].map((span, index) => ({ ...span, spanId: (index + 1).toString(16).padStart(16, '0') }));
-  const eventName = overlayUnavailable && mitigated ? 'overlay_unavailable' : faultEvents[active] ?? 'reading_returned';
+  const degraded = overlayUnavailable && mitigated;
   const eventSpan = { cpu: 'prepare', memory: 'prepare', network: 'metadata', database: 'database', dependency: 'handler' }[active] ?? 'api';
-  const span = spans.find(candidate => candidate.key === eventSpan);
+  function logEvent(key, eventName, severity) {
+    const span = spans.find(candidate => candidate.key === key);
+    return {
+      traceId, spanId: span.spanId, eventName, severity,
+      service: key === 'handler' ? 'station-metadata' : 'readings-api',
+      timestampMs: requestIndex * slotDurationMs + span.start + span.duration,
+    };
+  }
+  const severity = overlayUnavailable ? 'ERROR' : active === 'baseline' ? 'INFO' : 'WARN';
+  const events = [logEvent(eventSpan, faultEvents[active] ?? 'reading_returned', severity)];
+  if (degraded) events.push(logEvent('api', 'overlay_unavailable', 'WARN'));
   const status = dependencyFailed ? 503 : 200;
   const reading = dependencyFailed ? null : readings[station];
   return {
     traceId, station, startMs: requestIndex * slotDurationMs, elapsedMs, status, reading, spans,
-    degraded: overlayUnavailable && mitigated,
+    degraded,
     criticalPath: ['prepare', branch, 'finish'],
     evidence: { cpuMs, pauseMs, residentMiB, rowsExamined, databaseMs, transportMs, handlerMs },
-    event: {
-      traceId, spanId: span.spanId, eventName,
-      service: span.key === 'handler' ? 'station-metadata' : 'readings-api',
-      severity: dependencyFailed ? 'ERROR' : eventName === 'reading_returned' ? 'INFO' : 'WARN',
-      timestampMs: requestIndex * slotDurationMs + span.start + span.duration,
-    },
+    events, event: events.at(-1),
   };
+}
+
+export function isCriticalSpan(trace, key) {
+  return key === 'api' || trace.criticalPath.includes(key === 'handler' ? 'metadata' : key);
 }
 
 export function replay(scenario, mitigated = false) {

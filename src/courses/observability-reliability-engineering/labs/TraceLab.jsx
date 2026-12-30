@@ -2,7 +2,13 @@ import { Outcomes } from '../figures/diagnosis.jsx';
 import React, { useState } from 'react';
 import { Legend, Metrics } from '../../../components/lab/PlotKit.jsx';
 import { ChipToggle, ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
-import { deadlineMs, replay, sampleStationResources, scenarios } from '../capstone/station-model.mjs';
+import {
+  deadlineMs,
+  isCriticalSpan,
+  replay,
+  sampleStationResources,
+  scenarios,
+} from '../capstone/station-model.mjs';
 import {
   axis,
   cardFill,
@@ -17,7 +23,6 @@ import {
   signal,
   T,
   Takeaway,
-  textWidth,
   wave,
 } from '../../../components/lab/SystemPlot.jsx';
 
@@ -26,7 +31,7 @@ const componentOf = (key) =>
 const depthOf = { api: 0, prepare: 1, database: 1, metadata: 1, handler: 2, finish: 1 };
 
 /** Short evidence note that the fault leaves on a component, if any. */
-function faultNote(trace, component, mitigated) {
+function faultNote(trace, component) {
   const { evidence } = trace;
   if (component === 'api') {
     if (evidence.cpuMs > 10) return `CPU ${evidence.cpuMs} ms`;
@@ -35,8 +40,7 @@ function faultNote(trace, component, mitigated) {
   }
   if (component === 'database')
     return evidence.rowsExamined > 1 ? `${evidence.rowsExamined.toLocaleString('en')} rows scanned` : null;
-  if (trace.status === 503) return 'handler 503';
-  if (trace.degraded) return mitigated ? 'overlay omitted' : null;
+  if (trace.degraded) return 'No map overlay';
   if (evidence.transportMs > 20) return `wire wait ${evidence.transportMs} ms`;
   return null;
 }
@@ -83,13 +87,13 @@ function ServiceBox({ x, y, w, h, title, sub, selected, critical, note, failed }
   );
 }
 
-function DependencyGraph({ selected, trace, mitigated }) {
+function DependencyGraph({ selected, trace }) {
   const node = componentOf(selected);
   const database = trace.spans.find((span) => span.key === 'database');
   const metadata = trace.spans.find((span) => span.key === 'metadata');
   const handler = trace.spans.find((span) => span.key === 'handler');
   const branch = trace.criticalPath[1];
-  const failed = trace.status === 503;
+  const failed = trace.status === 503 || trace.degraded;
   return (
     <SectionPlot
       height={218}
@@ -137,10 +141,12 @@ function DependencyGraph({ selected, trace, mitigated }) {
               w={apiW}
               h={46}
               title="Reading API"
-              sub={width < 420 ? 'prepare · join · return' : 'prepare → call both → return'}
+              sub={
+                faultNote(trace, 'api') ??
+                (width < 420 ? 'prepare · join · return' : 'prepare → call both → return')
+              }
               selected={node === 'api'}
               critical
-              note={faultNote(trace, 'api', mitigated)}
             />
             {edge('database', dbX + half / 2)}
             {edge('metadata', mdX + half / 2)}
@@ -169,10 +175,16 @@ function DependencyGraph({ selected, trace, mitigated }) {
               w={half}
               h={46}
               title="Database"
-              sub={width < 420 ? 'Read' : 'indexed reading lookup'}
+              sub={
+                trace.evidence.rowsExamined > 1
+                  ? 'Full scan'
+                  : width < 420
+                    ? 'Index lookup'
+                    : 'Indexed reading lookup'
+              }
               selected={node === 'database'}
               critical={branch === 'database'}
-              note={faultNote(trace, 'database', mitigated)}
+              note={faultNote(trace, 'database')}
             />
             <ServiceBox
               x={mdX}
@@ -180,11 +192,11 @@ function DependencyGraph({ selected, trace, mitigated }) {
               w={half}
               h={46}
               title="Metadata"
-              sub={`handler ${handler.duration} ms`}
+              sub={failed ? 'Handler 503' : `Handler ${handler.duration} ms`}
               selected={node === 'metadata'}
               critical={branch === 'metadata'}
               failed={failed}
-              note={faultNote(trace, 'metadata', mitigated)}
+              note={faultNote(trace, 'metadata')}
             />
             {branch && (
               <T x={width - 6} y={12} anchor="end" tone={wave} size={11} weight={700}>
@@ -200,25 +212,23 @@ function DependencyGraph({ selected, trace, mitigated }) {
 
 function Waterfall({ trace, selected }) {
   const scale = 300;
-  const critical = new Set(['api', ...trace.criticalPath]);
-  const event = trace.event;
-  const eventSpan = trace.spans.find((span) => span.spanId === event.spanId);
-  const eventTime = event.timestampMs - trace.startMs;
   return (
     <SectionPlot
-      height={(width) => (width < 440 ? 36 : 28) * trace.spans.length + 54}
+      height={(width) => (width < 520 ? 36 : 28) * trace.spans.length + 54}
       label={
         `Request waterfall from 0 to ${scale} ms. ` +
         trace.spans.map((span) => `${span.label} ${span.start} to ${span.start + span.duration} ms`).join('; ') +
-        `. Log event ${event.eventName} on ${eventSpan.label}.`
+        trace.events
+          .map((event) => `. ${event.eventName} on ${trace.spans.find((s) => s.spanId === event.spanId).label}`)
+          .join('')
       }
     >
       {(width) => {
-        const narrow = width < 440;
+        const narrow = width < 520;
         const rowH = narrow ? 36 : 28;
         const labelW = narrow ? 0 : Math.min(160, width * 0.3);
         const left = labelW + 8;
-        const right = width - 10;
+        const right = width - (narrow ? 10 : 60);
         const x = (ms) => left + (ms * (right - left)) / scale;
         const top = 18;
         const step = 50;
@@ -228,13 +238,6 @@ function Waterfall({ trace, selected }) {
           <>
             {ticks.map((tick) => (
               <g key={tick}>
-                <line
-                  x1={x(tick)}
-                  x2={x(tick)}
-                  y1={top - 4}
-                  y2={bottom}
-                  stroke="var(--lab-grid, var(--chart-grid))"
-                />
                 <T
                   x={x(tick)}
                   y={bottom + 16}
@@ -248,42 +251,31 @@ function Waterfall({ trace, selected }) {
             <T x={right} y={bottom + 32} anchor="end" size={11} tone={ink} weight={600}>
               ms since request start
             </T>
-            {deadlineMs <= scale ? (
-              <g>
-                <line
-                  x1={x(deadlineMs)}
-                  x2={x(deadlineMs)}
-                  y1={top - 12}
-                  y2={bottom}
-                  stroke={danger}
-                  strokeWidth="1.8"
-                  strokeDasharray="5 3"
-                />
-                <T
-                  x={x(deadlineMs) + (x(deadlineMs) > right - 90 ? -4 : 4)}
-                  y={top - 6}
-                  anchor={x(deadlineMs) > right - 90 ? 'end' : 'start'}
-                  tone={danger}
-                  size={11}
-                  weight={650}
-                >
-                  deadline {deadlineMs}
-                </T>
-              </g>
-            ) : (
-              <T x={right} y={top - 6} anchor="end" tone={muted} size={11}>
-                deadline {deadlineMs} ms →
-              </T>
-            )}
+            <T x={x(deadlineMs)} y={top - 6} anchor="end" tone={danger} size={11} weight={650}>
+              Deadline {deadlineMs} ms
+            </T>
             {trace.spans.map((span, index) => {
               const depth = depthOf[span.key];
               const y = top + index * rowH;
               const barY = narrow ? y + 16 : y + 6;
-              const isCritical = critical.has(span.key);
+              const isCritical = isCriticalSpan(trace, span.key);
+              const event = trace.events.find((item) => item.spanId === span.spanId);
               const isSelected = span.key === selected;
-              const tone = trace.status === 503 && span.key === 'handler' ? danger : isCritical ? wave : secondary;
+              const tone = event?.severity === 'ERROR' ? danger : isCritical ? wave : secondary;
               return (
                 <g key={span.key}>
+                  {ticks.map((tick) => (
+                    <line
+                      key={tick}
+                      x1={x(tick)}
+                      x2={x(tick)}
+                      y1={narrow ? barY - 2 : y}
+                      y2={y + rowH}
+                      stroke={tick === deadlineMs ? danger : 'var(--lab-grid, var(--chart-grid))'}
+                      strokeWidth={tick === deadlineMs ? 1.8 : 1}
+                      strokeDasharray={tick === deadlineMs ? '5 3' : undefined}
+                    />
+                  ))}
                   {narrow ? (
                     <T
                       x={left + depth * 8}
@@ -319,17 +311,17 @@ function Waterfall({ trace, selected }) {
                     stroke={isSelected ? ink : tone}
                     strokeWidth={isSelected ? 2 : 1}
                   />
-                  {!narrow && x(span.start + span.duration) + 6 + textWidth(span.duration + ' ms', 11) < right && (
-                    <T x={x(span.start + span.duration) + 6} y={barY + 11} size={11}>
+                  {!narrow && (
+                    <T x={width - 4} anchor="end" y={barY + 11} size={11}>
                       {span.duration} ms
                     </T>
                   )}
-                  {span === eventSpan && (
+                  {event && (
                     <path
-                      d={`M${x(eventTime)} ${barY - 3}l6 10-6 10-6-10Z`}
-                      fill={event.severity === 'ERROR' ? danger : event.severity === 'WARN' ? signal : plotFill}
-                      stroke={ink}
-                      strokeWidth="1.2"
+                      d={`M${x(event.timestampMs - trace.startMs)} ${barY - 3}l6 10-6 10-6-10Z`}
+                      fill={plotFill}
+                      stroke={signal}
+                      strokeWidth="2"
                     />
                   )}
                 </g>
@@ -342,6 +334,25 @@ function Waterfall({ trace, selected }) {
   );
 }
 
+function explainTrace(trace, mitigated) {
+  const { elapsedMs, evidence, degraded, status } = trace;
+  const total = `${elapsedMs} ms`;
+  if (degraded)
+    return `The metadata handler still fails. The reading now arrives in ${total} with a missing map overlay notice. Rank 95 stays at 80 ms.`;
+  if (status === 503)
+    return `The response takes just ${total}, but the failed metadata call prevents the reading from reaching the client.`;
+  const late = `${total}, ${elapsedMs - deadlineMs} ms late.`;
+  if (evidence.pauseMs)
+    return `Preparation takes ${evidence.cpuMs + evidence.pauseMs} ms, including a ${evidence.pauseMs} ms pause. The reading arrives in ${late}`;
+  if (evidence.cpuMs > 10)
+    return `Preparation uses ${evidence.cpuMs} ms of processor time. Both calls start late and run at their usual speed. Total time is ${late}`;
+  if (evidence.rowsExamined > 1)
+    return `The database finishes last at ${elapsedMs - 10} ms. Allow 10 ms to return the reading and the response takes ${late}`;
+  if (evidence.transportMs > 20)
+    return `Transport takes ${evidence.transportMs} ms outside the ${evidence.handlerMs} ms handler. The metadata call holds up the response. Total time is ${late}`;
+  return `${mitigated ? 'The delay has cleared. ' : ''}The calls overlap. The database finishes at 50 ms and metadata at 70 ms. Returning the reading adds 10 ms for a total of ${total}.`;
+}
+
 export default function TraceLab({ initialScenario = 'baseline' }) {
   const [scenario, setScenario] = useState(initialScenario);
   const [mitigated, setMitigated] = useState(false);
@@ -352,11 +363,10 @@ export default function TraceLab({ initialScenario = 'baseline' }) {
   const resources = sample.resources;
   const active = trace.spans.find((span) => span.key === selected);
   const parent = trace.spans.find((span) => span.key === active.parent);
-  const correlated = trace.event.traceId === trace.traceId && trace.event.spanId === active.spanId;
+  const correlated = trace.events.find((e) => e.traceId === trace.traceId && e.spanId === active.spanId);
   const scale = 300;
   const late = trace.elapsedMs > deadlineMs;
   const tone = trace.status !== 200 ? 'danger' : late ? 'signal' : 'success';
-  const eventSpan = trace.spans.find((span) => span.spanId === trace.event.spanId);
 
   return (
     <SystemLab>
@@ -371,31 +381,58 @@ export default function TraceLab({ initialScenario = 'baseline' }) {
         captionLeft="One request · shared logical clock"
         captionRight={`Trace ${trace.traceId.slice(-8)}`}
       >
-        <DependencyGraph selected={selected} trace={trace} mitigated={mitigated} />
+        <DependencyGraph selected={selected} trace={trace} />
         <Waterfall trace={trace} selected={selected} />
       </PlotStage>
       <Legend
         items={[
           ['Critical path span', wave, 'band'],
-          ['Overlapping span', secondary, 'band'],
-          ['Correlated log event', signal, 'dot'],
+          ['Not on the critical path', secondary, 'band'],
+          ...(trace.status === 503 || trace.degraded ? [['Failed handler', danger, 'band']] : []),
+          ['Correlated log event', signal, 'diamond'],
           ['Deadline', danger, 'dashed'],
         ]}
       />
       <ControlGroup title="Replay">
-        <Select name="Scenario" value={scenario} onChange={setScenario} options={Object.entries(scenarios)} />
+        <Select
+          name="Scenario"
+          value={scenario}
+          onChange={(next) => {
+            setScenario(next);
+            setMitigated(false);
+          }}
+          options={Object.entries(scenarios)}
+        />
         <Select
           name="Inspect span"
           value={selected}
           onChange={setSelected}
           options={trace.spans.map((span) => [span.key, span.label])}
         />
-        <ChipToggle label="Apply mitigation" checked={mitigated} onChange={setMitigated} />
+        <ChipToggle
+          label="Apply mitigation"
+          disabled={scenario === 'baseline'}
+          checked={mitigated}
+          onChange={setMitigated}
+        />
       </ControlGroup>
-      <p className="obs-log">
-        <span>Correlated log record</span>
-        <code>{`{"trace_id":"${trace.traceId}","span_id":"${trace.event.spanId}","service":"${trace.event.service}","severity":"${trace.event.severity}","event":"${trace.event.eventName}"}`}</code>
-      </p>
+      {trace.events.map((event) => (
+        <p key={event.spanId} className="obs-log">
+          <span>
+            Correlated log record · {trace.spans.find((s) => s.spanId === event.spanId).label} at{' '}
+            {event.timestampMs - trace.startMs} ms
+          </span>
+          <code>
+            {JSON.stringify({
+              trace_id: trace.traceId,
+              span_id: event.spanId,
+              service: event.service,
+              severity: event.severity,
+              event: event.eventName,
+            })}
+          </code>
+        </p>
+      ))}
       <Metrics
         items={[
           ['Request elapsed', `${trace.elapsedMs} ms`, late ? 'signal' : undefined],
@@ -403,14 +440,14 @@ export default function TraceLab({ initialScenario = 'baseline' }) {
           ['Selected span', `${active.duration} ms`],
           ['Parent', parent?.label ?? 'Root span'],
           ['Critical branch', trace.criticalPath[1] === 'database' ? 'Database' : 'Metadata', 'primary'],
-          ['Correlated event', correlated ? trace.event.eventName.replaceAll('_', ' ') : 'On another span'],
+          ['Correlated event', correlated ? correlated.eventName.replaceAll('_', ' ') : 'On another span'],
           ['Good readings', population.good + ' of 100'],
-          ['Marked omissions', population.degraded],
+          ['Missing map overlays', population.degraded],
           ['Rank 95', population.p95Ms + ' ms'],
           [
             'Journey result',
             trace.degraded
-              ? 'Reading with overlay unavailable'
+              ? 'Reading without map overlay'
               : trace.reading
                 ? 'Reading returned'
                 : 'Reading unavailable',
@@ -421,7 +458,7 @@ export default function TraceLab({ initialScenario = 'baseline' }) {
       <svg
         viewBox="0 0 400 166"
         role="img"
-        aria-label={`${population.good} good readings, ${population.degraded} marked omissions`}
+        aria-label={`${population.good} good readings, ${population.degraded} missing map overlays`}
         style={{ width: '100%', maxWidth: 520 }}
       >
         <Outcomes model={population} />
@@ -430,27 +467,26 @@ export default function TraceLab({ initialScenario = 'baseline' }) {
         Resource window {sample.windowStartMs} to {sample.windowEndMs} ms, matched by time and component. The
         reading service used {resources['readings-api'].cpuTimeMs} ms of processor time, paused for{' '}
         {resources['readings-api'].gcPauseMs} ms and held {resources['readings-api'].residentMiB} mebibytes in
-        memory. The database examined {resources['readings-db'].rowsExamined}{' '}
+        memory. The database examined {resources['readings-db'].rowsExamined.toLocaleString('en')}{' '}
         {resources['readings-db'].rowsExamined === 1 ? 'row' : 'rows'}. Transport took{' '}
-        {resources['metadata-client'].transportWaitMs} ms.
+        {resources['metadata-client'].transportWaitMs} ms. The metadata service recorded{' '}
+        {resources['station-metadata'].failedCalls} failed calls.
       </p>
-      <Takeaway>
-        The two calls overlap, so only the longer branch sets the finish time. Speeding up the other branch does not
-        change the response. The trace ID links the log to this request. The span ID identifies the particular
-        operation.
-      </Takeaway>
-      <p>
-        Trace and log share trace ID <code style={{ overflowWrap: 'anywhere' }}>{trace.traceId}</code>. Event{' '}
-        <code style={{ overflowWrap: 'anywhere' }}>{trace.event.eventName}</code> belongs to {eventSpan.label} at{' '}
-        {trace.event.timestampMs - trace.startMs} ms. The selected span identifier is{' '}
-        <code style={{ overflowWrap: 'anywhere' }}>{active.spanId}</code>.
-      </p>
+      <Takeaway>{explainTrace(trace, mitigated)}</Takeaway>
+      <details>
+        <summary>Match the trace and span identifiers</summary>
+        <p>
+          The trace ID <code style={{ overflowWrap: 'anywhere' }}>{trace.traceId}</code> links the logs to this
+          request. Look for the selected span ID <code style={{ overflowWrap: 'anywhere' }}>{active.spanId}</code>{' '}
+          to find events on {active.label}.
+        </p>
+      </details>
       <p className="lab-caption">
         The replay shows the first of 100 requests, with a start every 400 ms. Faults affect every fifth start from
         zero. Rank 95 includes errors. Each good reading must be correct, at most 60 seconds old and within 250 ms.
-        A missing optional overlay must be flagged. The replay runs using a shared logical clock. It assumes both
-        branches complete before the response. The metadata handler interval is nested within the client span and
-        only the longer parallel branch sets the join time. The model omits clock skew, sampling and unrelated
+        A missing optional map overlay must be flagged. The replay runs using a shared logical clock. It assumes
+        both branches complete before the response. The metadata handler interval is nested within the client span
+        and only the longer parallel branch sets the join time. The model omits clock skew, sampling and unrelated
         background work. The waterfall spans 0–{scale} ms.
       </p>
     </SystemLab>

@@ -35,6 +35,12 @@ if (!Object.hasOwn(scenarios, scenario) || !['before', 'after'].includes(mode)) 
     assert.equal(request.event.eventName, expected.event);
     assert.equal(span?.key, expected.eventSpan);
     assert.equal(request.event.timestampMs, request.startMs + span.start + span.duration);
+    if (expected.degraded) {
+      const handler = request.spans.find(item => item.key === 'handler');
+      assert.equal(request.events[0].eventName, 'metadata_failed');
+      assert.equal(request.events[0].spanId, handler.spanId);
+      assert.equal(request.events[0].timestampMs, request.startMs + handler.start + handler.duration);
+    }
     assert.deepEqual(resourceSamples[index], {
       windowStartMs: index * 400,
       windowEndMs: (index + 1) * 400,
@@ -42,7 +48,7 @@ if (!Object.hasOwn(scenarios, scenario) || !['before', 'after'].includes(mode)) 
         'readings-api': { cpuTimeMs: evidence.cpuMs, gcPauseMs: evidence.pauseMs, residentMiB: evidence.residentMiB },
         'readings-db': { rowsExamined: evidence.rowsExamined },
         'metadata-client': { transportWaitMs: evidence.transportMs },
-        'station-metadata': { failedCalls: expected.status === 503 ? 1 : 0 },
+        'station-metadata': { failedCalls: expected.status === 503 || expected.degraded ? 1 : 0 },
       },
     });
   }

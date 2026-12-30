@@ -91,7 +91,7 @@ test('optional fallback changes outcomes while the all-request percentile stays 
   await expect(metric(lab, 'Good readings')).toHaveText('80 of 100');
   await lab.getByRole('checkbox', { name: 'Apply mitigation' }).press('Space');
   await expect(metric(lab, 'Good readings')).toHaveText('100 of 100');
-  await expect(metric(lab, 'Marked omissions')).toHaveText('20');
+  await expect(metric(lab, 'Missing map overlays')).toHaveText('20');
   await expect(metric(lab, 'Rank 95')).toHaveText('80 ms');
   await expect(lab).toContainText('overlay_unavailable');
 });

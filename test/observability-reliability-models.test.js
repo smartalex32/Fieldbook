@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/observability-reliability-engineering/course.js';
-import { meetsStationObjective, replay, replayRequest, sampleStationResources } from '../src/courses/observability-reliability-engineering/capstone/station-model.mjs';
+import { isCriticalSpan, meetsStationObjective, replay, replayRequest, sampleStationResources } from '../src/courses/observability-reliability-engineering/capstone/station-model.mjs';
 import {
   seriesCount, pooled, exportQueue, offlineQueue, capacity, clocks, callGap,
   cascade, cycleAvailability, fastBurn, histogram, observedShare, serviceLevel,
@@ -285,4 +285,16 @@ test('every planned drawing and lab is attached to its named concept or lesson',
   assert.equal(ids.length, 55);
   assert.deepEqual(ids.sort(), Object.keys(diagrams).sort());
   assert.equal(lessons.filter(l => l.lab).length, 15);
+});
+
+test('nested work follows its client and fallback preserves the handler failure', () => {
+  for (const scenario of ['baseline', 'database', 'network', 'dependency']) {
+    const trace = replayRequest(scenario, 0);
+    assert.equal(isCriticalSpan(trace, 'api'), true);
+    assert.equal(isCriticalSpan(trace, 'handler'), trace.criticalPath[1] === 'metadata');
+  }
+  const after = replayRequest('dependency', 0, true);
+  assert.deepEqual(after.events.map(e => [e.eventName, after.spans.find(s => s.spanId === e.spanId).key, e.timestampMs]),
+    [['metadata_failed', 'handler', 25], ['overlay_unavailable', 'api', 60]]);
+  assert.deepEqual(sampleStationResources('dependency', true), sampleStationResources('dependency'));
 });

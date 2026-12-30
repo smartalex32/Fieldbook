@@ -13,7 +13,7 @@ export const diagrams = {
   },
   'signed-gauge': {
     title: 'Taking and returning connections',
-    caption: 'The solid total never falls. After three acquisitions and one release the dashed line shows two connections still busy.',
+    caption: 'The solid counter counts every connection ever taken. The dashed UpDownCounter adds one when a connection is taken and subtracts one when it is released. Three takes and one release leave two busy.',
   },
   'reset-trace': {
     title: 'A reset between two samples',
@@ -29,11 +29,11 @@ export const diagrams = {
   },
   'parent-change': {
     title: 'Which field changes at the next hop?',
-    caption: 'These schematic fields have 2, 32, 16 and 2 hexadecimal characters. Three separators bring the total to 55. Trace T stays fixed while the immediate caller changes from A to B.',
+    caption: 'Read down from A to B to C. The caller puts its own span ID in the parent field. These schematic fields have 2, 32, 16 and 2 hexadecimal characters. Three separators bring the total to 55. Trace T stays fixed while the immediate caller changes from A to B.',
   },
   'join-record': {
     title: 'Two calls share a trace',
-    caption: 'Trace T selects both database calls. The warning also names span B, so the second lookup is the one to inspect.',
+    caption: 'Trace T selects both database calls. The database timeout also names span B, so the second lookup is the one to inspect.',
   },
   'ranked-tail': {
     title: 'The mean hides six long waits',
@@ -49,11 +49,11 @@ export const diagrams = {
   },
   'nested-lookup': {
     title: 'A handler inside a client call',
-    caption: 'The request lasts 80 milliseconds. The metadata client spans 10 to 70 and its handler spans 20 to 60. The 40 milliseconds inside the handler are already part of the 60 spent by the client.',
+    caption: 'All three bars lie on the critical path. The request lasts 80 milliseconds. The metadata client spans 10 to 70 and its handler spans 20 to 60. The 40 milliseconds inside the handler are already part of the 60 spent by the client.',
   },
   'parallel-finish': {
     title: 'Wait for the later of two finishes',
-    caption: 'Both branches start at 10 milliseconds. The database ends at 50 and metadata at 70. With ten more to return the result, the total is 80 milliseconds.',
+    caption: 'The blue bars determine the finish. The teal bar shows work that finishes early. Both branches start at 10 milliseconds. The database ends at 50 and metadata at 70. With ten more to return the result, the total is 80 milliseconds.',
   },
   'shifted-join': {
     title: 'A longer database read moves the finish',
@@ -213,10 +213,10 @@ export const diagrams = {
   },
   'five-causes': {
     title: 'Five affected requests on one clock',
-    caption: 'Processor work and a pause extend preparation to 210 and 230 milliseconds. A transport delay and a scan stretch different calls to 260. With the failed overlay, the 40 millisecond database read sets the wait and the reply fails at 60.',
+    caption: 'Each pair shows the database above the metadata call. The short inner bar is its handler. A cross marks a failed handler. Processor work and a pause extend preparation to 210 and 230 milliseconds. A transport delay and a scan stretch different calls to 260. With the failed overlay, the 40 millisecond database read sets the wait and the reply fails at 60.',
   },
   'fast-errors': {
     title: 'Rank 95 stays at 80 milliseconds',
-    caption: 'Twenty failures at 60 milliseconds become twenty explicitly marked omissions at the same speed. The other eighty requests still take 80 milliseconds. The vertical line marks rank 95. Good readings rise from 80 to 100.',
+    caption: 'Twenty failures at 60 milliseconds become twenty readings with a missing map overlay notice at the same speed. The other eighty requests still take 80 milliseconds. The vertical line marks rank 95. Good readings rise from 80 to 100.',
   },
 };
