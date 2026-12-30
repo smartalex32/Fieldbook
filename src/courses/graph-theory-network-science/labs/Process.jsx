@@ -22,15 +22,15 @@ const spread = values => Math.max(...values) - Math.min(...values);
 const notes = {
   walk: 'A walker moves uniformly among neighbours on a fixed undirected graph. A lazy step holds half the probability at its current vertex. The table shows the undirected degree-based stationary weights.',
   consensus: 'Synchronous averaging moves each reading by half the sum of neighbour differences divided by maximum degree. The time axis counts updates.',
-  sir: 'A seeded synchronous run on a static graph. Each infectious neighbour attempts transmission once per step. Infectious vertices recover with probability 35% per step. New infections start transmitting on the next step.',
+  sir: 'A repeatable teaching example on a fixed graph. All updates use the previous step. Each infectious neighbour attempts transmission once per step. Infectious vertices recover with probability 35% per step. New infections start transmitting on the next step.',
   cascade: 'Activation is synchronous and permanent. The initial active vertex is A. A vertex adopts when its fraction of active neighbours meets the threshold.',
-  synchrony: 'Each update is a 0.1 second Euler step for the Kuramoto phase equations. Natural frequencies range upward from 0.60 radians/second in steps of 0.06. The order parameter tracks phase alignment at each instant.',
+  synchrony: 'Each update is a 0.1 second Euler step for the Kuramoto phase equations. Starting phases are 1.55 radians apart. Natural frequencies range upward from 0.60 radians/second in steps of 0.06. The order parameter tracks phase alignment at each instant.',
 };
 
 export default function Process({ initialMode = 'walk', initialFixture = 'mesh' }) {
-  const [mode, setMode] = useState(initialMode);
+  const mode = initialMode;
   const [id, setFixture] = useState(initialFixture);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(1);
   const [playing, setPlaying] = useState(false);
   const elapsed = useRef(0);
   function seek(nextStep) {
@@ -76,7 +76,7 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
       </PlotStage>
       <PlotStage formula="History" status={mode === 'synchrony' ? format(step * stepSeconds) + ' s' : 'Step ' + step}
         captionLeft="The cursor and network show the same step. The rest of the run stays visible for comparison.">
-        <ProcessPlot series={series} step={step} mode={mode} />
+        <ProcessPlot series={series} step={step} mode={mode} count={values.length} />
       </PlotStage>
     </StagePair>
     <PlaybackBar playing={playing} onTogglePlay={() => {
@@ -84,8 +84,7 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
       setPlaying(!playing);
     }} onStep={() => seek(step === steps ? 0 : step + 1)} onReset={() => seek(0)} readout={`Step ${step} of ${steps}`} />
     <div className="graph-controls" onChangeCapture={() => setPlaying(false)}>
-      <Select name="Process" value={mode} onChange={value => { seek(0); setMode(value); }} options={Object.entries(processModes).map(([key, label]) => [key, key === 'sir' ? 'SIR' : label])} />
-      <Select name="Fixture" value={id} onChange={value => { seek(0); setFixture(value); }}
+      <Select name="Network" value={id} onChange={value => { seek(step); setFixture(value); }}
         options={processFixtures.map(entry => [entry.id, entry.name.split(' (')[0]])} />
       <Slider name="Time step (updates)" min={0} max={steps} value={step} onChange={seek} />
       {mode === 'walk' && <Toggle checked={lazy} onChange={setLazy}>Lazy walk</Toggle>}
@@ -96,15 +95,20 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
       {mode === 'cascade' && <Slider name="Adoption threshold (neighbour share)" min={0} max={1} step={0.05} value={threshold} format={percent} onChange={setThreshold} />}
       {mode === 'synchrony' && <Slider name="Coupling (radians/second)" min={0} max={4} step={0.1} value={coupling} onChange={setCoupling} />}
     </div>
+    <p aria-live="polite">{mode === 'walk' ? 'At this step the probabilities in vertex order are ' + values.map(value => format(value, 4)).join(', ') + '.' :
+      mode === 'consensus' ? 'A started at 10 °C and now reads ' + format(values[0], 3) + ' °C. The mean stays at ' + format(mean(values), 3) + ' °C.' :
+      mode === 'sir' ? stateCount(values, 1) + ' infectious now. ' + (values.length - stateCount(values, 0)) + ' reached since the start.' :
+      mode === 'cascade' ? 'Starting with A, the active set now contains ' + fixture.nodes.filter((_,i)=>values[i]).join(', ') + '.' :
+      'The average arrow had length ' + format(orderParameter(history[0]), 5) + ' at the start. Its length now is ' + format(orderParameter(values), 5) + '.'}</p>
     <Metrics items={[
-      ...series.map(({ label, data }) => [label, format(data[step][1], 4)]),
+      ...series.map(({ label, data }) => [label, format(data[step][1], 5)]),
       ...(mode === 'sir' ? [[ 'Ever infected (vertices)', values.length - stateCount(values, 0) ],
         ['Degree moment ratio', format(degreeMomentRatio)]] : []),
       ...(mode === 'synchrony' ? [['Elapsed time (seconds)', format(step * stepSeconds)]] : []),
     ]} />
     <p className="lab-model-note">{notes[mode]}</p>
-    <DataTable label="Vertex values at this step" columns={['Vertex', stateLabel, ...(mode === 'walk' ? ['Stationary weight'] : [])]}
-      rows={fixture.nodes.map((node, i) => [node, viewValue(values[i]), ...(mode === 'walk' ? [format(stationary[i], 4)] : [])])} />
+    <DataTable label="Vertex values at this step" columns={['Vertex', 'Start', stateLabel, ...(mode === 'walk' ? ['Stationary weight'] : [])]}
+      rows={fixture.nodes.map((node, i) => [node, viewValue(history[0][i]), viewValue(values[i]), ...(mode === 'walk' ? [format(stationary[i], 4)] : [])])} />
     <DataTable label="Process history" columns={['Step', ...series.map(entry => entry.label)]}
       rows={history.map((_, t) => [t, ...series.map(entry => format(entry.data[t][1], 5))])} />
   </LabInstrument>;
@@ -138,9 +142,9 @@ function Reading({ mode, value }) {
   </>;
 }
 
-function ProcessPlot({ series, step, mode }) {
+function ProcessPlot({ series, step, mode, count }) {
   const unit = { walk: 'Probability / distance', consensus: 'Temperature (°C)', sir: 'Vertices', cascade: 'Vertices', synchrony: 'Order parameter' }[mode];
-  const top = Math.max(1, Math.ceil(Math.max(...series.flatMap(entry => entry.data.map(([, value]) => value))) / 0.5) * 0.5);
+  const top = ({ consensus: 14, cascade: count, sir: count, walk: 1, synchrony: 1 })[mode];
   return <>
     <Axes label={`Step history for ${series.map(entry => entry.label).join(', ')}`} fitContainer height={222}
       xLabel="Time step" yUnit={unit} xTicks={[0, 6, 12, 18, 24]} xDomain={[0, steps]}

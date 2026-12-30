@@ -24,7 +24,8 @@ export default function GraphExplorer({ initialFixture = 'mesh', focus, initialS
 }
 
 function Explorer({ fixture, onFixture, focus, initialSource }) {
-  const [directed, setDirected] = useState(fixture.directed);
+  const chooseDirection = focus === 'direction' || focus === 'groups';
+  const [directed, setDirected] = useState(chooseDirection && fixture.directed);
   const [source, setSource] = useState(fixture.nodes.includes(initialSource) ? initialSource : fixture.nodes[0]);
   const [extras, setExtras] = useState([]);
   const graph = makeGraph(fixture.nodes, [...fixture.edges, ...extras.map(i => fixture.optional[i])], directed);
@@ -93,8 +94,8 @@ function Explorer({ fixture, onFixture, focus, initialSource }) {
     </StagePair>
     <div className="graph-controls">
       <Select name="Network" value={fixture.id} onChange={onFixture} options={fixtureOptions} />
-      <Select name="Read edges as" value={directed ? 'directed' : 'undirected'} onChange={value => setDirected(value === 'directed')}
-        options={[[ 'directed', 'Directed' ], [ 'undirected', 'Undirected' ]]} />
+      {chooseDirection && <Select name="Read edges as" value={directed ? 'directed' : 'undirected'} onChange={value => setDirected(value === 'directed')}
+        options={[[ 'directed', 'Directed' ], [ 'undirected', 'Undirected' ]]} />}
       <Select name="Source vertex" value={source} onChange={setSource} options={graph.nodes.map(node => [node, node])} />
       <fieldset><legend>Optional edges</legend>{fixture.optional.map(([u, v], i) => <Toggle key={i}
         checked={extras.includes(i)} onChange={enabled => setExtras(current => enabled ? [...current, i] : current.filter(value => value !== i))}>
@@ -102,7 +103,7 @@ function Explorer({ fixture, onFixture, focus, initialSource }) {
       </Toggle>)}</fieldset>
     </div>
     <p className="lab-caption">The network uses the names or initials in the hop chart. Each link takes one hop. The starting vertex counts as reached.</p>
-    {focus==='direction' && <p>Changing the direction rule changes distances for {changedHops.join(', ') || 'no vertices'}. These rows have a coloured border.</p>}
+    {focus==='direction' && <p>Reversing the choice between directed and undirected changes distances for {changedHops.join(', ') || 'no vertices'}. These rows have a coloured border.</p>}
     {focus==='degree' && <>
       <Metrics items={[[ 'Edges',graph.edges.length ],['Degree sum (ends)',2*graph.edges.length]]}/>
       <p>Each cable supplies two ends. Rings around the ends of extra cables mark the changes.</p>

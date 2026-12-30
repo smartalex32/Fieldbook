@@ -78,7 +78,7 @@
 .graph-downloads { margin-block: 1rem; overflow-wrap: anywhere; }
 .graph-lab .graph-equation { padding: .85rem; text-align: center; font: 500 1rem var(--mono); }
 
-@container (max-width: 12rem) {
+@container (max-width: 22rem) {
   .graph-score-list li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .graph-score-list .graph-track { grid-area: 2 / 1 / 3 / 3; }
 }

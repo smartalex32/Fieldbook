@@ -3,17 +3,15 @@ import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/Lab
 import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { flowLab, flowNetwork, matchingLab } from './flow-model.js';
 import { workerJobs } from './fixtures.js';
-import { DataTable, GraphView, ScoreBars, Select, Toggle } from './lab-kit.jsx';
+import { DataTable, GraphView, ScoreBars, Toggle } from './lab-kit.jsx';
 
 export default function CutFlow({ initialMode = 'flow' }) {
-  const [mode, setMode] = useState(initialMode);
-  const task = <Select name="Task" value={mode} onChange={setMode} options={[[ 'flow', 'Flow and cut' ], [ 'matching', 'Job assignment' ]]} />;
   return <LabInstrument className="graph-lab">
-    {mode === 'matching' ? <Matching task={task} /> : <Flow task={task} />}
+    {initialMode === 'matching' ? <Matching /> : <Flow />}
   </LabInstrument>;
 }
 
-function Flow({ task }) {
+function Flow() {
   const [bottleneck, setBottleneck] = useState(6);
   const [sourceSide, setSourceSide] = useState(['A', 'B']);
   const result = flowLab({ bottleneck, sourceSide });
@@ -41,7 +39,6 @@ function Flow({ task }) {
       </PlotStage>
     </StagePair>
     <div className="graph-controls">
-      {task}
       <Slider name="Capacity C→T (crates/hour)" min={0} max={9} value={bottleneck} onChange={setBottleneck} />
       <fieldset><legend>Source side (S is fixed)</legend>{['A', 'B', 'C'].map(node => <Toggle key={node} checked={sourceSide.includes(node)}
         onChange={enabled => setSourceSide(side => enabled ? [...side, node] : side.filter(value => value !== node))}>{node}</Toggle>)}</fieldset>
@@ -57,7 +54,7 @@ function Flow({ task }) {
   </>;
 }
 
-function Matching({ task }) {
+function Matching() {
   const [extra, setExtra] = useState(false);
   const result = matchingLab(extra ? [['W2', 'J3']] : []);
   const chosen = (u, v) => result.matching.some(([a, b]) => a === u && b === v);
@@ -71,7 +68,6 @@ function Matching({ task }) {
         edgeStyle={(u, v) => chosen(u, v) ? { stroke: 'var(--chart-secondary)', strokeWidth: 6 } : { strokeDasharray: '6 5' }} />
     </PlotStage>
     <div className="graph-controls">
-      {task}
       <Toggle checked={extra} onChange={setExtra}>Allow W2–J3</Toggle>
     </div>
     <Metrics items={[[ 'Maximum matching', result.size ], [ 'Minimum cover', result.cover.join(', ') ],

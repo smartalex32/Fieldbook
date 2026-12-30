@@ -68,3 +68,11 @@ export const series=(end,fn,start=0)=>Array.from({length:101},(_,i)=>{
 });
 export const degreeGrowth=start=>series(100,t=>2*Math.sqrt(t/start),start);
 export const relaxation=(rate,initial,end)=>series(end,t=>initial*Math.exp(-rate*t));
+
+export const resolutionLines = () => [series(2,g=>12/13-g/2),series(2,g=>1-g)];
+export const onwardContacts = degree => series(1,fraction=>(1-fraction)*(degree-1));
+export const packageSnapshot = complete => {
+  const nodes=['app','parser','lexer'];
+  const edges=chain(nodes).slice(0,complete?2:1);
+  return {nodes,edges,reached:edges.length+1};
+};

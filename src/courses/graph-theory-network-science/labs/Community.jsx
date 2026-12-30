@@ -5,13 +5,14 @@ import { communityLab } from './community-model.js';
 import { format } from './graph-core.js';
 import { DataTable, GraphView, tones } from './lab-kit.jsx';
 
-export default function Community() {
+export default function Community({ motifs = false }) {
   const [pIn, setIn] = useState(0.65);
   const [pOut, setOut] = useState(0.07);
   const [resolution, setResolution] = useState(1);
   const [seed, setSeed] = useState(6);
   const result = useMemo(() => communityLab({ pIn, pOut, resolution, seed }), [pIn, pOut, resolution, seed]);
   const { graph, community } = result;
+  const score = value => graph.edges.length ? format(value, 5) : 'No links';
   const ordered = [...graph.nodes].sort((a, b) => community[a] - community[b] || a.localeCompare(b));
   const positions = Object.fromEntries(graph.nodes.map((node, i) => [node, [36 + 54 * (i % 10), 58 + Math.floor(i / 10) * 129]]));
   function linkStyle(u, v) {
@@ -38,18 +39,20 @@ export default function Community() {
     <div className="graph-controls">
       <Slider name="Within-block probability" min={0} max={1} step={0.01} value={pIn} onChange={setIn} />
       <Slider name="Between-block probability" min={0} max={1} step={0.01} value={pOut} onChange={setOut} />
-      <Slider name="Resolution (dimensionless)" min={0.1} max={3} step={0.1} value={resolution} onChange={setResolution} />
+      {!motifs && <Slider name="Resolution (dimensionless)" min={0.1} max={3} step={0.1} value={resolution} onChange={setResolution} />}
       <Slider name="Seed (integer)" min={1} max={40} value={seed} onChange={setSeed} />
     </div>
-    <p className="lab-caption">{graph.edges.length
+    <p className="lab-caption">{motifs ? 'This draw has ' + result.triangles + ' triangles. ' + (result.assortativity == null ? 'There is no variation in degrees at edge ends to compare.' : 'Degree correlation is ' + format(result.assortativity, 5) + '.') : graph.edges.length
       ? `Both partitions agree on ${format(100 * result.agreement, 1)}% of vertex pairs in this draw. Look for dense squares along the diagonal.`
       : 'There are no links. Each vertex stands alone and the blank matrix carries no evidence for grouping.'}</p>
-    <Metrics items={[
-      ['Detected groups', result.detectedCount], ['Detected modularity', format(result.detectedQ, 4)],
-      ['Planted modularity', format(result.plantedQ, 4)], ['Singleton modularity', format(result.singletonQ, 4)],
-      ['Pair agreement', format(result.agreement)], ['Triangle count', result.triangles], ['Degree assortativity', format(result.assortativity)],
+    <Metrics items={motifs ? [
+      ['Triangle count', result.triangles], ['Degree correlation', result.assortativity == null ? 'No variation' : format(result.assortativity, 5)],
+    ] : [
+      ['Detected groups', result.detectedCount], ['Detected modularity', score(result.detectedQ)],
+      ['Planted modularity', score(result.plantedQ)], ['Singleton modularity', score(result.singletonQ)],
+      ['Pair agreement', format(result.agreement, 5)],
     ]} />
-    <p className="lab-model-note">Three equal planted blocks, independent undirected unit edges and a fixed-order Louvain-style search. Pair agreement counts pairs grouped together by both partitions or apart in both. With no edges, this lab reports zero modularity as a display convention.</p>
+    <p className="lab-model-note">Three equal planted blocks, independent undirected unit edges and a fixed-order Louvain-style search. {motifs ? 'Each triangle counts once. Changing the seed redraws the links and can change degrees. This comparison does not hold degrees fixed.' : 'Pair agreement counts pairs grouped together by both partitions or apart in both. Modularity needs at least one link. The search can miss the highest score.'}</p>
     <DataTable label="Community memberships" columns={['Vertex', 'Planted block', 'Detected group']}
       rows={graph.nodes.map(node => [node, graph.planted[node] + 1, community[node] + 1])} />
   </LabInstrument>;

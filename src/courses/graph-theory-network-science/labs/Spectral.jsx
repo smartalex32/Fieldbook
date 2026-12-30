@@ -5,29 +5,30 @@ import { format } from './graph-core.js';
 import { families, minimumSize, spectralGraph, spectralSummary } from './spectral-model.js';
 import { DataTable, GraphView, Select, Toggle } from './lab-kit.jsx';
 
-export default function Spectral({ initialFamily = 'barbell' }) {
+export default function Spectral({ initialFamily = 'barbell', componentsOnly = false }) {
   const [family, setFamily] = useState(initialFamily);
   const [size, setSize] = useState(4);
   const [bridges, setBridges] = useState(1);
   const [normalized, setNormalized] = useState(false);
   const graph = spectralGraph({ family, size, bridges });
   const result = spectralSummary(graph, normalized);
-  const high = Math.max(2, Math.ceil(Math.max(...result.values)));
-  const { side, groups } = result;
+  const high = normalized ? 2 : 10;
+  const { groups } = result;
+  const side = componentsOnly ? null : result.side;
   const group = side ?? Object.fromEntries(groups.flatMap((members, i) => members.map(node => [node, i])));
 
   const repeated = result.values.length > 2 && Math.abs(result.values[2] - result.lambda2) < 1e-8;
   const nearZero = result.vector?.some(value => Math.abs(value) < 1e-8);
   return <LabInstrument className="graph-lab">
     <StagePair>
-      <PlotStage formula={families[family].label} status={side ? result.cutEdges.length + ' across cut' : 'Disconnected'}
-        captionLeft={side ? 'Circles have negative coordinates. Squares form the other side. Dashed edges cross the split.' :
+      <PlotStage formula={families[family].label} status={componentsOnly ? groups.length + (groups.length === 1 ? ' component' : ' components') : side ? result.cutEdges.length + ' across cut' : 'Disconnected'}
+        captionLeft={componentsOnly ? 'Vertices in the same connected component have the same shape.' : side ? 'Circles have negative coordinates. Squares form the other side. Dashed edges cross the split.' :
           'Shapes identify components. With multiple zero modes there is no unique second direction.'}>
-        <GraphView label={side ? "Graph with circle and square sign groups. Dashed edges cross the split." : "Disconnected graph grouped by connected component."}
+        <GraphView label={side ? "Graph with circle and square sign groups. Dashed edges cross the split." : "Graph grouped by connected component."}
           nodes={graph.nodes} positions={graph.positions} edges={graph.edges.map(([u, v]) => [u, v])} group={group}
           edgeStyle={(u, v) => side && side[u] !== side[v] ? { stroke: 'var(--chart-primary)', strokeWidth: 3, strokeDasharray: '7 4' } : {}} />
       </PlotStage>
-      <PlotStage formula={normalized ? 'Normalized Laplacian' : 'L = D − A'} status={'λ₂ = ' + format(result.lambda2, 4)}
+      <PlotStage formula={normalized ? 'Normalised Laplacian' : 'L = D − A'} status={'λ₂ = ' + format(result.lambda2, 6)}
         captionLeft="The diamond is the second eigenvalue. Count the points on the zero line to count components.">
         <Axes label="Ascending Laplacian eigenvalues, with a diamond at the second eigenvalue" fitContainer height={240}
           xLabel="Eigenvalue index" yUnit="Eigenvalue" xTicks={[1, 2, graph.nodes.length].filter((tick, i, ticks) => ticks.indexOf(tick) === i)}
@@ -46,20 +47,19 @@ export default function Spectral({ initialFamily = 'barbell' }) {
         min={minimumSize(family)} max={7} value={Math.max(minimumSize(family), size)} onChange={setSize} />}
       {(family === 'three' || family === 'barbell') && <Slider name="Links per pair of groups"
         min={0} max={3} value={bridges} onChange={setBridges} />}
-      <Toggle checked={normalized} onChange={setNormalized}>Normalized Laplacian</Toggle>
+      {!componentsOnly && <Toggle checked={normalized} onChange={setNormalized}>Normalised Laplacian</Toggle>}
     </div>
     <p className="lab-caption">{side ? <>
       Circle side · {graph.nodes.filter(node => side[node] === 0).join(', ')}.
       {repeated && ' The second eigenvalue repeats, so different eigenvectors can give different cuts.'}
       {nearZero && ' A coordinate near zero can change sides with rounding. The split uses its unrounded sign.'}
-    </> : <>Separate components · {groups.map(nodes => nodes.join(', ')).join(' · ')}.</>}</p>
+    </> : <>Connected groups · {groups.map(nodes => nodes.join(', ')).join(' · ')}.</>}</p>
     <Metrics items={[
-      ['Second eigenvalue (diamond)', format(result.lambda2, 4)], ['Zero eigenvalues', result.zeroCount],
+      ['Second eigenvalue (diamond)', format(result.lambda2, 6)], ['Zero eigenvalues', result.zeroCount],
       ['Connected components', groups.length],
-      ...(side ? [['Sign-cut edges', result.cutEdges.length], ['Sign-cut conductance', format(result.conductance)],
-        ['Sign-cut modularity', format(result.modularity, 4)]] : []),
+      ...(side ? [['Sign-cut edges', result.cutEdges.length], ['Sign-cut conductance', format(result.conductance, 5)]] : []),
     ]} />
-    <p className="lab-model-note">Simple undirected unit edges, at most 14 vertices. The Jacobi eigensolver uses tolerance 10⁻¹⁰. Signs are one candidate partition. Use the normalized spectrum for Cheeger’s inequality.</p>
+    <p className="lab-model-note">Each link has weight one. Count values within 10⁻⁸ of zero as zero. {componentsOnly ? 'Each connected group contributes one zero.' : 'The normalised scale runs to 2 and the ordinary scale to 10. A sign split is only one candidate.'}</p>
     <DataTable label="Spectrum" columns={['Index', 'Eigenvalue']} rows={result.values.map((value, i) => [i + 1, format(value, 8)])} />
     {side ? <DataTable label="Fiedler coordinates" columns={['Vertex', 'Coordinate', 'Sign side']}
       rows={graph.nodes.map((node, i) => [node, format(result.vector[i], 6), side[node] ? 'Square' : 'Circle'])} />
