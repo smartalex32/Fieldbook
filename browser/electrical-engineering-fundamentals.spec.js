@@ -183,3 +183,35 @@ test('the first AC labs give voltage its own scale and teach gain before decibel
   await expect(ratio).toHaveAttribute('aria-valuetext','12.5 × corner');
   await expect(lab.locator('.lab-metrics')).toContainText('-21.97 dB');
 });
+
+test('the AC power prompt halves the current arrow and keeps active power at one watt', async ({ page }) => {
+  await page.goto(route + 'ac-power');
+  const lab = page.locator('.experiment');
+  const scene = lab.getByRole('img', { name: /Rotating voltage and current phasors/ });
+  const current = lab.getByRole('slider', { name: 'RMS current' });
+  const lag = lab.getByRole('slider', { name: 'Current lag' });
+  await expect(current).toHaveAttribute('max', '0.5');
+  await expect(lab.locator('.lab-metrics')).toContainText('1.00 W');
+
+  const geometry = () => scene.evaluate(svg => {
+    const circle = svg.querySelector('circle');
+    const distance = point => Math.hypot(point.x - circle.cx.baseVal.value, point.y - circle.cy.baseVal.value);
+    const [voltage, current] = Array.from(svg.querySelectorAll('polygon'), head => distance(head.points.getItem(0)));
+    const arc = svg.querySelector('path');
+    return { voltage, current, radius: circle.r.baseVal.value, angleRadius: arc && distance(arc.getPointAtLength(0)) };
+  });
+  const before = await geometry();
+  expect(before.current / before.radius).toBeCloseTo(0.8);
+  expect(before.angleRadius).toBeGreaterThan(0);
+  expect(before.angleRadius).toBeLessThan(Math.min(before.voltage, before.current));
+
+  for (let step = 0; step < 12; step++) await lag.press('ArrowLeft');
+  await current.press('ArrowLeft');
+  await current.press('ArrowLeft');
+  await expect(scene).toHaveAccessibleName(/in phase/);
+  await expect(lab.locator('.lab-metrics')).toContainText('1.00 W');
+  const after = await geometry();
+  expect(after.angleRadius).toBeNull();
+  expect(after.voltage).toBe(before.voltage);
+  expect(after.current).toBeCloseTo(before.current / 2);
+});

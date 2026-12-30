@@ -145,43 +145,57 @@ export function TransientLab({ initialMode = 'rc' }) {
 
 /* ───────────────────────── Phase, waveforms and AC power ───────────────────────── */
 
+const currentFullScale = 0.5;
+
 function PhasorScene({ lagDegrees, turn, voltage, current, showPower }) {
   const cx = 150;
   const cy = 142;
   const r = 110;
   const voltageLength = r * voltage / 10;
-  const currentLength = showPower ? r * current / 2 : r;
+  const currentLength = showPower ? r * current / currentFullScale : r;
 
   const lag = lagDegrees * Math.PI / 180;
   const theta = 2 * Math.PI * turn;
   const tipV = [cx + voltageLength * Math.cos(theta), cy - voltageLength * Math.sin(theta)];
   const tipI = [cx + currentLength * Math.cos(theta - lag), cy - currentLength * Math.sin(theta - lag)];
   const arc = Math.abs(lag) > 0.02 && (() => {
-    const radius = 66;
+    const radius = 0.6 * Math.min(voltageLength, currentLength);
     const a1 = theta;
     const a2 = theta - lag;
     const p1 = [cx + radius * Math.cos(a1), cy - radius * Math.sin(a1)];
     const p2 = [cx + radius * Math.cos(a2), cy - radius * Math.sin(a2)];
     return { d: `M${p1[0]} ${p1[1]}A${radius} ${radius} 0 0 ${lag > 0 ? 1 : 0} ${p2[0]} ${p2[1]}` };
   })();
+  const phase = lagDegrees === 0
+    ? 'Current and voltage are in phase'
+    : `Current ${lagDegrees > 0 ? 'lags' : 'leads'} voltage by ${Math.abs(lagDegrees)} degrees`;
+  const currentScale = showPower ? `${currentFullScale} A RMS` : 'a peak of one';
   return <Schematic height={274}
-    label={`Rotating voltage and current phasors. Current ${lagDegrees >= 0 ? 'lags' : 'leads'} voltage by ${Math.abs(lagDegrees)} degrees. The horizontal shadows show timing. The circle represents 10 V RMS for voltage and ${showPower ? '2 A RMS' : 'a peak of one'} for current.`}>
+    label={`Rotating voltage and current phasors. ${phase}. The horizontal shadows show timing. The circle represents 10 V RMS for voltage and ${currentScale} for current.`}>
     <circle cx={cx} cy={cy} r={r} fill="none" stroke={tone.grid} strokeWidth="1.2" />
     <line x1={cx - r - 14} x2={cx + r + 14} y1={cy} y2={cy} stroke={tone.axis} strokeWidth="1.4" />
     <line x1={cx} x2={cx} y1={cy - r - 14} y2={cy + r + 14} stroke={tone.axis} strokeWidth="1.4" />
-    <line x1={tipV[0]} x2={tipV[0]} y1={tipV[1]} y2={cy} stroke={tone.blue} strokeDasharray="3 3" strokeWidth="1.4" />
-    <line x1={tipI[0]} x2={tipI[0]} y1={tipI[1]} y2={cy} stroke={tone.teal} strokeDasharray="3 3" strokeWidth="1.4" />
-    {arc && <path d={arc.d} fill="none" stroke={tone.amber} strokeWidth="2" />}
-    <Arrow x1={cx} y1={cy} x2={tipV[0]} y2={tipV[1]} color={tone.blue} width={4.5} head={Math.min(12,voltageLength*.6)} />
-    <Arrow x1={cx} y1={cy} x2={tipI[0]} y2={tipI[1]} color={tone.teal} width={2.4} head={Math.min(10,currentLength*.6)} dashed="7 4" />
-    <circle cx={tipV[0]} cy={cy} r="5" fill={tone.blue} />
-    <circle cx={tipI[0]} cy={cy} r="4.5" fill={tone.plot} stroke={tone.teal} strokeWidth="2.2" />
+    {Math.abs(tipV[1] - cy) > 5 && <>
+      <line x1={tipV[0]} x2={tipV[0]} y1={tipV[1]} y2={cy} stroke={tone.blue} strokeDasharray="3 3" strokeWidth="1.4" />
+      <circle cx={tipV[0]} cy={cy} r="5" fill={tone.blue} />
+    </>}
+    {Math.abs(tipI[1] - cy) > 5 && <>
+      <line x1={tipI[0]} x2={tipI[0]} y1={tipI[1]} y2={cy} stroke={tone.teal} strokeDasharray="3 3" strokeWidth="1.4" />
+      <circle cx={tipI[0]} cy={cy} r="4.5" fill={tone.plot} stroke={tone.teal} strokeWidth="2.2" />
+    </>}
+    {arc && <path d={arc.d} fill="none" stroke={tone.amber} strokeWidth="2.5" />}
+    <Arrow x1={cx} y1={cy} x2={tipV[0]} y2={tipV[1]} color={tone.blue} width={5} head={Math.min(16, voltageLength * .6)} />
+    <g stroke={tone.plot} strokeWidth="1">
+      <Arrow x1={cx} y1={cy} x2={tipI[0]} y2={tipI[1]} color={tone.teal} width={3} head={Math.min(13, currentLength * .6)} dashed="7 5" />
+    </g>
     <Label x={282} y={58} anchor="start" size={17} fill={tone.blue}>Voltage</Label>
-    <line x1={282} x2={334} y1={71} y2={71} stroke={tone.blue} strokeWidth="4" />
-    <Label x={282} y={105} anchor="start" size={17} fill={tone.teal}>Current</Label>
-    <line x1={282} x2={334} y1={118} y2={118} stroke={tone.teal} strokeWidth="2.6" strokeDasharray="7 4" />
-    <Label x={282} y={164} anchor="start" size={17} fill={tone.amber}>{lagDegrees > 0 ? 'Lags' : lagDegrees < 0 ? 'Leads' : 'In phase'}</Label>
-    <Label x={282} y={189} anchor="start" size={17} fill={tone.amber}>{Math.abs(lagDegrees)+'°'}</Label>
+    <line x1={282} x2={334} y1={71} y2={71} stroke={tone.blue} strokeWidth="5" />
+    {showPower && <Label x={282} y={94} anchor="start" size={17} fill={tone.blue}>{voltage.toFixed(1) + ' V'}</Label>}
+    <Label x={282} y={129} anchor="start" size={17} fill={tone.teal}>Current</Label>
+    <line x1={282} x2={334} y1={142} y2={142} stroke={tone.teal} strokeWidth="3" strokeDasharray="7 5" />
+    {showPower && <Label x={282} y={165} anchor="start" size={17} fill={tone.teal}>{current.toFixed(1) + ' A'}</Label>}
+    <Label x={282} y={201} anchor="start" size={17} fill={tone.amber}>{lagDegrees > 0 ? 'Lags' : lagDegrees < 0 ? 'Leads' : 'In phase'}</Label>
+    <Label x={282} y={226} anchor="start" size={17} fill={tone.amber}>{Math.abs(lagDegrees)+'°'}</Label>
   </Schematic>;
 }
 
@@ -224,7 +238,7 @@ export function PhasorLab({ initialLag = 30, showPower = false }) {
   return <Bench
     controls={<>
       <Slider name="RMS voltage" value={voltage} min={1} max={10} step={0.5} format={value => value.toFixed(1) + ' V'} onChange={setVoltage} />
-      {showPower && <Slider name="RMS current" value={current} min={0.1} max={2} step={0.1} format={value => value.toFixed(1) + ' A'} onChange={setCurrent} />}
+      {showPower && <Slider name="RMS current" value={current} min={0.1} max={currentFullScale} step={0.1} format={value => value.toFixed(1) + ' A'} onChange={setCurrent} />}
       <Slider name="Current lag" value={lag} min={-90} max={90} step={5} format={value => value + '°'} onChange={setLag} />
     </>}
     metrics={[
@@ -241,7 +255,7 @@ export function PhasorLab({ initialLag = 30, showPower = false }) {
       ? 'Only the part of the current in step with the voltage delivers average power. For fixed amplitudes, moving away from zero phase reduces active power. Reactive power is positive for lag and negative for lead.'
       : 'A phasor is a rotating arrow whose shadow on the real axis traces the waveform. Divide the angle between the arrows by 360° to get the fraction of a cycle between peaks. At 50 Hz, a 90° lag means a delay of 5 ms.'}
     notes={showPower
-      ? 'The circle corresponds to 10 V RMS for voltage and 2 A RMS for current. The traces divide each wave by its peak to compare timing. The triangle keeps the same scale from 1 to 2 VA. Outside this range it resizes to fit. Read the values beside it.'
+      ? `The solid voltage arrow reaches the circle at 10 V RMS and the dashed current arrow at ${currentFullScale} A RMS. At 0° the arrows point the same way. The traces divide each wave by its peak to compare timing. The triangle keeps the same scale from 1 to 2 VA. Outside this range it resizes to fit. Read the values beside it.`
       : 'The solid arrow reaches the circle at 10 V RMS. Its horizontal shadow gives the voltage. The dashed arrow and lower trace show current timing only, with peak set to one. Both turn anticlockwise.'}>
     <StagePair>
       <PlotStage formula="Peak voltage = √2 × RMS voltage" status={lag > 0 ? `CURRENT LAGS ${lag}°` : lag < 0 ? `CURRENT LEADS ${-lag}°` : 'IN PHASE'}
