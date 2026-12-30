@@ -69,13 +69,17 @@ for (const width of [320, 1280]) {
             await activate(open);
             const dialog = page.getByRole('dialog');
             await activate(dialog.getByRole('button', { name: 'Zoom in on diagram' }));
-            const region = dialog.getByRole('region', {
+            const region = page.getByRole('region', {
               name: 'Expanded diagram',
+              includeHidden: true,
             });
             await region.press('End');
             await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
             expect.soft(await region.locator('svg').evaluateAll(labelProblems), lesson.id).toEqual([]);
             await page.keyboard.press('Escape');
+            // Escape restores native focus before the queued close handler focuses the opener again.
+            // Wait for React to remove the zoom view so that handler cannot take the next slider key.
+            await expect(region).toHaveCount(0);
             await expect(open).toBeFocused();
           }
           if (cases[lesson.lab]) await checkLab(page.locator('.experiment'), lesson.lab, activate);
