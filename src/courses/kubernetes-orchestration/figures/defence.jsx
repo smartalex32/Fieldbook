@@ -58,52 +58,65 @@ export function Paths({ rows = connections(true, 'Backup only'), single = false 
   );
 }
 function Privileges({ scope = false }) {
-  if (scope) return <>
-    {page(66,37,c.violet)}
-    {label(104,33,'ClusterRole',c.violet,'start')}
-    {label(104,54,'get deployments',c.ink,'start')}
-    {command(66,62,66,119)}
-    {['cedar','oak'].map((name,i) => <g key={name} transform={`translate(${i*195} 0)`}>
-      {zone(10,84,185,216,c.violet,true)}
-      {label(147,110,name)}
-      {i===0 ? page(66,145) : zone(48,122,36,46,c.axis,true)}
-      {label(103,190,i?'No binding':'RoleBinding')}
-      {pod(45,235,'M')}
-      {label(57,280,'Monitor')}
-      {i ? <>
-        {command(67,235,96,235)}
-        {check(107,235,false)}
-        {line('M118 235H139',c.axis,'4 4')}
-      </> : <>
-        {command(66,235,134,235)}
-        {check(101,235)}
-      </>}
-      {page(157,235)}
-      {label(148,280,i?'Denied':'Read')}
-    </g>)}
-  </>;
-  return <>
-    {zone(8,9,384,295,c.violet,true)}
-    {label(200,31,'cedar namespace')}
-    {pod(65,77,'M')}
-    {line('M87 77H177M219 77H309',c.violet,'5 3')}
-    {page(199,77,c.violet)}
-    {page(330,77)}
-    {label(67,121,'Monitor')}
-    {label(198,121,'RoleBinding')}
-    {label(329,121,'Role')}
-    {label(330,143,'get deployments',c.primary,'middle',14)}
-    {['Get Deployment','Update Deployment','Get Secret'].map((name,i) => {
-      const y=171+49*i;
-      return <g key={name}>
-        {label(23,y+5,name,c.ink,'start')}
-        {command(209,y,i?260:337,y)}
-        {i>0 && line(`M284 ${y}H340`,c.axis,'4 3')}
-        {check(272,y,!i)}
-        {page(365,y)}
-      </g>;
-    })}
-  </>;
+  if (scope)
+    return (
+      <>
+        {page(66, 37, c.violet)}
+        {label(104, 33, 'ClusterRole', c.violet, 'start')}
+        {label(104, 54, 'get deployments', c.ink, 'start')}
+        {command(66, 62, 66, 119)}
+        {['cedar', 'oak'].map((name, i) => (
+          <g key={name} transform={`translate(${i * 195} 0)`}>
+            {zone(10, 84, 185, 216, c.violet, true)}
+            {label(147, 110, name)}
+            {i === 0 ? page(66, 145) : zone(48, 122, 36, 46, c.axis, true)}
+            {label(103, 190, i ? 'No binding' : 'RoleBinding')}
+            {pod(45, 235, 'M')}
+            {label(57, 280, 'Monitor')}
+            {i ? (
+              <>
+                {command(67, 235, 96, 235)}
+                {check(107, 235, false)}
+                {line('M118 235H139', c.axis, '4 4')}
+              </>
+            ) : (
+              <>
+                {command(66, 235, 134, 235)}
+                {check(101, 235)}
+              </>
+            )}
+            {page(157, 235)}
+            {label(148, 280, i ? 'Denied' : 'Read')}
+          </g>
+        ))}
+      </>
+    );
+  return (
+    <>
+      {zone(8, 9, 384, 295, c.violet, true)}
+      {label(200, 31, 'cedar namespace')}
+      {pod(65, 77, 'M')}
+      {line('M87 77H177M219 77H309', c.violet, '5 3')}
+      {page(199, 77, c.violet)}
+      {page(330, 77)}
+      {label(67, 121, 'Monitor')}
+      {label(198, 121, 'RoleBinding')}
+      {label(329, 121, 'Role')}
+      {label(330, 143, 'get deployments', c.primary, 'middle', 14)}
+      {['Get Deployment', 'Update Deployment', 'Get Secret'].map((name, i) => {
+        const y = 171 + 49 * i;
+        return (
+          <g key={name}>
+            {label(23, y + 5, name, c.ink, 'start')}
+            {command(209, y, i ? 260 : 337, y)}
+            {i > 0 && line(`M284 ${y}H340`, c.axis, '4 3')}
+            {check(272, y, !i)}
+            {page(365, y)}
+          </g>
+        );
+      })}
+    </>
+  );
 }
 export const defence = {
   'separate-inputs': [
@@ -245,16 +258,24 @@ export const defence = {
     'Same rule, different response',
     'A request for a privileged container breaks the Baseline rule. Warn admits the Pod with a warning. Enforce rejects it. The dashed outline shows the Pod that was never created.',
     195,
-    () => ['Warn','Enforce'].map((s,i) => <g key={s} transform={`translate(0 ${i*96})`}>
-      {label(172,16,s)}
-      {page(34,48)}
-      {command(57,48,i?159:306,48)}
-      {gates(172,48,i?false:null)}
-      {!i && <><circle cx={172} cy={48} r={11} fill={c.warning} /><path d="M172 41V50M172 52V55" stroke={c.plot} strokeWidth={3} /></>}
-      {i===1 && line('M185 48H310',c.axis,'5 4')}
-      {pod(333,48,i?'–':'A',i?'missing':'placed')}
-      {label(172,87,i?'Breaks rule · rejected':'Breaks rule · admitted',i?c.danger:c.warning)}
-    </g>),
+    () =>
+      ['Warn', 'Enforce'].map((s, i) => (
+        <g key={s} transform={`translate(0 ${i * 96})`}>
+          {label(172, 16, s)}
+          {page(34, 48)}
+          {command(57, 48, i ? 159 : 306, 48)}
+          {gates(172, 48, i ? false : null)}
+          {!i && (
+            <>
+              <circle cx={172} cy={48} r={11} fill={c.warning} />
+              <path d="M172 41V50M172 52V55" stroke={c.plot} strokeWidth={3} />
+            </>
+          )}
+          {i === 1 && line('M185 48H310', c.axis, '5 4')}
+          {pod(333, 48, i ? '–' : 'A', i ? 'missing' : 'placed')}
+          {label(172, 87, i ? 'Breaks rule · rejected' : 'Breaks rule · admitted', i ? c.danger : c.warning)}
+        </g>
+      )),
   ],
   'identity-planes': [
     'One user number, two host views',

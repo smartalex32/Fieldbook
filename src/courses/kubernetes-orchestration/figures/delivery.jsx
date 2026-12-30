@@ -46,11 +46,15 @@ export function Replay({ data = backup('After copy', true) }) {
         <g key={s} transform={'translate(0 ' + i * 105 + ')'}>
           {label(12, 73, s, c.ink, 'start')}
           {page(121, 68)}
-          {i || retained ? command(141, 68, 181, 68) : <>
-            {command(139,68,151,68)}
-            {check(162,68,false)}
-            {line('M174 68H187',c.axis,'4 3')}
-          </>}
+          {i || retained ? (
+            command(141, 68, 181, 68)
+          ) : (
+            <>
+              {command(139, 68, 151, 68)}
+              {check(162, 68, false)}
+              {line('M174 68H187', c.axis, '4 3')}
+            </>
+          )}
           {disc(212, 68, i || retained ? c.violet : c.axis)}
           {label(212, 113, i ? (created ? 'Created' : 'Found') : retained ? 'Saved' : 'Absent')}
           {i || recorded ? (
@@ -123,22 +127,25 @@ export const delivery = {
     'How the values change each render',
     'Both sites combine chart 1.4.0 with a values file. Each render gives a proposed Service for that release. West would send traffic to 8081, but the reader listens on 8080.',
     313,
-    () => ['East','West'].map((site,i) => <g key={site} transform={`translate(0 ${i*156})`}>
-      {page(29,37)}
-      {label(57,42,'Chart 1.4.0',c.ink,'start')}
-      {page(29,110,c.violet)}
-      {label(57,105,site+' values',c.ink,'start')}
-      {label(57,126,8080+i,c.violet,'start')}
-      {command(159,37,208,59)}
-      {command(159,110,208,88)}
-      {zone(194,60,77,27)}
-      {label(232,79,'Render')}
-      {command(273,74,326,74)}
-      {page(350,74)}
-      {label(326,30,site+' release')}
-      {label(320,122,'targetPort '+(8080+i),i?c.danger:c.secondary)}
-      {line('M8 151H392',c.grid)}
-    </g>),
+    () =>
+      ['East', 'West'].map((site, i) => (
+        <g key={site} transform={`translate(0 ${i * 156})`}>
+          {page(29, 37)}
+          {label(57, 42, 'Chart 1.4.0', c.ink, 'start')}
+          {page(29, 110, c.violet)}
+          {label(57, 105, site + ' values', c.ink, 'start')}
+          {label(57, 126, 8080 + i, c.violet, 'start')}
+          {command(159, 37, 208, 59)}
+          {command(159, 110, 208, 88)}
+          {zone(194, 60, 77, 27)}
+          {label(232, 79, 'Render')}
+          {command(273, 74, 326, 74)}
+          {page(350, 74)}
+          {label(326, 30, site + ' release')}
+          {label(320, 122, 'targetPort ' + (8080 + i), i ? c.danger : c.secondary)}
+          {line('M8 151H392', c.grid)}
+        </g>
+      )),
   ],
   'wrong-socket': [
     'Only one target reaches the listener',
@@ -163,21 +170,23 @@ export const delivery = {
     'One West annotation, same target port',
     'Here the shared Service already points to 8080. A Kustomize patch adds a site annotation to the West copy. The annotation identifies the site without changing the port.',
     220,
-    () => <>
-      {zone(8,8,182,93)}
-      {page(42,53)}
-      {label(123,43,'Base Service')}
-      {label(123,70,'Port 8080')}
-      {zone(211,8,181,93,c.violet)}
-      {page(239,53,c.violet)}
-      {label(323,43,'West patch')}
-      {label(323,70,'site: west')}
-      {command(100,103,167,146)}
-      {command(300,103,233,146)}
-      {page(75,179)}
-      {label(222,168,'West Service · targetPort 8080')}
-      {label(222,195,'Annotation · site: west',c.violet)}
-    </>,
+    () => (
+      <>
+        {zone(8, 8, 182, 93)}
+        {page(42, 53)}
+        {label(123, 43, 'Base Service')}
+        {label(123, 70, 'Port 8080')}
+        {zone(211, 8, 181, 93, c.violet)}
+        {page(239, 53, c.violet)}
+        {label(323, 43, 'West patch')}
+        {label(323, 70, 'site: west')}
+        {command(100, 103, 167, 146)}
+        {command(300, 103, 233, 146)}
+        {page(75, 179)}
+        {label(222, 168, 'West Service · targetPort 8080')}
+        {label(222, 195, 'Annotation · site: west', c.violet)}
+      </>
+    ),
   ],
   'stored-request': [
     'A stored request and an empty shelf',
@@ -206,22 +215,29 @@ export const delivery = {
     'Why deletion can wait',
     'Deleting the type starts deletion of both requests. A disappears. B waits for its controller to finish cleanup and remove its finalizer. Then B and the definition can disappear. Check the backup store separately.',
     274,
-    () => <>
-      {['Before', 'Deleting', 'After cleanup'].map((s,i) => <g key={s}>
-        {label(115+106*i,23,s)}
-        {['CRD','A','B'].map((row,j) => {
-          const x = 115+106*i, y = 66+70*j;
-          const gone = i===2 || (i===1 && j===1);
-          return <g key={row}>
-            {!i && label(14,y+5,row,c.ink,'start')}
-            {i>0 && command(x-80,y,x-27,y)}
-            {gone ? zone(x-17,y-21,34,42,c.axis,true) : page(x,y,i?c.warning:c.primary)}
-            {gone && check(x,y,false)}
-          </g>;
-        })}
-      </g>)}
-      {label(221,253,'B waits for cleanup',c.warning)}
-    </>,
+    () => (
+      <>
+        {['Before', 'Deleting', 'After cleanup'].map((s, i) => (
+          <g key={s}>
+            {label(115 + 106 * i, 23, s)}
+            {['CRD', 'A', 'B'].map((row, j) => {
+              const x = 115 + 106 * i,
+                y = 66 + 70 * j;
+              const gone = i === 2 || (i === 1 && j === 1);
+              return (
+                <g key={row}>
+                  {!i && label(14, y + 5, row, c.ink, 'start')}
+                  {i > 0 && command(x - 80, y, x - 27, y)}
+                  {gone ? zone(x - 17, y - 21, 34, 42, c.axis, true) : page(x, y, i ? c.warning : c.primary)}
+                  {gone && check(x, y, false)}
+                </g>
+              );
+            })}
+          </g>
+        ))}
+        {label(221, 253, 'B waits for cleanup', c.warning)}
+      </>
+    ),
   ],
   'reconcile-from-git': [
     'Two comparisons keep Cedar running',
@@ -275,13 +291,15 @@ export const delivery = {
         {line('M73 97V116H327V97', c.secondary)}
         {label(200, 136, 'Same image digest')}
         {label(200, 168, 'Separate example · column name')}
-        {['name','title','title'].map((s,i) => <g key={i}>
-          {disc(73+127*i,203,i?c.violet:c.secondary)}
-          {label(73+127*i,251,s)}
-        </g>)}
-        {arrow(102,203,171,203)}
-        {arrow(229,203,298,203)}
-        {check(359,244,false)}
+        {['name', 'title', 'title'].map((s, i) => (
+          <g key={i}>
+            {disc(73 + 127 * i, 203, i ? c.violet : c.secondary)}
+            {label(73 + 127 * i, 251, s)}
+          </g>
+        ))}
+        {arrow(102, 203, 171, 203)}
+        {arrow(229, 203, 298, 203)}
+        {check(359, 244, false)}
       </>
     ),
   ],

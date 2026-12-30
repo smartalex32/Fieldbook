@@ -65,7 +65,8 @@ export function LedgerRails({ nodes = placePod({ cpu: 0, memory: 0, location: 'a
             })}
             {ask > 0 && bar(end - spare * scale, y, ask * scale, 22, c.secondary)}
             {ask > spare && bar(end, y, (ask - spare) * scale, 22, c.danger, 0.7)}
-            {ask > 0 && label(end - spare * scale + Math.min(ask,spare) * scale / 2, y + 16, 'New', c.ink, 'middle', 14)}
+            {ask > 0 &&
+              label(end - spare * scale + (Math.min(ask, spare) * scale) / 2, y + 16, 'New', c.ink, 'middle', 14)}
             {line('M' + end + ' ' + (y - 4) + 'v30', c.ink, '3 2')}
             {label(390, y + 16, spare + (j ? ' MiB' : ' mCPU'), c.ink, 'end')}
           </g>
@@ -90,10 +91,16 @@ export function Stair({ data = recommend(400, 60, 3), fixed = false }) {
           {line('M40 ' + y(n) + 'H371', c.grid)}
         </g>
       ))}
-      {fixed && bar(x(54), 44, x(66)-x(54), 160, c.secondary, .12)}
+      {fixed && bar(x(54), 44, x(66) - x(54), 160, c.secondary, 0.12)}
       {line('M40 42V204H372')}
       {line('M40 204L' + x(120) + ' ' + y(360 / target), c.warning, '4 3')}
-      {!fixed && label(199, 46, 'Before rounding: ' + (data.exact === +data.exact.toFixed(2) ? '' : '≈ ') + +data.exact.toFixed(2), c.warning)}
+      {!fixed &&
+        label(
+          199,
+          46,
+          'Before rounding: ' + (data.exact === +data.exact.toFixed(2) ? '' : '≈ ') + +data.exact.toFixed(2),
+          c.warning,
+        )}
       {line('M40 ' + y(maximum) + 'H375', c.violet, '5 4')}
       {line(
         'M40 204' +
@@ -229,27 +236,31 @@ export const placement = {
     'A time allowance and a memory cap',
     'One thread starts at the beginning of a 100 ms period. A 500 mCPU limit gives it 50 ms per period. It waits until the next period for its last 30 ms. The 80 ms job finishes at 130 ms instead of 80 ms. Separately, a container that runs out of memory can be killed.',
     237,
-    () => <>
-      {label(20, 22, 'Time (ms)', c.ink, 'start')}
-      {label(200, 22, 'New period', c.violet)}
-      {bar(20, 47, 360, 37, c.axis, .04)}
-      {bar(20, 47, 90, 37, c.secondary)}
-      {bar(110, 47, 90, 37, c.warning)}
-      {bar(200, 47, 54, 37, c.secondary)}
-      {line('M200 28V92', c.violet, '4 3')}
-      {label(65, 71, 'Run')}
-      {label(155, 71, 'Wait')}
-      {label(227, 71, 'Run')}
-      {label(268, 71, 'Done', c.secondary, 'start')}
-      {[0,50,100,130,200].map(n => <g key={n}>{label(20+n*1.8, 110, n)}</g>)}
-      {line('M10 131H390', c.axis)}
-      {label(18, 162, 'Memory', c.ink, 'start')}
-      {label(203, 162, 'Limit')}
-      {bar(20, 178, 183, 33, c.danger)}
-      {line('M203 168V222', c.ink)}
-      {check(239, 195, false)}
-      {label(264, 200, 'OOM killed', c.danger, 'start')}
-    </>,
+    () => (
+      <>
+        {label(20, 22, 'Time (ms)', c.ink, 'start')}
+        {label(200, 22, 'New period', c.violet)}
+        {bar(20, 47, 360, 37, c.axis, 0.04)}
+        {bar(20, 47, 90, 37, c.secondary)}
+        {bar(110, 47, 90, 37, c.warning)}
+        {bar(200, 47, 54, 37, c.secondary)}
+        {line('M200 28V92', c.violet, '4 3')}
+        {label(65, 71, 'Run')}
+        {label(155, 71, 'Wait')}
+        {label(227, 71, 'Run')}
+        {label(268, 71, 'Done', c.secondary, 'start')}
+        {[0, 50, 100, 130, 200].map((n) => (
+          <g key={n}>{label(20 + n * 1.8, 110, n)}</g>
+        ))}
+        {line('M10 131H390', c.axis)}
+        {label(18, 162, 'Memory', c.ink, 'start')}
+        {label(203, 162, 'Limit')}
+        {bar(20, 178, 183, 33, c.danger)}
+        {line('M203 168V222', c.ink)}
+        {check(239, 195, false)}
+        {label(264, 200, 'OOM killed', c.danger, 'start')}
+      </>
+    ),
   ],
   'sum-request': [
     'One Pod brings two bookings',
@@ -285,26 +296,30 @@ export const placement = {
     'Which node can take this Pod?',
     'The Pod needs West and 500 mCPU. It tolerates the archive taint on A, but A is in East. B has a different NoSchedule taint. C has only 250 mCPU free. Only D and E get scores. E wins under this example policy.',
     331,
-    () => <>
-      {pod(35, 38, 'P')}
-      {label(76, 31, 'West · 500 mCPU', c.ink, 'start')}
-      {label(76, 54, 'Tolerates archive', c.violet, 'start')}
-      {label(41, 94, 'Node')}
-      {label(154, 94, 'Filter')}
-      {label(298, 94, 'Score')}
-      {['East', 'Other taint', '250 mCPU', 'Fits', 'Fits'].map((s,i) => {
-        const y=124+44*i;
-        return <g key={i}>
-          {zone(12, y-16, 54, 32)}
-          {label(39, y+5, 'ABCDE'[i])}
-          {label(140, y+5, s)}
-          {gates(210, y, i>2)}
-          {i>2 && bar(241,y-12,i===3?52:104,24,i===3?c.axis:c.secondary)}
-          {i>2 && label(264,y+5,i===3?40:80)}
-          {i===4 && check(371,y)}
-        </g>;
-      })}
-    </>,
+    () => (
+      <>
+        {pod(35, 38, 'P')}
+        {label(76, 31, 'West · 500 mCPU', c.ink, 'start')}
+        {label(76, 54, 'Tolerates archive', c.violet, 'start')}
+        {label(41, 94, 'Node')}
+        {label(154, 94, 'Filter')}
+        {label(298, 94, 'Score')}
+        {['East', 'Other taint', '250 mCPU', 'Fits', 'Fits'].map((s, i) => {
+          const y = 124 + 44 * i;
+          return (
+            <g key={i}>
+              {zone(12, y - 16, 54, 32)}
+              {label(39, y + 5, 'ABCDE'[i])}
+              {label(140, y + 5, s)}
+              {gates(210, y, i > 2)}
+              {i > 2 && bar(241, y - 12, i === 3 ? 52 : 104, 24, i === 3 ? c.axis : c.secondary)}
+              {i > 2 && label(264, y + 5, i === 3 ? 40 : 80)}
+              {i === 4 && check(371, y)}
+            </g>
+          );
+        })}
+      </>
+    ),
   ],
   'west-only': [
     'Two reasons to wait',
@@ -335,20 +350,24 @@ export const placement = {
     'Two directions for rounding',
     'A quarter of three is 0.75. Round down for unavailability and up for surge. Keep three available and target at most four during this update.',
     216,
-    () => <>
-      {label(12, 23, 'Unavailable rounds down', c.primary, 'start', 14)}
-      {label(390, 23, 'Surge rounds up', c.violet, 'end', 14)}
-      {line('M40 86H360M40 81V94M360 81V94')}
-      {dot(280, 86, c.ink, 6)}
-      {label(280, 54, '0.75')}
-      {arrow(271, 70, 40, 70, c.primary)}
-      {arrow(289, 70, 360, 70, c.violet)}
-      {label(40, 113, '0', c.primary)}
-      {label(360, 113, '1', c.violet)}
-      {[53,132,211,344].map((x,i)=><g key={x}>{pod(x,152,i===3?'v2':'v1',i===3?'waiting':'ready')}</g>)}
-      {label(132,201,'Keep 3')}
-      {label(344,201,'+1 surge')}
-    </>,
+    () => (
+      <>
+        {label(12, 23, 'Unavailable rounds down', c.primary, 'start', 14)}
+        {label(390, 23, 'Surge rounds up', c.violet, 'end', 14)}
+        {line('M40 86H360M40 81V94M360 81V94')}
+        {dot(280, 86, c.ink, 6)}
+        {label(280, 54, '0.75')}
+        {arrow(271, 70, 40, 70, c.primary)}
+        {arrow(289, 70, 360, 70, c.violet)}
+        {label(40, 113, '0', c.primary)}
+        {label(360, 113, '1', c.violet)}
+        {[53, 132, 211, 344].map((x, i) => (
+          <g key={x}>{pod(x, 152, i === 3 ? 'v2' : 'v1', i === 3 ? 'waiting' : 'ready')}</g>
+        ))}
+        {label(132, 201, 'Keep 3')}
+        {label(344, 201, '+1 surge')}
+      </>
+    ),
   ],
   'stall-pair': [
     'Four objects, only three available',
@@ -392,24 +411,36 @@ export const placement = {
     'More copies, bigger requests or another machine?',
     'Compare three changes. Horizontal scaling adds a fourth Pod that must wait. Vertical scaling raises the request for one copy from 250 to 500 mCPU. A node autoscaler can add a suitable machine for the waiting Pod.',
     325,
-    () => <>
-      {label(91, 22, 'Before')}
-      {label(300, 22, 'After')}
-      {[0,1,2].map(i => <g key={i} transform={`translate(0 ${i*98})`}>
-        {label(200, 50, ['More copies', 'More mCPU per copy', 'Another node'][i])}
-        {arrow(i === 2 ? 187 : 178, 89, 213, 89)}
-        {[0,1].map(j => <g key={j} transform={`translate(${j*208} 0)`}>
-          {i===1 ? <>
-            {bar(14,71,j?146:73,34,c.violet)}
-            {label(49,94,j?500:250)}
-          </> : <>
-            {zone(7,62,127,54)}
-            {[0,1,2].map(n => <g key={n}>{pod(28+42*n,89,n+1)}</g>)}
-            {i===2 && j===1 && zone(139,62,48,54,c.secondary)}
-            {(i===2||j===1) && pod(163,89,4,i===2&&j===1?'placed':'waiting')}
-          </>}
-        </g>)}
-      </g>)}
-    </>,
+    () => (
+      <>
+        {label(91, 22, 'Before')}
+        {label(300, 22, 'After')}
+        {[0, 1, 2].map((i) => (
+          <g key={i} transform={`translate(0 ${i * 98})`}>
+            {label(200, 50, ['More copies', 'More mCPU per copy', 'Another node'][i])}
+            {arrow(i === 2 ? 187 : 178, 89, 213, 89)}
+            {[0, 1].map((j) => (
+              <g key={j} transform={`translate(${j * 208} 0)`}>
+                {i === 1 ? (
+                  <>
+                    {bar(14, 71, j ? 146 : 73, 34, c.violet)}
+                    {label(49, 94, j ? 500 : 250)}
+                  </>
+                ) : (
+                  <>
+                    {zone(7, 62, 127, 54)}
+                    {[0, 1, 2].map((n) => (
+                      <g key={n}>{pod(28 + 42 * n, 89, n + 1)}</g>
+                    ))}
+                    {i === 2 && j === 1 && zone(139, 62, 48, 54, c.secondary)}
+                    {(i === 2 || j === 1) && pod(163, 89, 4, i === 2 && j === 1 ? 'placed' : 'waiting')}
+                  </>
+                )}
+              </g>
+            ))}
+          </g>
+        ))}
+      </>
+    ),
   ],
 };

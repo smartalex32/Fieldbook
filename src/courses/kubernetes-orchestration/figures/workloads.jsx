@@ -78,36 +78,38 @@ function Nested() {
 }
 
 function Control() {
-  return <>
-    {label(75, 22, 'Controller')}
-    {label(314, 22, 'Scheduler')}
-    {command(34, 98, 34, 33)}
-    {label(44, 70, 'Watch', c.primary, 'start')}
-    {command(140, 33, 140, 98)}
-    {label(153, 70, '1 Create', c.primary, 'start')}
-    {command(250, 98, 250, 33)}
-    {label(262, 52, '3 Watch', c.primary, 'start')}
-    {command(365, 33, 365, 98)}
-    {label(352, 87, '4 Bind', c.primary, 'end')}
-    {zone(18, 100, 364, 40, c.violet)}
-    {label(200, 125, 'API server · Pod record')}
-    {command(65, 140, 65, 200)}
-    {label(78, 179, '2 Save', c.primary, 'start')}
-    {disc(65, 226)}
-    {label(65, 270, 'etcd')}
-    {command(175, 140, 175, 204)}
-    {label(188, 166, '5 Watch', c.primary, 'start')}
-    {command(357, 204, 357, 140)}
-    {label(344, 190, '7 Status', c.primary, 'end')}
-    {zone(149, 206, 240, 150)}
-    {label(269, 232, 'worker-east · kubelet')}
-    {command(271, 240, 271, 291)}
-    {label(283, 271, '6 Start', c.primary, 'start')}
-    {pod(271, 319, 'A', 'ready')}
-    {device(57, 319, 'laptop')}
-    {arrow(85, 319, 247, 319)}
-    {label(111, 305, 'Search', c.accent)}
-  </>;
+  return (
+    <>
+      {label(75, 22, 'Controller')}
+      {label(314, 22, 'Scheduler')}
+      {command(34, 98, 34, 33)}
+      {label(44, 70, 'Watch', c.primary, 'start')}
+      {command(140, 33, 140, 98)}
+      {label(153, 70, '1 Create', c.primary, 'start')}
+      {command(250, 98, 250, 33)}
+      {label(262, 52, '3 Watch', c.primary, 'start')}
+      {command(365, 33, 365, 98)}
+      {label(352, 87, '4 Bind', c.primary, 'end')}
+      {zone(18, 100, 364, 40, c.violet)}
+      {label(200, 125, 'API server · Pod record')}
+      {command(65, 140, 65, 200)}
+      {label(78, 179, '2 Save', c.primary, 'start')}
+      {disc(65, 226)}
+      {label(65, 270, 'etcd')}
+      {command(175, 140, 175, 204)}
+      {label(188, 166, '5 Watch', c.primary, 'start')}
+      {command(357, 204, 357, 140)}
+      {label(344, 190, '7 Status', c.primary, 'end')}
+      {zone(149, 206, 240, 150)}
+      {label(269, 232, 'worker-east · kubelet')}
+      {command(271, 240, 271, 291)}
+      {label(283, 271, '6 Start', c.primary, 'start')}
+      {pod(271, 319, 'A', 'ready')}
+      {device(57, 319, 'laptop')}
+      {arrow(85, 319, 247, 319)}
+      {label(111, 305, 'Search', c.accent)}
+    </>
+  );
 }
 
 export const workloads = {
@@ -141,22 +143,26 @@ export const workloads = {
     'Which cedar-demo will you see?',
     'The context chooses lab-east and the user. The -n cedar flag picks a namespace inside that cluster. The same Pod name also exists in lab-west. Nodes belong to the whole cluster.',
     299,
-    () => <>
-      {label(101, 21, 'Current context', c.primary)}
-      {command(101, 29, 101, 59)}
-      {['lab-east', 'lab-west'].map((name,i) => <g key={name} transform={`translate(${i*197} 0)`}>
-        {zone(8, 62, 187, 226, i ? c.axis : c.primary)}
-        {label(101, 86, name)}
-        {zone(20, 126, 163, 110, i ? c.axis : c.secondary)}
-        {label(101, 147, 'cedar')}
-        {pod(101, 180, 'A')}
-        {label(101, 222, 'cedar-demo')}
-        {device(56, 261, 'server')}
-        {label(127, 266, 'Node')}
-      </g>)}
-      {label(91, 113, '-n cedar', c.secondary, 'end')}
-      {arrow(104, 93, 104, 124, c.secondary)}
-    </>,
+    () => (
+      <>
+        {label(101, 21, 'Current context', c.primary)}
+        {command(101, 29, 101, 59)}
+        {['lab-east', 'lab-west'].map((name, i) => (
+          <g key={name} transform={`translate(${i * 197} 0)`}>
+            {zone(8, 62, 187, 226, i ? c.axis : c.primary)}
+            {label(101, 86, name)}
+            {zone(20, 126, 163, 110, i ? c.axis : c.secondary)}
+            {label(101, 147, 'cedar')}
+            {pod(101, 180, 'A')}
+            {label(101, 222, 'cedar-demo')}
+            {device(56, 261, 'server')}
+            {label(127, 266, 'Node')}
+          </g>
+        ))}
+        {label(91, 113, '-n cedar', c.secondary, 'end')}
+        {arrow(104, 93, 104, 124, c.secondary)}
+      </>
+    ),
   ],
   'manifest-indent': [
     'How to read the indents',

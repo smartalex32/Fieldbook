@@ -38,34 +38,44 @@ export function Location({ data = storage('West', false, 20) }) {
   const together = empty && reader === 'East';
   const oldX = together ? 57 : 102;
   const readerX = reader === 'West' ? 297 : together ? 149 : 102;
-  return <>
-    {['East', 'West'].map((name,i) => <g key={name}>
-      {zone(10 + 195*i, 10, 185, 236)}
-      {label(102 + 195*i, 34, name)}
-    </g>)}
-    {pod(readerX, 72, 'R', fits ? 'placed' : 'waiting')}
-    {fits ? <>
-      {arrow(readerX, 98, readerX, 135)}
-      {check(readerX+30, 117)}
-    </> : <>
-      {arrow(readerX, 98, 212, 117)}
-      {line('M189 121L102 136', c.axis, '4 4')}
-      {check(200, 119, false)}
-    </>}
-    {disc(oldX, 161)}
-    {label(oldX, 206, 'Old · index', c.ink, 'middle', 14)}
-    {label(oldX, 230, oldSize + ' GiB')}
-    {empty && <>
-      {disc(readerX, 161, c.secondary)}
-      {label(readerX, 206, 'New · empty', c.ink, 'middle', 14)}
-      {label(readerX, 230, '10 GiB')}
-    </>}
-  </>;
+  return (
+    <>
+      {['East', 'West'].map((name, i) => (
+        <g key={name}>
+          {zone(10 + 195 * i, 10, 185, 236)}
+          {label(102 + 195 * i, 34, name)}
+        </g>
+      ))}
+      {pod(readerX, 72, 'R', fits ? 'placed' : 'waiting')}
+      {fits ? (
+        <>
+          {arrow(readerX, 98, readerX, 135)}
+          {check(readerX + 30, 117)}
+        </>
+      ) : (
+        <>
+          {arrow(readerX, 98, 212, 117)}
+          {line('M189 121L102 136', c.axis, '4 4')}
+          {check(200, 119, false)}
+        </>
+      )}
+      {disc(oldX, 161)}
+      {label(oldX, 206, 'Old · index', c.ink, 'middle', 14)}
+      {label(oldX, 230, oldSize + ' GiB')}
+      {empty && (
+        <>
+          {disc(readerX, 161, c.secondary)}
+          {label(readerX, 206, 'New · empty', c.ink, 'middle', 14)}
+          {label(readerX, 230, '10 GiB')}
+        </>
+      )}
+    </>
+  );
 }
 
 export function Restore({ later = false }) {
   // Use the same 10:00–10:23 scale for both drills, including the whole ten-minute age window.
-  const at = minute => 45 + 310 * minute / 23;
+  const at = (minute) => 45 + (310 * minute) / 23;
   const copy = later ? 5 : 0;
   const end = later ? 23 : 20;
   const x = at(12);
@@ -97,20 +107,24 @@ export const access = {
     'One name across a replacement',
     'The client still calls Service cedar at the same address. Before replacement it reaches Pod A at 192.0.2.11. Afterwards Pod B answers at 192.0.2.14. These addresses are examples.',
     199,
-    () => <>
-      {device(36, 96, 'laptop')}
-      {label(36, 141, 'Client')}
-      {arrow(63, 96, 123, 96)}
-      {device(151, 96, 'router')}
-      {label(151, 57, 'Service cedar')}
-      {label(151, 141, 'Fixed address')}
-      {['Before', 'After'].map((name,i) => <g key={name} opacity={i?1:.65}>
-        {arrow(180,96,296,40+96*i)}
-        {label(229,32+113*i,name)}
-        {pod(323,40+96*i,i?'B':'A','ready')}
-        {label(323,82+96*i,'192.0.2.'+(i?14:11))}
-      </g>)}
-    </>,
+    () => (
+      <>
+        {device(36, 96, 'laptop')}
+        {label(36, 141, 'Client')}
+        {arrow(63, 96, 123, 96)}
+        {device(151, 96, 'router')}
+        {label(151, 57, 'Service cedar')}
+        {label(151, 141, 'Fixed address')}
+        {['Before', 'After'].map((name, i) => (
+          <g key={name} opacity={i ? 1 : 0.65}>
+            {arrow(180, 96, 296, 40 + 96 * i)}
+            {label(229, 32 + 113 * i, name)}
+            {pod(323, 40 + 96 * i, i ? 'B' : 'A', 'ready')}
+            {label(323, 82 + 96 * i, '192.0.2.' + (i ? 14 : 11))}
+          </g>
+        ))}
+      </>
+    ),
   ],
   'retained-index': [
     'What comes back after replacement?',
@@ -194,27 +208,31 @@ export const access = {
     'One listener, two route owners',
     'The infrastructure team supplies a GatewayClass. The site team sets up a Gateway listening on port 443. Each application team attaches an HTTPRoute that points to its Service on port 80.',
     334,
-    () => <>
-      {zone(9,8,382,65,c.violet)}
-      {label(104,44,'Infrastructure team')}
-      {page(225,40,c.violet)}
-      {label(319,45,'GatewayClass')}
-      {command(225,74,225,99)}
-      {zone(9,101,382,66,c.primary)}
-      {label(105,139,'Site team')}
-      {device(225,134,'gateway')}
-      {label(320,139,'Gateway · 443')}
-      {zone(9,192,382,132,c.secondary)}
-      {label(200,315,'Application teams')}
-      {['/catalogue','/status'].map((path,i) => <g key={path}>
-        {arrow(225,164,105+190*i,205)}
-        {page(105+190*i,230)}
-        {label(105+190*i,272,'HTTPRoute '+path)}
-        {arrow(126+190*i,230,146+190*i,230)}
-        {device(171+190*i,230,'router')}
-        {label(105+190*i,293,i?'status:80':'cedar:80')}
-      </g>)}
-    </>,
+    () => (
+      <>
+        {zone(9, 8, 382, 65, c.violet)}
+        {label(104, 44, 'Infrastructure team')}
+        {page(225, 40, c.violet)}
+        {label(319, 45, 'GatewayClass')}
+        {command(225, 74, 225, 99)}
+        {zone(9, 101, 382, 66, c.primary)}
+        {label(105, 139, 'Site team')}
+        {device(225, 134, 'gateway')}
+        {label(320, 139, 'Gateway · 443')}
+        {zone(9, 192, 382, 132, c.secondary)}
+        {label(200, 315, 'Application teams')}
+        {['/catalogue', '/status'].map((path, i) => (
+          <g key={path}>
+            {arrow(225, 164, 105 + 190 * i, 205)}
+            {page(105 + 190 * i, 230)}
+            {label(105 + 190 * i, 272, 'HTTPRoute ' + path)}
+            {arrow(126 + 190 * i, 230, 146 + 190 * i, 230)}
+            {device(171 + 190 * i, 230, 'router')}
+            {label(105 + 190 * i, 293, i ? 'status:80' : 'cedar:80')}
+          </g>
+        ))}
+      </>
+    ),
   ],
   'missing-turn': [
     'Only the outside request fails',
@@ -289,19 +307,27 @@ export const access = {
     'What survives claim deletion?',
     'With Retain the volume is Released and still holds the index. An administrator must prepare it before a new claim can use it. With Delete the volume and disc are removed if the driver supports it.',
     255,
-    () => ['Retain','Delete'].map((name,i) => <g key={name} transform={`translate(0 ${126*i})`}>
-      {label(200, 21, i ? 'Delete · if supported by the driver' : 'Retain · manual recovery')}
-      {page(52,63)}
-      {check(66,49,false)}
-      {label(52,111,'Claim gone')}
-      {command(81,63,171,63)}
-      {page(197,63,c.violet)}
-      {label(197,111,i?'Volume gone':'Released')}
-      {line('M216 63H308',c.axis,'4 3')}
-      {disc(337,63)}
-      {i===1 && <>{check(211,49,false)}{check(356,49,false)}</>}
-      {label(337,111,i?'Disc gone':'Index kept')}
-    </g>),
+    () =>
+      ['Retain', 'Delete'].map((name, i) => (
+        <g key={name} transform={`translate(0 ${126 * i})`}>
+          {label(200, 21, i ? 'Delete · if supported by the driver' : 'Retain · manual recovery')}
+          {page(52, 63)}
+          {check(66, 49, false)}
+          {label(52, 111, 'Claim gone')}
+          {command(81, 63, 171, 63)}
+          {page(197, 63, c.violet)}
+          {label(197, 111, i ? 'Volume gone' : 'Released')}
+          {line('M216 63H308', c.axis, '4 3')}
+          {disc(337, 63)}
+          {i === 1 && (
+            <>
+              {check(211, 49, false)}
+              {check(356, 49, false)}
+            </>
+          )}
+          {label(337, 111, i ? 'Disc gone' : 'Index kept')}
+        </g>
+      )),
   ],
   'numbered-return': [
     'A replacement keeps its own claim',

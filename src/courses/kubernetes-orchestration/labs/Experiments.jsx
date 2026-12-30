@@ -204,10 +204,16 @@ export function Grants() {
       summary={
         !data.old
           ? 'Every reader has switched. The old grant is unnecessary here.'
-          : (data.old === 1 ? 'One reader still uses the old grant. ' : data.old + ' readers still use the old grant. ') +
+          : (data.old === 1
+              ? 'One reader still uses the old grant. '
+              : data.old + ' readers still use the old grant. ') +
             (data.old === 1
-              ? data.valid ? 'Its read depends on the overlap.' : 'Its read fails.'
-              : data.valid ? 'Their reads depend on the overlap.' : 'Their reads fail.')
+              ? data.valid
+                ? 'Its read depends on the overlap.'
+                : 'Its read fails.'
+              : data.valid
+                ? 'Their reads depend on the overlap.'
+                : 'Their reads fail.')
       }
       items={[
         ['Successful reads', data.passing + ' of 3'],
@@ -373,7 +379,9 @@ export function Quorum() {
         ' of three voters left, the group ' +
         (data.majority ? 'can' : 'cannot') +
         ' reach the required two votes.' +
-        (data.majority ? ' The voters can agree on new records.' : ' Kubernetes cannot save changes or place new Pods. Running readers may keep serving.')
+        (data.majority
+          ? ' The voters can agree on new records.'
+          : ' Kubernetes cannot save changes or place new Pods. Running readers may keep serving.')
       }
       items={[
         ['Quorum', data.majority ? 'Yes' : 'No'],
