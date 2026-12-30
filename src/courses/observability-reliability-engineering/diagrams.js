@@ -133,11 +133,15 @@ export const diagrams = {
   },
   'waiting-room': {
     title: 'Four places to wait',
-    caption: 'Counters serve eight. Four chairs take the rest. In the second round those four go first. Four new arrivals have nowhere to wait.',
+    caption: 'Eight desks serve one person each. Four chairs take the rest. In the second round those four go first. Four new arrivals have nowhere to wait.',
   },
   'retry-wave': {
     title: 'A second attempt without a new customer',
-    caption: 'With no chairs, four refused callers return once alongside twelve new arrivals. Attempts rise to sixteen. Eight still finish each round.',
+    caption: 'With no chairs, four refused callers return once alongside twelve new arrivals. Follow the squares. New arrivals go first here, so all four retries are refused again. Attempts rise to sixteen. Eight still finish each round.',
+  },
+  'retry-timing': {
+    title: 'Four callers try again',
+    caption: 'Crosses mark the initial failures. Each caller makes two more attempts, shown by dots. Identical waits bring all four back together. Growing waits with a random spread separate the calls in this example.',
   },
   'stable-work': {
     title: 'A steady stream through one boundary',
@@ -145,7 +149,7 @@ export const diagrams = {
   },
   'useful-throughput': {
     title: 'When extra work stops helping',
-    caption: 'At 80 and 150 requests per second all finish correctly on time. At 180, only 160 do. The short vertical gap shows the remaining 20.',
+    caption: 'At 80 and 150 requests per second all finish correctly on time. At 180, only 160 do. The short vertical gap shows the remaining 20. This assumes they can be refused cheaply. Otherwise useful output can fall below 160.',
   },
   'shared-limit': {
     title: 'Two copies share one database',
@@ -159,13 +163,17 @@ export const diagrams = {
     title: 'Two clocks start at the interruption',
     caption: 'Read backwards eight minutes to the copy and forwards twelve to verified service. Dashed outlines show the five and fifteen minute limits. Only the time to return passes.',
   },
+  'replica-deletion': {
+    title: 'One primary, two kinds of loss',
+    caption: 'If the primary fails, a healthy replica can serve the reading. In the second case a deletion reaches both live copies. The separate noon backup still holds the reading.',
+  },
   'replay-point': {
     title: 'Replay five more writes after noon',
     caption: 'Starting from noon, apply the separate log through 12:05. The gap at 12:08 shrinks to three minutes. The 12:06 and 12:07 writes are still missing.',
   },
   'restore-check': {
-    title: 'Check a specific record',
-    caption: 'The recovered copy answers at 12:20. Comparing the last position in each row shows the 12:07 record did not survive.',
+    title: 'Test the isolated copy before reopening',
+    caption: 'The latest verified write at 12:05 leaves three minutes at risk. The missing records are known and the five-minute limit is met. Traffic resumes at 12:20, twelve minutes after the interruption.',
   },
   'matched-slices': {
     title: 'Count late readings in comparable groups',
