@@ -57,7 +57,7 @@ The same instrument head will fly on a civilian research aircraft and then spend
 
 | Part | Trial evidence | Gate |
 | --- | --- | --- |
-| Enclosure | Laminate 1.00 kg, 40 GPa conservative dry input, 88% wet retention. Metal 1.10 kg, 60 GPa, 95%. Filled polymer 0.82 kg, 24 GPa, 90%. | At most 1.15 kg, at least 35 GPa dry and 85% wet retention. Select the lightest passing trial route. In the assembly trial require window movement of at most 0.2 mm under a transverse 10 N load. |
+| Enclosure | Laminate 1.00 kg, 40 GPa conservative dry input, 88% wet retention. Metal 1.10 kg, 60 GPa, 95%. Filled polymer 0.82 kg, 24 GPa, 90%. | At most 1.15 kg, at least 35 GPa dry and 85% wet retention. Select the lightest passing trial route. In the assembly trial push the window sideways with a force of 10 N, parallel to the glass. Allow at most 0.2 mm of movement. |
 | Window | Existing coated window retains 88% transmission and drifts 8% electrically. Prototype layered film retains 91% transmission and drifts 24%. Figures come from the same assembled-window conditioning at the detector wavelength. | At least 85% transmission and at most 20% electrical drift after conditioning. |
 | Energy | Existing cell delivers 1.92 Wh after cycling at station temperature and the specified discharge. New silicon variant reports a promising laboratory half-cell result per gram of active material. | At least 1.80 Wh under the finished-cell test. |
 

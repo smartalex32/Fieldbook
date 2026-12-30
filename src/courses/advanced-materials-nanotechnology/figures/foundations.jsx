@@ -375,8 +375,10 @@ function Levels() {
               ))}
             </g>
           ))}
-          {label(266, 74, 'Level 2 · dashed', teal)}
-          {label(288, 112, 'Level 1 · solid', blue)}
+          {label(212, 64, 'Level 2', teal)}
+          {label(212, 101, 'Dashed', teal)}
+          {label(317, 64, 'Level 1', blue)}
+          {label(317, 101, 'Solid', blue)}
           {span(x(2), y(wellLevels(2).second), x(2), y(wellLevels(2).first))}
         </>
       )}

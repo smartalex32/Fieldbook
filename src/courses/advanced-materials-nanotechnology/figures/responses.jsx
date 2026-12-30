@@ -106,14 +106,14 @@ function Heat() {
       )}
       {label(199, 57, 'Along solid struts', teal)}
       {arrow(162, 115, 211, 91, ink, 2)}
-      {path('M109 152L158 120L196 253L234 113', blue, 2)}
-      {arrow(234, 113, 292, 158, blue, 2)}
-      {dot(158, 120, blue)}
-      {dot(196, 253, blue)}
-      {label(200, 150, 'Gas hits walls', blue)}
+      {path('M105 123L126 94L196 264L287 93', blue, 2)}
+      {arrow(287, 93, 292, 158, blue, 2)}
+      {dot(126, 94, blue)}
+      {dot(196, 264, blue)}
+      {label(204, 143, 'Gas hits walls', blue)}
       {path('M42 200q10 -19 20 0t20 0' + 'q10 -19 20 0t20 0'.repeat(6), warm, 3)}
       {arrow(322, 200, 358, 200, warm)}
-      {label(200, 231, 'Radiation', warm)}
+      {label(265, 231, 'Radiation', warm)}
       {label(200, 315, 'Three routes across a pore')}
     </>
   );

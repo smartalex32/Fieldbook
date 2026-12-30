@@ -65,11 +65,11 @@ function Layers() {
       {path('M205.766 97.756L242.14 139', ink, 2, '4 4')}
       {label(45, 50, 'In', ink, 'end')}
       {label(233, 51, 'Top', blue)}
-      {label(349, 57, 'Bottom', warm)}
+      {label(352, 88, 'Bottom', warm)}
       {label(318, 125, 'Wavefront')}
       {path('M266 121L233 128', ink, 1.4)}
       {path('M159 174A35 35 0 0 0 176.5 169.31', ink)}
-      {label(150, 194, '30°')}
+      {label(135, 194, '30°')}
       {label(314, 183, 'n = 1.5')}
       {label(200, 249, 'Extra optical path')}
       {label(200, 279, '0° inside · 2 × n × d')}
@@ -190,7 +190,7 @@ function Clean() {
               {path('M54 ' + y(a) + 'L370 ' + y(b), color, 3)}
               {dot(54, y(a), color)}
               {dot(370, y(b), color)}
-              {label(i ? 306 : 122, y(i ? 95 : 98), i ? 'B · 90 to 88' : 'A · 94 to 76', color)}
+              {label(i ? 306 : 122, y(95), i ? 'B · 90 to 88' : 'A · 94 to 76', color)}
             </g>
           ))}
         </>

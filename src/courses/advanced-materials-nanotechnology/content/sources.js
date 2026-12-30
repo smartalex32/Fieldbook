@@ -1,7 +1,7 @@
 export const sources = {
   angle:{label:'Alluxa (2012) · Tilt measurements on a thin-film filter, Figure 4',url:'https://alluxa.com/wp-content/uploads/2013/12/Flat-Top-Ultra-Narrow-Bandpass-Optical-Filters-Using-Plasma-Deposited-Hard-Oxide-Coatings.pdf'},
   silica:{label:'Transparent thermal insulation silica aerogels · Heat transport in pores',url:'https://doi.org/10.1039/D0NA00655F'},
-  air:{label:'NIST · Thermal conductivity of gases, air at 300 K',url:'https://www.nist.gov/publications/thermal-conductivity-gases'},
+  air:{label:'NIST · Thermal conductivity of gases, see the air table at 300 K in the linked publication',url:'https://www.nist.gov/publications/thermal-conductivity-gases'},
   basis:{label:'NASA · Statistical tolerance intervals and B-basis allowables',url:'https://ntrs.nasa.gov/api/citations/20220008979/downloads/Parker%20-%20Statistical%20Tolerance%20Intervals%20QPRC2022.pdf'},
   mit: { label: 'MIT 3.091SC · Solid state chemistry · course contents', url: 'https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/' },
   iit: { label: 'IIT Delhi / NPTEL · Nanostructured materials · modules 1–4', url: 'https://archive.nptel.ac.in/content/syllabus_pdf/118102003.pdf' },

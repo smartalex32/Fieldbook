@@ -8,7 +8,7 @@ export function Overlap() {
       {label(200, 27, 'Film thickness acceptable', blue)}
       {bar(x(80), 42, 120, 25, blue)}
       {bar(x(0), 119, 240, 25, teal)}
-      {label(132, 107, 'Support undamaged', teal)}
+      {label(24, 107, 'Support undamaged', teal, 'start')}
       {bar(x(80), 36, 80, 115, warm, 0.19)}
       {guide('M195 36V169M275 36V169M315 69V169')}
       {path('M35 169H355')}
@@ -75,8 +75,8 @@ function Cycle() {
       ))}
       {i % 2 === 1 && (
         <>
-          {arrow(136, 14, 372, 14, warm)}
-          {label(241, 21, 'Excess out', warm)}
+          {arrow(260, 14, 372, 14, warm)}
+          {label(204, 20, 'Excess out', warm)}
         </>
       )}
     </g>

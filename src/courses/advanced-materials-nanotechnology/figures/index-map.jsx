@@ -60,8 +60,8 @@ export default function Index() {
           {dot(px(laminate.density), py(laminate.lower), warm, 6)}
           {label(127, 63, 'Panel, slope 3', blue)}
           {label(295, 112, 'Tie, slope 1', teal)}
-          {label(200, 168, 'Laminate', warm)}
-          {path('M158 129L177 151', warm, 1.6)}
+          {label(257, 175, 'Laminate', warm)}
+          {path('M158 129L215 166', warm, 1.6)}
         </>
       )}
     </IndexMap>

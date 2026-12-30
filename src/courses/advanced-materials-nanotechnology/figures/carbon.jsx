@@ -26,17 +26,17 @@ function Stack() {
         <g transform={'translate(' + (100 + i * 197) + ' 0)'}>
           {label(0, 24, i ? '3 layers' : '1 layer')}
           {repeat(1 + 2 * i, (j) => (
-            <g transform={'translate(0 ' + (i ? 68 + j * 54 : 122) + ') scale(1 .34)'}>
+            <g transform={'translate(0 ' + (i ? 56 + j * 66 : 122) + ') scale(1 .30)'}>
               <Honeycomb form="sheet" cx={0} cy={0} scale={1.25} />
             </g>
           ))}
           {i === 1 && (
             <>
-              {span(77, 73, 77, 117)}
-              {span(77, 127, 77, 171)}
+              {span(77, 61, 77, 117)}
+              {span(77, 127, 77, 183)}
             </>
           )}
-          {label(0, 230, i ? '2 gaps' : '0 gaps', teal)}
+          {label(0, 239, i ? '2 gaps' : '0 gaps', teal)}
         </g>
       ))}
     </>
@@ -122,29 +122,28 @@ export function Convention({ thickness = 0.335 }) {
 }
 
 function Roll() {
-  return (
-    <>
-      {repeat(3, (i) => (
-        <g transform={'translate(' + (70 + i * 130) + ' 0)'}>
-          {repeat(2, (j) => (
-            <g transform={'translate(0 ' + j * 85 + ')'}>
-              {path(['M-49 57H49', 'M-28 76A43 30 0 1 1 28 76', 'M0 86A43 30 0 1 1 0.1 86'][i], teal, 4)}
-            </g>
-          ))}
-          {repeat(2, (j) =>
-            path(
-              'M' + (j ? 1 : -1) * [49, 28, 0][i] + ' ' + [57, 76, 86][i] + 'v85',
-              warm,
-              4,
-              i === 2 ? '5 4' : undefined,
-            ),
-          )}
-          {repeat(2, (j) => path('M' + (j ? 1 : -1) * [24, 43, 43][i] + ' 57v85', teal, 2))}
-          {label(0, 218, ['Free edges', 'Curl inward', 'Joined seam'][i], warm)}
+  // The same 112 units of sheet form a straight edge, a semicircle, then a full circle.
+  const r = 112 / (2 * Math.PI);
+  const rims = [
+    'M-56 62H56',
+    `M${-2 * r} 80a${2 * r} ${2 * r} 0 0 1 ${4 * r} 0`,
+    `M0 ${62 + r}a${r} ${r} 0 0 1 0 ${-2 * r}a${r} ${r} 0 0 1 0 ${2 * r}`,
+  ];
+  return repeat(3, (i) => (
+    <g transform={`translate(${70 + i * 130} 0)`}>
+      {repeat(2, (j) => (
+        <g transform={`translate(0 ${j * 90})`}>{path(rims[i], teal, 3)}</g>
+      ))}
+      {i === 2 && path(`M0 ${62 + r}v90`, warm, 4, '5 4')}
+      {[-1, 1].map((sign) => (
+        <g key={sign}>
+          {i < 2 && path(i ? `M${sign * 2 * r} 80v90` : `M${sign * 56} 62v90`, warm, 4)}
+          {i === 2 && path(`M${sign * r} 62v90`, teal, 3)}
         </g>
       ))}
-    </>
-  );
+      {label(0, 213, ['Free edges', 'Curl inward', 'Joined seam'][i], warm)}
+    </g>
+  ));
 }
 function Oxide() {
   return repeat(2, (i) => (
@@ -189,7 +188,7 @@ function Gap() {
           {arrow(i ? 130 : 100, 105, i ? 130 : 100, 166, warm)}
           {i === 1 && arrow(130, 174, 72, 174, warm, 2)}
           {label(i ? 94 : 145, 137, 'Light', warm)}
-          {label(98, 214, 'Lower band', teal)}
+          {label(i ? 146 : 98, i ? 198 : 214, 'Lower band', teal)}
           {label(98, 250, 'Momentum →')}
         </g>
       ))}
@@ -381,7 +380,11 @@ export function HeatPaths({ count = 2 }) {
       {label(270, 201, count + (count === 1 ? ' support' : ' supports'), warm)}
       {bar(32, 220, 210 * r.insulation, 19, teal)}
       {bar(32 + 210 * r.insulation, 220, 210 * r.supports, 19, warm)}
-      {label(200, 266, r.insulation.toFixed(2) + ' W + ' + r.supports.toFixed(2) + ' W = ' + r.total.toFixed(2) + ' W')}
+      {label(
+        200,
+        266,
+        r.insulation.toFixed(2) + ' W + ' + r.supports.toFixed(2) + ' W = ' + r.total.toFixed(2) + ' W',
+      )}
     </>
   );
 }
@@ -455,7 +458,7 @@ export default {
   'wrap-seam': [
     248,
     Roll,
-    'Roll a single honeycomb into one wall',
+    'Roll one sheet into one wall',
     'Imagine joining the two highlighted side edges. No free side edges remain along the dashed seam. The open ends of the tube remain. These end views follow the same two edges as the sheet bends.',
   ],
   'oxygen-groups': [

@@ -12,12 +12,16 @@ function Cell() {
       {bar(53, 136, 273, 164, blue, 0.08)}
       {bar(314, 136, 40, 164, warm, 0.5)}
       {bar(354, 136, 12, 164, ink)}
-      {label(76, 104, 'Collector')}
-      {path('M45 111V135')}
+      {label(103, 104, 'Collector')}
+      {path('M88 110L51 137')}
       {label(261, 104, 'Electrolyte', blue)}
       {path('M261 110V147', blue)}
-      {path('M55 161L98 199L53 254L162 236L141 164L55 161', ink, 5)}
-      {bar(88, 158, 21, 115, teal, 0.38)}
+      {bar(53, 136, 112, 164, teal, 0.38)}
+      {path(
+        'M51 190H109V246H51M109 190L79 162M109 190L139 162M109 190L79 218M109 246L139 218M109 246L79 274M109 246L139 274',
+        ink,
+        5,
+      )}
       {repeat(6, (i) => (
         <g transform={'translate(' + (79 + 60 * (i % 2)) + ' ' + (162 + Math.floor(i / 2) * 56) + ')'}>
           {dot(0, 0, teal, 23, c.plot)}
@@ -34,7 +38,7 @@ function Cell() {
       {label(241, 226, 'Lithium ions', blue)}
       {path('M79 296L63 318', teal)}
       {label(65, 339, 'Surface layer', teal)}
-      {path('M143 277L180 318')}
+      {path('M155 290L180 318')}
       {label(183, 339, 'Particle')}
       {label(320, 339, 'Other electrode')}
       {path('M334 300V318')}
@@ -49,7 +53,7 @@ function Corrosion() {
   return repeat(2, (i) => (
     <g transform={'translate(0 ' + i * 196 + ')'}>
       {label(200, 25, i ? 'Insulated joint · circuit open' : 'Touching · circuit complete')}
-      {bar(31, 50, 338, 45, blue, 0.22)}
+      {bar(31, 39, 338, 56, blue, 0.22)}
       {label(200, 79, 'Salt water', blue)}
       {!i && (
         <>
@@ -61,8 +65,8 @@ function Corrosion() {
       )}
       {bar(31, 95, i ? 159 : 169, 76, warm, 0.22)}
       {bar(i ? 210 : 200, 95, i ? 159 : 169, 76, teal, 0.24)}
-      {label(100, 120, 'Aluminium')}
-      {label(286, 120, 'Carbon composite')}
+      {label(123, 129, 'Aluminium')}
+      {label(286, 129, 'Carbon composite')}
       {i ? (
         <>
           {bar(190, 95, 20, 76, ink)}
@@ -72,9 +76,10 @@ function Corrosion() {
       ) : (
         <>
           {path('M55 95l9 12 12 -12 13 9 10 -9', warm, 4)}
-          {label(109, 188, 'Corrosion', warm)}
+          {path('M64 108L49 119V163L64 174', warm, 1.6)}
+          {label(87, 190, 'Corrosion', warm)}
           {arrow(90, 146, 310, 146, ink)}
-          {label(199, 152, 'Electrons')}
+          {label(199, 166, 'Electrons')}
         </>
       )}
     </g>

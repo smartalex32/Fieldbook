@@ -40,8 +40,8 @@ function Season({ drift = false }) {
           {path('M' + x(0) + ' ' + y(180) + 'L' + x(1) + ' ' + y(225), blue, 3)}
           {dot(x(0), y(180), blue)}
           {dot(x(1), y(225), blue)}
-          {label(x(0), y(180) - 14, '180', blue)}
-          {label(x(1), y(225) - 14, '225', blue)}
+          {label(x(0) + 26, y(180) - 16, '180', blue)}
+          {label(x(1) - 25, y(225) - 10, '225', blue)}
           {drift ? (
             <>
               {path('M54 ' + y(216) + 'H370', warm, 2, '5 4')}
@@ -50,8 +50,8 @@ function Season({ drift = false }) {
             </>
           ) : (
             <>
-              {arrow(124, 162, 302, 162, teal, 2)}
-              {label(218, 151, 'Damp exposure', teal)}
+              {arrow(124, 158, 302, 158, teal, 2)}
+              {label(218, 178, 'Damp exposure', teal)}
               {label(189, 66, 'Rise 45 Ω', blue)}
             </>
           )}
@@ -177,9 +177,9 @@ export function BreakEven({ repair = 12 }) {
       {(x, y) => (
         <>
           {path('M54 ' + y(54) + 'H370', blue, 3, '6 4')}
-          {label(142, y(54) - 10, 'Replace · 54', blue)}
+          {label(196, y(54) - 12, 'Replace · 54', blue)}
           {path('M54 ' + y(42) + 'L370 ' + y(62), teal, 3)}
-          {label(304, y(43), 'Keep', teal)}
+          {label(330, y(44), 'Keep', teal)}
           {guide('M' + x(12) + ' ' + y(54) + 'V188')}
           {dot(x(12), y(54), warm, 5, c.plot)}
           {dot(x(repair), y(panelEnergy(repair).durable), teal, 4)}
@@ -209,11 +209,11 @@ function Lots() {
                 2,
               )}
               {dot(x(i + 1), y(v), i ? teal : blue)}
-              {label(x(i + 1) + 29, y(v) + 6, v)}
+              {label(x(i + 1) + 29, y(v) + (i === 2 ? 5 : -8), v)}
             </g>
           ))}
           {path('M64 ' + y(41) + 'H149', warm, 1.8, '5 4')}
-          {label(264, y(41) + 5, 'Lot 1 reading − 1 = 41', warm)}
+          {label(265, y(41) + 5, '42 − 1 = 41', warm)}
         </>
       )}
     </Chart>
@@ -352,7 +352,8 @@ function Energy() {
           <>
             {bar(x(0), y(3.2), x(0.6) - x(0), y(0) - y(3.2), teal, 0.32)}
             {path('M54 ' + y(3.2) + 'H370', teal, 3)}
-            {label(210, 116, '0.60 Ah × 3.2 V')}
+            {label(212, 94, '0.60 Ah')}
+            {label(212, 114, '× 3.2 V')}
             {label(210, 146, '1.92 Wh', teal)}
           </>
         )}
