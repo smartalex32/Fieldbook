@@ -100,7 +100,7 @@ export const precision = {
   },
   lab: 'round-offset',
   labOptions: { mode: 'round-offset' },
-  labPrompt: 'Compare 0.25 m with 0.26 m. Which way of storing the offset jumps by half a metre?',
+  labPrompt: 'Compare 0.25 m with 0.26 m. How much does rounding the global coordinate first change the apparent size of that 1 cm move?',
   labModelNote: 'Only storage rounds to binary32 here. A tie goes to the nearest value with an even final bit.',
   concepts: [
     { title: 'Protect small local differences before rounding', text: math`Printing more decimal places cannot reduce the spacing between stored values. Binary32 has 24 significant bits including the implicit bit. Around Earth-centred, Earth-fixed (ECEF) components of $6.4\times 10^6$ m, a binary32 step is $2^{22-23}=0.5$ m. Rounding two absolute positions at that scale can erase centimetre-level separation. Keep global positions at higher precision, subtract a nearby anchor, then narrow or export the local offsets if needed. Match printed digits and acceptance tolerances to the measurement and model error budget.` },

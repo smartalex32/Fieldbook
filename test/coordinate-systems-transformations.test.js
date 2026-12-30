@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import React from 'react';
 import Markdown from 'react-markdown';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -275,4 +276,15 @@ test('a tangent frame measures a drop at constant spherical height', async () =>
   }
   assert.ok(Math.abs(tangentDrop(10000) - 7.84806) < 1e-5);
   assert.ok(1e12 / (2 * r) - tangentDrop(1000000) > 150);
+});
+
+test('equation pop-ups give complete definitions in the lesson context', () => {
+  const terms = courseEquationTerms(indexed);
+  for (const { where, key, explanation } of terms) {
+    assert.ok(explanation?.trim(), where + ' ' + key);
+    assert.doesNotMatch(explanation, /[\uE000-\uF8FF]|^(?:In |Of |Own )|(?:-| of| at| about| with| only needs)\.$/u, where + ' ' + key);
+  }
+  const matches = terms.filter(term => term.where === 'axis-angle' && term.key === 'v′');
+  assert.ok(matches.length);
+  for (const term of matches) assert.match(term.explanation, /rotated vector/i);
 });
