@@ -161,7 +161,12 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
         const message = shape === 'empty' ? 'Empty set' : shape === 'point' ? fit ? point(vertices[0]) : 'Only one feasible point'
           : shape === 'segment' ? 'Feasible segment' : null;
         const messageLabel = message && place(message, [
-          ...(fit && shape === 'point' ? [[x(vertices[0][0]) + 15, y(vertices[0][1]) - 18, 'start']] : []),
+          ...(fit && shape === 'point' ? [
+            [x(vertices[0][0]) + 15, y(vertices[0][1]) - 18, 'start'],
+            [x(vertices[0][0]) + 46, y(vertices[0][1]) + 18, 'start'],
+            [right - 8, top + 18, 'end'],
+            [left + 8, bottom - 8, 'start'],
+          ] : []),
           [x(4.6), y(7.2)], [x(4), y(7)], [x(4.5), y(1.5)]]);
         const [ax, ay] = arrowEnd;
         const scoreLabel = optimum && place('score ↑', [[ax + 8, ay + 4, 'start'], [ax, ay - 9], [ax + 16, ay + 23, 'start'], [ax - 8, ay + 4, 'end'], [ax + 20, ay - 13, 'start'], [ax + 20, ay + 44, 'start']]);
@@ -195,7 +200,7 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
           {contour && <line x1={x(contour[0][0])} y1={y(contour[0][1])} x2={x(contour[1][0])} y2={y(contour[1][1])}
             stroke="var(--text)" strokeWidth="1.6" strokeDasharray="12 5" />}
           {shape === 'segment' && <polyline points={toPoints(vertices)} stroke={color.lime} strokeWidth="6" strokeLinecap="round" />}
-          {fit && shape === 'point' && <circle cx={x(vertices[0][0])} cy={y(vertices[0][1])} r="8" fill="none" stroke={color.lime} strokeWidth="3" />}
+          {fit && shape === 'point' && <circle cx={x(vertices[0][0])} cy={y(vertices[0][1])} r="6" fill="none" stroke={color.lime} strokeWidth="2" />}
           {shape !== 'empty' && vertices.map(([a, b]) => <circle key={`${a},${b}`} cx={x(a)} cy={y(b)} r="3" fill={color.lime} />)}
           {edge && <line x1={x(maximizers[0][0])} y1={y(maximizers[0][1])} x2={x(maximizers[1][0])} y2={y(maximizers[1][1])}
             stroke={color.amber} strokeWidth="7" strokeLinecap="round" opacity="0.85" />}

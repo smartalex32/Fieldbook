@@ -54,7 +54,7 @@ export const continuous = [
     questions: [{ prompt: 'A search starting at a feasible point takes all 20 steps without leaving the left well. Can this rule out a better point in the right well?', answer: 'No. The finite trajectory samples one search path. Solving the derivative equations and comparing all possible minima gives the independent global check in this model. For a general objective, a valid global bound or an exhaustive finite search can play that role.' }],
     lab: 'objective-search',
     labPrompt: 'Start at (−1, 0), then (1, 0). Do both stops give the same cost? Try (1.5, 0) with step size 0.6. Where would the next step land?',
-    labModelNote: 'The chart samples objective height and draws fixed-step descent. It stops before drawing an off-window step. The oracle uses the polynomial, independent of plot resolution.',
+    labModelNote: 'The chart samples objective height and draws fixed-step descent. The dashed arrow shows a rejected step up to the edge of the window. The exact minimum comes from the polynomial, so it stays the same at any plot resolution.',
     sources: [convexBook('9.2–9.3', '463–467', 'descent and step selection'), convexBook('1.4', '9–10', 'local nonlinear optimisation')],
   },
   {
