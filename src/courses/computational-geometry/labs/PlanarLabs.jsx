@@ -26,9 +26,9 @@ export function PredicateLab() {
     finding={nearScale
       ? 'The rounded products cancel. The exact determinant is ' + result.exact.toString() + ' m². '
         + (result.near ? 'C lies inside the band but the turn is still clockwise.' : 'Widen the band to include C without changing the clockwise turn.')
-      : 'The sign puts C on the ' + turn.toLowerCase() + ' side of AB. Set Offset step to 0 m, then compare Near band at 0 and 1 nm.'}
+      : 'The sign puts C on the ' + turn.toLowerCase() + ' side of AB. Set Move C north to 0 m, then compare Near band at 0 and 1 nm.'}
     controls={<>
-      <Slider name="Offset step (m)" value={offset} min={-2} max={2} onChange={setOffset} />
+      <Slider name="Move C north (m)" value={offset} min={-2} max={2} onChange={setOffset} />
       <Slider name="Near band (nm)" value={band} min={0} max={3} onChange={setBand} />
     </>}
     items={[
@@ -36,7 +36,7 @@ export function PredicateLab() {
       ['Exact determinant', result.exact.toString() + ' m²'],
       ['Number determinant', result.ordinary.toString() + ' m²'],
       ['Exact turn', turn],
-      ['Signed distance', (result.distance * 1e9).toPrecision(4) + ' nm'],
+      ['Signed distance', value.toFixed(3).replace('-', '−') + ' ' + unit],
       ['Distance report', result.near ? 'Near' : 'Outside band'],
     ]}
     note="The baseline and query use integer coordinates. Exact products determine the turn. The distance and near-band comparison use approximate metre values. AB is rotated and shortened. Only the perpendicular distance is to scale. The nanometre band is too thin to see on the metre scale."
@@ -74,7 +74,7 @@ export function IntersectionLab() {
   const explanations = {
     disjoint: 'There is no point on both finite segments.',
     crossing: 'Each segment crosses the interior of the other at the ring.',
-    touch: 'One endpoint lies on the other segment. Only the ringed point is shared.',
+    touch: mode === 'point' ? 'The point lies on AB, so it is the only shared point.' : 'One endpoint lies on the other segment. Only the ringed point is shared.',
     overlap: 'The thick interval belongs to both segments, including its endpoints.',
   };
   return <Lab formula="AB ∩ CD" status={result.kind} finding={explanations[result.kind]}
@@ -85,11 +85,11 @@ export function IntersectionLab() {
       <Slider name="Centre x (m)" value={position} min={-5} max={5} onChange={setPosition} />
     </>}
     items={[
-      ['Turns about AB (m²)', moving.map(p => String(orientation(...fixed, p).exact)).join(', ')],
-      ['Turns about CD (m²)', fixed.map(p => String(orientation(...moving, p).exact)).join(', ')],
+      ['Turns about AB', moving.map(p => String(orientation(...fixed, p).exact)).join(', ') + ' m²'],
+      ['Turns about CD', fixed.map(p => String(orientation(...moving, p).exact)).join(', ') + ' m²'],
       ['Exact classification', result.kind],
       ['Shared length', (result.points.length === 2 ? result.points[1][0] - result.points[0][0] : 0) + ' m'],
-      ['Intersection coordinates (m)', result.points.length ? result.points.map(p => '(' + p.join(', ') + ')').join(' to ') : 'None'],
+      ['Intersection coordinates', result.points.length ? result.points.map(p => '(' + p.join(', ') + ')').join(' to ') + ' m' : 'None'],
     ]}
     note="Both segments include their endpoints. In this preset grid the exact decision uses integers. General proper crossings can have rational coordinates, drawn using binary64."
   >
@@ -97,8 +97,8 @@ export function IntersectionLab() {
       {(x, y) => <g>
         <Segment points={fixed} x={x} y={y} />
         <Segment points={moving} x={x} y={y} tone={c.secondary} dashed width={3} />
-        <Mark point={fixed[0]} x={x} y={y} label="A" below />
-        <Mark point={fixed[1]} x={x} y={y} label="B" below />
+        <Mark point={fixed[0]} x={x} y={y} label="A" dx={-12} below />
+        <Mark point={fixed[1]} x={x} y={y} label="B" dx={12} below />
         <Mark point={moving[0]} x={x} y={y} below={mode === 'crossing'} label={mode === 'point' ? 'C = D' : 'C'} tone={c.secondary} square />
         {mode !== 'point' && <Mark point={moving[1]} x={x} y={y} label="D" tone={c.secondary} square />}
         {result.points.length === 2
@@ -116,7 +116,7 @@ const bowTie = [[-3, -3], [3, 3], [-3, 3], [3, -3]];
 export function ContainmentLab() {
   const [mode, setMode] = useState('notch');
   const [px, setX] = useState(-1);
-  const [py, setY] = useState(0);
+  const [py, setY] = useState(-1);
   const outer = { notch, hole: square, invalid: bowTie }[mode];
   const { kind: result, crossings } = containmentTrace([px, py], outer, mode === 'hole' ? [hole] : []);
   const strict = result === 'inside';
@@ -124,6 +124,8 @@ export function ContainmentLab() {
   return <Lab formula="Ray crossings" status={result} tone={result === 'invalid' ? 'signal' : 'primary'}
     finding={result === 'invalid' ? 'The outline crosses itself. Neither policy can classify this parcel.'
       : result === 'boundary' ? 'Q is on an edge or vertex. The closed policy includes Q and the strict policy excludes it.'
+        : mode === 'notch' && py === 0 && px < 0
+          ? 'The upright edge at x = 0 starts on the ray, so it counts. The flat edge and the edge ending at (3, 0) do not. ' + (strict ? 'One crossing puts Q inside.' : 'Two crossings put Q outside.')
         : 'The ray crosses ' + crossings.length + (crossings.length === 1 ? ' edge.' : ' edges.') + ' An ' + (strict ? 'odd count puts Q inside.' : 'even count puts Q outside.')}
     legend={showRay ? [['Ray', c.muted, 'dashed'], ['Counted crossing', c.accent, 'dot']] : null}
     controls={<>
@@ -218,6 +220,7 @@ export function EarsLab() {
   return <Lab formula="n − 2 triangles" status={!triangles ? 'Invalid ring' : step + ' / ' + triangles.length}
     tone={triangles ? 'primary' : 'signal'}
     finding={!triangles ? 'The ring crosses itself, so there is no valid ear sequence.'
+      : step === 0 ? 'This corner is not an ear. The notch corner lies on the cut.'
       : 'The signed input area is ' + signedArea + ' m². After winding is normalised, the triangles cover ' + coveredArea + ' of ' + Math.abs(signedArea) + ' m².'}
     controls={<>
       <Select name="Floor winding" value={mode} onChange={value => { setMode(value); seek(1); }}
@@ -234,6 +237,10 @@ export function EarsLab() {
     <Plane label={'Floor plan with ' + visible.length + ' emitted triangles'} domain={[-1, 5]} ticks={[0, 1, 2, 3, 4]}>
       {(x, y) => <g>
         <polygon points={polygonPoints(outline, x, y)} fill="none" stroke={triangles ? c.muted : c.accent} strokeWidth="2" />
+        {triangles && step === 0 && <>
+          <polygon points={polygonPoints([[0,4],[0,0],[4,0]],x,y)} fill="none" stroke={c.accent} strokeDasharray="5 4" strokeWidth="2.5"/>
+          <circle cx={x(2)} cy={y(2)} r="8" stroke={c.accent} strokeWidth="2" fill="none"/>
+        </>}
         {visible.map((triangle, i) => {
           const latest = i === step - 1;
           const tone = latest ? c.accent : c.secondary;

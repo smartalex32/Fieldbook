@@ -290,8 +290,9 @@ function IntegerGrid() {
         true,
       )}
       {p.arrow([1, 1], [0, 0])}
-      {p.dot([1, 1], 'B (n, n − 1)', 0, -21, blue)}
-      {p.dot([0, 0], 'C (n − 1, n − 2)', 0, 24)}
+      {p.dot([1, 1],  'B (n, n − 1)', -69, -18, blue)}
+      {p.dot([0, 0],  'C (n − 1, n − 2)', 75, 18)}
+      {label(101,112,'line AB')}
       {p.text([0.5, 0.5], '1 m west', 82, 7)}
       {p.text([0.5, 0.5], '1 m south', 82, 29)}
       {label(200, 213, 'Last metre of each axis · n = 10⁹')}
@@ -505,7 +506,7 @@ export default {
     'The 6 m by 3 m rectangle covers 18 m². Going A, B, C gives +9 m² for the triangle. Going A, C, B gives −9 m².',
     220,
     () => {
-      const p = plane(60, 176, 46);
+      const p = plane(75, 178, 43);
       return (
         <>
           {p.grid(0, 0, 6, 3)}
@@ -516,12 +517,12 @@ export default {
             [0, 3],
           ])}
           {p.arrow([0, 0], [6, 0])}
-          {p.arrow([6, 0], [0, 3])}
+          {p.arrow([0, 0], [0, 3],teal)}
           {p.text([0, 0], 'A', -16, 14)}
           {p.text([6, 0], 'B', 15, 14)}
           {p.text([0, 3], 'C', -16, -9)}
-          {p.text([3, 0], '6 m', 0, 20)}
-          {p.text([0, 1.5], '3 m', -28)}
+          {p.text([3, 0], 'U = (6, 0)', 0, 20)}
+          {p.text([0, 3], 'W = (0, 3)', 0,-22)}
           {p.text([1.6, 1], '9 m²')}
         </>
       );
@@ -600,7 +601,7 @@ export default {
   ],
   'ray-roots': [
     'Two forward hits',
-    'Start at (−2, 0) m and move 1 m per step. The ray enters the unit disk at step 1 and leaves at step 3. A first-hit query stops at entry.',
+    'Start at (−2, 0) m and move 1 m per step. The ray enters the unit disk at step 1 and leaves at step 3. Here a = 1, b = −4 and c = 3. The discriminant is 16 − 12 = 4, so there are two hits at t = 1 and t = 3.',
     216,
     () => {
       const p = plane(223, 105, 78);
@@ -610,7 +611,7 @@ export default {
           {p.arrow([-2, 0], [1.9, 0], teal)}
           {p.dot([-2, 0], 'Start', 0, 20, blue)}
           {[-1, 1].map((x) => (
-            <g key={x}>{p.dot([x, 0], 't = ' + (2 + x), 0, -22)}</g>
+            <g key={x}>{p.dot([x, 0], 't = ' + (2 + x), 38*x, -22)}</g>
           ))}
           {p.line(
             [
@@ -628,19 +629,19 @@ export default {
   ],
   'integer-grid': [
     'Read the grid before rounding',
-    'Enlarged near B. Both coordinates of C are 1 m smaller. Keep the original integers so the turn test can use that difference.',
+    'Enlarged near B. C is 0.707 nm off line AB, far too little to see here. Both coordinates of C are 1 m smaller. Keep the original integers so the turn test can use that difference.',
     238,
     IntegerGrid,
   ],
   'band-distance': [
     'Clockwise and within the band',
-    'Turn AB horizontal and enlarge the perpendicular scale. Divide −1 m² by the length of AB. C sits 0.707 nanometres below the line, within a 1 nm band.',
+    'Turn AB horizontal and enlarge the perpendicular scale. Divide −1 m² by the length of AB. C sits 0.707 nanometres below the line, within a 1 nm band. C is moved to the middle for space. It really lies about 1.4 m from B.',
     221,
     Band,
   ],
   'endpoint-turn': [
-    'The crossing falls on B',
-    'The two turns about AB give −12 and +12 m². B lies on CD and between its ends. Both closed segments include that point.',
+    'The segments touch at B',
+    'The two turns about AB give −12 and +12 m². About CD, A gives +24 m² and B gives 0. The zero puts B on the line through CD. B is between its ends. Both closed segments include that point.',
     230,
     () => {
       const p = plane(179, 112, 39);

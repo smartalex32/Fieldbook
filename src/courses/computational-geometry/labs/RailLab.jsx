@@ -17,7 +17,7 @@ export default function RailLab() {
       controls={<Slider name="P x (m)" min={-2} max={6} value={x} onChange={setX} />}
       finding={finding}
       items={[
-        ['Line fraction t', t],
+        ['Fraction along the rail', t],
         ['Fixing x', closest[0] + ' m'],
         ['Cable length', length.toFixed(3) + ' m'],
       ]}
