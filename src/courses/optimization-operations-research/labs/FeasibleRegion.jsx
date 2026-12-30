@@ -11,7 +11,7 @@ const signed = value => (value > 1e-9 ? '+' : '') + num(value);
 
 const rowStyles = {
   operator: { name: 'Operator', legend: 'Operator 2x + y ≤ 8 (solid)', tone: color.blue, dash: undefined, pattern: undefined },
-  instrument: { name: 'Instrument', legend: 'Instrument x + 2y ≤ c (dashed)', tone: color.teal, dash: '7 4', pattern: 'dashed' },
+  instrument: { name: 'Instrument', legend: 'Instrument x + 2y ≤ b₂ (dashed)', tone: color.teal, dash: '7 4', pattern: 'dashed' },
   minimum: { name: 'Minimum', legend: 'Minimum x + y ≥ m (dotted)', tone: color.amber, dash: '2 4', pattern: 'dotted' },
   'repair-limit': { name: 'Repair cap', legend: 'Repair cap y ≤ r (dash-dot)', tone: color.muted, dash: '9 3 2 3', pattern: 'dashdot' },
 };
@@ -27,7 +27,9 @@ function names(ids) {
   return words.length > 2 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words.join(' and ');
 }
 
-export default function FeasibleRegion({ initialCapacity = 8 }) {
+export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) {
+  const fit = mode === "fit";
+  const price = mode === "price";
   const [capacity, setCapacity] = useState(initialCapacity);
   const [minimum, setMinimum] = useState(0);
   const [maxRepairs, setMaxRepairs] = useState(8);
@@ -35,7 +37,7 @@ export default function FeasibleRegion({ initialCapacity = 8 }) {
   const inputs = { capacity, minimum, maxRepairs, inspectionValue };
   const { rows, vertices, maximizers, score } = evaluateMix(inputs);
   const shape = regionShape(vertices);
-  const edge = maximizers.length > 1;
+  const edge = !fit && maximizers.length > 1;
   const binding = maximizers.length === 1 ? bindingRows(rows, maximizers[0]) : [];
   const instrumentSlack = maximizers.length
     ? Math.min(...maximizers.map(([x, y]) => capacity - x - 2 * y))
@@ -49,7 +51,7 @@ export default function FeasibleRegion({ initialCapacity = 8 }) {
 
   const drawn = rows.filter(({ id }) => id in rowStyles)
     .filter(({ id }) => (id !== 'minimum' || minimum > 0) && (id !== 'repair-limit' || maxRepairs < 8));
-  const contour = score === null ? null : clipLine(inspectionValue, 2, score, domain, domain);
+  const contour = fit || score === null ? null : clipLine(inspectionValue, 2, score, domain, domain);
 
   let status = edge ? `Optimal edge · score ${num(score)}` : `Unique optimum · score ${num(score ?? 0)}`;
   let tone = edge ? 'signal' : 'success';
@@ -83,11 +85,20 @@ export default function FeasibleRegion({ initialCapacity = 8 }) {
       ? ` One hour less changes the score by ${marginal[0]}.`
       : capacity > 0 ? ' One hour less leaves no feasible mix.' : '';
     const hours = `${slack}${reduction} One more instrument hour changes the score by ${marginal[1]}.`;
-    finding = `${where} ${best}${degenerate}${hours}`.trim();
+    finding = `${where} ${best}${price ? degenerate + hours : ""}`.trim();
   }
 
+  if (fit && score !== null) {
+    status = shapeStatus[shape]?.[0] ?? 'Feasible area';
+    finding = 'The limits allow up to ' + num(maximumTotal) + ' batches. The minimum is ' + num(minimum) + '. ' +
+      (shape === 'segment' ? 'Every point between ' + point(vertices[0]) + ' and ' + point(vertices[1]) + ' fits.' :
+      shape === 'point' ? 'Only ' + point(vertices[0]) + ' fits.' : 'For example, ' + point(vertices[0]) + ' meets every limit.');
+  }
+  const magnify = minimum === 0 && maxRepairs === 8 && inspectionValue === 3;
+  const scoreSeries = price ? Array.from({length:19},(_,i)=>[i,scoreAt(i)]).filter(([,v])=>v!==null) : [];
+
   return <OptLab
-    formula={`max ${num(inspectionValue)}x + 2y · x + 2y ≤ ${capacity} h`}
+    formula={fit ? "Check all limits together" : `max ${num(inspectionValue)}x + 2y · x + 2y ≤ ${capacity} h`}
     status={status} tone={tone}
     caption="x inspections, y repairs (batches) · equal scales"
     legend={[
@@ -104,24 +115,37 @@ export default function FeasibleRegion({ initialCapacity = 8 }) {
         <Slider name="Minimum total (batches)" min={0} max={8} step={0.25} value={minimum} onChange={setMinimum} />
         <Slider name="Maximum repairs (batches)" min={0} max={8} step={0.5} value={maxRepairs} onChange={setMaxRepairs} />
       </ControlGroup>
-      <ControlGroup title="Objective">
+      {!fit && <ControlGroup title="Objective">
         <Slider name="Value of one inspection batch" min={1} max={6} step={0.5} value={inspectionValue} onChange={setInspectionValue} />
-      </ControlGroup>
+      </ControlGroup>}
     </>}
+    after={price && <Axes label="Best score by instrument capacity, enlarged from hour 12 onward" xLabel="Instrument hours (detail)" yUnit={magnify ? "Score (points, enlarged)" : "Score (points, full range)"}
+      xDomain={[12,18]} xTicks={[12,14,16,18]} yDomain={magnify?[14,17]:[0,24]} yTicks={magnify?[14,15,16,17]:[0,8,16,24]}>
+      {(x,y) => {
+        const points=scoreSeries.filter(([b])=>b>=12);
+        return <>
+          <polyline points={points.map(([b,v])=>[x(b),y(v)].join(',')).join(' ')} stroke={color.blue} strokeWidth="3" fill="none" />
+          {points.map(([b,v])=><circle key={b} cx={x(b)} cy={y(v)} r={b===capacity?7:3} fill={b===capacity?color.amber:color.blue} />)}
+          {!points.length && <Tag x={x(15)} y={y(12)}>No feasible mix</Tag>}
+        </>;
+      }}
+    </Axes>}
     metrics={[
-      ['Status', score === null ? 'Infeasible' : 'Optimal by vertices', score === null ? 'danger' : undefined],
+      ['Status', score === null ? 'Infeasible' : fit ? 'Feasible' : 'Optimal by vertices', score === null ? 'danger' : undefined],
       ['Feasible set', shape === 'polygon' ? `Area, ${vertices.length} vertices` : shape === 'segment' ? 'Segment, 2 end points' : shape === 'point' ? 'Single point' : 'Empty', shape === 'empty' ? 'danger' : undefined],
+      ...(fit ? [['Largest total (batches)', num(maximumTotal)]] : [
       ['Best score (points)', score === null ? '—' : num(score)],
       ['Best vertices', maximizers.length ? maximizers.map(point).join(' and ') : '—', edge ? 'signal' : undefined],
       ['Binding rows', maximizers.length === 1 ? names(binding) || 'Sign rows only' : edge ? 'Tie along an edge' : '—'],
-      ['Score change for −1 h / +1 h instrument', score === null ? '—' : `${marginal[0]} / ${marginal[1]}`],
+      ...(price ? [['Score change for −1 h / +1 h instrument', score === null ? '—' : `${marginal[0]} / ${marginal[1]}`]] : []),
+      ]),
     ]}>
-    <Axes square fitContainer label={`Feasible mix and best score contour. ${status}.`}
+    <Axes square fitContainer label={fit ? status : `Feasible mix and best score contour. ${status}.`}
       xLabel="Inspections x (batches)" yUnit="Repairs y (batches)"
       xDomain={domain} yDomain={domain} xTicks={ticks} compactXTicks={ticks} yTicks={ticks}>
       {(x, y, top, bottom, left, right) => {
         const toPoints = values => values.map(([a, b]) => `${x(a)},${y(b)}`).join(' ');
-        const optimum = maximizers.length
+        const optimum = !fit && maximizers.length
           ? [maximizers.reduce((sum, [a]) => sum + a, 0) / maximizers.length, maximizers.reduce((sum, [, b]) => sum + b, 0) / maximizers.length]
           : null;
         const direction = Math.hypot(inspectionValue, 2);
@@ -167,7 +191,7 @@ export default function FeasibleRegion({ initialCapacity = 8 }) {
           {shape !== 'empty' && vertices.map(([a, b]) => <circle key={`${a},${b}`} cx={x(a)} cy={y(b)} r="3" fill={color.lime} />)}
           {edge && <line x1={x(maximizers[0][0])} y1={y(maximizers[0][1])} x2={x(maximizers[1][0])} y2={y(maximizers[1][1])}
             stroke={color.amber} strokeWidth="7" strokeLinecap="round" opacity="0.85" />}
-          {maximizers.map(([a, b]) => <circle key={`best-${a},${b}`} cx={x(a)} cy={y(b)} r="6"
+          {!fit && maximizers.map(([a, b]) => <circle key={`best-${a},${b}`} cx={x(a)} cy={y(b)} r="6"
             stroke="var(--text)" strokeWidth="2" fill={color.lime} />)}
           {optimum && <>
             <Arrow x1={arrowStart[0]} y1={arrowStart[1]} x2={arrowEnd[0]} y2={arrowEnd[1]} color="var(--text)" width={1.8} />

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Axes, color, Slider } from '../../../components/lab/PlotKit.jsx';
-import { ControlGroup, Segmented } from '../../../components/lab/LabBench.jsx';
-import { descend, stoppingPoint, surfaces, xDomain, yDomain } from './objective-model.js';
+import { ControlGroup } from '../../../components/lab/LabBench.jsx';
+import { contourPath, descend, stoppingPoint, surfaces, xDomain, yDomain } from './objective-model.js';
 import { Arrow, OptLab, Tag, num, plotLabels } from './OptLab.jsx';
 
 const columns = 36;
@@ -18,37 +18,6 @@ function heightGrid(surface, x, y) {
     return <rect key={i} x={x(left)} y={y(bottom + dy)} width={x(left + dx) - x(left) + 0.5}
       height={y(bottom) - y(bottom + dy) + 0.5} fill={color.blue} fillOpacity={0.02 + 0.03 * band} />;
   });
-}
-
-// Marching squares on a sampled grid. The contours are drawn for orientation; the oracle stays analytic.
-function contourPath(surface, level, x, y) {
-  const nx = 60;
-  const ny = 40;
-  const sx = (xDomain[1] - xDomain[0]) / nx;
-  const sy = (yDomain[1] - yDomain[0]) / ny;
-  const at = (i, j) => surface.value(xDomain[0] + i * sx, yDomain[0] + j * sy);
-  const lerp = (a, b, va, vb) => a + (level - va) / (vb - va) * (b - a);
-  let d = '';
-  for (let i = 0; i < nx; i++) {
-    for (let j = 0; j < ny; j++) {
-      const x0 = xDomain[0] + i * sx;
-      const y0 = yDomain[0] + j * sy;
-      const v = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
-      const corners = [[x0, y0], [x0 + sx, y0], [x0 + sx, y0 + sy], [x0, y0 + sy]];
-      const crossings = [];
-      for (let k = 0; k < 4; k++) {
-        const [a, b] = [k, (k + 1) % 4];
-        if ((v[a] < level) !== (v[b] < level)) {
-          crossings.push([lerp(corners[a][0], corners[b][0], v[a], v[b]), lerp(corners[a][1], corners[b][1], v[a], v[b])]);
-        }
-      }
-      for (let k = 0; k + 1 < crossings.length; k += 2) {
-        const [[ax, ay], [bx, by]] = [crossings[k], crossings[k + 1]];
-        d += `M${x(ax).toFixed(1)} ${y(ay).toFixed(1)}L${x(bx).toFixed(1)} ${y(by).toFixed(1)}`;
-      }
-    }
-  }
-  return d;
 }
 
 const stationaryStyle = {
@@ -74,7 +43,7 @@ function exitPoint([x0, y0], [x1, y1]) {
 }
 
 export default function ObjectiveSearch({ initialSurface = 'wells' }) {
-  const [surface, setSurface] = useState(initialSurface);
+  const surface = initialSurface;
   const [startX, setStartX] = useState(-1.2);
   const [startY, setStartY] = useState(0.5);
   const [stepSize, setStepSize] = useState(0.1);
@@ -89,7 +58,7 @@ export default function ObjectiveSearch({ initialSurface = 'wells' }) {
   const [gx, gy] = model.gradient(...end);
   const proposal = left ? [end[0] - stepSize * gx, end[1] - stepSize * gy] : null;
   const levels = Array.from({ length: 8 }, (_, i) => minimum + 0.15 + i * 0.5);
-  const at = ([a, b]) => `(${num(a)}, ${num(b)})`;
+  const at = ([a, b]) => `(${num(a, 4)}, ${num(b, 4)})`;
   const local = model.stationary.find(({ kind }) => kind === 'local');
 
   let status;
@@ -102,26 +71,27 @@ export default function ObjectiveSearch({ initialSurface = 'wells' }) {
     reason = stop.kind === 'saddle'
       ? `The gradient vanishes at ${at(stop.point)}, but it is a saddle: the objective falls on either side in x. A zero gradient alone does not prove a minimum.`
       : stop.kind === 'local'
-        ? `It settled at the local minimum ${at(stop.point)}, value ${num(local && model.value(...local.point), 3)}. The global minimum ${at([minimumX, minimumY])} is lower, ${num(minimum, 3)}, but fixed-step descent cannot climb the ridge at x = −0.25.`
+        ? `It settled at the local minimum ${at(stop.point)}, value ${num(local && model.value(...local.point), 3)}. The global minimum ${at([minimumX, minimumY])} is lower, ${num(minimum, 3)}, and this run ended on the other side of the ridge at x = −0.25.`
         : `It reached the global minimum ${at([minimumX, minimumY])}, value ${num(minimum, 3)}.`;
   } else if (left) {
     status = 'Stopped: next step leaves the window';
     tone = 'danger';
-    reason = `The next step of size ${num(stepSize, 3)} would land at ${at(proposal)}, outside the plotted window, so the run stops. A step this large overshoots rather than descends.`;
+    reason = `The next step of size ${num(stepSize, 3)} would land at ${at(proposal)}, outside the plotted window, so the run stops. The edge is a display limit. It places no restriction on the mathematical problem.`;
   } else {
     status = budget === 0 ? 'Not started: budget is 0' : 'Stopped: step budget used';
     tone = 'signal';
-    const basin = local ? (end[0] < -0.25 ? ` It is in the left basin, whose bottom is the local minimum at x = −1.` : ` It is in the right basin, whose bottom is the global minimum at x = 1.`) : '';
+    const basin = local && end[0] !== -0.25 ? (end[0] < -0.25 ? ` It is in the left basin, whose bottom is the local minimum at x = −1.` : ` It is in the right basin, whose bottom is the global minimum at x = 1.`) : '';
     reason = `The budget ended at ${at(end)} with gradient norm ${result.gradientNorm.toExponential(1)}, so the search has not certified a stationary point.${basin}`;
   }
-  const finding = `From ${at([startX, startY])}, ${steps ? `${steps} ${steps === 1 ? 'step' : 'steps'} of size ${num(stepSize, 3)}` : 'no steps were taken'}. ${reason}`;
+  const firstMove = result.path[1] ? ` First move to ${at(result.path[1])} changes the cost from ${model.value(startX,startY).toFixed(4)} to ${model.value(...result.path[1]).toFixed(4)}.` : '';
+  const finding = `From ${at([startX, startY])}, ${steps ? `${steps} ${steps === 1 ? 'step' : 'steps'} of size ${num(stepSize, 3)}` : 'no steps were taken'}.${firstMove} ${reason}`;
 
   return <OptLab
     formula={surface === 'bowl' ? 'f = x² + 2y²' : 'f = (x² − 1)² + x³/3 − x + 2y²'}
     status={status} tone={tone}
-    caption="Step: x ← x − h∇f · unequal axis scales · bands sampled"
+    caption="Step x ← x − α∇f · unequal axis scales · bands sampled"
     legend={[
-      ['Contours of f (darker band is higher)', color.blue],
+      ['Contours of equal cost', color.blue],
       ['Descent path, numbered iterates', color.lime, 'marker'],
       ['Last iterate (ringed)', color.lime, 'marker'],
       ...model.stationary.map(({ kind }) => [kind === 'global' ? 'Global minimum (square)' : kind === 'local' ? 'Local minimum (triangle)' : 'Saddle (cross)', stationaryStyle[kind].tone]),
@@ -129,10 +99,6 @@ export default function ObjectiveSearch({ initialSurface = 'wells' }) {
     ]}
     finding={finding}
     controls={<>
-      <ControlGroup title="Objective surface">
-        <Segmented label="Surface" value={surface} onChange={setSurface}
-          options={Object.entries(surfaces).map(([id, { label }]) => [id, label])} />
-      </ControlGroup>
       <ControlGroup title="Start point">
         <Slider name="Start x" min={-1.5} max={1.5} step={0.05} value={startX} onChange={setStartX} />
         <Slider name="Start y" min={-1} max={1} step={0.05} value={startY} onChange={setStartY} />

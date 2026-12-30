@@ -42,7 +42,7 @@ const labCases = [
   {
     courseId: 'optimization-operations-research', labId: 'feasible-region',
     role: 'slider', control: /Minimum total/, key: 'End',
-    metric: 'Status', initial: 'Optimal by vertices', changed: 'Infeasible',
+    metric: 'Status', initial: 'Feasible', changed: 'Infeasible',
   },
   {
     courseId: 'data-engineering', labId: 'event-timeline',

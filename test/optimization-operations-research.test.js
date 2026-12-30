@@ -194,3 +194,54 @@ test('only B is efficient but unsupported by every weighted sum', () => {
   const [a, b, c] = designs;
   assert.deepEqual([a, b, c].map(design => isSupported(design)), [true, false, true]);
 });
+
+import {
+  shiftScores, hours, reward, pivotWalk, branch, flow, fastest, roster, rounds,
+  storage, kits, queue, serviceTrace, tour, acceptChance, orders,
+} from '../src/courses/optimization-operations-research/labs/illustrations.js';
+
+test('the two pivots exhaust the operator then the instrument and match the dual bill', () => {
+  const walk = pivotWalk();
+  assert.deepEqual(walk.map(p => hours(...p)), [[0,0],[8,4],[8,8]]);
+  near(reward(...walk.at(-1)), 40/3);
+  for (const [b,score] of shiftScores(0,18)) near(score, Math.min(3*b,(32+b)/3,16));
+});
+
+test('whole upgrade bounds and cuts show the exact change of limiting resource', () => {
+  assert.deepEqual([0,1,2].map(step => branch(step).ceiling), [5.5,5,4]);
+  assert.deepEqual([0,1,2].map(step => branch(step).gap), [null,1,0]);
+  for (let c=0;c<=6;c++) {
+    assert.equal(flow(c).total,Math.min(c+2,6));
+    assert.equal(flow(c).total,Math.min(...flow(c).cuts));
+    const route=fastest(c);
+    assert.equal(route.time, Math.min(9+c,11));
+    assert.equal(route.steps.length,6);
+    assert.deepEqual(route.routes.sort(), c===2?['ABDF','ACBDF']:c<2?['ACBDF']:['ABDF']);
+  }
+  assert.equal(fastest(1).steps[1].costs.B,3);
+});
+
+test('room, rest, dispatch and stock comparisons preserve ties', () => {
+  assert.equal(roster(1).finish,7);
+  assert.equal(roster(2).finish,5);
+  assert.deepEqual(rounds(false),[1,3,5]);
+  assert.deepEqual(rounds(true),[1,4,6]);
+  assert.deepEqual([0,1,4,5,6].map(v=>storage(v).best),[0,1,4,4,4]);
+  for(let tick=0;tick<=60;tick++){
+    const p=tick/60;
+    near(kits(p).small,8*(1-p)+32*p);
+    assert.equal(kits(p).small===kits(p).large,tick===20);
+  }
+});
+
+test('desk stability and uphill thresholds include both endpoints', () => {
+  assert.equal(queue(8),null);
+  for(let r=9;r<=16;r++)near(queue(r).wait,480/(r*(r-8)));
+  near(serviceTrace([0,.2],.5)[1].start,.5);
+  assert.equal(tour(false).total,23);
+  assert.equal(tour(true).total,25);
+  near(acceptChance(1),.1353352832366);
+  near(acceptChance(4),.6065306597126);
+  assert.ok(acceptChance(.5)<.4 && acceptChance(8)>.4);
+  assert.equal(orders(4),24);
+});
