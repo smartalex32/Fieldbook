@@ -131,22 +131,22 @@ function wholeCurve(material, area = false) {
           {area ? (
             <>
               {label(
-                212,
-                145,
+                ductile ? 212 : 266,
+                ductile ? 145 : 143,
                 strainEnergyDensity(material, material.fractureStrain).toFixed(ductile ? 1 : 2) + ' MJ/m³',
                 teal,
               )}
-              {label(215, 46, 'Break at ' + end.toFixed(ductile ? 0 : 3) + '%', warm)}
+              {label(282, 27, 'Break at ' + end.toFixed(ductile ? 0 : 3) + '%', warm)}
             </>
           ) : (
             <>
               {dot(x(0.325), y(250), 4, teal)}
               {label(132, 108, 'Proof 250', teal)}
               {dot(x(16), y(450), 4, blue)}
-              {label(246, 48, 'Peak 450', blue)}
+              {label(238, 31, 'Peak 450', blue)}
               {label(313, 103, 'Necking')}
-              {label(334, 45, 'Break', warm)}
-              {line('M348 49L359 76', warm)}
+              {label(334, 31, 'Break', warm)}
+              {line('M348 35L359 76', warm)}
               {label(158, 149, 'Initial slope')}
               {arrow(106, 144, 73, 149, grey, 2)}
             </>
@@ -168,17 +168,31 @@ export function recovery(strain, state, reload = false) {
       {plot(
         'Strain (%)',
         'Stress (MPa)',
-        [+start.toFixed(2), +kept.toFixed(3), +end.toFixed(3)],
+        // The titanium preset can have less than 0.001% permanent strain.
+        // Avoid a second tick on top of zero when the intercept is that close.
+        a - 70 < 50
+          ? [+start.toFixed(2), +end.toFixed(3)]
+          : [+start.toFixed(2), +kept.toFixed(3), +end.toFixed(3)],
         [0, Math.round(state.stress), Math.ceil(yMax)],
         (x, y) => (
           <>
-            {arrow(360, y(state.stress), a, 178, teal)}
+            {line('M360 ' + y(state.stress) + 'L' + a + ' 178', teal, 3)}
+            {arrow(360, y(state.stress), a + 0.35 * (360 - a), 178 + 0.35 * (y(state.stress) - 178), teal)}
             {dot(a, 178, 5, teal)}
             {dot(360, y(state.stress), 5, blue)}
-            {reload && arrow(a + 10, 178, 364, y(state.stress) + 6, warm)}
-            {line('M64 162l12 -6M64 169l12 -6', grey)}
-            {label(156, 92, reload ? 'Unload' : 'Stays ' + kept.toFixed(3) + '%', teal)}
-            {arrow(156, 101, 85, 101, teal, 2)}
+            {reload && (
+              <>
+                {line('M' + (a + 10) + ' 178L364 ' + (y(state.stress) + 6), warm, 3)}
+                {arrow(a + 10, 178, 364 - 0.3 * (354 - a), 178 + 0.7 * (y(state.stress) - 172), warm)}
+              </>
+            )}
+            {start > 0 && line('M83 184l6 -12M91 184l6 -12', grey)}
+            {reload ? label(257, 98, 'Unload', teal) : (
+              <>
+                {label(156, 92, 'Stays ' + kept.toFixed(3) + '%', teal)}
+                {arrow(156, 101, 85, 101, teal, 2)}
+              </>
+            )}
             {label(323, 143, reload ? 'Reload' : 'Release', reload ? warm : teal)}
           </>
         ),
@@ -191,24 +205,30 @@ export function recovery(strain, state, reload = false) {
 export default {
   'shaft-twist': drawing(
     'Follow a line on the shaft',
-    'The dashed line was straight before the 95.5 N·m torque. The free end turns by 0.23°, enlarged here. At the same angle a point farther from the axis travels farther.',
+    'The dashed lines mark the original positions. The sloping stripe in the side view ends at the same height as the turned radius in the end view. The 95.5 N·m torque turns the free end by 0.23°, enlarged here. At the same angle a point farther from the axis travels farther.',
     247,
     () => (
       <>
         {plate(22, 44, 20, 126, grey, 0.5)}
-        {plate(42, 64, 242, 86, blue)}
-        {line('M42 107H284', grey, 2, '5 4')}
-        {line('M42 107L284 80', teal, 4)}
-        {dot(284, 107, 43, blue, c.plot)}
-        {line('M284 107H327', grey, 2, '5 4')}
-        {line('M284 107L317 80', teal, 3)}
-        {line('M305 107A21 21 0 0 0 300 94', warm)}
-        {line('M332 149A64 64 0 0 0 332 65', warm, 3)}
-        {arrow(337, 72, 330, 62)}
-        {label(271, 32, 'Torque 95.5 N·m', warm)}
-        {label(78, 25, 'Held')}
-        {label(332, 187, '0.23°', teal)}
-        {span(42, 284, 221, '0.8 m')}
+        {plate(42, 64, 165, 86, blue)}
+        {line('M42 107H207', grey, 2, '5 4')}
+        {line('M42 107L207 80', teal, 4)}
+        {dot(207, 80, 4, teal)}
+        {line('M214 80H334', grey, 1.5, '3 5')}
+        {dot(301, 107, 43, blue, c.plot)}
+        {line('M301 107H344', grey, 2, '5 4')}
+        {line('M301 107L334.47 80', teal, 3)}
+        {dot(334.47, 80, 4, teal)}
+        {line('M322 107A21 21 0 0 0 317.34 93.81', warm)}
+        {line('M322 101L352 118H362', warm, 1.5)}
+        {label(365, 137, '0.23°', warm)}
+        {line('M240 96A62 62 0 0 0 270 160', warm, 3)}
+        {arrow(263, 155, 274, 163)}
+        {label(300, 31, 'Torque 95.5 N·m', warm)}
+        {label(46, 27, 'Held')}
+        {label(126, 183, 'Side view')}
+        {label(301, 183, 'End view')}
+        {span(42, 207, 221, '0.8 m')}
       </>
     ),
   ),
@@ -302,8 +322,8 @@ export default {
                 </>
               );
             })}
-            {label(140, 76, '5% · ×10', blue)}
-            {label(303, 133, '20% · ×2.5', teal)}
+            {label(140, 93, '5% · ×10', blue)}
+            {label(303, 111, '20% · ×2.5', teal)}
             {label(283, 59, 'Fan 20 Hz')}
           </>
         ),
@@ -467,7 +487,7 @@ export default {
               {line(`M${x(0.2)} 178L${x(0.35)} 41`, warm, 2.5, '6 4')}
               {dot(x(0.325), y(250), 5, teal)}
               {line('M' + x(0.325) + ' ' + y(250) + 'V178', grey, 1.5, '3 5')}
-              {label(145, 54, 'Steel', blue)}
+              {label(177, 34, 'Steel', blue)}
               {label(323, 114, 'Proof', teal)}
               {label(154, 153, 'Offset', warm)}
             </>
@@ -552,7 +572,7 @@ export default {
         {dot(111, 110, 45, grey, c.plot)}
         {dot(120, 110, 36, blue, c.surfaceMuted)}
         {arrow(26, 110, 109, 110)}
-        {label(62, 89, '15 kN', warm)}
+        {label(52, 78, '15 kN', warm)}
         {line('M179 110H228', grey)}
         {label(306, 25, 'Along the force')}
         {plate(244, 75, 108, 72, blue)}
@@ -601,7 +621,7 @@ export default {
   ),
   'combined-stress-and-yield-criteria': drawing(
     'Turn the face and follow its marker',
-    'All stresses in MPa. The radius from the centre at 30 to (80, 40) turns 38.7° clockwise to reach 94.0. The opposite face reaches −34.0. The physical element turns half as far anticlockwise.',
+    'All stresses in MPa. The radius from the centre at 30 to (80, 40) turns 38.7° clockwise to reach 94.0. The neighbouring face, at right angles, reaches −34.0. The physical element turns half as far anticlockwise.',
     488,
     () => (
       <>

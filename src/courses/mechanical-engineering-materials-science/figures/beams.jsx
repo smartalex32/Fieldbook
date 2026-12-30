@@ -82,7 +82,7 @@ export function comparison(length, k = 1) {
       {line('M70 ' + y(yieldLoad) + 'H360', warm, 2.5, '6 4')}
       {line('M' + x(length) + ' 41V178', grey, 1.6, '3 5')}
       {label(235, k === 2 ? 97 : 67, 'Euler', blue)}
-      {label(303, k === 2 ? 49 : 119, 'Yield', warm)}
+      {label(Math.abs(x(length) - 295) < 28 ? 232 : 295, k === 2 ? 62 : k === 0.5 ? 135 : 119, 'Yield', warm)}
       {dot(x(length), y(buckling))}
       {plate(x(length) - 5, y(yieldLoad) - 5, 10, 10, warm, 0.6)}
     </>
@@ -120,7 +120,7 @@ export default {
             3,
           )}
           {dot(x(100), y(60), 5, teal)}
-          {label(221, 141, 'Fixed strain', teal)}
+          {label(221, 122, 'Fixed strain', teal)}
         </>
       )),
   ),
@@ -219,7 +219,7 @@ export default {
           ),
         )}
         {label(200, 58, 'Top −0.1%', blue)}
-        {label(200, 119, '0%')}
+        {label(223, 118, '0%')}
         {label(200, 192, 'Bottom +0.1%', warm)}
       </>
     ),
@@ -583,7 +583,7 @@ export default {
             3,
           )}
           {label(212, 61, '28.2 mm at fracture')}
-          {label(128, 142, '1 mm start')}
+          {label(128, 155, '1 mm start')}
         </>
       )),
   ),
@@ -613,13 +613,13 @@ export default {
                     [blue, teal, warm][j],
                     3,
                   )}
-                  {label(x((a + b) / 2), 149, ['I', 'II', 'III'][j])}
+                  {label(x((a + b) / 2), 150, ['I', 'II', 'III'][j], grey, 'middle', 14)}
                 </>
               );
             })}
             {dot(x(100), y(3), 5, warm)}
             {label(304, 36, 'Rupture', warm)}
-            {label(166, 60, 'Elastic jump', warm)}
+            {label(188, 60, 'Elastic jump', warm)}
             {arrow(111, 67, 73, 163, warm, 1.6)}
           </>
         ))}

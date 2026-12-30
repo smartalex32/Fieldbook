@@ -9,7 +9,7 @@ import course from '../src/courses/mechanical-engineering-materials-science/cour
 import { results, resultsText } from '../src/courses/mechanical-engineering-materials-science/content/case.js';
 import { candidates, materials } from '../src/courses/mechanical-engineering-materials-science/content/materials-data.js';
 import {
-  assembleAndSolve, beamResponse, beamSummary, compositeModulus, criticalCrackLength, eulerLoad, fatigueLife,
+  assembleAndSolve, beamResponse, beamSummary, beamView, compositeModulus, criticalCrackLength, eulerLoad, fatigueLife,
   fatigueMaterials, indexThreshold, indices, leverRule, minerDamage, parisCycles, planeStress, rankMaterials, sectionProperties,
   strainEnergyDensity, tensileControl, strengthAtLife, stressIntensity, taperedBar, tensileState, trueCurve,
 } from '../src/courses/mechanical-engineering-materials-science/labs/models.js';
@@ -358,4 +358,32 @@ test('solubility falls on cooling and the constant-load creep rate slows, holds 
   assert.ok(gain(0) > gain(10) && gain(10) > gain(20));
   near(gain(20), gain(70));
   assert.ok(gain(95) > gain(80) && gain(80) > gain(70));
+});
+
+test('the beam elevation and plot keep their scale until the sag exceeds its range', () => {
+  const fixed = beamView(4, 3.25);
+  assert.deepEqual(fixed.xTicks, [0, 1, 2, 3, 4]);
+  assert.deepEqual(fixed.yTicks, [0, 3, 6, 9, 12]);
+  assert.deepEqual(beamView(2, 0.41), fixed);
+  assert.deepEqual(beamView(4, 12), fixed);
+  assert.equal(beamView(4, 12.01).depth, 48);
+  assert.equal(beamView(4, 48).depth, 48);
+  assert.equal(beamView(6, 48.01).depth, 192);
+  for (const shape of ['square', 'box', 'wide']) {
+    const section = sectionProperties(shape);
+    for (const span of [1, 2, 4, 6]) {
+      for (const kind of ['ss-point', 'ss-uniform', 'cantilever-point', 'cantilever-uniform']) {
+        for (const modulus of [69, 200]) {
+          for (const load of [2, 10, 20, 40]) {
+            const { maxDeflectionMm } = beamSummary({ kind, span, load, modulus, section, inertia: section.inertia, yield: 250 });
+            const view = beamView(span, maxDeflectionMm);
+            assert.ok(view.extent >= span && view.depth >= maxDeflectionMm);
+            assert.equal(view.rescaled, maxDeflectionMm > fixed.depth);
+            if (view.rescaled) assert.ok(view.depth / 4 < maxDeflectionMm);
+            if (kind === 'ss-point' && shape === 'wide' && span === 4 && load === 10) assert.deepEqual(view, fixed);
+          }
+        }
+      }
+    }
+  }
 });

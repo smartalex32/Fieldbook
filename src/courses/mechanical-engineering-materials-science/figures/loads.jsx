@@ -276,7 +276,8 @@ export default {
         {span(65, 335, 38, '3 m across the floor')}
         {line('M350 88h8v90h-8')}
         {label(373, 137, '1 m')}
-        {label(128, 138, '3 m²')}
+        {label(128, 75, '3 m²')}
+        {arrow(128, 79, 128, 105, grey, 1.5)}
       </>
     ),
   ),
@@ -394,7 +395,7 @@ export default {
             {plate(-27, 86, 54, 48)}
             {arrow(-44, j === 2 ? 83 : 136, -44, j === 2 ? 136 : 83, blue)}
             {j !== 0 && arrow(44, j === 1 ? 83 : 136, 44, j === 1 ? 136 : 83)}
-            {label(0, 64, ['Steady', 'Brake up', 'Brake down'][j])}
+            {label(0, 236, ['Steady', 'Brake up', 'Brake down'][j])}
             {label(0, 167, ['0', '−0.8', '+1.0'][j] + ' m/s²', warm)}
             {label(0, 206, [4905, 4505, 5405][j] + ' N')}
           </g>

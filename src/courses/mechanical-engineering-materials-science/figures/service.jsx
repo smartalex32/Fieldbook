@@ -162,8 +162,8 @@ export default {
   ),
   'model-test': drawing(
     'Two different checks on one prediction',
-    'Verification compares the fine mesh with the limiting result of the same equations. Validation compares the bracket’s predicted movement with a physical test under the same load and support conditions.',
-    331,
+    'Sag is exaggerated. The dial under the tip measures movement in the test. Verification compares the fine mesh with the limiting result of the same equations. Validation compares the bracket’s predicted movement with a physical test under the same load and support conditions.',
+    364,
     () => (
       <>
         {repeat(3, (j) => (
@@ -171,11 +171,11 @@ export default {
             {plate(24, 13, 10, 65, grey)}
             {line('M34 38H158', grey, 1.5, '4 4')}
             {line(
-              trace(50, (t) => [34 + 124 * t, 38 + (j === 0 ? 0 : (23 * t * t * (3 - t)) / 2)]),
+              trace(50, (t) => [34 + 124 * t, 38 + (23 * t * t * (3 - t)) / 2]),
               j === 2 ? teal : blue,
               5,
             )}
-            {arrow(158, 9, 158, j ? 58 : 36)}
+            {arrow(158, 9, 158, 57)}
             {j === 1 &&
               repeat(7, (i) => {
                 const t = i / 6;
@@ -183,8 +183,8 @@ export default {
               })}
             {j === 2 && (
               <>
-                {dot(158, 23, 14, teal, c.plot)}
-                {line('M158 23l6 -6M158 37V59', teal, 2)}
+                {dot(158, 99, 14, teal, c.plot)}
+                {line('M158 99l6 -6M158 85V64', teal, 2)}
               </>
             )}
             {label(280, 34, ['Model equations', 'Fine mesh', 'Load test'][j])}

@@ -194,6 +194,21 @@ export function beamSummary(options) {
   };
 }
 
+// One sag range for the elevation and plot. Move out by whole steps only
+// when the peak would leave the frame, so a load change can move the line.
+export function beamView(span, maxDeflectionMm) {
+  const extent = Math.max(4, span);
+  let depth = 12;
+  while (Number.isFinite(maxDeflectionMm) && maxDeflectionMm > depth) depth *= 4;
+  return {
+    extent,
+    depth,
+    rescaled: depth > 12,
+    xTicks: [0, extent / 4, extent / 2, 3 * extent / 4, extent],
+    yTicks: [0, depth / 4, depth / 2, 3 * depth / 4, depth],
+  };
+}
+
 // ---------------------------------------------------------------- Plane stress (Mohr's circle)
 
 // Positive σ is tension. Positive τxy acts in +y on the +x face. The element rotates anticlockwise by θ.

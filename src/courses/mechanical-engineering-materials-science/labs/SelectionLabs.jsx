@@ -47,6 +47,46 @@ function MassRanking({ ranked, value, index }) {
   </Schematic>;
 }
 
+// Put the material names beside their markers. Both the guide slope and the
+// distance between points change with the selected index and the plot width.
+function materialNames(points, guide, x, y, top, bottom, left, right) {
+  const marks = points.map(p => ({ x: x(p.x), y: y(p.y) }));
+  const lines = guide.map(([u, v]) => [x(u), y(v)]);
+  const reserved = [];
+  return points.map(({ name }, i) => {
+    const { x: px, y: py } = marks[i];
+    const width = 6.8 * name.length;
+    const places = [
+      [10, -10], [-10 - width, -10], [10, 11], [-10 - width, 11],
+      [-width / 2, -18], [-width / 2, 19], [11, 0], [-11 - width, 0],
+    ];
+    // When the line passes near a cluster, try successive rows above and
+    // below the marker, sliding the label along each row to clear its neighbours.
+    for (const dy of [-16, 16, -22, 22, -28, 28, -34, 34]) {
+      for (const dx of [-width / 2, -width, 0, -width + 10, -10, -width - 10, 10]) places.push([dx, dy]);
+    }
+    let best;
+    for (const [dx, dy] of places) {
+      const a = Math.max(left + 3, Math.min(right - width - 2, px + dx));
+      const b = a + width;
+      const mid = Math.max(top + 8, Math.min(bottom - 8, py + dy));
+      const near = (u, pad) => u > a - pad && u < b + pad;
+      let cost = 0;
+      if (marks.some(p => near(p.x, 8) && Math.abs(mid - p.y) < 15)) cost += 100;
+      if (reserved.some(r => a < r.b + 4 && b > r.a - 4 && Math.abs(mid - r.mid) < 15)) cost += 50;
+      if (lines.length) {
+        const [[x0, y0], [x1, y1]] = lines;
+        const height = u => y0 + (y1 - y0) * (u - x0) / (x1 - x0);
+        if (height(a - 3) > mid - 10 && height(b + 3) < mid + 10) cost += 20;
+      }
+      if (!best || cost < best.cost) best = { a, b, mid, cost };
+      if (cost === 0) break;
+    }
+    reserved.push(best);
+    return <text key={name} x={best.a} y={best.mid + 4} className="plot-label" fontFamily="var(--mono)">{name}</text>;
+  });
+}
+
 // Rank eight representative materials with a performance index and show the guide line for one index value.
 export function AshbyLab({ index: initialIndex = 'stiff-beam' }) {
   const [indexId, setIndexId] = useState(initialIndex);
@@ -70,7 +110,7 @@ export function AshbyLab({ index: initialIndex = 'stiff-beam' }) {
   const guide = value > 0 && xStart < xEnd ? [xStart, xEnd].map(x => [x, x / index.exponent + intercept]) : [];
   const points = candidates.map(item => ({
     x: Math.log10(item.density), y: logProperty(item), tone: tone.teal,
-    shape: shapes[item.family], hollow: index.score(item) < value, label: short[item.id], labelBelow: item.id === 'a36',
+    shape: shapes[item.family], hollow: index.score(item) < value, name: short[item.id],
   }));
   const top = ranked[0];
   const rows = ranked.map(item => [item.name, item.density, item.modulus, item.strength, significant(item.score, 4), item.relativeMass.toFixed(3)]);
@@ -104,7 +144,7 @@ export function AshbyLab({ index: initialIndex = 'stiff-beam' }) {
           xLabel="Density (kg/m³), log scale" yLabel={stiff ? 'Modulus (GPa), log scale' : 'Strength (MPa), log scale'}
           xTicks={xTicks} xTickLabels={['500','1000','2000','5000','10 000']} lastTickOffset={10} yTicks={yTicks} yTickLabels={properties} height={300}
           series={guide.length ? [{ data: guide, tone: tone.amber, dash: '6 4', name: 'Guide line, constant index' }] : []}
-          points={points} />
+          shortTicks points={points} overlay={(...axes) => materialNames(points, guide, ...axes)} />
       </PlotStage>
       <PlotStage formula={<>m / m<sub>steel</sub> = M<sub>steel</sub> / M</>} status={`Best: ${rowNames[top.id]}`} tone="primary" captionLeft="Ranked by the selected index" captionRight="Log scale, 1× = steel">
         <MassRanking ranked={ranked} value={value} index={index} />
@@ -256,10 +296,9 @@ export function FemLab() {
         xLabel="Elements, log scale" yLabel="Tip error (%), log scale" xTicks={refinement.map(Math.log2)} xTickLabels={refinement}
         yTicks={errorTicks} yTickLabels={errorTicks.map(n=>n >= -2 ? String(10**n) : '10⁻'+'⁰¹²³⁴⁵⁶⁷⁸⁹'[-n])} height={242}
         series={[{ data: errorCurve, tone: tone.blue, name: 'Absolute tip error' }]}
-        overlay={(x,y,top,bottom,left,right)=><>
+        extraLegend={[['×2 elements · error ÷ about 4', tone.teal, 'dashed']]}
+        overlay={(x,y)=><>
           <path d={`M${x(3)} ${y(errorCurve[3][1])}H${x(4)}V${y(errorCurve[4][1])}`} fill="none" stroke={tone.teal} strokeWidth="2" strokeDasharray="4 3" />
-          <text x={right} y={top+16} textAnchor="end" className="plot-label">×2 elements</text>
-          <text x={right} y={top+34} textAnchor="end" className="plot-label">error ÷ about 4</text>
         </>}
         points={[{ x: Math.log2(elements), y: Math.log10(error), tone: tone.amber, shape: 'diamond' }]} />}
     </PlotStage>

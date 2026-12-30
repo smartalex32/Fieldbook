@@ -296,7 +296,7 @@ export const classLessons = [
     }],
     questions: [
       {
-        prompt: 'A glass rod has K_Ic = 0.75 MPa√m and a surface scratch 0.1 mm deep. Use Y = 1.12. At what tensile stress does it fracture?',
+        prompt: 'A glass rod has a fracture toughness of 0.75 MPa√m and a surface scratch 0.1 mm deep. Use Y = 1.12. At what tensile stress does it fracture?',
         answer: 'σ = 0.75 / (1.12 √(π × 1 × 10⁻⁴)) = 0.75 / (1.12 × 0.01772) = 37.8 MPa. A visible scratch cuts the rod’s strength to a few tens of MPa.',
       },
       {

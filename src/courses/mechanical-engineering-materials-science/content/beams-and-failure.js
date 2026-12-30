@@ -215,16 +215,16 @@ export const failureLessons = [
     }],
     questions: [
       {
-        prompt: 'A wide steel plate has K_Ic = 50 MPa√m, carries 200 MPa and has an edge crack with Y = 1.12. What is its critical crack length?',
-        answer: 'a_c = (1/π)(K_Ic/(Yσ))² = (1/π)(50/(1.12 × 200))² = (1/π)(0.2232)² = 0.0159 m = 15.9 mm.',
+        prompt: 'A wide steel plate has a fracture toughness of 50 MPa√m, carries 200 MPa and has an edge crack with Y = 1.12. What is its critical crack length?',
+        answer: String.raw`\(a_c = (1/\pi)(K_{Ic}/(Y\sigma))^2\) = (1/π)(50/(1.12 × 200))² = (1/π)(0.2232)² = 0.0159 m = 15.9 mm.`,
       },
       {
-        prompt: 'A flaw of 2 mm in an alumina part with K_Ic = 4 MPa√m, Y = 1.12. What stress causes fracture?',
-        answer: 'σ = K_Ic / (Y√(πa)) = 4 / (1.12 √(π × 0.002)) = 4 / (1.12 × 0.0793) = 45 MPa. A flaw this large would cut the part’s strength to a fraction of its nominal value.',
+        prompt: 'An alumina part has a 2 mm flaw, a fracture toughness of 4 MPa√m and Y = 1.12. What stress causes fracture?',
+        answer: String.raw`\(\sigma = K_{Ic}/(Y\sqrt{\pi a})\) = 4 / (1.12 √(π × 0.002)) = 4 / (1.12 × 0.0793) = 45 MPa. A flaw this large would cut the part’s strength to a fraction of its nominal value.`,
       },
       {
         prompt: 'Why can a ductile steel with a low yield strength still fracture suddenly at a low temperature?',
-        answer: 'Some steels lose fracture toughness when cold, so their K_Ic falls sharply. The critical crack length then shrinks, and a flaw that was safe at room temperature can run unstably. Yield strength and fracture toughness are separate properties.',
+        answer: 'The fracture toughness of some steels falls sharply when cold. The critical crack length then shrinks, and a flaw that was safe at room temperature can run unstably. Yield strength and fracture toughness are separate properties.',
       },
     ],
     takeaways: ['Kt = σmax/σnom for notches. Cracks need K instead.', 'Fracture occurs when K = Yσ√(πa) reaches KIc.', 'The critical crack length falls with the square of stress.'],

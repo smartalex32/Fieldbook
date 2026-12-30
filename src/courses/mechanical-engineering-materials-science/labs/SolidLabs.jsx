@@ -7,7 +7,7 @@ import {
   clamp, tone, useSweep,
 } from './LabParts.jsx';
 import { recovery } from '../figures/stress.jsx';
-import { tensileControl, beamSummary, planeStress, sectionProperties, sections, strainEnergyDensity, tensileCurve, tensileState, trueCurve } from './models.js';
+import { tensileControl, beamSummary, beamView, planeStress, sectionProperties, sections, strainEnergyDensity, tensileCurve, tensileState, trueCurve } from './models.js';
 
 const labMaterials = ['a36', 'al6061', 'ti64', 'alumina'];
 const gaugeMm = 50;
@@ -137,8 +137,8 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
   const stage = fractured ? 'Fractured' : material.ductile && applied > material.uniformStrain ? 'Necking'
     : state.regime.startsWith('At or above') ? 'Plastic' : material.ductile ? 'Below proof' : 'Elastic';
   const keyPoints = material.ductile ? [
-    { x: proofStrain * 100, y: material.yield, tone: tone.blue, shape: 'circle', hollow: true, label: 'proof', labelRight: true },
-    { x: material.uniformStrain * 100, y: material.tensile, tone: tone.lime, shape: 'square', hollow: true, label: 'peak', labelBelow: true },
+    { x: proofStrain * 100, y: material.yield, tone: tone.blue, shape: 'circle', hollow: true, description: '0.2% proof stress' },
+    { x: material.uniformStrain * 100, y: material.tensile, tone: tone.lime, shape: 'square', hollow: true, description: 'Peak engineering stress' },
   ] : [];
   return <MechLab
     controls={<>
@@ -178,7 +178,7 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
         </div>
       </PlotStage>
       <PlotStage formula={material.ductile ? <>σ<sub>true</sub> = σ(1 + ε) to necking</> : 'σ = Eε until fracture'} status={`${fractured ? 'Last intact: ' : ''}${significant(state.stress)} MPa`} tone={statusTone}
-        captionLeft="Engineering stress against strain" captionRight={material.name}>
+        captionLeft={material.ductile ? 'Engineering stress against strain · circle at proof, square at peak' : 'Engineering stress against strain'} captionRight={material.name}>
         <LabPlot label={`Stress against strain for ${material.name}. ${fractured ? 'The last intact stress was' : 'Engineering stress is'} ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(3)} percent. Loading state: ${stage}.`}
           xLabel="Strain (%)" yLabel="Stress (MPa)" xTicks={xTicks} compactXTicks={xTicks.filter((_, index) => index % 2 === 0)} yTicks={yTicks}
           series={series} points={[...keyPoints, { x: applied * 100, y: state.stress, tone: tone.amber, shape: 'diamond' }]} />
@@ -213,24 +213,33 @@ const beamMaterials = {
   aluminium: { name: '6061-T6 aluminium', modulus: 69, yield: 276 },
 };
 
+const startingSection = sectionProperties('wide');
+const baseline = beamSummary({
+  kind: 'ss-point', span: 4, load: 10, position: 0.5, modulus: beamMaterials.steel.modulus,
+  inertia: startingSection.inertia, section: startingSection, yield: beamMaterials.steel.yield,
+});
+const startingCurve = Array.from({ length: 81 }, (_, j) => [j / 20, baseline.deflection(j / 20) * 1000]);
+const startingSag = baseline.maxDeflectionMm.toFixed(2);
+
 function Hatch({ id }) {
   return <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
     <line x1="0" y1="0" x2="0" y2="6" stroke={tone.axis} strokeWidth="2" />
   </pattern>;
 }
 
-function BeamElevation({ kind, span, load, position, probe, summary, compare, baseline }) {
+function BeamElevation({ kind, span, load, position, probe, summary, view, reference }) {
   const hatch = useId().replace(/:/g, '');
   const left = 44;
-  const right = left + 312 * (compare ? span / 4 : 1);
+  const along = x => left + 312 * x / view.extent;
+  const right = along(span);
   const y0 = 92;
   const cantilever = kind.startsWith('cantilever');
   const uniform = kind.endsWith('uniform');
   const at = fraction => left + (right - left) * fraction;
-  const realPx = summary.maxDeflectionMm / 1000 * (right - left) / span;
-  const magnification = compare ? 10000/78 : 30 / realPx;
-  const scaleText = magnification >= 1 ? 'Sag enlarged ×' + significant(magnification) : 'Sag reduced to ' + significant(magnification) + ' of true size';
-  const sag = x => y0 + summary.deflection(x) * (right - left) / span * magnification;
+  const level = mm => y0 + 120 * mm / view.depth;
+  const sag = x => level(summary.deflection(x) * 1000);
+  const magnification = (120 / view.depth) / (312 / (view.extent * 1000));
+  const scaleText = (view.rescaled ? 'Sag rescaled' : 'Fixed sag scale') + ' · 0–' + view.depth + ' mm · drawn ×' + significant(magnification);
   const shape = Array.from({ length: 49 }, (_, index) => {
     const x = span * index / 48;
     return `${at(index / 48).toFixed(1)},${sag(x).toFixed(1)}`;
@@ -239,11 +248,11 @@ function BeamElevation({ kind, span, load, position, probe, summary, compare, ba
   const [reactionA, reactionB] = summary.reactions;
   const fixedMoment = cantilever ? Math.abs(summary.moment(0)) : 0;
   const probeX = at(probe);
-  const label = `Beam elevation: ${loadCases[kind]}, ${span.toFixed(1)} metre span, ${load} kilonewton ${uniform ? 'total distributed load' : 'load'}. Reactions ${reactionA.toFixed(2)}${cantilever ? ` kilonewtons and a fixed-end moment of ${fixedMoment.toFixed(2)} kilonewton-metres` : ` and ${reactionB.toFixed(2)} kilonewtons`}. ${scaleText}. The probe is at ${(probe * span).toFixed(2)} metres.`;
-  return <Schematic width={400} height={260} label={label}>
+  const label = `Beam elevation: ${loadCases[kind]}, ${span.toFixed(1)} metre span, ${load} kilonewton ${uniform ? 'total distributed load' : 'load'}. Reactions ${reactionA.toFixed(2)}${cantilever ? ` kilonewtons and a fixed-end moment of ${fixedMoment.toFixed(2)} kilonewton-metres` : ` and ${reactionB.toFixed(2)} kilonewtons`}. ${scaleText}. The probe is at ${(probe * span).toFixed(2)} metres.${reference.length ? ' Dashed curve shows the starting 4 metre span.' : ''}`;
+  return <Schematic width={400} height={334} label={label}>
     <defs><Hatch id={hatch} /></defs>
     <line x1={left} x2={right} y1={y0} y2={y0} stroke={tone.muted} strokeWidth="1.4" strokeDasharray="5 4" />
-    {compare && span!==4 && <polyline points={Array.from({length:81},(_,j)=>[44+312*j/80,y0+baseline.deflection(j/20)*10000].join(',')).join(' ')} fill="none" stroke={tone.muted} strokeWidth="3" strokeDasharray="6 4" />}
+    {reference.length > 0 && <polyline points={reference.map(([x, mm]) => [along(x), level(mm)].join(',')).join(' ')} fill="none" stroke={tone.muted} strokeWidth="3" strokeDasharray="6 4" />}
     <polyline points={shape} fill="none" stroke={tone.lime} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
     {cantilever ? <>
       <rect x={left - 16} y={y0 - 44} width="16" height="88" fill={`url(#${hatch})`} stroke={tone.muted} strokeWidth="1.4" />
@@ -261,24 +270,25 @@ function BeamElevation({ kind, span, load, position, probe, summary, compare, ba
         const fraction = (index + 0.5) / 9;
         return <Arrow key={index} x1={at(fraction)} y1={y0 - 42} x2={at(fraction)} y2={sag(span * fraction) - 7} color={tone.amber} width={2} head={7} />;
       })}
-      <Text x={200} y={y0 - 50} anchor="middle" mono fill={tone.signal}>{`q = ${(load / span).toFixed(2)} kN/m`}</Text>
+      <Text x={at(0.5)} y={y0 - 50} anchor="middle" mono fill={tone.signal}>{`q = ${(load / span).toFixed(2)} kN/m`}</Text>
     </> : <>
       <Arrow x1={at(loadFraction)} y1={y0 - 50} x2={at(loadFraction)} y2={sag(span * loadFraction) - 6} color={tone.amber} width={3} head={10} />
       <Text x={clamp(at(loadFraction), 70, 330)} y={y0 - 56} anchor="middle" mono fill={tone.signal}>{`P = ${load} kN`}</Text>
     </>}
-    <line x1={probeX} x2={probeX} y1={y0 - 34} y2={y0 + 50} stroke={tone.blue} strokeWidth="2" strokeDasharray="5 4" />
-    <Text x={clamp(probeX, 70, 330)} y={y0 + 66} anchor="middle" size={14} mono fill={tone.blue}>{`probe ${(probe * span).toFixed(2)} m`}</Text>
+    <circle cx={probeX} cy={sag(probe * span)} r="5" fill={tone.blue} stroke={tone.plot} strokeWidth="1.5" />
+    <line x1={probeX} x2={probeX} y1={sag(probe * span) + 5} y2={y0 + 130} stroke={tone.blue} strokeWidth="2" strokeDasharray="5 4" />
+    <Text x={clamp(probeX, 70, 330)} y={y0 + 179} anchor="middle" size={14} mono fill={tone.blue}>{`probe ${(probe * span).toFixed(2)} m`}</Text>
     {cantilever ? <>
-      <Arrow x1={left + 12} y1={y0 + 72} x2={left + 12} y2={y0 + 10} color={tone.teal} width={2.6} head={9} />
-      <Text x={left + 20} y={y0 + 108} anchor="start" size={14} mono fill={tone.teal}>{`R ${reactionA.toFixed(2)} kN · M ${fixedMoment.toFixed(2)} kN·m`}</Text>
+      <Arrow x1={left + 12} y1={y0 + 124} x2={left + 12} y2={y0 + 10} color={tone.teal} width={2.6} head={9} />
+      <Text x={left + 20} y={y0 + 148} anchor="start" size={14} mono fill={tone.teal}>{`R ${reactionA.toFixed(2)} kN · M ${fixedMoment.toFixed(2)} kN·m`}</Text>
     </> : <>
-      <Arrow x1={left} y1={y0 + 80} x2={left} y2={y0 + 36} color={tone.teal} width={2.6} head={9} />
-      <Arrow x1={right} y1={y0 + 80} x2={right} y2={y0 + 36} color={tone.teal} width={2.6} head={9} />
-      <Text x={left + 8} y={y0 + 108} anchor="start" size={14} mono fill={tone.teal}>{`A ${reactionA.toFixed(2)} kN`}</Text>
-      <Text x={348} y={y0 + 108} anchor="end" size={14} mono fill={tone.teal}>{`B ${reactionB.toFixed(2)} kN`}</Text>
+      <Arrow x1={left} y1={y0 + 124} x2={left} y2={y0 + 36} color={tone.teal} width={2.6} head={9} />
+      <Arrow x1={right} y1={y0 + 124} x2={right} y2={y0 + 36} color={tone.teal} width={2.6} head={9} />
+      <Text x={left + 3} y={y0 + 148} anchor="middle" size={14} mono fill={tone.teal}>{`A ${reactionA.toFixed(2)} kN`}</Text>
+      <Text x={Math.max(139, right)} y={y0 + 148} anchor="middle" size={14} mono fill={tone.teal}>{`B ${reactionB.toFixed(2)} kN`}</Text>
     </>}
-    <Dimension x1={left} y1={249} x2={right} y2={249} offset={0} label="" />
-    <Text x={(left+right)/2} y={242} anchor="middle" size={14} mono fill={tone.muted}>{`L = ${span.toFixed(1)} m`}</Text>
+    <Dimension x1={left} y1={315} x2={right} y2={315} offset={0} label="" />
+    <Text x={(left+right)/2} y={307} anchor="middle" size={14} mono fill={tone.muted}>{`L = ${span.toFixed(1)} m`}</Text>
     <Text x={200} y={15} anchor="middle" size={13} weight={500} fill={tone.muted}>{scaleText}</Text>
   </Schematic>;
 }
@@ -322,7 +332,7 @@ function SectionStress({ shape, section, moment, yieldStrength }) {
     <Text x={cx} y={20} anchor="middle" size={14} weight={550} fill={tone.muted}>section to scale</Text>
     {outline}
     <line x1={cx - 76} x2={base + 104} y1={cy} y2={cy} stroke={tone.muted} strokeWidth="1.3" strokeDasharray="6 4" />
-    <Text x={186} y={cy - 6} anchor="middle" size={13} weight={500} fill={tone.muted}>neutral axis</Text>
+    <Text x={164} y={cy - 6} anchor="middle" size={13} weight={500} fill={tone.muted}>neutral axis</Text>
     <Dimension x1={cx - 52} y1={top} x2={cx - 52} y2={bottom} offset={0} label="" />
     <Text x={cx} y={bottom + 18} anchor="middle" size={13.5} mono fill={tone.muted}>{`${depth.toFixed(0)} mm`}</Text>
     {[-1, 1].map(side => <line key={side} x1={base + side * yieldStrength * scale} x2={base + side * yieldStrength * scale} y1={top - 8} y2={bottom + 8}
@@ -350,9 +360,9 @@ export function BeamLab({ kind: initialKind = 'ss-point', section: initialSectio
   const section = sectionProperties(shape);
   const beamMaterial = beamMaterials[materialId];
   const summary = beamSummary({ kind, span, load, position, modulus: beamMaterial.modulus, inertia: section.inertia, section, yield: beamMaterial.yield });
-  const baseline = beamSummary({kind:'ss-point',span:4,load:10,position:.5,modulus:200,inertia:sectionProperties('wide').inertia,section:sectionProperties('wide'),yield:250});
-  const compare=kind==='ss-point' && position===.5 && shape==='wide' && materialId==='steel' && load===10 && span<=4;
-  const reference = Array.from({length:81},(_,j)=>[j/20,baseline.deflection(j/20)*1000]);
+  const compare = kind === 'ss-point' && position === 0.5 && shape === 'wide' && materialId === 'steel' && load === 10 && span <= 4;
+  const view = beamView(span, summary.maxDeflectionMm);
+  const reference = compare && span === 4 ? [] : startingCurve;
   const count = 80;
   const stations = Array.from({ length: count + 1 }, (_, index) => span * index / count);
   const loadX = position * span;
@@ -396,8 +406,9 @@ export function BeamLab({ kind: initialKind = 'ss-point', section: initialSectio
       ['At probe · shear, moment, deflection', `${summary.shear(probeX).toFixed(2)} kN, ${summary.moment(probeX).toFixed(2)} kN·m, ${(summary.deflection(probeX) * 1000).toFixed(2)} mm`],
     ]}
     takeaway={(compare ? `The centre sags ${summary.maxDeflectionMm.toFixed(2)} mm. ` +
-      (span===4 ? 'Halve the span to compare it with this starting shape.' : `At 4 m the same load gives 3.25 mm, ${significant((4/span)**3)} times as much. Sag grows with the cube of span.`) :
-      `Peak sag is ${significant(summary.maxDeflectionMm)} mm at ${summary.maxDeflectionAt.toFixed(2)} m from the left. The drawing and plots adjust to fit.`) +
+      (span===4 ? 'Halve the span to compare it with this starting shape.' : `At 4 m the same load gives ${startingSag} mm, ${significant((4/span)**3)} times as much. Sag grows with the cube of span.`) :
+      `Peak sag is ${significant(summary.maxDeflectionMm)} mm at ${summary.maxDeflectionAt.toFixed(2)} m from the left.`) +
+      (view.rescaled ? ' The sag would leave the frame, so both views now show 0–' + view.depth + ' mm.' : '') +
       ' A deeper section with material away from the neutral axis reduces stress and sag. Stiffer material reduces sag under the same force.'}
     notes={[
       summary.safetyFactor <= 1 && 'The peak stress reaches or exceeds the preset yield strength.',
@@ -409,8 +420,8 @@ export function BeamLab({ kind: initialKind = 'ss-point', section: initialSectio
       columns: ['x (m)', 'V (kN)', 'M (kN·m)', 'w (mm)', 'σ (MPa)'], rows }}>
     <DualStage>
       <PlotStage formula="w″ = −M/EI" status={outside ? 'Outside elastic model' : `FS ${Number.isFinite(summary.safetyFactor) ? summary.safetyFactor.toFixed(2) : '—'}`}
-        tone={outside ? 'danger' : summary.safetyFactor < 1.5 ? 'signal' : 'success'} captionLeft="Elevation, loads and reactions" captionRight={compare ? span===4 ? '4 m start · 3.25 mm' : 'Dashed · 4 m start, 3.25 mm' : 'Automatic scale'}>
-        <BeamElevation kind={kind} span={span} load={load} position={position} probe={probe} summary={summary} compare={compare} baseline={baseline} />
+        tone={outside ? 'danger' : summary.safetyFactor < 1.5 ? 'signal' : 'success'} captionLeft="Elevation, loads and reactions" captionRight={(reference.length ? 'Dashed · ' : '') + '4 m start · ' + startingSag + ' mm'}>
+        <BeamElevation kind={kind} span={span} load={load} position={position} probe={probe} summary={summary} view={view} reference={reference} />
         <div className="mech-stage-foot">
           <PlaybackBar playing={playback.playing} onTogglePlay={playback.toggle} onStep={playback.step} onReset={playback.reset}
             stepLabel="Move probe" readout={`Sweep the probe · x ${probeX.toFixed(2)} m`} />
@@ -421,14 +432,14 @@ export function BeamLab({ kind: initialKind = 'ss-point', section: initialSectio
         <SectionStress shape={shape} section={section} moment={summary.moment(probeX)} yieldStrength={beamMaterial.yield} />
       </PlotStage>
     </DualStage>
-    <PlotStage formula="dM/dx = V · dV/dx = −q" status={`x = ${probeX.toFixed(2)} m`} captionLeft={compare ? 'Deflection uses the 4 m scale. The starting curve is dashed when the span changes.' : 'Plot scales adjust to the selected beam.'} captionRight="Deflection is positive downward">
+    <PlotStage formula="dM/dx = V · dV/dx = −q" status={`x = ${probeX.toFixed(2)} m`} captionLeft={view.rescaled ? 'Sag rescaled to fit both curves. Dashed curve · 4 m start.' : 'Fixed sag scale. The dashed curve shows the starting shape after a change.'} captionRight="Deflection is positive downward">
       <div className="mech-stack">
         <LabPlot label={`Shear force along the beam in kilonewtons. At the probe, ${summary.shear(probeX).toFixed(2)} kilonewtons.`} yLabel="Shear V (kN)" yTicks={range(shear)}
           series={[{ data: shear, tone: tone.blue }]} points={probePoint(summary.shear(probeX), tone.blue)} {...common} />
         <LabPlot label={`Bending moment along the beam in kilonewton-metres. At the probe, ${summary.moment(probeX).toFixed(2)} kilonewton-metres. Maximum magnitude ${summary.maxMoment.toFixed(2)}.`} yLabel="Moment M (kN·m)" yTicks={range(moment)}
           series={[{ data: moment, tone: tone.lime }]} points={probePoint(summary.moment(probeX), tone.lime)} {...common} />
-        <LabPlot label={`Deflection along the beam in millimetres, downward positive. At the probe, ${(summary.deflection(probeX) * 1000).toFixed(2)} millimetres. Maximum ${summary.maxDeflectionMm.toFixed(2)}.`} yLabel="Deflection w (mm, down)" yTicks={compare ? [0,1,2,3,4] : range(deflection)}
-          series={[...(compare&&span!==4?[{data:reference,tone:tone.muted,dash:'6 4'}]:[]),{ data: deflection, tone: tone.teal }]} points={probePoint(summary.deflection(probeX) * 1000, tone.teal)} {...common} {...(compare ? {xTicks:[0,1,2,3,4],compactXTicks:[0,2,4]} : {})} />
+        <LabPlot label={`Deflection along the beam in millimetres, downward positive. At the probe, ${(summary.deflection(probeX) * 1000).toFixed(2)} millimetres. Maximum ${summary.maxDeflectionMm.toFixed(2)}.`} yLabel="Deflection w (mm, down)" yTicks={view.yTicks}
+          series={[...(reference.length ?[{data:reference,tone:tone.muted,dash:'6 4'}]:[]),{ data: deflection, tone: tone.teal }]} points={probePoint(summary.deflection(probeX) * 1000, tone.teal)} {...common} xTicks={view.xTicks} compactXTicks={[0, view.extent / 2, view.extent]} />
       </div>
     </PlotStage>
   </MechLab>;
@@ -457,10 +468,12 @@ function StressElement({ theta, sx, sy, txy }) {
     const a = [cx + dir[0] * sign * near, cy + dir[1] * sign * near];
     const b = [cx + dir[0] * sign * far, cy + dir[1] * sign * far];
     const [from, to] = value > 0 ? [a, b] : [b, a];
-    const labelPoint = [cx + dir[0] * sign * (far + 16), cy + dir[1] * sign * (far + 16) + 5];
+    const reach = far + 18;
+    const anchor = Math.abs(dir[0]) < 0.5 ? 'middle' : dir[0] > 0 ? 'start' : 'end';
+    const labelPoint = [cx + dir[0] * reach, cy + dir[1] * reach + 5];
     return <g key={axis + sign}>
       <Arrow x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} color={colour} width={2.6} head={9} />
-      {sign > 0 && <Text x={labelPoint[0]} y={labelPoint[1]} anchor="middle" size={14} mono fill={colour}>{`${name} ${value.toFixed(0)}`}</Text>}
+      {sign > 0 && <Text x={labelPoint[0]} y={labelPoint[1]} anchor={anchor} size={14} mono fill={colour}>{`${name} ${value.toFixed(0)}`}</Text>}
     </g>;
   };
   const shear = (axis, sign) => {

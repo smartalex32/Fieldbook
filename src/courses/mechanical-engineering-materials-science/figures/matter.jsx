@@ -163,8 +163,8 @@ export default {
           )}
           {line('M215 109.5V178', warm, 1.5, '3 4')}
           {dot(215, 109.5, 5, warm)}
-          {label(114, 84, 'Liquid', blue)}
-          {label(282, 154, 'Solid', teal)}
+          {label(114, 98, 'Liquid', blue)}
+          {label(282, 166, 'Solid', teal)}
           {label(202, 57, 'Liquid + solid')}
           {line('M202 63L214 103', warm, 1.5)}
         </>
@@ -272,7 +272,8 @@ export default {
           {label(270, 84, 'Austenite', blue)}
           {label(134, 150, 'Ferrite +')}
           {label(149, 170, 'austenite')}
-          {label(228, 220, 'Ferrite + cementite')}
+          {label(287, 206, 'Ferrite +')}
+          {label(287, 226, 'cementite')}
           {label(220, 296, 'Carbon by mass (%)')}
         </>
       );
@@ -303,7 +304,7 @@ export default {
                 i === 1 ? '7 3' : undefined,
               )}
               {dot(end, 184, 4, col)}
-              {label(end - 12, 168, ['Fast', 'Medium', 'Slow'][i], col, 'end')}
+              {label([73, 155, 325][i], [176, 176, 105][i], ['Fast', 'Medium', 'Slow'][i], col)}
               {label(
                 41,
                 246 + 24 * i,

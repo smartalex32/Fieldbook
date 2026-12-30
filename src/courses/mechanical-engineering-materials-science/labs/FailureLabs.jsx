@@ -27,10 +27,10 @@ function CyclePlot({ amplitude, mean, notch, material, peak }) {
     xLabel="Time (load cycles)" yLabel="Stress (MPa)" xTicks={[0, 1, 2, 3]} yTicks={yTicks} height={232}
     series={series}
     hlines={[{ y: material.proof, tone: tone.rose, dash: '8 3 2 3' }, { y: mean, tone: tone.muted, dash: '3 3' }]}
-    extraLegend={[['Proof stress screen', tone.rose, 'dashdot'], ['Mean σm', tone.muted, 'dotted']]}
+    extraLegend={[['Proof stress screen', tone.rose, 'dashdot'], ['Mean σm', tone.muted, 'dotted'],
+      [`Vertical span · ${notch > 1 ? 'Kf·σa' : 'σa'} = ${significant(local)} MPa`, tone.amber, 'solid']]}
     overlay={(x, y) => <>
       <line x1={x(0.25)} x2={x(0.25)} y1={y(mean)} y2={y(mean + local)} stroke={tone.amber} strokeWidth="2" />
-      <text x={x(0.25) + 6} y={(y(mean) + y(mean + local)) / 2 + 4} className="plot-label">{notch > 1 ? 'Kf·σa' : 'σa'}</text>
     </>} />;
 }
 
@@ -50,13 +50,32 @@ function GoodmanPlot({ amplitude, mean, notch, material, result }) {
   if (Number.isFinite(equivalent)) {
     // The line from (σu, 0) through the operating point meets the amplitude axis at σar; clip it at the top.
     const entry = equivalent > top ? [tensile * (1 - top / equivalent), top] : [0, equivalent];
-    series.push({ data: [entry, [tensile, 0]], tone: tone.amber, dash: '6 4', name: 'Line through the operating point' });
+    series.push({ data: [entry, [tensile, 0]], tone: tone.amber, dash: '6 4', name: 'Through the diamond towards σar on the vertical axis' });
   }
   const points = [{ x: mean, y: Math.min(local, top), tone: tone.amber, shape: 'diamond' }];
-  if (Number.isFinite(equivalent) && equivalent <= top) points.push({ x: 0, y: equivalent, tone: tone.amber, shape: 'circle', hollow: true, label: 'σar' });
+  if (Number.isFinite(equivalent) && equivalent <= top) points.push({ x: 0, y: equivalent, tone: tone.amber, shape: 'circle', hollow: true, description: 'Equivalent reversed amplitude σar' });
   return <LabPlot label={`Goodman diagram for ${material.name}. The operating point has mean ${mean} and corrected amplitude ${local.toFixed(0)} megapascals.${Number.isFinite(equivalent) ? ` A straight line from the tensile strength through it meets the amplitude axis at the equivalent fully reversed amplitude of ${equivalent.toFixed(0)} megapascals.` : ''}`}
     xLabel="Mean stress σm (MPa)" yLabel="Amplitude Kf·σa (MPa)" xTicks={xTicks} yTicks={yTicks} height={232}
     series={series} points={points} />;
+}
+
+function fatigueReading(result, material) {
+  const peak = significant(result.peak);
+  if (result.peak >= material.tensile) {
+    return `The screening peak of ${peak} MPa reaches or exceeds both proof stress and the ${material.tensile} MPa tensile strength. The elastic fit cannot give a life.`;
+  }
+  const swing = `The equivalent reversed amplitude is ${significant(result.equivalent)} MPa. `;
+  if (result.peak >= material.proof) {
+    return swing + `The screening peak of ${peak} MPa reaches or exceeds the ${material.proof} MPa proof stress. The elastic fit cannot give a life.` +
+      (result.equivalent > material.baseStress ? ' The amplitude also exceeds the value at 1000 cycles.' : '');
+  }
+  if (result.cycles === Infinity) {
+    return swing + `At or below ${material.limit} MPa the steel curve shows runout at ${cyclesText(material.knee)} cycles. The specimen survives the test. Its failure life is unknown.`;
+  }
+  if (result.status === 'Above the modelled cycle range') {
+    return swing + `This falls below ${material.slopeStress} MPa at the end of the aluminium fit. The model gives only a lower bound of ${cyclesText(material.slopeCycles)} cycles.`;
+  }
+  return swing + `${material.name} has an estimated life of ${cyclesText(result.cycles)} cycles. A larger notch factor or tensile mean stress would raise the equivalent amplitude.`;
 }
 
 // Stress-life curves for two metals, with the Goodman and notch corrections applied to the operating point.
@@ -101,7 +120,7 @@ export function FatigueLab({ material: initialMaterial = 'steel' }) {
       ['Modelled life', life, statusTone],
       ['Status', result.status],
     ]}
-    takeaway="Fatigue life depends on how far the stress swings, not just its peak. A notch raises the local swing, and a tensile mean stress makes the same swing more damaging. The Goodman line turns both into one equivalent fully reversed amplitude, which is then read against the S–N curve."
+    takeaway={fatigueReading(result, material)}
     notes={[
       'Synthetic reference curves for plain specimens at room temperature under constant amplitude. Steel flattens at 10⁶ cycles. The aluminium fit ends at 5 × 10⁸ cycles. The filled diamond marks a finite life. The hollow square shows steel runout at the knee, the triangle marks the short-life boundary, and the hollow circle marks the long-life boundary.',
       'A downward marker gives the actual amplitude when it falls below the 50 MPa axis limit. Goodman corrects for tensile mean stress. The lab withholds life estimates when the mean plus the fatigue amplitude reaches the preset proof stress. The curve segments above this screen are reference fits. A fatigue notch factor adjusts amplitude for the life calculation. Checking actual notch yielding requires a separate local stress or strain analysis. Surface finish, size and environment are outside the model.',
@@ -180,7 +199,7 @@ function CrackedPlate({ stress, crackMm, geometry, toughness, criticalMm, stopMm
     {!yielded && !fractured && tips.map(x => <circle key={x} cx={x} cy={cy} r={zone} fill={tone.amber} fillOpacity="0.15" stroke={tone.amber} strokeWidth="1.6" strokeDasharray="4 3" />)}
     {!yielded && !fractured && criticalX <= right && criticalX > end + 2 && <g>
       <line x1={criticalX} x2={criticalX} y1={cy - 30} y2={cy + 30} stroke={tone.rose} strokeWidth="2" strokeDasharray="5 3" />
-      <Text x={criticalX} y={cy - 36} anchor="middle" size={14} mono fill={tone.rose}>a<tspan baselineShift="sub" fontSize="11">c</tspan></Text>
+      <Text x={criticalX} y={cy - 43} anchor="middle" size={14} mono fill={tone.rose}>a<tspan baselineShift="sub" fontSize="11">c</tspan></Text>
     </g>}
     <Dimension x1={edge ? left : 200} y1={cy + 40} x2={end} y2={cy + 40} offset={0} color={tone.ink} label="" />
     <Text x={edge ? left + 4 : 200} y={cy + 60} anchor={edge ? 'start' : 'middle'} size={14} mono>{`a = ${crackMm.toFixed(1)} mm`}</Text>

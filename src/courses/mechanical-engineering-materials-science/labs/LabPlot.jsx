@@ -47,11 +47,11 @@ function Marker({ shape, x, y, tone, hollow }) {
   return <circle cx={x} cy={y} r="5.5" {...common} />;
 }
 
-// A line chart with optional markers, vertical guides and halo-backed labels. Colours come from PlotKit tokens.
+// A line chart with optional markers, vertical guides and a custom overlay. Colours come from PlotKit tokens.
 // Inside a PlotStage the chart fits its container (one viewBox unit per CSS pixel) and puts the
 // y unit above the axis, so tick labels stay legible at 320 px.
 export default function LabPlot({ label, series = [], points = [], vlines = [], hlines = [], bands = [], xTicks, yTicks, compactXTicks, xTickLabels, yTickLabels, lastTickOffset = 0,
-  xLabel, yLabel, height = 262, overlay, extraLegend = [] }) {
+  xLabel, yLabel, height = 262, overlay, extraLegend = [], shortTicks = false }) {
   const named = series.filter(line => line.name);
   const legend = [...named.map(line => [line.name + (line.dash ? ' (dashed)' : ''), line.tone, line.dash ? 'dashed' : 'solid']), ...extraLegend];
   return <>
@@ -64,11 +64,11 @@ export default function LabPlot({ label, series = [], points = [], vlines = [], 
           return y2 > y1 && <rect key={'b' + index} x={left} width={right - left} y={y1} height={y2 - y1} fill={band.tone} fillOpacity="0.12" />;
         })}
         {yTickLabels && yTicks.map((tick, index) => <g key={tick}>
-          <line className="gridline" x1={left} x2={right} y1={y(tick)} y2={y(tick)} />
+          <line className="gridline" x1={left} x2={shortTicks ? left + 5 : right} y1={y(tick)} y2={y(tick)} />
           <text x={left - 6} y={y(tick) + 4} textAnchor="end">{yTickLabels[index]}</text>
         </g>)}
         {xTickLabels && xTicks.map((tick, index) => <g key={tick} className={compactXTicks && !compactXTicks.includes(tick) ? 'wide-axis-tick' : undefined}>
-          <line className="gridline" x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} />
+          <line className="gridline" x1={x(tick)} x2={x(tick)} y1={shortTicks ? bottom - 5 : top} y2={bottom} />
           <text x={x(tick) + (index === xTicks.length - 1 ? lastTickOffset : 0)} y={bottom + 18} textAnchor={index === xTicks.length - 1 ? 'end' : 'middle'}>{xTickLabels[index]}</text>
         </g>)}
         {vlines.map((line, index) => <line key={'v' + index} x1={x(line.x)} x2={x(line.x)} y1={top} y2={bottom}
@@ -82,9 +82,6 @@ export default function LabPlot({ label, series = [], points = [], vlines = [], 
         {points.map((point, index) => <g key={index}>
           {point.description && <title>{point.description}</title>}
           <Marker shape={point.shape} x={x(point.x)} y={y(point.y)} tone={point.tone} hollow={point.hollow} />
-          {point.label && <text x={point.labelBelow ? Math.min(x(point.x), right - 9) : x(point.x) + (point.labelRight ? 16 : 8)}
-            textAnchor={point.labelBelow ? 'middle' : 'start'} y={y(point.y) + (point.labelBelow ? 24 : point.labelRight ? 24 : -8)} className="plot-label"
-            paintOrder="stroke" stroke="var(--chart-halo)" strokeWidth="3" strokeLinejoin="round">{point.label}</text>}
         </g>)}
       </>}
     </Axes>
