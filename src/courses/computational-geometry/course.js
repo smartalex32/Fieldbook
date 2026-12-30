@@ -71,6 +71,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    rail: { title: 'Find the closest fixing', Component: lazy(() => import('./labs/RailLab.jsx')) },
     predicate: {
       title: 'Exact turn and near-band distance',
       Component: lazy(() => import('./labs/PlanarLabs.jsx').then(module => ({ default: module.PredicateLab }))),

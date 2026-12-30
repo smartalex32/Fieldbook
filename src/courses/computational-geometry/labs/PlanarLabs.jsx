@@ -3,6 +3,7 @@ import { Arrow, HaloLabel, svgColors as c } from '../../../components/lab/Figure
 import { PlaybackBar, usePlayback } from '../../../components/lab/LabBench.jsx';
 import { Label, Schematic } from '../../../components/lab/Apparatus.jsx';
 import { Lab, Mark, Plane, Segment, Select, Slider, polygonPoints } from './GeometryLab.jsx';
+import { floor, hole, square } from './constructions.js';
 import { containmentTrace, hullFixture, orientation, segmentIntersection, triangulateEars, twiceArea } from './planar.js';
 
 const extent = 1_000_000_000;
@@ -31,6 +32,7 @@ export function PredicateLab() {
       <Slider name="Near band (nm)" value={band} min={0} max={3} onChange={setBand} />
     </>}
     items={[
+      ['Band on each side', band + ' nm'],
       ['Exact determinant', result.exact.toString() + ' m²'],
       ['Number determinant', result.ordinary.toString() + ' m²'],
       ['Exact turn', turn],
@@ -82,7 +84,10 @@ export function IntersectionLab() {
       <Slider name="Centre x (m)" value={position} min={-5} max={5} onChange={setPosition} />
     </>}
     items={[
+      ['Turns about AB (m²)', moving.map(p => String(orientation(...fixed, p).exact)).join(', ')],
+      ['Turns about CD (m²)', fixed.map(p => String(orientation(...moving, p).exact)).join(', ')],
       ['Exact classification', result.kind],
+      ['Shared length', (result.points.length === 2 ? result.points[1][0] - result.points[0][0] : 0) + ' m'],
       ['Intersection coordinates (m)', result.points.length ? result.points.map(p => '(' + p.join(', ') + ')').join(' to ') : 'None'],
     ]}
     note="Both segments include their endpoints. In this preset grid the exact decision uses integers. General proper crossings can have rational coordinates, drawn using binary64."
@@ -104,8 +109,6 @@ export function IntersectionLab() {
   </Lab>;
 }
 
-const square = [[-3, -3], [3, -3], [3, 3], [-3, 3]];
-const hole = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 const notch = [[-3, -3], [3, -3], [3, 0], [0, 0], [0, 3], [-3, 3]];
 const bowTie = [[-3, -3], [3, 3], [-3, 3], [3, -3]];
 
@@ -184,7 +187,6 @@ export function HullLab() {
   </Lab>;
 }
 
-const floor = [[0, 0], [4, 0], [4, 2], [2, 2], [2, 4], [0, 4]];
 const floorPresets = { forward: floor, reverse: [...floor].reverse(), invalid: [[0, 0], [4, 4], [0, 4], [4, 0]] };
 
 export function EarsLab() {
