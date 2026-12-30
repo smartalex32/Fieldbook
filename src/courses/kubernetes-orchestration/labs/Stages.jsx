@@ -3,7 +3,7 @@ import { Playback, usePlayhead } from '../../../components/lab/Apparatus.jsx';
 import { PlotStage } from '../../../components/lab/LabBench.jsx';
 import { Arrow, Block, Label, LegendStrip, Pod, Station, Zone, c } from '../Diagram.jsx';
 import { ReaderTracks } from '../figures/workloads.jsx';
-import { replicaCounts, rolloutSurge } from './steps.js';
+import { occupiedSlots, replicaCounts, rolloutSurge } from './steps.js';
 
 function Stage({ height, label, children, ...props }) {
   return <PlotStage {...props} grid>
@@ -35,13 +35,17 @@ export function ReconciliationStage({ state, apiReachable }) {
     <Station x={114} y={106} w={172} name="Controller" detail={apiReachable ? 'Create ' + missing : 'Paused'} color={flow} />
     <Zone x={14} y={190} w={372} h={34} color={apiReachable ? c.violet : c.danger} />
     <Label x={200} y={212}>API server</Label>
-    <g opacity={missing || !apiReachable ? 1 : .36}>
-      <Arrow x1={130} y1={161} x2={66} y2={243} color={flow} />
+    <g opacity={missing ? 1 : .36}>
+      <Arrow x1={130} y1={161} x2={apiReachable ? 66 : 101} y2={apiReachable ? 243 : 198} color={flow} />
       <Label x={49} y={177} color={flow}>Act</Label>
     </g>
-    <Arrow x1={337} y1={243} x2={337} y2={67} color={flow} dashed="5 3" />
+    <Arrow x1={337} y1={243} x2={337} y2={apiReachable ? 67 : 218} color={flow} dashed="5 3" />
     <Label x={329} y={180} color={flow} anchor="end">Observe</Label>
-    {!apiReachable && <><Block x={94} y={207} /><Block x={337} y={207} /></>}
+    {!apiReachable && <>
+      <path d="M87 216L66 243M337 196V67" stroke={c.axis} strokeDasharray="3 4" strokeWidth={2} />
+      <Block x={94} y={207} />
+      <Block x={337} y={207} />
+    </>}
     <g transform="translate(0 120)">
     <Zone x={18} y={124} w={364} h={80} color={c.axis} />
     {[0, 1, 2].map(index => {
@@ -126,8 +130,8 @@ export function NetworkStage({ route }) {
     <Stage height={318} formula="Service port 80 → Pod port 8080"
       status={ready ? 'Ready route' : 'No ready backend'} tone={ready ? 'success' : 'danger'}
       label={readout + '. ' + (ready ? 'The Service can forward to one of two ready Pods.' : route.firstFailedCheck + ' failed. Neither Pod receives traffic.')}
-      captionLeft="The client asks cluster DNS for the address. Dashed arrows carry answers and settings. Solid arrows show the request path.">
-      <Station x={6} y={15} w={86} name="Client" detail="cedar" />
+      captionLeft="The client asks cluster DNS for the address of the cedar Service. Dashed arrows carry answers and settings. Solid arrows show the request path.">
+      <Station x={6} y={15} w={86} name="Client" detail="Lookup" />
       <Station x={143} y={15} w={105} name="Cluster DNS" detail="Address" color={c.violet} />
       <Arrow x1={94} y1={31} x2={141} y2={31} color={c.violet} dashed="5 4" />
       <Arrow x1={141} y1={54} x2={94} y2={54} color={c.violet} dashed="5 4" />
@@ -135,7 +139,7 @@ export function NetworkStage({ route }) {
       <Arrow x1={53} y1={70} x2={53} y2={104} color={c.accent} width={3} />
       <Arrow x1={330} y1={70} x2={330} y2={matched ? 104 : 78} color={c.violet} dashed="5 4" />
       {!matched && <><Block x={330} y={87} /><path d="M330 98V104" stroke={c.axis} strokeDasharray="2 2" /></>}
-      <Station x={10} y={106} w={170} name="Service" detail="ClusterIP · 80" />
+      <Station x={10} y={106} w={170} name="Service · cedar" detail="ClusterIP · 80" />
       <Station x={220} y={106} w={170} name="EndpointSlice" detail={`${matched} matched · ${ready} ready`} color={ready ? c.violet : c.danger} />
       <Arrow x1={305} y1={162} x2={305} y2={192} color={c.violet} dashed="5 4" />
       <Station x={220} y={194} w={170} name="Forwarding" detail={ready ? 'Pick a ready Pod' : 'No eligible Pod'} color={ready ? c.secondary : c.danger} />
@@ -156,7 +160,7 @@ export function RolloutStage({ state, options }) {
   const floor = desired - options.unavailable;
   const capacity = desired + options.spare;
   const assigned = candidate === 'Assigned' || candidate === 'Unready';
-  const occupied = old + updated + Number(assigned);
+  const occupied = occupiedSlots(state);
   const blocked = candidate === 'Unready' || (candidate === 'Pending' && occupied === capacity && available === floor);
   const ceiling = desired + rolloutSurge;
   return <Stage height={316} formula={`Floor ${floor} available · ceiling ${ceiling} Pods`}

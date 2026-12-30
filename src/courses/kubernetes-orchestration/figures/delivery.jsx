@@ -168,14 +168,14 @@ export const delivery = {
   ],
   'overlay-diff': [
     'One West annotation, same target port',
-    'Here the shared Service already points to 8080. A Kustomize patch adds a site annotation to the West copy. The annotation identifies the site without changing the port.',
+    'The shared Service accepts traffic on port 80 and sends it to targetPort 8080 on the Pod. A Kustomize patch adds a site annotation to the West copy. The annotation identifies the site without changing the port.',
     220,
     () => (
       <>
         {zone(8, 8, 182, 93)}
         {page(42, 53)}
         {label(123, 43, 'Base Service')}
-        {label(123, 70, 'Port 8080')}
+        {label(123, 70, 'targetPort 8080', c.ink, 'middle', 14)}
         {zone(211, 8, 181, 93, c.violet)}
         {page(239, 53, c.violet)}
         {label(323, 43, 'West patch')}

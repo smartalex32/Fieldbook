@@ -6,7 +6,7 @@ import { NetworkStage, ReconciliationStage, RecoveryStage, RolloutStage, Schedul
 import { cedarReleases, cedarRequest } from '../cedar.js';
 import { advanceRecovery, startRecovery } from './recovery.js';
 import { placePod, traceRequest } from './topology.js';
-import { advanceRollout, appendStep, reconcile, rolloutDesired, rolloutSurge, startReconciliation, startRollout } from './steps.js';
+import { advanceRollout, appendStep, occupiedSlots, reconcile, rolloutDesired, rolloutSurge, startReconciliation, startRollout } from './steps.js';
 import './labs.css';
 
 // One event per beat for reading the trace. The model itself has no wall clock.
@@ -196,7 +196,7 @@ export function RolloutLab() {
     <StepReadout {...step} extra={[
       ['Availability floor', rolloutDesired - options.unavailable],
       ['Surge budget', rolloutSurge],
-      ['Occupied slots', `${old + updated + Number(candidate === 'Assigned' || candidate === 'Unready')} / ${rolloutDesired + options.spare}`],
+      ['Occupied slots', `${occupiedSlots(step.state)} / ${rolloutDesired + options.spare}`],
       ['Old / new available', `${old} / ${updated}`],
       ['Candidate', candidate ?? 'None awaiting readiness'],
     ]} />

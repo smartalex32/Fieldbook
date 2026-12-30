@@ -239,7 +239,7 @@ spec:
     ].join('\n\n'),
     lab: 'rollout',
     labPrompt: 'Step the default update. Then switch off replacement readiness and replay. Restore readiness and set spare slots to zero. Compare the two stops while the availability floor stays at three. Now allow one unavailable and step twice. Which Pod frees a slot?',
-    labModelNote: 'This example follows one new Pod at a time. With one allowed unavailable, the controller can retire an old Pod before the replacement is ready. The lab frees its slot immediately. Real Pods can take time to stop.',
+    labModelNote: 'This example follows one new Pod at a time. If one copy may be unavailable, the controller can retire an old Pod before the replacement is ready. Its slot becomes free immediately in this lab, so no spare slot is needed. Real Pods can take time to stop.',
     practice: [
       ['Desired replicas are five. Both budgets are 25%. What is the planned availability floor?', '5 × 25% = 1.25 replicas. Unavailability rounds down to 1. The floor is 5 − 1 = 4 available replicas.'],
       ['Three copies are available, surge is one, unavailability is zero, and all physical slots are full. What stalls the rollout?', 'The new Pod can be requested under the surge budget, but it cannot get a slot. The availability floor prevents removal of a healthy old copy. Supply headroom or deliberately review a different availability budget.'],

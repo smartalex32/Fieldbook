@@ -176,11 +176,13 @@ test('rollout distinguishes an unscheduled surge Pod, an unready surge Pod, and 
   assert.equal(unready.at(-1).candidate, 'Unready');
   assert.match(unready.at(-1).event, /Blocked by readiness/);
   assert.equal(unready.at(-1).available, 3);
+  assert.match(relaxed[2].event, /freeing a slot/);
   assert.deepEqual(relaxed.slice(0, 5).map(state => state.available), [3, 3, 2, 2, 3]);
   assert.deepEqual([relaxed.at(-1).old, relaxed.at(-1).updated], [0, 3]);
   assert.deepEqual([relaxedUnready.at(-1).old, relaxedUnready.at(-1).candidate, relaxedUnready.at(-1).available], [2, 'Unready', 2]);
   for (const passesReadiness of [false, true]) {
     const withRoom = rolloutTrace({ spare: 1, unavailable: 1, passesReadiness }, 12);
+    assert.doesNotMatch(withRoom[2].event, /freeing a slot/);
     assert.deepEqual(withRoom.slice(0, 4).map(s => s.available), [3, 3, 2, 2]);
     assert.equal(withRoom.at(-1).updated, passesReadiness ? 3 : 0);
   }
