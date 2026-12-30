@@ -23,6 +23,7 @@ export default function PrecisionLab() {
     </>}
     metrics={[
       ['Expected sample proportion', percent(eventRate)],
+      ['Chance of zero events', percent((100 * masses[0]).toFixed(2))],
       ['Standard error', spread.toFixed(2) + ' percentage points'],
       ['Step between attainable proportions', (100 / sampleSize).toFixed(2) + ' percentage points'],
     ]}

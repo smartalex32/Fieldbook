@@ -9,6 +9,15 @@ export const inference = [
     minutes: 14,
     prerequisites: ['sampling-distributions'],
     intuition: 'Repeated measurements of a 100 mm reference give readings clustered tightly around 101 mm. Reporting more digits on the average would leave the shared offset.',
+    mainFigure: 'offset-cluster',
+    figureAfter: 'Repeatability and bias answer different questions',
+    conceptFigures: {
+      'Combine uncertainty contributions on a common scale': 'budget-floor',
+    },
+    lab: 'repeat-budget',
+    labOptions: { mode: 'repeat-budget' },
+    labPrompt: 'Try one reading and then 100. Which part remains even with many repeats?',
+    labModelNote: 'Independent noise has standard deviation 0.30 mm. One independent calibration error of standard uncertainty 0.20 mm affects every reading.',
     concepts: [
       {
         title: 'Repeatability and bias answer different questions',
@@ -16,7 +25,7 @@ export const inference = [
       },
       {
         title: 'Combine uncertainty contributions on a common scale',
-        text: String.raw`A **standard uncertainty** expresses one source of uncertainty as a standard deviation. Putting each source on the same scale lets you combine their contributions under the assumptions below. A Type A evaluation uses statistical analysis of observations. A Type B evaluation uses other information such as a calibration certificate. For a sum of two inputs with standard uncertainties $u_1,u_2$ in the same units and correlation $\rho$,
+        text: String.raw`First add the squares for independent errors. If two gauges drift upwards together as the room warms, their errors tend to rise together. This is positive correlation. An extra term accounts for it. A **standard uncertainty** expresses one source of uncertainty as a standard deviation. Putting each source on the same scale lets you combine their contributions under the assumptions below. A Type A evaluation uses statistical analysis of observations. A Type B evaluation uses other information such as a calibration certificate. For a sum of two inputs with standard uncertainties $u_1,u_2$ in the same units and correlation $\rho$,
 
 $$u_c=\sqrt{u_1^2+u_2^2+2\rho u_1u_2}.$$
 
@@ -40,7 +49,12 @@ Here $u_c$ is the combined standard uncertainty in the input units. Correlation 
     minutes: 16,
     prerequisites: ['variation-and-uncertainty'],
     intuition: 'A workshop measures 16 components and estimates a mean width of 10.00 mm. How far from that estimate could the process mean reasonably be?',
+    mainFigure: 'confidence-intervals',
     figureAfter: 'Confidence describes a procedure',
+    conceptFigures: {
+      'Use Student’s t when estimating spread': 'width-margin',
+      'Use a score interval for a proportion': 'zero-failures',
+    },
     concepts: [
       {
         title: 'Confidence describes a procedure',
@@ -48,7 +62,7 @@ Here $u_c$ is the combined standard uncertainty in the input units. Correlation 
       },
       {
         title: 'Use Student’s t when estimating spread',
-        text: String.raw`First check what each row records. A numerical measurement, such as a width, supports estimating a mean. A yes-or-no result, such as whether a test failed, supports estimating a proportion. In both cases check that the observations are independent before using these procedures. For example, repeated readings of the same part do not count as separately sampled parts.
+        text: String.raw`After estimating the mean, only 15 of 16 deviations can vary freely. The last must bring the total to zero. Read row 15 of the table for that reason. First check what each row records. A numerical measurement, such as a width, supports estimating a mean. A yes-or-no result, such as whether a test failed, supports estimating a proportion. In both cases check that the observations are independent before using these procedures. For example, repeated readings of the same part do not count as separately sampled parts.
 
 For a population mean with unknown spread, use $\bar x\pm t^*s/\sqrt n$. Here $\bar x$ and $s$ are the sample mean and standard deviation in the measurement units, $n$ is the number of observations, and $SE=s/\sqrt n$ is the estimated standard error. The positive multiplier $t^*$ is a **Student’s t** critical value. Its reference distribution has heavier tails than a standard normal for small samples. The **degrees of freedom** are $\nu=n-1$ because the deviations from the fitted mean must sum to zero. For a two-sided 95% interval, 2.5% goes in each tail, so choose the table column for 97.5% to the left. The interval has exact model coverage for independent normal readings and can work approximately with larger independent samples without severe skew or outliers.
 
@@ -90,11 +104,20 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
     outcome: 'Specify a test direction, calculate a tail probability and explain what the result supports.',
     minutes: 14,
     prerequisites: ['confidence-intervals'],
-    intuition: 'A trial suggests a change is real, but the improvement could still be too small to justify replacing the current process.',
+    intuition: 'A supplier says half the parts pass inspection. If that is true, how often would nine or more pass out of ten?',
+    mainFigure: 'null-counts',
+    figureAfter: 'Specify the reference before looking',
+    conceptFigures: {
+      'Count outcomes at least as extreme': 'pass-tail',
+    },
+    lab: 'test-tail',
+    labOptions: { mode: 'test-tail' },
+    labPrompt: 'Lower the observed count to eight. Does the chance of that many passes or more cross 5%?',
+    labModelNote: 'Ten independent trials each have a 50% chance of passing under the claim. The upper tail was chosen in advance.',
     concepts: [
       {
         title: 'Specify the reference before looking',
-        text: String.raw`A **null hypothesis** $H_0$ specifies a reference claim, such as a pass probability $p=p_0=0.50$. An **alternative hypothesis** $H_1$ gives the direction or departures the test is designed to detect, such as $p\gt0.50$. A **test statistic** summarises the data for that comparison. With independent trials of common probability, the count itself has a known binomial distribution under $H_0$. Set the direction and a significance level $\alpha$, such as 0.05, before seeing the data. For a composite null such as $p\le0.50$, the upper tail is largest at $p=0.50$.`,
+        text: String.raw`Decide in advance whether high counts alone would challenge the claim or whether low counts would too. A **null hypothesis** $H_0$ specifies a reference claim, such as a pass probability $p=p_0=0.50$. An **alternative hypothesis** $H_1$ gives the direction or departures the test is designed to detect, such as $p\gt0.50$. A **test statistic** summarises the data for that comparison. With independent trials of common probability, the count itself has a known binomial distribution under $H_0$. Set the direction and a significance level $\alpha$, such as 0.05, before seeing the data. For a composite null such as $p\le0.50$, the upper tail is largest at $p=0.50$.`,
       },
       {
         title: 'Count outcomes at least as extreme',
@@ -117,10 +140,15 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
     minutes: 15,
     prerequisites: ['tests-and-decisions'],
     intuition: 'Two probes measure each of nine tanks. The tanks differ substantially in temperature, while the probes’ differences within a tank are modest.',
+    mainFigure: 'tank-pairs',
+    figureAfter: 'A pair becomes one observation',
+    conceptFigures: {
+      'Independent groups contribute two sources of variation': 'paired-width',
+    },
     concepts: [
       {
         title: 'A pair becomes one observation',
-        text: String.raw`**Paired data** link two readings on the same unit or on deliberately matched units. Define each signed difference $d_i=x_{Ai}-x_{Bi}$ in measurement units and apply the one-sample t procedure to the differences, $\bar d\pm t^*s_d/\sqrt n$. Here $n$ counts independent pairs, $\bar d$ is the mean difference and $s_d$ is its sample standard deviation. Check skew and outliers in the differences and assess dependence among pairs. A paired design can remove shared shifts and reduce noise. An order effect can still contaminate the contrast if one method always goes first.`,
+        text: String.raw`Subtract probe B from probe A on every tank. Nine independent tanks give nine differences. **Paired data** link two readings on the same unit or on deliberately matched units. Define each signed difference $d_i=x_{Ai}-x_{Bi}$ in measurement units and apply the one-sample t procedure to the differences, $\bar d\pm t^*s_d/\sqrt n$. Here $n$ counts independent pairs, $\bar d$ is the mean difference and $s_d$ is its sample standard deviation. Check skew and outliers in the differences and assess dependence among pairs. A paired design can remove shared shifts and reduce noise. An order effect can still contaminate the contrast if one method always goes first.`,
       },
       {
         title: 'Independent groups contribute two sources of variation',
@@ -143,10 +171,15 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
     minutes: 15,
     prerequisites: ['tests-and-decisions'],
     intuition: 'Two lines have different rejection rates. A separate audit asks whether three defect categories occur in the proportions promised by a process model.',
+    mainFigure: 'reject-bars',
+    figureAfter: 'Two proportions give a difference in percentage points',
+    conceptFigures: {
+      'Compare a whole table with expected counts': 'shift-mosaic',
+    },
     concepts: [
       {
         title: 'Two proportions give a difference in percentage points',
-        text: String.raw`For independent groups, with counts $k_A,k_B$ out of $n_A,n_B$, compare $\hat p_A-\hat p_B$. The **pooled proportion** $\hat p_{\rm pool}=(k_A+k_B)/(n_A+n_B)$ estimates a common rate under the null of equal proportions. For the large-sample test, divide the difference by $\sqrt{\hat p_{\rm pool}(1-\hat p_{\rm pool})(1/n_A+1/n_B)}$ and read a standard normal tail. In a simple large-sample interval, estimate each group's variation separately, using $SE=\sqrt{\hat p_A(1-\hat p_A)/n_A+\hat p_B(1-\hat p_B)/n_B}$. The interval is difference $\pm z^*SE$. All terms are proportions or dimensionless counts. A common teaching check for the approximation is at least ten expected events and non-events per group for the test, and ten observed of each per group for this simple interval. For sparse independent data use an appropriate exact test and a score-based or other suitable difference interval.`,
+        text: String.raw`Going from 12 to 24 rejects per hundred means 12 more per hundred. Relative to the original rate it means twice as many. Pool the two rates for the test only under the claim that they are equal. For independent groups, with counts $k_A,k_B$ out of $n_A,n_B$, compare $\hat p_A-\hat p_B$. The **pooled proportion** $\hat p_{\rm pool}=(k_A+k_B)/(n_A+n_B)$ estimates a common rate under the null of equal proportions. For the large-sample test, divide the difference by $\sqrt{\hat p_{\rm pool}(1-\hat p_{\rm pool})(1/n_A+1/n_B)}$ and read a standard normal tail. In a simple large-sample interval, estimate each group's variation separately, using $SE=\sqrt{\hat p_A(1-\hat p_A)/n_A+\hat p_B(1-\hat p_B)/n_B}$. The interval is difference $\pm z^*SE$. All terms are proportions or dimensionless counts. A common teaching check for the approximation is at least ten expected events and non-events per group for the test, and ten observed of each per group for this simple interval. For sparse independent data use an appropriate exact test and a score-based or other suitable difference interval.`,
       },
       {
         title: 'Compare a whole table with expected counts',

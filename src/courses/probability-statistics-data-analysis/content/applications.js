@@ -9,10 +9,15 @@ export const regression = [
     minutes: 13,
     prerequisites: ['describing-data', 'variation-and-uncertainty'],
     intuition: 'A reference load is known in newtons and a gauge returns millivolts. A fitted line describes how much the output changes per newton.',
+    mainFigure: 'load-cloud',
+    figureAfter: 'Plot the pairs before fitting',
+    conceptFigures: {
+      'Minimise squared vertical residuals': 'load-stems',
+    },
     concepts: [
       {
         title: 'Plot the pairs before fitting',
-        text: String.raw`A **scatterplot** places each pair $(x_i,y_i)$ at its measured coordinates. The predictor $x$ is the horizontal quantity and the response $y$ is the vertical quantity. The sample **correlation** $r$ measures linear association, with values from −1 to 1. It is the sample covariance divided by the product of the two sample standard deviations, so $r$ has no units when both spreads are positive. A curved relation can have nearly zero correlation. Changing measurement units by positive scale factors leaves $r$ unchanged.`,
+        text: String.raw`Hold the loads fixed and measure vertical misses in millivolts (mV). Start by marking the mean load and mean reading together. A **scatterplot** places each pair $(x_i,y_i)$ at its measured coordinates. The predictor $x$ is the horizontal quantity and the response $y$ is the vertical quantity. The sample **correlation** $r$ measures linear association, with values from −1 to 1. It is the sample covariance divided by the product of the two sample standard deviations, so $r$ has no units when both spreads are positive. A curved relation can have nearly zero correlation. Changing measurement units by positive scale factors leaves $r$ unchanged.`,
       },
       {
         title: 'Minimise squared vertical residuals',
@@ -42,10 +47,15 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
     lab: 'calibration-influence',
     labPrompt: 'Keep the offset from the baseline fit at +5 mV. Move the added load from 3 N to 10 N. Compare the change in slope and the added point’s residual at the two loads. Then reset to 3 N and vary the offset to isolate the effect of a larger discrepancy.',
     labModelNote: 'The plot compares unweighted least-squares fits with and without the added reading. A small residual can result from the added point pulling the line toward itself.',
+    mainFigure: 'influential-point',
+    figureAfter: 'Ask what is left in the residuals',
+    conceptFigures: {
+      'A new reading has its own variation': 'prediction-bands',
+    },
     concepts: [
       {
         title: 'Ask what is left in the residuals',
-        text: 'Plot the prediction errors against the predicted values and in the order you collected them. A curve suggests that the average response may bend. A widening fan suggests that some predictions have more scatter than others, and runs over time suggest dependence or drift. **Leverage** describes how far an observation’s predictor is from the centre relative to the overall spread. **Influence** describes how much a fit changes when the observation is removed. A large residual can be relatively uninfluential near the centre. A high-leverage point can pull the line close to itself. Investigate provenance and report meaningful sensitivity before excluding data.',
+        text: 'A reading can pull the line towards itself. Leverage measures how strongly its own fitted value follows it. Plot the prediction errors against the predicted values and in the order you collected them. A curve suggests that the average response may bend. A widening fan suggests that some predictions have more scatter than others, and runs over time suggest dependence or drift. **Leverage** describes how far an observation’s predictor is from the centre relative to the overall spread. **Influence** describes how much a fit changes when the observation is removed. A large residual can be relatively uninfluential near the centre. A high-leverage point can pull the line close to itself. Investigate provenance and report meaningful sensitivity before excluding data.',
       },
       {
         title: 'Quantify uncertainty under a model',
@@ -53,7 +63,7 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
       },
       {
         title: 'A new reading has its own variation',
-        text: String.raw`At a fixed predictor $x_0$, define $h_0=1/n+(x_0-\bar x)^2/S_{xx}$, which is dimensionless. A confidence interval for the mean response there uses $\hat y(x_0)\pm t^*s_e\sqrt{h_0}$. A **prediction interval** for one new independent reading uses $\hat y(x_0)\pm t^*s_e\sqrt{1+h_0}$, because the new reading has its own error. Both intervals rely on the model conditions above. Both widen away from the predictor centre. Extend beyond tested settings only with evidence that the relation remains valid there.`,
+        text: String.raw`The next reading can miss even a perfectly known average. At a fixed predictor $x_0$, define $h_0=1/n+(x_0-\bar x)^2/S_{xx}$, which is dimensionless. A confidence interval for the mean response there uses $\hat y(x_0)\pm t^*s_e\sqrt{h_0}$. A **prediction interval** for one new independent reading uses $\hat y(x_0)\pm t^*s_e\sqrt{1+h_0}$, because the new reading has its own error. Both intervals rely on the model conditions above. Both widen away from the predictor centre. Extend beyond tested settings only with evidence that the relation remains valid there.`,
       },
     ],
     examples: [{ title: 'Compare margins at the calibration centre', text: String.raw`For $n=6$, $s_e=2$ mV and $x_0=\bar x$, $h_0=1/6$. With $t^*=2.776$ at four degrees of freedom, the 95% mean-response margin is $2.776(2)\sqrt{1/6}\approx2.27$ mV. The prediction margin is $2.776(2)\sqrt{1+1/6}\approx6.00$ mV. The fitted centre is the same for both intervals.` }],
@@ -67,11 +77,20 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
     outcome: 'Explain what a coefficient holds fixed and when the data support that comparison.',
     minutes: 12,
     prerequisites: ['regression-diagnostics', 'conditional-probability'],
-    intuition: 'Two production lines run at different temperatures and seem to finish jobs at different speeds. What would the fitted model predict if both lines ran at the same temperature?',
+    intuition: 'One line passes more jobs overall. The other does better on both light and heavy jobs. Could their different workloads explain this?',
+    mainFigure: 'workload-reversal',
+    figureAfter: 'Additional predictors change the comparison',
+    conceptFigures: {
+      'Use a probability scale for a binary response': 'odds-strip',
+    },
+    lab: 'common-mix',
+    labOptions: { mode: 'common-mix' },
+    labPrompt: 'Try all low workload. Does the lead change when both lines do the same mix?',
+    labModelNote: 'The rates within each group stay fixed. This comparison alone cannot establish cause.',
     concepts: [
       {
         title: 'Additional predictors change the comparison',
-        text: String.raw`A fitted model predicts a job’s duration from both line and temperature. Measure temperature $x$ in degrees Celsius above 20 °C and code line as $g=0$ for A or $g=1$ for B. Suppose the fitted duration in seconds is $20+0.6x-2g$. At 25 °C, $x=5$ for **both** predictions. Line A gives $20+0.6(5)-2(0)=23$ s. Line B gives $20+0.6(5)-2(1)=21$ s. At this temperature, B is predicted to finish 2 s sooner. The shared temperature contribution cancels when you subtract A from B.
+        text: String.raw`Give both lines the same mix of work before comparing them. A fitted model predicts a job’s duration from both line and temperature. Measure temperature $x$ in degrees Celsius above 20 °C and code line as $g=0$ for A or $g=1$ for B. Suppose the fitted duration in seconds is $20+0.6x-2g$. At 25 °C, $x=5$ for **both** predictions. Line A gives $20+0.6(5)-2(0)=23$ s. Line B gives $20+0.6(5)-2(1)=21$ s. At this temperature, B is predicted to finish 2 s sooner. The shared temperature contribution cancels when you subtract A from B.
 
 A **multiple regression** uses more than one predictor. In the general form $\hat y=b_0+b_1x+b_2g$, $b_0$ is the fitted time in seconds for A at the reference temperature, $b_1$ is time per degree at fixed line and $b_2$ is the fitted time difference at fixed temperature. If sampled temperatures barely overlap between lines, the comparison may rely heavily on the fitted model. Predictors that move together closely create **collinearity**, which makes individual slopes hard to estimate.`,
       },
@@ -113,6 +132,11 @@ export const experiments = [
     minutes: 12,
     prerequisites: ['sampling-designs', 'comparing-means'],
     intuition: 'A cooler is tested with a new controller during the morning and the current controller during the afternoon. The controller setting and room temperature change together.',
+    mainFigure: 'controller-days',
+    figureAfter: 'Randomise at the level that receives the treatment',
+    conceptFigures: {
+      'Block known nuisance variation': 'block-order',
+    },
     concepts: [
       {
         title: 'Random assignment and random sampling solve different problems',
@@ -120,7 +144,7 @@ export const experiments = [
       },
       {
         title: 'Randomise at the level that receives the treatment',
-        text: 'The **experimental unit** is the smallest entity independently assigned a treatment. In a chamber with one set point and 12 devices, the chamber run receives the setting. Device reads help characterise the run. Treating them as 12 independently assigned runs is **pseudoreplication**. If treatments spill over between units, assign the shared group or change the physical design to separate exposures.',
+        text: 'Count the days you can assign independently before counting thermometer readings. The **experimental unit** is the smallest entity independently assigned a treatment. In a chamber with one set point and 12 devices, the chamber run receives the setting. Device reads help characterise the run. Treating them as 12 independently assigned runs is **pseudoreplication**. If treatments spill over between units, assign the shared group or change the physical design to separate exposures.',
       },
       {
         title: 'Block known nuisance variation',
@@ -141,8 +165,16 @@ export const experiments = [
     outcome: 'Calculate a difference of differences and interpret an omnibus comparison of means.',
     minutes: 14,
     prerequisites: ['randomised-experiments', 'adjusted-regression'],
-    figureAfter: 'Check the simple effects before averaging',
     intuition: 'A fan cools a machine inside an enclosure. Does switching from low to high speed reduce the temperature by the same amount with the enclosure open and closed?',
+    mainFigure: 'cooling-grid',
+    figureAfter: 'Cover all combinations',
+    conceptFigures: {
+      'Check the simple effects before averaging': 'factorial-experiments',
+    },
+    lab: 'fan-effect',
+    labOptions: { mode: 'fan-effect' },
+    labPrompt: 'Raise the closed high-speed mean to 42 °C. What happens to the slopes?',
+    labModelNote: 'Only four means are shown. Without independent repeats this cannot test whether a difference exceeds random variation.',
     concepts: [
       {
         title: 'Cover all combinations',
@@ -150,7 +182,7 @@ export const experiments = [
       },
       {
         title: 'Check the simple effects before averaging',
-        text: 'A **simple effect** is the change from one factor at a fixed setting of the other. In a balanced two-by-two design, the **main effect** of A is the average of its two simple effects. The interaction contrast can be reported as the high-B simple effect of A minus the low-B simple effect of A. This difference of differences is in response units. Parallel lines on an interaction plot indicate equal simple effects. Use replicated runs to quantify whether a visible difference could plausibly be sampling noise.',
+        text: 'An interaction tells us how much the fan effect changes when the case closes. A **simple effect** is the change from one factor at a fixed setting of the other. In a balanced two-by-two design, the **main effect** of A is the average of its two simple effects. The interaction contrast can be reported as the high-B simple effect of A minus the low-B simple effect of A. This difference of differences is in response units. Parallel lines on an interaction plot indicate equal simple effects. Use replicated runs to quantify whether a visible difference could plausibly be sampling noise.',
       },
       {
         title: 'Compare several means with one reference test',
@@ -172,11 +204,20 @@ export const experiments = [
     outcome: 'Write an analysis plan that names the effect, error target, decision rule and design limits.',
     minutes: 12,
     prerequisites: ['factorial-experiments', 'categorical-inference'],
-    intuition: 'Your pilot is about to start. Agree what would count as success before the first new measurement arrives.',
+    intuition: 'How many pairs of trials would let you spot a useful saving of four seconds? Decide what would matter before starting the pilot.',
+    mainFigure: 'pairs-needed',
+    figureAfter: 'Design around the smallest useful effect',
+    conceptFigures: {
+      'Handle several opportunities to claim a result': 'repeated-chances',
+    },
+    lab: 'pair-target',
+    labOptions: { mode: 'pair-target' },
+    labPrompt: 'Halve the target from 4 s to 2 s. How many complete pairs will you need?',
+    labModelNote: 'This normal approximation assumes independent differences with standard deviation 10 s, 80% power and a two-sided 5% test. It allows for no lost pairs.',
     concepts: [
       {
         title: 'Design around the smallest useful effect',
-        text: String.raw`Choose a minimum worthwhile effect $\Delta$ in response units before starting. Power depends on the test, the true effect, the variation and the number of independent units. For an approximate two-sided normal test of one mean (or a mean of independent paired differences) against zero with known or pilot-planned spread $\sigma$, plan
+        text: String.raw`Name the smallest useful gain first. Power is the chance of detecting that gain if it is real. Choose a minimum worthwhile effect $\Delta$ in response units before starting. Power depends on the test, the true effect, the variation and the number of independent units. For an approximate two-sided normal test of one mean (or a mean of independent paired differences) against zero with known or pilot-planned spread $\sigma$, plan
 
 $$n\approx\left(\frac{(z_{1-\alpha/2}+z_{1-\beta})\,\sigma}{\Delta}\right)^2.$$
 

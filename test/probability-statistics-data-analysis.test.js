@@ -14,6 +14,7 @@ const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12
 
 test('probability curriculum implements the plan and exposes its course routes', () => {
   const plan = readFileSync(new URL('../docs/probability-statistics-data-analysis-course-plan.md', import.meta.url), 'utf8');
+  const visuals = readFileSync(new URL('../docs/probability-statistics-data-analysis-visual-plan.md', import.meta.url), 'utf8').split(/^### \d+\. /m).slice(1);
   const outline = plan.split('## Outline\n')[1].split('## Labs\n')[0];
   const planned = [...outline.matchAll(/^\|[^|]*\| `([a-z-]+)` \|[^|]*\|[^|]*\| ([^|]+) \|$/gm)];
   assert.deepEqual(indexed.lessons.map(lesson => lesson.id), planned.map(([, id]) => id));
@@ -28,9 +29,10 @@ test('probability curriculum implements the plan and exposes its course routes',
     assert.equal(resolveRoute(root + '/' + lesson.id).lesson.id, lesson.id);
     assert.ok(lesson.outcome && lesson.examples.length && lesson.questions.length);
     assert.ok(lesson.sources.length && lesson.sources.every(({ url }) => url.startsWith('https://')));
-    const visual = planned[index][2].trim();
-    assert.equal(Boolean(lesson.figureAfter), visual !== '—' && !visual.endsWith('lab'));
-    assert.equal(Boolean(lesson.lab), visual.endsWith('lab'));
+    const visual = visuals[index];
+    assert.ok(visual.includes('`' + lesson.id + '`'));
+    assert.equal(1 + Object.keys(lesson.conceptFigures).length, visual.match(/ after “/g).length);
+    assert.equal(Boolean(lesson.lab), /\*\*(New lab|Reuse)/.test(visual));
     if (lesson.lab) {
       assert.ok(lesson.labPrompt && lesson.labModelNote);
       usedLabs.add(lesson.lab);
@@ -160,4 +162,28 @@ test('an added point at the mean shifts only the intercept and leverage explains
   }
   const far = calibrationInfluence(10, 5);
   assert.ok(far.residual < centre.residual && far.slopeChange > 0);
+});
+
+import { adjusted, budget, fillTail, interaction, jobs, longShare, pairCount, peaks, tail } from '../src/courses/probability-statistics-data-analysis/labs/illustrations.js';
+
+test('missing rows, tied counts, both normal tails and the discrete rejection threshold', () => {
+  assert.deepEqual([0,2,5].map(longShare), [18,22,28]);
+  assert.deepEqual(peaks(jobs(50)), [2,3]);
+  near(jobs(20)[2], 0.2048);
+  near(tail(9),11/1024);
+  near(tail(8),56/1024);
+  for (const [limit, expected] of [[491,.9986501],[494,.9772499],[500,.5],[506,.0227501],[509,.0013499]]) {
+    assert.ok(Math.abs(fillTail(limit)-expected)<1e-7);
+  }
+});
+
+test('exposure, calibration and sample size respond to the planned contrasts', () => {
+  near(budget(9)**2,.05);
+  assert.ok(budget(1)>budget(100) && budget(100)>.2);
+  for (let weight=0;weight<=100;weight+=5) {
+    const [a,b]=adjusted(weight);
+    near(a-b,5);
+  }
+  assert.deepEqual([38,42,46].map(interaction),[-4,0,4]);
+  assert.deepEqual([2,4,8].map(pairCount),[197,50,13]);
 });
