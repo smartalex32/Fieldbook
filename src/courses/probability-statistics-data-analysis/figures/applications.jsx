@@ -64,7 +64,7 @@ export function cooling(closed, join = true) {
         dot(285, y(b), c, 7),
         text(48, y(a) + 5, i ? 'Closed' : 'Open', c),
         text(114, y(a) - 13, a),
-        a !== 52 && b === 46 ? text(323, 153, '46') : b !== 46 || !i ? text(323, y(b) + (i ? 15 : -6), b) : null,
+        closed === 46 ? (i ? null : text(341, y(46) + 5, 'Both 46')) : text(323, y(b) + (i ? 15 : -6), b),
       );
     }),
   );
