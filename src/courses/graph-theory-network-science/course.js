@@ -78,6 +78,8 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    cables: { title: 'Connect three buildings', Component: lazy(() => import('./labs/DecisionLabs.jsx').then(m => ({ default: m.CableLab }))) },
+    traffic: { title: 'Test a free shortcut', Component: lazy(() => import('./labs/DecisionLabs.jsx').then(m => ({ default: m.TrafficLab }))) },
     'graph-explorer': { title: 'Build and inspect a graph', Component: lazy(() => import('./labs/GraphExplorer.jsx')) },
     'cut-flow': { title: 'Certify a flow or a matching', Component: lazy(() => import('./labs/CutFlow.jsx')) },
     spectral: { title: 'Read a graph’s Laplacian spectrum', Component: lazy(() => import('./labs/Spectral.jsx')) },

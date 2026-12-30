@@ -110,9 +110,9 @@ export function GraphView({ label, children, viewBox = "0 -20 560 300", ...marks
   </svg>;
 }
 
-export function ScoreBars({ label, rows, maximum, selected }) {
+export function ScoreBars({ label, rows, maximum, selected, highlighted = [] }) {
   return <ol className="graph-score-list" aria-label={label}>
-    {rows.map(([id, value, text]) => <li key={id} data-selected={id === selected}>
+    {rows.map(([id, value, text]) => <li key={id} data-selected={id === selected} data-changed={highlighted.includes(id)}>
       <strong>{id}</strong>
       <span className="graph-track"><span style={{ width: (maximum && Number.isFinite(value) ? 100 * value / maximum : 0) + '%' }} /></span>
       <span>{text ?? value}</span>

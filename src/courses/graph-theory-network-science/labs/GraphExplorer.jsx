@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Metrics } from '../../../components/lab/PlotKit.jsx';
 import {
-  adjacencyMatrix, bfsDistances, bipartition, bridgesAndCutVertices, components, condensation, degrees,
+   bfsDistances, bipartition, bridgesAndCutVertices, components, condensation, degrees,
   distanceSummary, eulerStatus, format, greedyColoring, makeGraph,
 } from './graph-core.js';
+import { trail } from './cases.js';
 import { explorerFixtures } from './fixtures.js';
 import { DataTable, GraphView, ScoreBars, Select, Toggle } from './lab-kit.jsx';
 
@@ -14,17 +15,17 @@ const shortNames = { North: 'N', South: 'S', Island: 'I', East: 'E', app: 'A', w
 const bends = { 'A-H': -240, 'A-D': 135, 'tls-web': 107, 'crypto-app': -240, 'North-South': 118, 'J1-J4': -100 };
 const labels = (edges, arrow) => edges.map(([u, v]) => `${u}${arrow}${v}`).join(', ') || 'None';
 
-export default function GraphExplorer({ initialFixture = 'mesh' }) {
+export default function GraphExplorer({ initialFixture = 'mesh', focus, initialSource }) {
   const [id, setId] = useState(initialFixture);
   const fixture = explorerFixtures.find(entry => entry.id === id);
   return <LabInstrument className="graph-lab">
-    <Explorer key={id} fixture={fixture} onFixture={setId} />
+    <Explorer key={id} focus={focus} initialSource={initialSource} fixture={fixture} onFixture={setId} />
   </LabInstrument>;
 }
 
-function Explorer({ fixture, onFixture }) {
+function Explorer({ fixture, onFixture, focus, initialSource }) {
   const [directed, setDirected] = useState(fixture.directed);
-  const [source, setSource] = useState(fixture.nodes[0]);
+  const [source, setSource] = useState(fixture.nodes.includes(initialSource) ? initialSource : fixture.nodes[0]);
   const [extras, setExtras] = useState([]);
   const graph = makeGraph(fixture.nodes, [...fixture.edges, ...extras.map(i => fixture.optional[i])], directed);
   const degree = degrees(graph);
@@ -39,8 +40,8 @@ function Explorer({ fixture, onFixture }) {
 
   const reachable = graph.nodes.filter(node => Number.isFinite(distances[node]));
   const unreachable = graph.nodes.filter(node => !Number.isFinite(distances[node]));
-  const parity = !directed && fixture.id === 'konigsberg';
-  const colouring = !directed && fixture.id === 'workers';
+  const parity = !directed && focus === 'trail';
+  const colouring = !directed && focus === 'colour';
   const cycle = colouring && !split.bipartite ? split.oddCycle : [];
   const group = Object.fromEntries(graph.nodes.map(node => {
     if (parity) return [node, euler.odd.includes(node) ? 1 : 0];
@@ -49,39 +50,49 @@ function Explorer({ fixture, onFixture }) {
   }));
   const edgeStyle = (u, v) => {
     const bend = bends[u + '-' + v];
-    if (directed && scc.groups.some(members => members.includes(u) && members.includes(v))) {
+    if (focus === 'degree' && !fixture.edges.some(([a,b])=>a===u&&b===v)) {
+      return { stroke: 'var(--chart-primary)', strokeWidth: 5, bend };
+    }
+    if (focus === 'groups' && directed && scc.groups.some(members => members.includes(u) && members.includes(v))) {
       return { stroke: 'var(--chart-secondary)', strokeWidth: 5, bend };
     }
     if (cycle.some((node, i) => {
       const next = cycle[(i + 1) % cycle.length];
       return (node === u && next === v) || (node === v && next === u);
     })) return { stroke: 'var(--chart-primary)', strokeWidth: 5, bend };
-    if (!directed && !colouring && cuts.bridges.some(([a, b]) => a === u && b === v)) {
+    if (focus === 'cuts' && !directed && cuts.bridges.some(([a, b]) => a === u && b === v)) {
       return { stroke: 'var(--chart-primary)', strokeWidth: 5, strokeDasharray: '9 5', bend };
     }
     return { bend, opacity: reachable.includes(u) ? 0.9 : 0.45 };
   };
-  let key = 'Heavy dashed links are bridges.';
-  if (directed) key = 'Squares are unreachable. Heavy arrows join vertices that can reach each other.';
+  const changed = new Set(extras.flatMap(i => fixture.optional[i]));
+  let key = 'Squares are unreachable from here.';
+  if (focus === 'groups' && directed) key += ' Heavy arrows stay inside a strong component.';
+  if (focus === 'cuts' && !directed) key += ' Heavy dashed links are bridges.';
+  if (focus === 'degree') key += ' Extra links have a heavier stroke.';
   if (parity) key = `Squares have odd degree. ${euler.status}.`;
   if (colouring) key = `Shapes show greedy colours. ${cycle.length ? 'Heavy links trace an odd cycle.' : 'Two groups suffice.'}`;
+  const route = parity ? trail(graph) : [];
+  const base = bfsDistances(makeGraph(graph.nodes,graph.edges,!directed),source);
+  const changedHops = graph.nodes.filter(node=>base[node]!==distances[node]);
   return <>
     <StagePair>
       <PlotStage formula={directed ? 'Directed edges' : 'Undirected edges'} status={graph.edges.length + ' edges'}
         captionLeft={'The ring marks the source. ' + key}>
         <GraphView label={`${fixture.name}, ${directed ? 'directed' : 'undirected'} reading from ${source}`}
           nodes={graph.nodes} edges={graph.edges.map(([u, v]) => [u, v])} positions={fixture.positions}
-          directed={directed} selected={source} marks={shortNames} edgeStyle={edgeStyle} group={group} />
+          directed={directed} selected={source} marks={shortNames} edgeStyle={edgeStyle} group={group} overlay={node=>focus==='degree' && changed.has(node) ?
+            <circle r={32} fill="none" stroke="var(--chart-primary)" strokeWidth={3}/> : null} />
       </PlotStage>
       <PlotStage formula={'Hops from ' + source} status={reachable.length + ' of ' + graph.nodes.length + ' reached'}
         captionLeft={`Full bar · ${graph.nodes.length - 1} hops. ${unreachable.length ?
           'No route to ' + unreachable.join(', ') + '.' : 'The source is zero hops away.'}`}>
-        <ScoreBars label="Minimum hops from the source" maximum={graph.nodes.length - 1} selected={source}
+        <ScoreBars label="Minimum hops from the source" maximum={graph.nodes.length - 1} selected={source} highlighted={focus==='direction'?changedHops:[]}
           rows={graph.nodes.map(node => [node, distances[node], format(distances[node])])} />
       </PlotStage>
     </StagePair>
     <div className="graph-controls">
-      <Select name="Fixture" value={fixture.id} onChange={onFixture} options={fixtureOptions} />
+      <Select name="Network" value={fixture.id} onChange={onFixture} options={fixtureOptions} />
       <Select name="Read edges as" value={directed ? 'directed' : 'undirected'} onChange={value => setDirected(value === 'directed')}
         options={[[ 'directed', 'Directed' ], [ 'undirected', 'Undirected' ]]} />
       <Select name="Source vertex" value={source} onChange={setSource} options={graph.nodes.map(node => [node, node])} />
@@ -90,21 +101,25 @@ function Explorer({ fixture, onFixture }) {
         {u}{arrow}{v}
       </Toggle>)}</fieldset>
     </div>
-    <p className="lab-caption">{graph.nodes.some(node => shortNames[node]) && 'Vertices use the initials of the names in the hop chart. '}
-      Each of the {graph.edges.length} edges contributes two ends. The total degree is {2 * graph.edges.length}.</p>
-    <Metrics items={[
-      ['Edges', graph.edges.length], ['Degree sum (ends)', Object.values(degree).reduce((total, item) => total + item.total, 0)],
-      ['Components ignoring arrows', components(graph).length], ['Diameter (hops)', format(diameter)],
-      ...(directed ? [['Strong components', scc.groups.length], ['Arcs after condensation', scc.edgeCount]] : []),
-    ]} />
-    {directed && <p><strong>Strong component members.</strong> {scc.groups.map(group => group.join(', ')).join(' · ')}</p>}
-    <p><strong>Bridges and cut vertices in the undirected reading.</strong> Bridges {labels(cuts.bridges, '–')}. Cut vertices {cuts.cutVertices.join(', ') || 'none'}.</p>
-    <p><strong>Euler status in the undirected reading.</strong> {euler.status}. Odd vertices {euler.odd.join(', ') || 'none'}.</p>
-    <p><strong>Colouring in the undirected reading.</strong> {split.bipartite ? 'Bipartite.' : `Odd cycle ${[...split.oddCycle, split.oddCycle[0]].join('–')}.`}
-      {' '}Greedy upper bound {colours.count} colours.</p>
+    <p className="lab-caption">The network uses the names or initials in the hop chart. Each link takes one hop. The starting vertex counts as reached.</p>
+    {focus==='direction' && <p>Changing the direction rule changes distances for {changedHops.join(', ') || 'no vertices'}. These rows have a coloured border.</p>}
+    {focus==='degree' && <>
+      <Metrics items={[[ 'Edges',graph.edges.length ],['Degree sum (ends)',2*graph.edges.length]]}/>
+      <p>Each cable supplies two ends. Rings around the ends of extra cables mark the changes.</p>
+      <p>{graph.nodes.map(n=>n+' = '+degree[n].total).join(' · ')}</p>
+    </>}
+    {focus==='distance' && <><Metrics items={[[ 'Diameter (hops)',Number.isFinite(diameter)?diameter:'Some pairs unreachable' ]]}/>
+      {fixture.id==='mesh' && <p>From B to G, the shortest route takes {format(bfsDistances(graph,'B').G)} hops. The diameter considers every starting point.</p>}</>}
+    {focus==='groups' && <>
+      <Metrics items={[[ 'Components ignoring arrows',components(graph).length ],...(directed?
+        [['Strong components',scc.groups.length],['Arrows between groups',scc.edgeCount]]:[])]}/>
+      {directed && <p><strong>Mutually reachable groups.</strong> {scc.groups.map(group=>group.join(', ')).join(' · ')}. Internal arrows disappear when each group becomes a vertex.</p>}
+    </>}
+    {focus==='cuts' && <p><strong>Single failures, ignoring direction.</strong> Bridges {labels(cuts.bridges,'–')}. Cut vertices {cuts.cutVertices.join(', ')||'none'}. Each test removes just one link or vertex.</p>}
+    {focus==='trail' && <p><strong>Using the links in either direction.</strong> {euler.status}. Odd vertices {euler.odd.join(', ') || 'none'}. {route.length>0 && 'One trail is '+route.join(' → ')+'.'}</p>}
+    {focus==='colour' && <p><strong>Conflicts ignore direction.</strong> {split.bipartite ? 'Two colours suffice.' : 'Odd cycle '+[...split.oddCycle,split.oddCycle[0]].join('–')+'.'} The greedy order uses {colours.count} colours. This is an upper bound.</p>}
     <p className="lab-model-note">Edges count individually, including parallel bridges. Distances count hops following the chosen direction. The drawing puts no weight on geometric length.</p>
-    <DataTable label="Degrees and distance by vertex" columns={['Vertex', 'Edge ends', ...(directed ? ['In degree', 'Out degree'] : []), 'Distance (hops)', 'Greedy colour']}
-      rows={graph.nodes.map(node => [node, degree[node].total, ...(directed ? [degree[node].in, degree[node].out] : []), format(distances[node]), colours.colour[node] + 1])} />
-    <DataTable label="Adjacency matrix" columns={['From / to', ...graph.nodes]} rows={adjacencyMatrix(graph).map((row, i) => [graph.nodes[i], ...row])} />
+    <DataTable label="Degrees and distance by vertex" columns={['Vertex', 'Edge ends', ...(directed ? ['In degree', 'Out degree'] : []), 'Distance (hops)']}
+      rows={graph.nodes.map(node => [node, degree[node].total, ...(directed ? [degree[node].in, degree[node].out] : []), format(distances[node])])} />
   </>;
 }

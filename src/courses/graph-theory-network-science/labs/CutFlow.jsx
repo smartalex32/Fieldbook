@@ -35,7 +35,7 @@ function Flow({ task }) {
       <PlotStage formula="Crates per hour" status={result.minimum ? 'Minimum cut' : 'Gap · ' + (result.capacity - result.value)}
         tone={result.minimum ? 'success' : 'signal'} captionLeft={result.minimum ?
           'Flow reaches the cut bound. This proves both are optimal.' : 'The cut bounds the flow from above. Move a vertex to find a tighter bound.'}>
-        <ScoreBars label="Maximum flow versus chosen cut" maximum={result.capacity}
+        <ScoreBars label="Maximum flow versus chosen cut" maximum={20}
           rows={[[ 'Flow', result.value ], [ 'Cut', result.capacity ]]} />
         <p className="graph-equation">{result.arcs.filter(([u, v]) => crossing(u, v)).map(([, , cap]) => cap).join(' + ')} = {result.capacity}</p>
       </PlotStage>
@@ -51,7 +51,7 @@ function Flow({ task }) {
       ['Certificate', result.minimum ? 'Flow equals cut' : 'Cut exceeds flow'],
     ]} />
     <p>One minimum cut has source side {'{'}{result.minCutSide.join(', ')}{'}'}.</p>
-    <p className="lab-model-note">Capacities are whole crates/hour. Intermediate nodes conserve flow. This fixture has at most one arc per unordered pair and no loops.</p>
+    <p className="lab-model-note">Capacities are whole crates/hour. Intermediate nodes conserve flow. This network has at most one arc per unordered pair and no loops.</p>
     <DataTable label="Flow by arc" columns={['Arc', 'Capacity (crates/hour)', 'Flow (crates/hour)', 'Leaves source side']}
       rows={result.flow.map(([u, v, capacity, flow]) => [`${u}→${v}`, capacity, flow, crossing(u, v) ? 'Yes' : 'No'])} />
   </>;
@@ -63,9 +63,10 @@ function Matching({ task }) {
   const chosen = (u, v) => result.matching.some(([a, b]) => a === u && b === v);
   return <>
     <PlotStage formula="Workers → jobs" status={result.size + ' of 4 matched'} tone={result.perfect ? 'success' : 'signal'}
-      captionLeft="Solid links are assignments. Dashed links are other eligible pairs. Squares mark one minimum vertex cover.">
+      captionLeft="Solid links are assignments. Dashed links are other eligible pairs. Squares mark a minimum cover. Rings mark unmatched vertices.">
       <GraphView label="Technician–job graph. Heavy solid links mark the chosen assignments."
         nodes={workerJobs.nodes} positions={workerJobs.positions} edges={result.edges}
+        overlay={node => !result.matching.flat().includes(node) && <circle r={27} fill="none" stroke="var(--chart-primary)" strokeWidth={2.5} />}
         group={Object.fromEntries(result.cover.map(node => [node, 1]))}
         edgeStyle={(u, v) => chosen(u, v) ? { stroke: 'var(--chart-secondary)', strokeWidth: 6 } : { strokeDasharray: '6 5' }} />
     </PlotStage>
@@ -76,7 +77,7 @@ function Matching({ task }) {
     <Metrics items={[[ 'Maximum matching', result.size ], [ 'Minimum cover', result.cover.join(', ') ],
       [ 'Hall status', result.perfect ? 'All workers matched' : `${result.violator.length} workers, ${result.neighbours.length} jobs` ]]} />
     {!result.perfect && <p>Hall shortage. {result.violator.join(', ')} can collectively do only {result.neighbours.join(', ')}.</p>}
-    <p className="lab-model-note">Each worker can take one job, each job can take one worker, and each eligible pair has unit capacity.</p>
+    <p className="lab-model-note">No preferences are modelled. Each worker can take one job, each job can take one worker, and each eligible pair has unit capacity.</p>
     <DataTable label="Eligible and assigned pairs" columns={['Pair', 'Chosen', 'Covered by']}
       rows={result.edges.map(([u, v]) => [`${u}–${v}`, chosen(u, v) ? 'Yes' : 'No', [u, v].filter(node => result.cover.includes(node)).join(', ')])} />
   </>;

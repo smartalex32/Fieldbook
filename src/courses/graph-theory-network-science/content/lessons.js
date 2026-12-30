@@ -16,20 +16,19 @@ function concepts(ideas) {
 }
 
 export function opening({ ideas, ...lesson }) {
-  return { ...lesson, intro: true, markdown: true, minutes: 5, illustration: false, concepts: concepts(ideas), questions: [] };
+  return { ...lesson, intro: true, markdown: true, minutes: 5, illustration: true, concepts: concepts(ideas), questions: [] };
 }
 
 export function item(id, lessonId, prompt, choices, correct, explanation) {
   return { id, lessonId, prompt, choices, correct, explanation };
 }
 
-export function practice({ ideas, worked, transfer, exercises, check, figure, ...lesson }) {
+export function practice({ ideas, worked, transfer, exercises, check, ...lesson }) {
   return {
     ...lesson,
     markdown: true,
     minutes: lesson.minutes ?? 15,
-    illustration: Boolean(figure),
-    ...(figure && { figureAfter: figure }),
+    illustration: true,
     concepts: concepts(ideas),
     examples: [worked, transfer].map(([title, text]) => ({ title, text })),
     questions: exercises.map(([prompt, answer]) => ({ prompt, answer })),
