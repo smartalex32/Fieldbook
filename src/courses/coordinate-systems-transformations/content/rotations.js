@@ -89,7 +89,7 @@ $$
 For a very small angle, use normalised linear blending to avoid division by small $\sin\Omega$. At a physical separation of 180° two shortest paths tie. Endpoints alone also cannot describe a required full turn. Preserve additional timed orientations for an intended longer motion.` },
   ],
   lab: 'interpolation',
-  labPrompt: 'Set start yaw to +170°, end yaw to −170° and fraction to 0.5. Compare the quaternion and raw-angle paths. Flip the endpoint quaternion sign and observe what stays the same.',
+  labPrompt: 'Keep the yaw angles at +170° and −170°. Move the elapsed fraction to 0.25 and then to 0.5. Compare the quaternion and raw-angle paths. Flip the endpoint quaternion sign and observe what stays the same.',
   labModelNote: 'This comparison holds the axis fixed at +z and uses shortest-path quaternion interpolation. It compares with arithmetic blending of the displayed yaw numbers.',
   examples: [
     { title: 'Build and compose two turns', text: math`Let $c=\sqrt{1/2}$, the sine and cosine of the half-angle 45°. The +90° turns about $+x$ and $+z$ are $q_x=(c,c,0,0)$ and $q_z=(c,0,0,c)$. To perform the $x$ turn first, form $q_zq_x$. Call the left scalar and vector $a,\mathbf m$ and the right scalar and vector $b,\mathbf n$.
