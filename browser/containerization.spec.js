@@ -159,7 +159,7 @@ test('prompt states distinguish missing inputs, readiness and a release signed b
   await page.getByLabel('Failing check').selectOption('Healthy');
   await expect(reading).toContainText('All four checks passed');
   await page.goto(base + '/artifact-trust');
-  await page.getByLabel('Build record', { exact: true }).selectOption('D');
+  await page.getByRole('combobox', { name: 'Build record', exact: true }).selectOption('D');
   await expect(drawing).toContainText('Release D');
   await page.getByLabel('Signed by').selectOption('Unknown');
   await expect(drawing).toContainText('Block D · unexpected signer');
