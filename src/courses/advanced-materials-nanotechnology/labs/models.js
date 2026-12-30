@@ -3,7 +3,7 @@ export const atomicStructures = {
   simple: { label: 'Simple cubic', sites: '8 corners', share: '1 atom per conventional cell', connection: 'One eighth of each corner' },
   body: { label: 'Body-centred cubic', sites: '8 corners + 1 body centre', share: '2 atoms per conventional cell', connection: 'One eighth of each corner plus the whole centre' },
   face: { label: 'Face-centred cubic', sites: '8 corners + 6 face centres', share: '4 atoms per conventional cell', connection: 'One eighth of each corner plus half of each face centre' },
-  graphene: { label: 'Graphene honeycomb', sites: '2 carbon sites per primitive cell', share: '3 nearest neighbours per carbon', connection: 'Covalent network in one plane' },
+  graphene: { label: 'Graphene honeycomb', sites: '2 carbon sites per primitive cell', share: '2 atoms per primitive cell', connection: '3 nearest neighbours per carbon' },
 };
 
 export const carbonForms = {
