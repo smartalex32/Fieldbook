@@ -24,7 +24,7 @@ export default function Centrality({ initialFixture = 'mesh', initialMeasure = '
   return <LabInstrument className="graph-lab">
     <StagePair>
       <PlotStage formula={graph.directed ? 'Directed network' : 'Undirected network'} status={'Inspect ' + node}
-        captionLeft={'The ring marks the inspected vertex. Squares are tied for first or lead alone.' + (layout === 'radial' ? ' Higher scores sit closer to the centre.' : '')}>
+        captionLeft={'The ring marks the inspected vertex. Squares are tied for first or lead alone.' + (layout === 'radial' ? ' Start at the top and read clockwise from highest score to lowest.' : '')}>
         <GraphView label={`Network. The ring marks ${node}. Leaders: ${winners.join(', ')}.`} nodes={graph.nodes}
           edges={graph.edges} positions={positions} edgeStyle={(u,v)=>({bend:linkBend(positions,u,v,graph.directed)})} directed={graph.directed} selected={node}
           group={Object.fromEntries(winners.map(id => [id, 1]))} />
@@ -51,7 +51,7 @@ export default function Centrality({ initialFixture = 'mesh', initialMeasure = '
       ...(measure === 'pagerank' ? [[ 'Probability sum', format(Object.values(scores).reduce((sum, value) => sum + value, 0), 6) ],
         [ 'Iterations', result.iterations ]] : []),
     ]} />
-    <p className="lab-model-note">Unit edges. Directed degree, closeness and harmonic use incoming edges or paths. {measure === 'pagerank' ? 'Bars run from zero to one. PageRank uses uniform jumps and redistributes a dead end equally. Iteration stops when the mean absolute change falls below 10⁻¹⁰ or after 200 steps.' : 'Bars run from zero to the highest score in this view.'} {measure === 'eigenvector' && 'Eigenvector scores ignore direction and their squares sum to one.'}</p>
+    <p className="lab-model-note">Unit edges. Directed degree, closeness and harmonic use incoming edges or paths. {measure === 'pagerank' ? 'Bars run from zero to one. PageRank uses uniform jumps and redistributes a dead end equally. Iteration stops when the mean absolute change falls below 10⁻¹⁰ or after 200 steps.' : 'Bars run from zero to the highest score in this view.'} {measure === 'eigenvector' && 'Eigenvector scores ignore direction. Count each neighbour once, even when arrows run both ways. The squares of the scores sum to one.'}</p>
     <DataTable label="Scores for this network" columns={['Vertex', ...choices.map(([,entry]) => entry.label)]}
       rows={centralityRows(graph, alpha, choices)} />
   </LabInstrument>;

@@ -6,11 +6,11 @@ import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
 import { afterRemoval, cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, refinementTree, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
-import { betweenness, centralityBars, centralityRows, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
+import { betweenness, centralityBars, centralityRows, eigenvector, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
 import { communityLab, degreePairs, meanNeighbourDegrees, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
 import { cutCapacity, flowLab, matchingLab, maxFlow, rerouteCrate } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
 import {
-  bridgesOfKonigsberg, exams, centralityFixtures, dependencyGraph, hubBrokerCentre, twoClusterMesh, workerJobs,
+  bridgesOfKonigsberg, exams, centralityFixtures, dependencyGraph, hubBrokerCentre, smallWeb, twoClusterMesh, workerJobs,
 } from '../src/courses/graph-theory-network-science/labs/fixtures.js';
 import {
   bfsDistances, shortestRoute, bipartition, bridgesAndCutVertices, clustering, condensation, degreeAssortativity,
@@ -243,6 +243,36 @@ test('spectral layouts and tied centrality scores leave room for labelled vertic
     const { scores } = pagerank(graph, 0);
     for (const value of Object.values(scores)) near(value, 1 / graph.nodes.length);
     check(layoutPositions(graph, 'radial', scores));
+  }
+});
+
+test('eigenvector scores count the reciprocal web link once and agree with the simple adjacency matrix', () => {
+  const scores = eigenvector(smallWeb);
+  const matrix = [
+    [0, 1, 1, 0, 0],
+    [1, 0, 1, 0, 0],
+    [1, 1, 0, 1, 0],
+    [0, 0, 1, 0, 1],
+    [0, 0, 0, 1, 0],
+  ];
+  const leading = symmetricEigen(matrix).vectors.at(-1);
+  smallWeb.nodes.forEach((node, i) => near(scores[node], Math.abs(leading[i])));
+  near(scores.A, scores.B);
+  near(Math.hypot(...Object.values(scores)), 1);
+});
+
+test('the radial layout follows the score bars clockwise from the top', () => {
+  for (const graph of centralityFixtures) {
+    for (const key of Object.keys(measures)) {
+      for (const alpha of key === 'pagerank' ? [0, 0.5, 0.85, 0.95] : [0.85]) {
+        const { scores, bars } = centralityBars(graph, key, alpha);
+        const points = layoutPositions(graph, 'radial', scores);
+        const angle = ([x, y]) => Math.atan2(x - 280, 130 - y);
+        const clockwise = bars.map(([id]) => (angle(points[id]) + 2 * Math.PI) % (2 * Math.PI));
+        near(clockwise[0], 0);
+        assert.ok(clockwise.slice(1).every((angle, i) => angle > clockwise[i]), graph.id + ' ' + key);
+      }
+    }
   }
 });
 

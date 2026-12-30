@@ -81,11 +81,16 @@ export function pagerank(graph, alpha = 0.85, tolerance = 1e-10) {
 // Eigenvector centrality of the undirected reading, by power iteration on (A + I),
 // which has the same leading eigenvector as A and avoids oscillation on bipartite graphs.
 export function eigenvector(graph, tolerance = 1e-12) {
-  const { out } = adjacency({ ...graph, directed: false });
+  // A pair of opposite arrows contributes one neighbour at each end.
+  const neighbours = new Map(graph.nodes.map(node => [node, new Set()]));
+  for (const [u, v] of graph.edges) {
+    neighbours.get(u).add(v);
+    neighbours.get(v).add(u);
+  }
   let x = Object.fromEntries(graph.nodes.map(node => [node, 1]));
   for (let step = 0; step < 1000; step++) {
     const next = Object.fromEntries(graph.nodes.map(node => [node, x[node]]));
-    for (const u of graph.nodes) for (const [v] of out.get(u)) next[u] += x[v];
+    for (const u of graph.nodes) for (const v of neighbours.get(u)) next[u] += x[v];
     const norm = Math.hypot(...Object.values(next)) || 1;
     for (const node of graph.nodes) next[node] /= norm;
     const change = graph.nodes.reduce((sum, node) => sum + Math.abs(next[node] - x[node]), 0);
