@@ -116,6 +116,7 @@ test('three independently discretized diffusion balances converge against common
       near(grid.velocity(0), 0);
       near(grid.velocity(1), 0);
     }
+    near(grids[0].rmsError / grids[1].rmsError, 4, 0.25);
     assert.ok(grids[0].rmsError > grids.at(-1).rmsError * 50);
     near(Math.log2(grids[2].rmsError / grids[3].rmsError), 2, 0.06);
   }

@@ -93,7 +93,7 @@ function AllowanceBar({ discrepancy, numerical, benchmark, tolerance }) {
         <Tag x={284} y={136+28*i} anchor="end">{value.toFixed(3)} Pa</Tag>
       </g>)}
       <path d={'M'+x(tolerance)+' 29v62'} stroke={ink.text} strokeDasharray="5 3" strokeWidth="2"/>
-      <Tag x={Math.max(90,x(tolerance))} y={22}>Limit · 0.20 Pa</Tag>
+      <Tag x={Math.max(90,x(tolerance))} y={22}>Tolerance · {tolerance.toFixed(2)} Pa</Tag>
       <path d="M16 84H284" stroke={ink.wall}/>
       <Tag x={16} y={106} anchor="start">0</Tag>
       <Tag x={284} y={106} anchor="end">{limit} Pa</Tag>

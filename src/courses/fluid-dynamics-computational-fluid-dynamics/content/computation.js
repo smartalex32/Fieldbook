@@ -62,7 +62,7 @@ export const discretization = [
       ['Why do internal finite-volume flux terms disappear in a sum of all the cell balances?', 'Each shared flux leaves one cell and enters its neighbour at the same rate. With outward signs they appear once positive and once negative.'],
     ],
     lab: 'method-comparison',
-    labPrompt: 'Double intervals from four to eight. Compare all three errors.',
+    labPrompt: 'Double the number of intervals from four to eight. Compare the three root mean square (RMS) profile errors.',
     sources: [sources.finiteVolume, sources.finiteElement, sources.shapeFunctions, sources.verification],
   }),
   practice({

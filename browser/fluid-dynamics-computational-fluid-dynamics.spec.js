@@ -126,6 +126,10 @@ test('the thinnest plate profile keeps separate velocity arrows', async ({ page 
   await lab.getByRole('slider', { name: /Plate station/ }).press('Home');
   await expect(metric(lab, 'Approximate 99% thickness')).toContainText('0.559 mm');
   const plate = lab.getByRole('img', { name: /Side view of a smooth plate/ });
+  const reading = plate.getByText('δ₉₉ 0.56 mm', { exact: true });
+  const station = plate.getByText('x 0.05 m', { exact: true });
+  await expect(reading).toBeVisible();
+  expect(await reading.getAttribute('x')).toBe(await station.getAttribute('x'));
   const heads = await plate.locator('polygon[fill="var(--chart-secondary)"]').evaluateAll(arrows =>
     arrows.map(arrow => {
       const { top, bottom } = arrow.getBoundingClientRect();
@@ -195,11 +199,32 @@ test('known values appear in pressure and transport charts and all three methods
   await expect(metric(lab, 'Upwind numerical diffusivity')).toHaveCount(0);
 });
 
+test('hatching shows the size and position of the visible tracer undershoot', async ({ page }) => {
+  await page.goto(route + 'numerical-diffusion');
+  const lab = labAt(page, 'tracer-transport');
+  await lab.getByRole('combobox', { name: 'Transport scheme' }).selectOption('laxWendroff');
+  await expect(metric(lab, 'Lowest value')).toHaveText('-0.18845 kg/m³');
+  const channel = lab.getByRole('img', { name: /^Periodic channel/ });
+  const marks = channel.locator('rect[fill^="url("]');
+  await expect(marks).toHaveCount(5);
+  const cells = await marks.evaluateAll(nodes => {
+    const start = nodes[0].ownerSVGElement.querySelector('rect').x.baseVal.value;
+    return nodes.map(node => ({
+      index: Math.round((node.x.baseVal.value - start) / node.width.baseVal.value),
+      opacity: Number(node.getAttribute('fill-opacity')),
+    }));
+  });
+  expect(cells.map(cell => cell.index)).toEqual([8, 9, 13, 14, 15]);
+  expect(cells[3].opacity).toBeGreaterThan(cells[0].opacity);
+  expect(cells[3].opacity).toBeLessThan(1);
+});
+
 test('three-grid fit and decision disappear for an indeterminate sequence', async ({ page }) => {
   await page.goto(route + 'residuals-and-refinement');
   const lab = labAt(page, 'grid-refinement');
   await expect(metric(lab, 'Observed order')).toHaveText('2.000');
   await expect(metric(lab, 'Extrapolated pressure')).toHaveText('10.000 Pa');
+  await expect(lab.getByText('Tolerance · 0.20 Pa', { exact: true })).toBeVisible();
   await expect(metric(lab, 'Fine-grid convergence index')).toHaveText('0.3117%');
   await expect(lab.locator('.cfd-status')).toContainText('Outside the teaching tolerance');
   await expect(lab.locator('circle[data-reading^="Pressure at spacing"]')).toHaveCount(3);

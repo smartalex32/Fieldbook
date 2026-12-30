@@ -76,7 +76,7 @@ export default function DiscretizationLab() {
       [label + ' RMS profile error', rmsError.toFixed(6) + ' m/s'],
       [label + (id === 'volume' ? ' largest error at a cell centre' : ' largest error at a node'), maxPointError.toFixed(7) + ' m/s'],
     ])} />
-    <Takeaway>The methods store speeds at nodes, at cell centres or as the heights of simple triangular shapes. The finite element nodes are nearly exact here, but the straight lines between them cut below the curve. No method is best for every problem.</Takeaway>
+    <Takeaway>Doubling the number of intervals halves the spacing. Here each RMS profile error falls to about a quarter of its previous value. The largest error at a stored point can fall faster. The finite element nodes are nearly exact here, but the straight lines between them cut below the curve.</Takeaway>
     <p className="lab-caption">The reference uses a 1 m gap, stationary walls, kinematic viscosity 0.01 m²/s and a sine velocity with 1 m/s amplitude. The applied acceleration makes that exact solution possible. The three 1D discretisations solve only the steady diffusion balance. Root mean square (RMS) profile error measures the typical size of the speed difference across the gap.</p>
     <ExactValues label="Profile samples after linear reconstruction" columns={['Position (m)', 'Exact speed (m/s)', ...profiles.map(({ label }) => label + ' (m/s)')]}
       rows={[0, 0.125, 0.25, 0.5, 0.75, 1].map(position => [position.toFixed(3), exactVelocity(position).toFixed(6),

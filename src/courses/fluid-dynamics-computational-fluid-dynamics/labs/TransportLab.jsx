@@ -6,7 +6,12 @@ import {
 } from './LabParts.jsx';
 import { cellCounts, domainLength, schemes, stepLimit, pulseSpans, transportPulse } from './transport-model.js';
 
-const concentration = value => Math.abs(value) >= 100 ? value.toExponential(3) : value.toFixed(5);
+const hatchThreshold = 0.005;
+function concentration(value) {
+  const magnitude = Math.abs(value);
+  if (magnitude <= 1e-12) return '0.00000'; // Round-off from cell boundaries at an exact shift.
+  return magnitude >= 100 || magnitude < 1e-5 ? value.toExponential(3) : value.toFixed(5);
+}
 
 function cellSteps(values, width, scale) {
   return values.flatMap((value, i) => [[i * width, value / scale], [(i + 1) * width, value / scale]]);
@@ -21,15 +26,16 @@ function ChannelBench({ computed, time, width, courant, steps }) {
   const px = value => left + (right - left) * value / domainLength;
   const cell = px(width) - px(0);
   const hatch = useId().replace(/:/g, '');
-  return <Schematic height={187} label={'Periodic channel after ' + steps + (steps === 1 ? ' step' : ' steps') + '. Outlined pulse and hatched negative concentrations.'}>
+  return <Schematic height={187} label={'Periodic channel after ' + steps + (steps === 1 ? ' step' : ' steps') + '. Outlined pulse. Hatching marks concentrations below −' + hatchThreshold + ' kg/m³.'}>
     <defs><pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse">
       <path d="M0 6L6 0" stroke={ink.suction} strokeWidth="2.4"/>
     </pattern></defs>
     <rect x={left} y={top} width={right - left} height={bottom - top} fill={ink.surface} stroke={ink.text} strokeWidth="1.6" />
     {computed.map((value, i) => {
       const strength = Math.min(1, Math.abs(value));
+      if (value < 0 && strength <= hatchThreshold) return null;
       return strength > 1e-12 && <rect key={i} x={px(i * width)} y={top} width={cell} height={bottom - top}
-        fill={value < 0 ? "url(#"+hatch+")" : ink.model} fillOpacity={value < 0 ? 1 : 0.12 + 0.7 * strength} />;
+        fill={value < 0 ? "url(#"+hatch+")" : ink.model} fillOpacity={value < 0 ? 0.25 + 0.75 * strength : 0.82 * strength} />;
     })}
     {computed.length <= 40 && computed.map((_, i) => i > 0 && <path key={'g' + i} d={`M${px(i * width)} ${top}v6M${px(i * width)} ${bottom}v-6`} stroke={ink.wall} />)}
     {pulseSpans(time).map(([a, b]) => <rect key={a} x={px(a)} y={top - 5} width={px(b) - px(a)}
@@ -82,7 +88,7 @@ export default function TransportLab({ compare = false }) {
   return <CfdLab>
     <PlotStage formula={'C = U Δt / h = ' + courant.toFixed(2)} status={badge} tone={tone}>
       <ChannelBench computed={computed} time={time} width={width} courant={courant} steps={steps} />
-      <SeriesKey entries={[[ 'Computed above zero', 'positive'], ['Computed below zero (not physical)', 'negative'], ['Exact position', 'reference']]} />
+      <SeriesKey entries={[[ 'Computed above zero', 'positive'], ['Below −' + hatchThreshold + ' kg/m³ (unphysical)', 'negative'], ['Exact position', 'reference']]} />
       <Chart label="Exact and computed tracer concentration in the periodic channel" xLabel="Distance (m)"
         yLabel={scale === 1 ? 'Concentration (kg/m³)' : 'c ÷ ' + scale + ' (kg/m³)'}
         xDomain={[0, domainLength]} yDomain={fits ? [-.5, 1.5] : [-range, range]}
@@ -95,7 +101,7 @@ export default function TransportLab({ compare = false }) {
             const cx = x((computed.indexOf(v)+.5)*width);
             return <g key={v}>
               <circle cx={cx} cy={y(v)} r="3" fill={ink.model}/>
-              <Tag x={cx+8} y={y(v)+(v<0 ? 16 : -7)} anchor="start" size={13}>{v.toFixed(1)}</Tag>
+              <Tag x={cx-8} y={y(v)+(v<0 ? 16 : -7)} anchor="end" size={13}>{v.toFixed(1)}</Tag>
             </g>;
           })}
         </>}
@@ -140,7 +146,7 @@ export default function TransportLab({ compare = false }) {
       courant === 1 ? 'Each step shifts the pulse exactly one cell. The computed line covers the exact values.' :
       scheme === 'upwind' ? 'Each cell keeps part of its dye and passes the rest downstream. This spreads the pulse even without physical mixing.' :
       'The Lax–Wendroff correction can produce small oscillations at the sharp edges. Check the lowest value as well as the mass.'}</Takeaway>
-    <p className="lab-caption">The outline tracks the true edges. The graph compares cell averages. {fits ? 'The vertical range is fixed from −0.5 to 1.5.' : 'Scale expanded to fit large errors.'} Read the multiplier on the concentration axis. The periodic 4 m channel has 1 m/s speed, a 1 m² section and zero physical diffusivity. This model has no measured plume or field boundary.</p>
+    <p className="lab-caption">The outline tracks the true edges. The graph compares cell averages. Negative concentrations are unphysical. Hatching starts below −{hatchThreshold} kg/m³. Stronger shading or hatching means a larger magnitude, up to 1 kg/m³. The graph and table include values close to zero. {fits ? 'The vertical range is fixed from −0.5 to 1.5.' : 'Scale expanded to fit large errors.'} Read the multiplier on the concentration axis. The periodic 4 m channel has 1 m/s speed, a 1 m² section and zero physical diffusivity. This model has no measured plume or field boundary.</p>
     <ExactValues label="Concentration and signed error by cell" columns={['Centre (m)', 'Exact (kg/m³)', 'Computed (kg/m³)', 'Error (kg/m³)']}
       rows={computed.map((value, i) => [(width * (i + 0.5)).toFixed(3), concentration(exact[i]), concentration(value),
         concentration(value - exact[i])])} />
