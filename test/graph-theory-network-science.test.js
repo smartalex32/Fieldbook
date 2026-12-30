@@ -4,6 +4,7 @@ import test from 'node:test';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
+import { rerouteCrate } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
 import { cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
 import { betweenness, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
 import { communityLab, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
@@ -347,11 +348,18 @@ test('all graph drawings follow a named concept and the lesson keeps its own lab
       ids.push(...[figure].flat());
     }
   }
-  assert.equal(ids.length, 96);
+  assert.equal(ids.length, 97);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(lessons.filter(lesson => lesson.lab).length, 29);
   assert.deepEqual(lessons.filter(l => l.lab === 'process').map(l => l.labOptions.initialMode),
     ['walk', 'consensus', 'sir', 'cascade', 'synchrony']);
+});
+
+test('a backward residual step cancels AB while doubling the flow into T', () => {
+  const { booked, change, after } = rerouteCrate();
+  assert.deepEqual(booked, ['SA', 'AB', 'BT']);
+  assert.deepEqual(change, ['SB', 'BA', 'AT']);
+  assert.deepEqual(after.sort(), ['AT', 'BT', 'SA', 'SB']);
 });
 
 test('three cable choices include ties and traffic counts both congested roads', () => {

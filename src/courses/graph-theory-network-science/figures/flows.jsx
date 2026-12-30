@@ -1,6 +1,6 @@
 import React from 'react';
 import { across, column, pairs, row, traffic } from '../labs/cases.js';
-import { flowLab, matchingLab } from '../labs/flow-model.js';
+import { flowLab, matchingLab, rerouteCrate } from '../labs/flow-model.js';
 import { blue, grey, label, line, Mesh, Net, orange, pair, teal } from './parts.jsx';
 
 function Rota({ path = false }) {
@@ -132,7 +132,28 @@ export function Roads({ open = true }) {
   );
 }
 
+function Reroute() {
+  const { roads, booked, change, after } = rerouteCrate();
+  return [booked, change, after].map((active, i) => (
+    <g key={i} transform={'translate(0 ' + i * 145 + ')'}>
+      {label(200, 17, ['First booking · 1 crate/h', 'Change · cancel A to B', 'New bookings · 2 crates/h'][i])}
+      <Net pos={{ S: [38, 84], A: [200, 52], B: [200, 117], T: [362, 84] }}
+        edges={i === 1 ? change : roads} directed
+        style={(u, v) => ({
+          tone: u + v === 'BA' ? orange : active.includes(u + v) ? teal : grey,
+          dashed: !active.includes(u + v),
+        })} />
+    </g>
+  ));
+}
+
 export default {
+  'undo-shipment': [
+    'Cancel a booking to ship one more crate',
+    'Each road carries at most one crate per hour. Dashed roads are empty. Follow S to B, undo A to B, then add A to T. The two final routes go via A and via B.',
+    436,
+    Reroute,
+  ],
   'rota-fork': [
     'Free the only job W2 can do',
     'Solid lines are assignments. Moving W1 from J1 to J2 frees J1 for W2. One change makes room for 2 − 1 = 1 more worker.',
