@@ -328,7 +328,23 @@ function FourSites({ mode }) {
   );
 }
 
+function Bank(){
+ return pair(i=>{
+ const p=plane(32,172,34)
+ const a=[0,0],b=[4,0],c=[4,3],d=[0,4]
+ return <>
+ {label(100,18,i?'Bank retained':'Free diagonal')}
+ {p.shape([a,b,c,d])}
+ {!i&&p.line([a,c],orange)}
+ {p.line([d,b],teal,!i,3)}
+ {[a,b,c,d].map((q,j)=><g key={j}>{p.dot(q,undefined,0,0,blue)}</g>)}
+ {label(100,199,i?'Bank is an edge':'Crossing')}
+ </>
+ })
+}
+
 export default {
+  'riverbank': ['Make the riverbank a required edge', 'The dashed bank crosses the free diagonal. Requiring the bank as an edge makes the triangles meet along it instead.', 222, Bank],
   'wall-samples': ['Five samples and one shortcut', 'Measure straight down from the peak to the dashed shortcut. At a tolerance of 0.15 m even this largest gap is allowed, so the lower drawing keeps just the ends.', 260, SurveyWall],
   'reflected-triangle': ['When the nose touches P', 'Track R. The nose reaches P one metre east of R. Turn the footprint half a turn about R and place its origin at P. The new tip gives R one metre west of P. The whole turned triangle gives all positions that hit P.', 188, Reflected],
   'notch-string': [

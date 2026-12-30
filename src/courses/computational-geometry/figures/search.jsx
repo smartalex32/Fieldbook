@@ -30,9 +30,7 @@ function Split({ compare = false }) {
             {p.box(0, 0, 3, 3)}
             {p.box(2, 2, 2, 2, teal, 0.16, true)}
             {p.box(2, 2, 1, 1, orange, 0.34)}
-            {p.dot([0.5, 1])}
-            {p.dot([1.5, 2])}
-            {p.dot([3.5, 3.5])}
+
           </>
         ) : (
           <>
@@ -66,6 +64,7 @@ function Split({ compare = false }) {
             )}
           </>
         )}
+        {compare && <>{p.dot([.5,1],'A',12,0)}{p.dot([1.5,2.5],'B',-13,0)}{p.dot([3.5,3.5],'C',-13,0)}</>}
         {label(100, 202, compare ? (i ? 'Overlap · 1 m²' : 'Overlap · 0 m²') : i ? '7 leaves' : '4 leaves')}
       </>
     );
@@ -172,7 +171,40 @@ function Boxes({ project = false }) {
   );
 }
 
+function PointTree(){
+ const p=plane(35,192,40)
+ return <>
+ {p.box(0,0,4,4)}
+ {p.line([[1.5,0],[1.5,4]],teal,true)}
+ {p.dot([.5,1],'A',15,0)}
+ {p.dot([1.5,2.5],'B',17,0)}
+ {p.dot([3.5,3.5],'C',-18,0)}
+ {p.text([1.5,0],'x = 1.5 m',0,22)}
+ {p.line([[5.6,1.4],[6.6,3],[7.6,1.4]],grey)}
+ {p.dot([6.6,3],'B · root',0,-21)}
+ {p.dot([5.6,1.4],'A',0,20)}
+ {p.dot([7.6,1.4],'C',0,20)}
+ </>
+}
+
+function Sweep(){
+ const p=plane(200,160,240)
+ return <>
+ {p.box(-.7,0,1.4,.32,teal,.19,true)}
+ {p.box(-.7,0,.4,.32,blue)}
+ {p.box(.3,0,.4,.32,blue)}
+ {p.box(-.1,-.1,.2,.52,orange,.4)}
+ {p.dot([-.5,.16],'Start',0,20)}
+ {p.dot([.5,.16],'End',0,20)}
+ {p.arrow([-.5,.51],[.5,.51],teal)}
+ {p.text([0,.51],'1 m',0,-18)}
+ {p.text([0,-.1],'Barrier · 0.2 m',0,19)}
+ </>
+}
+
 export default {
+  'swept-crate': ['What happens between the snapshots?', 'The dashed outline covers every position of the 0.4 m crate. Each snapshot leaves 0.2 m clear, but the swept region crosses the barrier.', 228, Sweep],
+  'point-tree': ['One split makes two branches', 'B at (1.5, 2.5) m sits at the root. A has a smaller x coordinate and C a larger one. The next trees here contain just one point each.', 239, PointTree],
   'shelf-window': [
     'Search just one bay',
     'Four bays span 8 m. The window from 2.5 to 3.5 m lies entirely in the second bay. Skip the other three.',
@@ -209,7 +241,7 @@ export default {
   ],
   'spatial-indexes': [
     'Two ways to group the same space',
-    'The cells on the left have separate interiors. The boxes on the right span 0 to 3 m and 2 to 4 m on each axis. A query in their 1 m² overlap must check both.',
+    'A is in the lower left cell, B in the upper left and C in the upper right. The first box holds A and B, the dashed one C. Check both boxes for a query in their 1 m² overlap.',
     229,
     () => <Split compare />,
   ],
