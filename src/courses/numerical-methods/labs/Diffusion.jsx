@@ -69,7 +69,7 @@ export default function Diffusion({ verify = false }) {
   const policy = largeStep ? runs.large : runs.stable;
   const result = policy[level];
   const { n: intervals, error, mu, steps, spacing, updates } = result;
-  const matched = diffuseRod(intervals, false, largeStep);
+  const matched = largeStep ? diffuseRod(intervals, false, true) : result;
   const coarse = policy[level - 1];
   const coarseError = !largeStep && coarse?.error;
   const unstable = mu > 0.5;
@@ -78,9 +78,10 @@ export default function Diffusion({ verify = false }) {
   const order = coarseError ? Math.log2(coarseError / error) : null;
   const work = coarse ? updates / coarse.updates : null;
   const takeaway = unstable
-    ? `With μ = ${mu.toFixed(3)} above the 0.5 limit the shortest grid wave is amplified each step. ${error > 0.1
-      ? `At ${intervals} intervals the 0.0001 K seed grows to a ${error.toFixed(2)} K error and the nodes no longer follow the exact profile.`
-      : `After only ${steps} steps at ${intervals} intervals it has not yet grown far (error ${sci(error)} K), but it would keep growing with more steps.`}`
+    ? 'At μ = ' + mu.toFixed(3) + ' the short wave grows each step. After ' + steps + ' steps its size is ' +
+      result.waveSize.toFixed(4) + ' K. The maximum total error is ' + error.toFixed(4) + ' K. ' +
+      (intervals === 8 ? 'Most of this error comes from the long time step itself. The wave would keep growing with more steps.'
+        : result.waveSize > 1 ? 'The growing wave now overwhelms the temperature profile.' : 'More steps would let the short wave grow further.')
     : `At μ = ${mu.toFixed(3)} the explicit update is stable. ${order
       ? `Halving Δx and quartering Δt cut the maximum error from ${sci(coarseError)} to ${sci(error)} K, an observed order of ${order.toFixed(2)}, for ${work.toFixed(1)} times the interior updates.`
       : `The nodes follow the exact profile with maximum error ${sci(error)} K; refine to 16 and 32 intervals to measure the order.`}`;
@@ -92,11 +93,11 @@ export default function Diffusion({ verify = false }) {
     ]}
     metrics={[
       ['Spatial spacing', `${spacing} m`],
-      ['Diffusion number μ', mu.toFixed(3), unstable ? 'danger' : 'success'],
+      ['Diffusion number', 'μ = ' + mu.toFixed(3), unstable ? 'danger' : 'success'],
       ['Time steps', steps],
       ['Maximum final error', `${error.toExponential(3)} K`, unstable && error > 0.1 ? 'danger' : undefined],
       ['Interior updates', updates],
-      ['Stable error with this seed', sci(matched.error) + ' K'],
+      ...(largeStep ? [['Stable error with this seed', sci(matched.error) + ' K']] : []),
       ['Order against coarser grid', order ? order.toFixed(2) : '—'],
     ]}
     takeaway={verify && !largeStep ? updates + ' interior updates leave a largest nodal miss of ' + sci(error) + ' K. ' + (work ? 'This is ' + work.toFixed(2) + ' times the work of the previous run. Both space and time steps changed.' : 'Refine once to measure a work ratio.') : takeaway}

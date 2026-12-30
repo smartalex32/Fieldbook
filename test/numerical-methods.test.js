@@ -11,8 +11,11 @@ import { createCatalog } from '../src/catalog.js';
 import { scoreAssessment } from '../src/learning.js';
 import definition from '../src/courses/numerical-methods/course.js';
 import {
-  compareRoots, sensorCandidate, decayComparison, differenceErrors, diffuseRod, jacobiTrace, makeInterpolants, rungeValue,
+  compareRoots, sensorCandidate, decayComparison, differenceErrors, diffuseRod, endpointProfile, jacobiTrace, makeInterpolants, rungeValue,
 } from '../src/courses/numerical-methods/labs/models.js';
+import {
+  adaptiveDrain, levelTangent, valleyPath, valleyScore, waterLevel,
+} from '../src/courses/numerical-methods/labs/illustrations.js';
 
 const catalog = createCatalog([definition]);
 const course = catalog.coursesById.get(definition.id);
@@ -273,4 +276,68 @@ test('the fixed sensor guess loses its residual as the second pivot vanishes', (
     else close(check.condition * check.relativeResidual, 0.5);
   }
   assert.ok(jacobiTrace(0.6, 32).trace.at(-1).relativeResidual > 1e-9);
+});
+
+test('the Newton and water-level diagrams match the steps in the text', () => {
+  const { trace } = compareRoots(2, 2);
+  close(trace[1].newton, 1.5);
+  close(trace[2].newton, 17 / 12);
+  close(compareRoots(2.5, 1).trace[1].newton, 1.65);
+  close(compareRoots(0.1, 1).trace[1].newton, 10.05);
+  close(waterLevel(4), 1.03);
+  close(waterLevel(6), 1.07);
+  close(waterLevel(5), levelTangent(5));
+  close((waterLevel(6) - waterLevel(4)) / 2, levelTangent(6) - levelTangent(5));
+});
+
+test('the adaptive tank retries from the same state and accepts only steps within budget', () => {
+  const { accepted, rejected } = adaptiveDrain();
+  assert.deepEqual(rejected, [[0.5, 0.5625]]);
+  assert.deepEqual(accepted[0], [0, 1]);
+  close(accepted[1][0], 0.16);
+  close(accepted[1][1], 0.8464);
+  for (let i = 1; i < accepted.length; i++) {
+    const [start, level] = accepted[i - 1];
+    const [end, next] = accepted[i];
+    const step = end - start;
+    assert.ok(step > 0 && level > 0.04);
+    close(next, level * (1 - step / 2) ** 2);
+    assert.ok(Math.abs(next - level * (1 - step)) <= 0.01);
+  }
+  assert.ok(accepted.at(-1)[1] <= 0.04);
+  assert.ok(accepted.at(-1)[0] - accepted.at(-2)[0] > accepted[1][0]);
+});
+
+test('the endpoint plot covers every control setting and shows fourth-order convergence', () => {
+  for (let rate = 0.25; rate <= 6; rate += 0.25) {
+    const { rows, low, high } = endpointProfile(rate);
+    assert.equal(rows.length, 57);
+    rows.forEach(({ steps, forward, rk4 }, i) => {
+      assert.equal(steps, i + 8);
+      for (const value of [forward, rk4]) assert.ok(value > low && value < high);
+    });
+  }
+  const { rows } = endpointProfile(1);
+  close(10 ** (rows[24].rk4 - rows[56].rk4), 16, 1);
+});
+
+test('the added wave is the difference between two numerical runs, separate from total error', () => {
+  for (const n of [8, 16, 32]) {
+    const seeded = diffuseRod(n, true);
+    const plain = diffuseRod(n, true, false);
+    const wave = seeded.profile.map(({ value }, i) => Math.abs(value - plain.profile[i].value));
+    close(seeded.waveSize, Math.max(...wave), 1e-9);
+    assert.notEqual(seeded.waveSize, seeded.error);
+    close(plain.waveSize, 0);
+  }
+});
+
+test('the two downhill paths settle in different valleys of the same score', () => {
+  for (const [start, minimum, score] of [[-1.75, -1, 27], [2.65, 2, 0]]) {
+    const path = valleyPath(start);
+    assert.equal(path.length, 13);
+    close(path.at(-1), minimum, 0.001);
+    close(valleyScore(minimum), score);
+    for (let i = 1; i < path.length; i++) assert.ok(valleyScore(path[i]) <= valleyScore(path[i - 1]));
+  }
 });

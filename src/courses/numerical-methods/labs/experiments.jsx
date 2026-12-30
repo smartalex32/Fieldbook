@@ -78,7 +78,7 @@ export default {
     },
   },
   'offset-steps': {
-    controls: [['Step factor', 0, 0.6, 0.05, 0.2]],
+    controls: [['Step factor', 0, 0.6, 0.05, 0.4]],
     read(step) {
       const values = descent(step);
       return {

@@ -17,6 +17,10 @@ import {
 } from './parts.jsx';
 import {
   sample,
+  adaptiveDrain,
+  decayAt,
+  valleyScore,
+  valleyPath,
   allowance,
   objective,
   descent,
@@ -49,7 +53,7 @@ export function jumps(step) {
       .map((v, i) =>
         group(
           text(23, 68 + 48 * i, i + 1),
-          v !== values[i] && arrow(x(values[i]), 62 + 48 * i, x(v), 62 + 48 * i),
+          Math.abs(x(v) - x(values[i])) >= 10 && arrow(x(values[i]), 62 + 48 * i, x(v), 62 + 48 * i),
           dot(x(v), 62 + 48 * i),
           text(346, 68 + 48 * i, +v.toFixed(3)),
         ),
@@ -59,19 +63,185 @@ export function jumps(step) {
 }
 const factors = decayFactors(-3),
   decays = decayComparison(6, 8).trace.slice(0, 3);
-function trend(close) {
+function changes() {
+  const x = (h) => 60 + h * 73,
+    y = (v) => 253 - (v - 8) * 475;
+  return group(
+    text(19, 23, 'Volume (m³)', ink, 'start'),
+    text(202, 48, '0.30 ÷ 0.075 = 4', orange),
+    line(60, 58, 60, 253),
+    line(60, 253, 352, 253),
+    [8, 8.1, 8.2, 8.3, 8.4].map((v) => text(32, y(v) + 5, v.toFixed(1))),
+    [1, 2, 4].map((h) => group(dot(x(h), y(benchmark(h)), blue), text(x(h), 278, h))),
+    [4, 2].map((h, i) => {
+      const a = x(h),
+        b = x(h / 2),
+        mid = (a + b) / 2;
+      const top = y(benchmark(h)),
+        bottom = y(benchmark(h / 2));
+      return group(
+        line(a - 6, top, mid, top, grey, '3 4'),
+        line(b + 6, bottom, mid, bottom, grey, '3 4'),
+        line(mid, top, mid, bottom, orange),
+        [top, bottom].map((v) => line(mid - 6, v, mid + 6, v, orange)),
+        text(mid + (i ? -12 : 13), (top + bottom) / 2 + 5, i ? '−0.075' : '−0.30', orange, i ? 'end' : 'start'),
+      );
+    }),
+    text(206, 305, 'Step (s)'),
+  );
+}
+function limitGap() {
+  return chart('Step (s)', [0, 0.5, 1, 1.5, 2], 'Volume (m³)', [8, 8.025, 8.05, 8.075, 8.1], (x, y, draw) =>
+    group(
+      draw(sample(benchmark, 0, 2), teal, '5 4'),
+      [0, 1, 2].map((h) => dot(x(h), y(benchmark(h)), h ? blue : orange)),
+      line(x(1), y(8), x(1), y(8.025), orange, null, 4),
+      text(154, 81, 'Gap · 0.025 m³'),
+    ),
+  );
+}
+
+function trials() {
+  const { slopes, next } = stages(0.5);
+  const x = (t) => 57 + t * 606,
+    y = (v) => 54 + (1 - v) * 540;
+  return group(
+    text(20, 23, 'Fraction left', ink, 'start'),
+    line(57, 45, 57, 316),
+    line(57, 316, 360, 316),
+    [0.6, 0.7, 0.8, 0.9, 1].map((v) => text(28, y(v) + 5, v)),
+    [0, 0.25, 0.5].map((t) => text(x(t), 341, t)),
+    text(209, 367, 'Time (s)'),
+    line(x(0.25), y(0.93), x(0.25), 316, grey, '3 4'),
+    slopes.map((s, i) => {
+      const t = [0, 0.25, 0.25, 0.5][i],
+        level = -s;
+      const left = Math.max(0, t - 0.055),
+        right = Math.min(0.5, t + 0.055);
+      return group(
+        line(x(left), y(level + s * (left - t)), x(right), y(level + s * (right - t)), violet, null, 3),
+        dot(x(t), y(level), violet, i === 3 ? 3 : 5),
+        text([105, 181, 235, 335][i], [50, 224, 121, 303][i], i + 1 + ' · ×' + [1, 2, 2, 1][i], violet),
+      );
+    }),
+    dot(x(0.5), y(next), teal, 3),
+    text(317, 229, 'End 0.60677', teal),
+  );
+}
+function adapting() {
+  const { accepted, rejected } = adaptiveDrain();
+  const x = (t) => 58 + t * 90,
+    y = (v) => 235 - 188 * v;
+  return group(
+    text(19, 23, 'Fraction left', ink, 'start'),
+    line(58, 43, 58, 235),
+    line(58, 235, 373, 235),
+    [0, 0.5, 1].map((v) => text(32, y(v) + 5, v)),
+    [0, 1, 2, 3].map((t) => text(x(t), 263, t)),
+    path(
+      accepted.map(([t, v]) => [x(t), y(v)]),
+      blue,
+    ),
+    accepted.map(([t, v]) => group(dot(x(t), y(v), blue, 3), line(x(t), 235, x(t), 243, blue))),
+    rejected.map(([t, v]) =>
+      group(...[-1, 1].map((d) => line(x(t) - 5, y(v) - d * 5, x(t) + 5, y(v) + d * 5, orange, null, 3))),
+    ),
+    text(216, 133, 'Rejected · 0.5 s', orange),
+    text(268, 196, 'Accepted', blue),
+    text(210, 289, 'Time (s)'),
+  );
+}
+function twoRates() {
+  const x = (t) => 56 + t * 78,
+    y = (v) => 192 - 146 * v;
+  return group(
+    text(18, 22, 'Fraction left', ink, 'start'),
+    line(56, 43, 56, 192),
+    line(56, 192, 368, 192),
+    [0, 0.5, 1].map((v) => text(28, y(v) + 5, v)),
+    [1, 50].map((rate, i) =>
+      path(
+        sample((t) => decayAt(rate, t), 0, 4, 400).map(([t, v]) => [x(t), y(v)]),
+        i ? orange : blue,
+        i ? '4 3' : null,
+      ),
+    ),
+    text(233, 108, 'Slow · 1 per second', blue),
+    text(245, 151, 'Fast · 50 per second', orange),
+    [0, 1, 2, 3, 4].map((t) => text(x(t), 216, t)),
+    text(213, 240, 'Time (s)'),
+    [125, 16].map((n, i) => {
+      const base = 286 + 62 * i;
+      return group(
+        text(210, base - 14, i ? 'Slow part alone · 16 steps' : 'Both parts · 125 steps'),
+        line(56, base, 368, base),
+        Array.from({ length: n + 1 }, (_, j) =>
+          line(x((4 * j) / n), base, x((4 * j) / n), base + 14, i ? blue : orange, null, i ? 2 : 1),
+        ),
+      );
+    }),
+  );
+}
+function offsetMoves() {
+  const x = (v) => 63 + 40 * v,
+    y = (v) => 223 - v * 4.25;
+  const targets = [0.25, 0.6].map((step) => descent(step)[1]);
+  return group(
+    text(20, 22, 'Score', ink, 'start'),
+    line(63, 43, 63, 223),
+    line(63, 223, 369, 223),
+    [0, 10, 20, 30, 40].map((v) => text(35, y(v) + 5, v)),
+    line(63, y(18), 365, y(18), grey, '4 4'),
+    path(sample(objective, 0, 7.5).map(([v, s]) => [x(v), y(s)])),
+    [0, ...targets].map((v, i) =>
+      group(
+        dot(x(v), y(objective(v)), [ink, teal, orange][i]),
+        text(
+          x(v) + [10, 0, -9][i],
+          y(objective(v)) - [15, 27, 17][i],
+          +objective(v).toFixed(1),
+          [ink, teal, orange][i],
+        ),
+        text(x(v), 246, +v.toFixed(1)),
+      ),
+    ),
+    text(262, 247, 'Offset'),
+    line(63, 223, 63, 353, grey, '3 4'),
+    targets.map((v, i) => {
+      const base = 296 + i * 55,
+        color = i ? orange : teal;
+      return group(
+        line(x(v), y(objective(v)) + 7, x(v), base, grey, '3 5', 1),
+        arrow(x(0), base, x(v), base, color, i),
+        text((x(v) + 63) / 2, base - 11, i ? 'Factor 0.6' : 'Factor 0.25', color),
+      );
+    }),
+  );
+}
+function valleys() {
   return chart(
-    'Step (s)',
-    close ? [0, 0.5, 1, 1.5, 2] : [0, 1, 2, 3, 4],
-    'Volume (m³)',
-    close ? [8, 8.025, 8.05, 8.075, 8.1] : [8, 8.1, 8.2, 8.3, 8.4],
+    'Scaled offset',
+    [-2, -1, 0, 1, 2, 3],
+    'Score',
+    [0, 10, 20, 30, 40, 50],
     (x, y, draw) =>
       group(
-        draw(sample(benchmark, 0, close ? 2 : 4), teal, '5 4'),
-        (close ? [0, 1, 2] : [1, 2, 4]).map((h) => dot(x(h), y(benchmark(h)), h ? blue : orange)),
-        close && line(x(1), y(8), x(1), y(8.025), orange, null, 4),
-        text(154, 81, close ? 'Gap · 0.025 m³' : 'Ratio · 4'),
+        draw(sample(valleyScore, -1.8, 2.8, 230)),
+        [-1.75, 2.65].map((start, i) => {
+          const trajectory = valleyPath(start),
+            end = trajectory.at(-1),
+            color = i ? teal : orange;
+          return group(
+            dot(x(start), y(valleyScore(start)), color),
+            text(x(start) + (i ? -28 : 36), y(valleyScore(start)) - 9, i ? 'Start B' : 'Start A', color),
+            arrow(x(start), y(valleyScore(start)) + 10, x(end), y(valleyScore(end)) - 7, color),
+            dot(x(end), y(valleyScore(end)), color),
+          );
+        }),
+        text(130, 176, 'Local · 27', orange),
+        text(238, 221, 'Global · 0', teal),
       ),
+    215,
   );
 }
 export default {
@@ -82,7 +252,10 @@ export default {
     () =>
       chart('Time (s)', [0, 0.25, 0.5], 'Fraction left', [0.5, 0.6, 0.7, 0.8, 0.9, 1], (x, y, draw) =>
         group(
-          draw(sample((t) => Math.exp(-t), 0, 0.5)),
+          draw(
+            sample((t) => decayAt(1, t), 0, 0.5),
+            ink,
+          ),
           draw(
             [
               [0, 1],
@@ -91,30 +264,22 @@ export default {
             orange,
             '5 4',
           ),
-          text(288, 86, 'Exact', blue),
+          text(288, 86, 'Exact', ink),
           text(212, 187, 'Euler', orange),
         ),
       ),
   ],
   'four-slopes': [
     'Two trial states at the same middle time',
-    'The two middle slopes use different trial levels. Weight the four slopes by 1, 2, 2 and 1, divide by six and advance half a second to 0.60677.',
-    245,
-    () =>
-      group(
-        text(88, 28, 'Time (s)'),
-        text(220, 28, 'Slope per second'),
-        text(351, 28, 'Weight'),
-        stages(0.5).slopes.map((s, i) =>
-          group(
-            text(27, 69 + i * 48, i + 1),
-            text(89, 69 + i * 48, [0, 0.25, 0.25, 0.5][i]),
-            line(295, 73 + i * 48, 295 + 140 * s, 73 + i * 48, blue, null, 6),
-            text(225, 62 + i * 48, s),
-            text(351, 69 + i * 48, [1, 2, 2, 1][i]),
-          ),
-        ),
-      ),
+    'Each purple segment shows one slope. The first number gives the stage and the second its weight. The trial fractions are 1, 0.75, 0.8125 and 0.59375. The weighted step ends just above the fourth trial at 0.60677.',
+    380,
+    trials,
+  ],
+  'adaptive-drain': [
+    'Accepted steps grow as the tank drains',
+    'The cross marks the rejected half-second trial. Ticks mark the start and each accepted time. The first accepted step takes 0.16 s. Euler step doubling with an allowance of 0.01 continues until less than 4% remains.',
+    300,
+    adapting,
   ],
   'retry-step': [
     'Reject the proposal and retry',
@@ -165,6 +330,12 @@ export default {
       );
     },
   ],
+  'two-rates': [
+    'A short-lived change limits the whole run',
+    'The fast part falls below 1% by 0.1 s. The top ruler uses 125 forward Euler steps of 0.032 s to keep it decaying. The bottom shows 16 steps of 0.25 s, stable for the slow part alone. Accuracy still needs checking.',
+    376,
+    twoRates,
+  ],
   'decay-pair': [
     'A stable step can still miss the answer',
     'Two half-second steps give 4 with forward Euler and 0.0625 with backward Euler. Exact storage is only 0.00248 of the start.',
@@ -180,19 +351,19 @@ export default {
           ...['forward', 'backward'].map((key, i) =>
             draw(
               decays.map((d) => [d.time, d[key]]),
-              i ? teal : blue,
+              i ? teal : orange,
               i ? '6 4' : null,
             ),
           ),
-          text(153, 70, 'Forward', blue),
+          text(153, 70, 'Forward', orange),
           text(153, 95, 'Backward', teal),
           text(152, 121, 'Exact', ink),
         ),
       ),
   ],
   'hot-neighbours': [
-    'Heat flows from the old row',
-    'With weights ¼, ½ and ¼ the centre falls to 5 K above reference. Its neighbours rise to 3 K. The end temperatures stay fixed.',
+    'Each new value reads three old values',
+    'With weights ¼, ½ and ¼ the centre falls to 5 K above reference. Its neighbours rise to 3 K. The end temperatures stay fixed. The arrows show which numbers are used. The heat itself moves outward from the hot centre.',
     206,
     () =>
       group(
@@ -204,6 +375,9 @@ export default {
           ),
         ),
         [1, 2, 3].map((i) => arrow(103 + i * 64, 78, 231, 148, i === 2 ? blue : teal)),
+        text(157, 116, '¼', teal),
+        text(249, 96, '½', blue),
+        text(305, 116, '¼', teal),
       ),
   ],
   'partial-differential-equations': [
@@ -232,16 +406,14 @@ export default {
   'offset-bowl': [
     'A long step can climb the far side',
     'A slope of −12 moves the offset from zero to 3 with a step factor of 0.25. At 0.6 the offset jumps to 7.2 and the score exceeds the starting score.',
-    270,
-    () =>
-      chart('Scaled offset', [0, 1.5, 3, 4.5, 6, 7.5], 'Score', [0, 10, 20, 30, 41], (x, y, draw) =>
-        group(
-          draw(sample(objective, 0, 7.5)),
-          [0, 3, 7.2].map((v) => dot(x(v), y(objective(v)))),
-          text(166, 66, 'Start at 0'),
-          text(233, 134, 'Target · 3'),
-        ),
-      ),
+    367,
+    offsetMoves,
+  ],
+  'two-valleys': [
+    'Two starts lead to different minima',
+    'On this example score curve, twelve downhill steps with factor 0.01 from −1.75 settle near −1 with score 27. From 2.65 the same rule reaches the deeper valley near 2 with score nearly zero. Arrows link each start to its result.',
+    318,
+    valleys,
   ],
   'feasible-wall': [
     'Stop at the last allowed offset',
@@ -261,14 +433,14 @@ export default {
   ],
   'volume-trend': [
     'Three runs give two changes',
-    'From 4 to 2 to 1 second the volume falls from 8.40 to 8.10 to 8.025 m³. The changes have ratio four, consistent with second order.',
-    270,
-    () => trend(false),
+    'From 4 to 2 to 1 second the volume falls from 8.40 to 8.10 to 8.025 m³. The changes of −0.30 and −0.075 m³ have ratio four, consistent with second order.',
+    320,
+    changes,
   ],
   'limit-gap': [
     'Estimate the missing last step',
     'If the same trend continues, subtract 0.075/3 from the last volume. The estimated zero-step limit is 8.000 m³. The dashed curve assumes second order.',
     270,
-    () => trend(true),
+    limitGap,
   ],
 };

@@ -157,7 +157,10 @@ export function diffuseRod(intervals, largeStep = false, seeded = largeStep) {
   }
   const profile = state.map((value, i) => ({ x: i * spacing, value, exact: exactAt(i * spacing) }));
   const error = Math.max(...profile.map(({ value, exact: benchmark }) => Math.abs(value - benchmark)));
-  return { profile, initialAt, exactAt, duration, error, mu, steps, spacing, updates: steps * interior.length };
+  // The added sine has grid index intervals - 1 and unit peak at an interior point.
+  const waveFactor = 1 - 4 * mu * Math.cos(Math.PI / (2 * intervals)) ** 2;
+  const waveSize = seed * Math.abs(waveFactor) ** steps;
+  return { profile, initialAt, exactAt, duration, error, mu, steps, spacing, updates: steps * interior.length, waveSize };
 }
 
 // Include actual knots as well as the common comparison grid. Otherwise a drawn
@@ -167,4 +170,16 @@ export function interpolationProfile(intervals) {
   const grid = Array.from({ length: 401 }, (_, i) => i / 200 - 1);
   const positions = [...new Set([...grid, ...nodes.map(node => node.x)])].sort((a, b) => a - b);
   return { nodes, profile: positions.map(x => ({ x, exact: rungeValue(x), ...sample(x) })) };
+}
+
+export function endpointProfile(rate) {
+  const rows = Array.from({ length: 57 }, (_, i) => {
+    const steps = i + 8;
+    const end = decayComparison(rate, steps).trace.at(-1);
+    return { steps, forward: Math.log10(Math.abs(end.forward - end.exact)), rk4: Math.log10(Math.abs(end.rk4 - end.exact)) };
+  });
+  const errors = rows.flatMap(({forward, rk4}) => [forward, rk4]);
+  const low = Math.floor(Math.min(...errors) - 0.15);
+  const high = Math.ceil(Math.max(...errors) + 0.4);
+  return { rows, low, high };
 }

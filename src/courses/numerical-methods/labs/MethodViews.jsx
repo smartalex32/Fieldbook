@@ -55,7 +55,11 @@ export function Halvings({ trace, iterations, setIterations, exact }) {
           )}
         />
       </PlotStage>
-      <PlotStage formula="Distance to the root" status="Log scale">
+      <PlotStage
+        formula="Distance to the root"
+        status="Log scale"
+        captionLeft="The dashed line shows the bound. The solid line shows the actual miss."
+      >
         <Trace
           label="Bound and actual miss at every halving"
           xLabel="Halvings"
@@ -73,7 +77,6 @@ export function Halvings({ trace, iterations, setIterations, exact }) {
             { data: trace.map((r) => [r.iteration, Math.log10(Math.abs(r.midpoint - exact))]), tone: tone.blue },
           ]}
         />
-        <p className="lab-caption">Dashed line for the bound, solid line for the actual miss.</p>
       </PlotStage>
     </NumericLab>
   );
@@ -81,7 +84,16 @@ export function Halvings({ trace, iterations, setIterations, exact }) {
 
 export function StableError({ run, seeded }) {
   return (
-    <PlotStage formula="Stable step with the same starting wave" status={sci(run.error) + ' K'}>
+    <PlotStage
+      formula={seeded ? 'Same start with a stable step' : 'Error of this run, magnified'}
+      captionLeft={
+        'A millikelvin (mK) is one thousandth of a kelvin. ' +
+        (seeded
+          ? 'The smaller step keeps the error small even with the short wave present.'
+          : 'The starting shape is a smooth sine wave.')
+      }
+      status={sci(run.error) + ' K'}
+    >
       <Trace
         label="Magnified stable solution minus exact temperature"
         xLabel="Position (m)"
@@ -92,10 +104,6 @@ export function StableError({ run, seeded }) {
         yTicks={[-2, -1, 0]}
         lines={[{ data: run.profile.map((r) => [r.x, 1000 * (r.value - r.exact)]), tone: tone.blue }]}
       />
-      <p className="lab-caption">
-        A millikelvin (mK) is one thousandth of a kelvin.{' '}
-        {seeded ? 'The smaller step keeps the error small even with the short wave present.' : 'The starting shape is a smooth sine wave.'}
-      </p>
     </PlotStage>
   );
 }

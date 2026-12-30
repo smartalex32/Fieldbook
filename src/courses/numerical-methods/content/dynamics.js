@@ -37,7 +37,13 @@ export const dynamicsLessons = [
       'Combine slopes from inside the step': 'four-slopes',
     },
     concepts: [
-      { title: 'Specify the state and its rate', text: math`Start at one unit of storage. At a loss of one unit per second the first half-second would take away half a unit if the rate stayed fixed. An ordinary differential equation (ODE) uses one independent variable, here time $t$. An initial-value problem specifies $y'=f(t,y)$ and $y(t_0)=y_0$. The state may be a vector. Forward Euler advances $y_{n+1}=y_n+h f(t_n,y_n)$, where $h$ is the step in seconds and $f$ has units of state per second. Smoothness gives a one-step defect $O(h^2)$ from exact starting data. Across a fixed interval, under appropriate regularity and stability, global error is $O(h)$.` },
+      { title: 'Specify the state and its rate', text: math`Start with a full tank. Let $y$ be the fraction left and $t$ the time in seconds. In this model the loss per second is proportional to the amount left, so $y'=-ky$ with decay rate $k$ in reciprocal seconds. Starting at 1 with $k=1$, the initial slope is −1 per second. Hold that slope for half a second and the fraction falls to 0.5. The real slope changes as the tank empties, so the exact fraction $e^{-kt}$ falls more slowly.
+
+An **ordinary differential equation** (ODE) gives a rule for change with respect to one independent variable, here time. An **initial-value problem** gives both the rule $y'=f(t,y)$ and the starting value $y(t_0)=y_0$. The state can contain several numbers.
+
+**Forward Euler** uses the current rate for the whole step. Its update is $y_{n+1}=y_n+h f(t_n,y_n)$, where $h$ is the step in seconds and $f$ has units of state per second.
+
+Once the steps are small, halving the step cuts the miss made in one step to about a quarter. But you need twice as many steps to reach the same time, so the total miss typically only halves. That is why Euler is called first order. For smooth solutions and stable steps the one-step error from an exact start is $O(h^2)$ and the error over a fixed time is $O(h)$.` },
       { title: 'Combine slopes from inside the step', text: math`Try the slope at the start, twice at the middle using different trial levels, and once at the end. Classical fourth-order Runge–Kutta (RK4) uses four slopes to estimate how the state changes during a step. It checks the slope at the start, at two estimates of the midpoint, and at an estimate of the end. Here $k_i$ are rates, so multiply by $h$ to get state increments.
 
 $$
@@ -48,7 +54,9 @@ y_{\mathrm{next}} &= y+h(k_1+2k_2+2k_3+k_4)/6.
 \end{aligned}
 $$
 
-For a sufficiently smooth problem the local defect is $O(h^5)$ and global error over a fixed interval is $O(h^4)$. Extra evaluations per step can pay off if fewer steps achieve the same error.` },
+Try a half-second step with the same tank and rate 1 per second. The first slope of −1 gives a trial fraction of 0.75 after a quarter second. Use the slope there, −0.75, to try again from the start. This time the middle fraction is 0.8125. Its slope gives the end trial of 0.59375. The weighted combination of all four slopes gives 0.60677.
+
+For a sufficiently smooth problem the local defect is $O(h^5)$ and global error over a fixed interval is $O(h^4)$. Once the steps are small, doubling their number over the same interval typically cuts the RK4 error to about one sixteenth. The lab spaces each doubling equally. On its logarithmic error axis a fall of one unit means ten times less error.` },
       { title: 'Use the same quantity of interest', text: 'Compare at the same final time and with the same initial conditions. Report absolute error against an exact solution or independently verified reference. Count rate evaluations and factorisation work where relevant. Endpoint accuracy can hide intermediate excursions, so also inspect the time trace when its shape affects the decision.' },
     ],
     examples: [
@@ -73,6 +81,7 @@ For a sufficiently smooth problem the local defect is $O(h^5)$ and global error 
     mainFigure: 'retry-step',
     figureAfter: 'Estimate error while advancing',
     conceptFigures: {
+      'Estimate error while advancing': 'adaptive-drain',
       'Scale the budget by component': 'scale-floor',
     },
     lab: 'local-budget',
@@ -80,7 +89,11 @@ For a sufficiently smooth problem the local defect is $O(h^5)$ and global error 
     labPrompt: 'Compare the allowances at 20 m³ and 30 m³. If the miss grew to 3.5 L, which trial would you retry?',
     labModelNote: 'The estimated miss stays at 0.003 m³. Passing this local check cannot guarantee the final answer.',
     concepts: [
-      { title: 'Estimate error while advancing', text: math`An **embedded Runge–Kutta pair** uses many of the same rate calculations to make two predictions for the end of a step. The two predictions use formulas whose errors shrink at different rates as the step gets smaller. Their difference estimates local error. Step doubling offers another approach. Compare one step of size $h$ with two of size $h/2$ starting from the same state. For a fixed-step method of order $p$ in its local asymptotic regime, dividing the magnitude of their difference by $2^p-1$ estimates the error of the two half steps.` },
+      { title: 'Estimate error while advancing', text: math`An **embedded Runge–Kutta pair** uses many of the same rate calculations to make two predictions for the end of a step. The two predictions use formulas whose errors shrink at different rates as the step gets smaller. Their difference estimates local error. Step doubling offers another approach. Compare one step of size $h$ with two of size $h/2$ starting from the same state. For a fixed-step method of order $p$ in its local asymptotic regime, dividing the magnitude of their difference by $2^p-1$ estimates the error of the two half steps.
+
+For the draining tank at a rate of 1 per second, try forward Euler with a 0.5 s step. One step gives 0.5 and two half steps give 0.5625. Their difference, 0.0625, exceeds the allowed miss of 0.01 in the fraction left. Reject the step and retry from the same starting point. Accept the two-half-step value when the difference fits the allowance.
+
+For this first-order method the local miss scales roughly with the square of the step. Multiply the current step by 0.8 times the square root of the allowance divided by the estimated miss. The factor 0.8 leaves room for error. Limit growth to a doubling. The first retry takes 0.16 s. As the tank empties more slowly, longer steps fit the same allowance. The same test works in litres. A 3 L miss exceeds a 2 L allowance, so retry the step.` },
       { title: 'Scale the budget by component', text: math`Add a fixed allowance to the percentage allowance before dividing the estimated one-step miss by the total budget. A typical scale for component $i$ is $\mathrm{atol}_i+\mathrm{rtol}|y_i|$, in its state units. Normalise each estimated local error by a corresponding scale and combine the ratios in a norm. If that measure exceeds one, reject the step and try a smaller one. Otherwise accept the step and propose a new step with a safety factor and bounded growth. Near zero the absolute tolerance dominates. Implementations can differ in where they evaluate the scale or which norm they use.` },
       { title: 'Check the quantity used for the decision', text: 'SciPy solve_ivp defaults to RK45, an embedded 5(4) pair. Its rtol and atol control local error estimates. Output times requested through t_eval can be interpolated values, distinct from the internal steps. These tolerances do not bound the accumulated endpoint error. A tighter tolerance run can expose it in an endpoint or threshold time. Known jumps should be handled by splitting the integration. Event detection by sign changes can miss multiple crossings within one step.',
         details: 'Reproduce the tolerance comparison for the ideal drawdown with initial volume 1 m³ and decay rate 1 s⁻¹. With SciPy, call `solve_ivp(lambda t, v: -v, (0, 4), [1], rtol=1e-3, atol=1e-6)` in seconds and cubic metres. Repeat with `rtol=1e-6, atol=1e-9`. Record `nfev` and absolute endpoint error against 0.01831563889 m³. Compare integration work and endpoint error with no requested output grid.' },
@@ -110,11 +123,14 @@ For a sufficiently smooth problem the local defect is $O(h^5)$ and global error 
     mainFigure: 'factor-strip',
     figureAfter: 'Predict perturbation growth from a test equation',
     conceptFigures: {
+      'Separate fast stability limits from slow accuracy targets': 'two-rates',
       'Implicit steps trade solves for stability': 'decay-pair',
     },
     concepts: [
-      { title: 'Predict perturbation growth from a test equation', text: math`A multiplier below −1 flips the sign of a disturbance and increases its size. For $y'=\lambda y$ with $\lambda=-k<0$, exact magnitudes decay. A one-step recurrence $y_{n+1}=R(h\lambda)y_n$ defines an amplification factor $R$. Forward Euler has $R(z)=1+z$, so $0<kh<2$ gives decay, $kh=2$ gives alternating magnitude one, and $kh>2$ gives growing oscillations. For RK4, $R(z)=1+z+z^2/2+z^3/6+z^4/24$. Its stable interval on the negative real axis extends to about $z=-2.785$ with magnitude one at the boundary.` },
-      { title: 'Separate fast stability limits from slow accuracy targets', text: 'A problem is **stiff** when a fast-decaying part forces an explicit method to take much smaller steps than the slower changes you want to measure would need. A slow storage mode and a rapidly decaying actuator mode may coexist. Even after the fast transient seems absent, perturbations in that mode may grow if outside the method’s stability region. Compare work with an implicit method before assuming a small accepted step is required for accuracy.' },
+      { title: 'Predict perturbation growth from a test equation', text: math`A multiplier below −1 flips the sign of a disturbance and increases its size. For $y'=\lambda y$ with $\lambda=-k<0$, exact magnitudes decay. Write $z=h\lambda=-kh$ for the signed rate times the step. A one-step recurrence $y_{n+1}=R(h\lambda)y_n$ defines an amplification factor $R$. Forward Euler has $R(z)=1+z$, so $0<kh<2$ gives decay, $kh=2$ gives alternating magnitude one, and $kh>2$ gives growing oscillations. For RK4, $R(z)=1+z+z^2/2+z^3/6+z^4/24$. Its stable interval on the negative real axis extends to about $z=-2.785$ with magnitude one at the boundary.
+
+An **explicit step** works out the new value from numbers you already have. An **implicit step** puts the unknown new value in the equation you must solve. **Backward Euler** uses the slope at the end of the step. For the tank, $y_{n+1}=y_n-kh y_{n+1}$. Collect the unknown terms to get $(1+kh)y_{n+1}=y_n$, so $y_{n+1}=y_n/(1+kh)$. With $kh=3$, the multiplier is 0.25. Compare that with −2 for forward Euler and 1.375 for RK4.` },
+      { title: 'Separate fast stability limits from slow accuracy targets', text: 'A problem is **stiff** when a fast-decaying part forces an explicit method to take much smaller steps than the slower changes you want to measure would need. Imagine two parts decaying at rates of 1 and 50 per second. The slow part changes over seconds. The fast part nearly disappears in the first tenth of a second, but forward Euler still needs a step below 2/50 = 0.04 s to keep disturbances in that part shrinking. That means more than 100 steps over four seconds. Even after the fast transient seems absent, perturbations in that mode may grow if outside the method’s stability region. Compare work with an implicit method before assuming a small accepted step is required for accuracy.' },
       { title: 'Implicit steps trade solves for stability', text: math`Backward Euler uses $y_{n+1}=y_n+h f(t_{n+1},y_{n+1})$. Its scalar decay factor is $1/(1+kh)$, strictly between zero and one for $kh>0$. General systems require linear or nonlinear solves, often using a Jacobian (matrix of partial derivatives of the rates). SciPy offers Radau and BDF methods for stiff problems. Compare work, residuals of the implicit solves and time-refinement error before accepting a result.` },
     ],
     examples: [
