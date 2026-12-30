@@ -151,8 +151,8 @@ function Drift() {
           ))}
         </g>
       ))}
-      {path('M196 80V89H330V80', c.danger)}
-      {text(263, 112, 'Drift · one removed', c.danger)}
+      {path('M68 80V89H330V80', c.danger)}
+      {text(199, 112, 'Drift · one server missing', c.danger)}
       {['Compare with target', 'Always create 3'].map((label, i) => (
         <g key={label} transform={'translate(0 ' + (153 + 84 * i) + ')'}>
           {text(10, 0, label, c.ink, 'start')}
@@ -195,7 +195,7 @@ export const paths = {
   ],
   'drift-count': [
     'What happens when one server disappears?',
-    'The previous record shows three. A fresh check finds two. Comparing with the target adds one. A script that always creates three leaves five. A script can also check first.',
+    'The target is three servers. The previous record still shows three, but only two are running. Comparing the live count with the target adds one. A script that always creates three leaves five. A script can also check first.',
     313,
     Drift,
   ],

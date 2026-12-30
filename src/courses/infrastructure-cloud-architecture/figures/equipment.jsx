@@ -291,10 +291,13 @@ function DataCentre() {
       </Label>
       <Cross x={281} y={51} size={11} />
       <Wire d="M200 80V96M95 96H305M95 96V146M305 96V146" tone={c.muted} dash="5 4" />
-      <Cross x={95} y={143} />
-      <Cross x={305} y={143} />
+      <Cross x={95} y={117} />
+      <Cross x={305} y={117} />
       <Rack x={40} y={150 - 4} label="Rack A" feed="feed A" />
       <Rack x={250} y={150 - 4} label="Rack B" feed="feed B" />
+      <Label x={200} y={194} size={14} tone={control}>
+        Shared
+      </Label>
       <Box x={156} y={209} w={88} h={53} lines={['Upstream', 'switch']} tone={control} size={14} />
       <Wire d="M140 238H156M244 238H260" tone={c.muted} dash="3 3" />
       <Label x={200} y={299} tone={fault}>

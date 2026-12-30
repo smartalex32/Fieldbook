@@ -230,7 +230,7 @@ export const hosts = {
   ],
   'data-centre-dependencies': [
     'Trace both cables back',
-    'The failed panel cuts both feeds. All eight servers and both rack switches lose power. The upstream switch still has power, but both racks have gone silent.',
+    'The failed panel cuts both feeds. All eight servers and both rack switches lose power. The upstream switch still has power. Both racks also share that switch, so losing it would cut the network to both even with the power on.',
     310,
     DataCentre,
   ],
