@@ -4,7 +4,7 @@ import { Axes } from '../../../components/lab/PlotKit.jsx';
 import { SectionPlot, T } from '../../../components/lab/SystemPlot.jsx';
 import { Lab, Mark, Plane, Segment, Select, Slider, polygonPoints } from './GeometryLab.jsx';
 import { sitesAt } from './constructions.js';
-import { quadrilateralDelaunay, voronoiCells } from './planar.js';
+import { cellJunctions, minimumMeshAngle, quadrilateralDelaunay, voronoiCells } from './planar.js';
 import { scanSensors, buildPointTree, collisionFixture, queryPointTree } from './spatial.js';
 
 const names = ['A', 'B', 'C', 'D'];
@@ -25,9 +25,10 @@ export function ProximityLab({ initialView = 'both' }) {
     status={cellsOnly ? (squared < 8 ? 'D nearest' : 'Centre tie') : tie ? 'Four-site tie' : 'Unique diagonal'}
     finding={cellsOnly ? "At the origin A, B and C each give 8 m². D gives " + squared + " m². Closest at the centre: " + owners + "." : tie
       ? 'The four sites lie on one empty circle. The cells meet at its centre. Either diagonal works, but only ' + chosen + ' enters the mesh.'
-      : 'Moving D changes the closest site in part of the square. Only ' + chosen + ' passes the empty-circle test.'}
-    legend={view === 'cells' ? null : [['Chosen ' + chosen, c.primary, 'dashed'],
-      ...(tie ? [['Alternative ' + diagonalName(result.choices[1]), c.accent, 'dotted']] : [])]}
+      : squared < 8 ? 'D is inside the circle through A, B and C (' + squared + ' m² < 8 m²), so B–D is used.'
+      : 'D is outside the circle through A, B and C (13 m² > 8 m²), so A–C stays.'}
+    legend={view === 'cells' ? [['Origin', c.ink, 'open'], ['Cell junction', c.accent, 'dot']] : [['Chosen ' + chosen, c.primary, 'solid'], ['Circle through A, B and C', c.muted, 'solid'], ['Centre', c.ink, 'open'],
+      ...(tie ? [['Alternative ' + diagonalName(result.choices[1]), c.accent, 'dashed']] : [])]}
     controls={<>
       <Select name="Diagram layers" value={view} onChange={setView}
         options={ [['cells', 'Voronoi cells'], ['triangles', 'Delaunay edges'], ['both', 'Both']] } />
@@ -36,10 +37,12 @@ export function ProximityLab({ initialView = 'both' }) {
     items={[['Squared distance to D from centre', squared + ' m²'], ['Closest at centre', owners],
       ...(!cellsOnly ? [['Chosen diagonal', diagonalName(result.diagonal)],
       ['Exact admissible diagonals', result.choices.map(diagonalName).join(', ')],
-      ['Triangles in chosen mesh', result.faces.length]] : []),
+      ['Triangles in chosen mesh', result.faces.length],
+      ['Smallest angle with AC', minimumMeshAngle(sites,[0,2]).toFixed(1) + '°'],
+      ['Smallest angle with BD', minimumMeshAngle(sites,[1,3]).toFixed(1) + '°']] : []),
       ['Cell clipping window', '−4 to 4 m'],
     ]}
-    note={cellsOnly ? 'The ring marks the origin. Distances use four distinct sites on a flat map. Edges stop at the window even when the cells continue.' : "Four distinct convex integer sites. Voronoi edges are rounded, clipped constructions. The Delaunay diagonal uses exact in-circle signs. At a tie it selects the diagonal beginning at the lexicographically smallest hull site."}
+    note="The four sites have whole-number coordinates, so the circle test is exact. In a tie the lab picks the diagonal from the leftmost site, and the lowest one if two are equally far left. Cell edges are cut off at the window."
   >
     <Plane label={cellsOnly ? 'Nearest to the origin: ' + owners : 'Chosen diagonal ' + chosen}
       domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]}>
@@ -49,16 +52,17 @@ export function ProximityLab({ initialView = 'both' }) {
         {!cellsOnly && <>
           <circle cx={x(0)} cy={y(0)} r={x(Math.hypot(...sites[0])) - x(0)}
             fill="none" stroke={c.muted} strokeWidth="1.5" />
-          <circle cx={x(0)} cy={y(0)} r="6" fill={c.plot} stroke={c.ink} strokeWidth="2" />
+          <circle cx={x(0)} cy={y(0)} r="6" fill="none" stroke={c.ink} strokeWidth="2" />
         </>}
         {view !== 'cells' && <>
           <polygon points={polygonPoints(result.hull.map(id => sites[id]), x, y)} fill="none"
             stroke={c.primary} strokeWidth="2" />
           {tie && <polyline points={polygonPoints(result.choices[1].map(id => sites[id]), x, y)}
-            fill="none" stroke={c.accent} strokeWidth="2.5" strokeDasharray="2 3" />}
-          <Segment points={result.diagonal.map(id => sites[id])} x={x} y={y} width={3} dashed />
+            fill="none" stroke={c.accent} strokeWidth="2.5" strokeDasharray="5 3" />}
+          <Segment points={result.diagonal.map(id => sites[id])} x={x} y={y} width={3} />
         </>}
-        {cellsOnly && <circle cx={x(0)} cy={y(0)} r="6" stroke={c.ink} strokeWidth="2" fill={c.plot} />}
+        {cellsOnly && <circle cx={x(0)} cy={y(0)} r="6" stroke={c.ink} strokeWidth="2" fill="none" />}
+        {view !== "triangles" && cellJunctions(cells,4).map((point,i)=><Mark key={i} point={point} x={x} y={y} tone={c.accent}/>)}
         {sites.map((site, i) => <Mark key={i} point={site} x={x} y={y} label={names[i]} square={i === 3} />)}
       </g>}
     </Plane>

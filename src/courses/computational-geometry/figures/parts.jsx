@@ -31,14 +31,14 @@ export function plane(ox, oy, scale) {
       />
     );
   }
-  function shape(points, tone = blue, opacity = 0.14, dashed = false) {
+  function shape(points, tone = blue, opacity = 0.14, dashed = false, width = 2) {
     return (
       <polygon
         points={project(points)}
         fill={tone}
         fillOpacity={opacity}
         stroke={tone}
-        strokeWidth="2"
+        strokeWidth={width}
         strokeDasharray={dashed ? '5 4' : undefined}
       />
     );

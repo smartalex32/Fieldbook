@@ -5,7 +5,7 @@ import katex from 'katex';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/computational-geometry/course.js';
 import {
-  containmentTrace, convexHull, hullFixture, inCircle, orientation, polygonContainment, quadrilateralDelaunay,
+  cellJunctions, minimumMeshAngle, containmentTrace, convexHull, hullFixture, inCircle, orientation, polygonContainment, quadrilateralDelaunay,
   segmentIntersection, triangulateEars, twiceArea, voronoiCells,
 } from '../src/courses/computational-geometry/labs/planar.js';
 import { buildPointTree, collisionFixture, queryPointTree } from '../src/courses/computational-geometry/labs/spatial.js';
@@ -226,6 +226,21 @@ test('cocircular sites offer two diagonals but the chosen triangulation has only
     }
   }
   assert.equal(quadrilateralDelaunay([a, b, a, b]), null);
+});
+
+test('cell junctions coalesce exactly when both mesh minimum angles agree', () => {
+  for (const h of [0,1,2,3]) {
+    const sites = sitesAt(h);
+    const corners = cellJunctions(voronoiCells(sites,-4,4),4);
+    assert.equal(corners.length, h === 2 ? 1 : 2);
+    const ac = minimumMeshAngle(sites,[0,2]);
+    const bd = minimumMeshAngle(sites,[1,3]);
+    if (h === 2) {
+      close(ac,45);
+      close(bd,45);
+      close(Math.hypot(...corners[0]),0);
+    } else assert.ok(h < 2 ? ac < bd : ac > bd);
+  }
 });
 
 test('clipped Voronoi cells reproduce the analytic bisectors and reject duplicate sites', () => {

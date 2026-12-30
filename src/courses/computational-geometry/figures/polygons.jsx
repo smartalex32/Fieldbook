@@ -236,13 +236,14 @@ export function SurveyWall({split=false}){
  </>
 }
 
+const pairSites = [[-2,0],[2,0]];
 function Territory({ mode }) {
   const p = plane(200, 142, 38),
     [left, right] = voronoiCells(pairSites, -3, 3);
   return (
     <>
-      {p.shape(left)}
-      {mode === 'stations' && p.shape(right, teal)}
+      {p.shape(left,blue,.14,false,0)}
+      {mode === 'stations' && p.shape(right,teal,.14,false,0)}
       {p.line(
         [
           [0, -3],
@@ -262,7 +263,7 @@ function Territory({ mode }) {
       ) : (
         <>
           {p.line(pairSites, grey)}
-          {p.dot([mode === 'stations' ? 1 : -1, 0], mode === 'stations' ? 'Playground' : 'x = −1 m', 0, -38)}
+          {p.dot([mode === 'stations' ? 1 : -1, 0], mode === 'stations' ? 'Playground' : 'x = −1 m', mode==='stations'?20:0, -22)}
           {p.text([-1.5, -1.6], mode === 'stations' ? 'To A · 3 m' : 'A closer')}
           {p.text([1.5, -1.6], mode === 'stations' ? 'To B · 1 m' : 'B closer')}
         </>
@@ -294,7 +295,7 @@ function FourSites({ mode }) {
             <>
               {p.shape(sites.slice(0, 3))}
               {p.line([[0, 0], sites[3]], orange)}
-              {p.dot([0, 0], 'Centre', -35, 16, grey)}
+              {p.dot([0, 0], 'Centre', 43, 24, grey)}
             </>
           ) : (
             <>
@@ -322,7 +323,7 @@ function FourSites({ mode }) {
         </>
       )}
       {sites.map((v, i) => (
-        <g key={i}>{p.dot(v, 'ABCD'[i], v[0] * 9, 0, i === 3 ? orange : blue)}</g>
+        <g key={i}>{p.dot(v, 'ABCD'[i], mode==='disk' && i===3?5:v[0]*9, mode==='disk' && i===3?-16:0, i === 3 ? orange : blue)}</g>
       ))}
     </>
   );
@@ -415,7 +416,7 @@ export default {
   ],
   'neighbours-only': [
     'A shared point is different from an edge',
-    'The four stations at (±2, ±2) m lie √8 m from the centre. A and C share only that point. A and B share a whole boundary ray.',
+    'The four stations at (±2, ±2) m lie √8 m from the centre. A and C share only that point. A and B share a whole boundary ray. Dashed links join stations whose territories share an edge.',
     272,
     () => <FourSites mode="cells" />,
   ],
@@ -439,7 +440,7 @@ export default {
   ],
   'choose-diagonal': [
     'One mesh at a four-way tie',
-    'With D at (−2, 2) m either diagonal measures √32 m. Use solid AC for two triangles. Dashed BD is an alternative, never a third edge across them.',
+    'All four sites are √8 m from the centre, so they lie on one circle and none is inside it. Either diagonal is allowed. The circle test decides this, regardless of the diagonal length. Use solid AC for two triangles. Dashed BD is an alternative, never a third edge across them.',
     270,
     () => <FourSites mode="choice" />,
   ],
