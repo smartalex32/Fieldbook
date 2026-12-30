@@ -84,22 +84,23 @@ function IdentityCheck() {
       {arrow(313, 75, 68, 75, c.violet)}
       {text(191, 99, '2 · Temporary pass')}
       {path('M18 129H382', c.grid)}
-      {text(200, 156, '3 · Check each read against the role')}
+      {text(200, 156, '3 · Storage checks each read')}
       {['Tile 17', 'Raw file'].map((item, i) => (
-        <g key={item} transform={'translate(0 ' + (200 + 67 * i) + ')'}>
-          {device(47, 0)}
-          {arrow(70, 0, 139, 0)}
-          {device(165, 0, 'firewall', c.violet)}
-          {text(165, 32, i ? 'Denied' : 'Allowed', i ? c.danger : c.secondary)}
-          {arrow(190, 0, i ? 221 : 265, 0, i ? c.danger : c.secondary)}
-          {i === 1 && (
-            <>
-              {mark(232, 0, false)}
-              {path('M244 0H268', c.axis, '4 4')}
-            </>
-          )}
-          {i ? disc(289, 0, c.muted) : tile(289, 0)}
-          {text(322, 5, item, c.ink, 'start')}
+        <g key={item} transform={'translate(0 ' + (214 + 97 * i) + ')'}>
+          {device(30, 0)}
+          {path('M51 0H63', c.violet)}
+          {frame(63, -15, 49, 30, c.violet)}
+          {text(87, 5, 'Pass', c.violet)}
+          {arrow(112, 0, 139, 0, c.violet)}
+          {frame(141, -34, 117, 68, c.violet)}
+          {text(153, -9, 'Identity', c.ink, 'start')}
+          {mark(237, -14, true)}
+          {text(153, 19, 'Role', c.ink, 'start')}
+          {mark(237, 14, i === 0)}
+          {i ? path('M261 0H315', c.axis, '4 4') : arrow(261, 0, 315, 0, c.secondary)}
+          {text(340, -26, item)}
+          {i ? disc(340, 0, c.muted) : tile(340, 0)}
+          {text(340, 37, i ? 'Denied' : 'Allowed', i ? c.danger : c.secondary)}
         </g>
       ))}
     </>
@@ -113,20 +114,20 @@ function Authority() {
         <g key={identity} transform={'translate(0 ' + (i * 149 + 3) + ')'}>
           {frame(9, 11, 136, 125, c.violet)}
           {path('M65 19H89', c.violet, undefined, 4)}
-          {device(77, 47, i ? 'server' : 'laptop')}
-          {text(77, 87, identity)}
-          {text(77, 113, i ? 'Data plane' : 'Control plane', c.violet)}
+          {device(77, 60, i ? 'server' : 'laptop')}
+          {text(77, 103, identity)}
           {['Change version', 'Read input'].map((action, j) => {
             const pass = i === j;
             const y = 42 + 65 * j;
             return (
               <g key={action}>
-                {arrow(145, y, 197, y, pass ? c.secondary : c.danger)}
-                {mark(210, y, pass)}
-                {path('M222 ' + y + 'H242', pass ? c.secondary : c.axis, pass ? undefined : '4 4')}
-                {j ? disc(261, y) : device(261, y)}
-                {text(286, y - 4, action, c.ink, 'start', 14)}
-                {text(286, y + 16, pass ? 'Allowed' : 'Denied', pass ? c.secondary : c.danger, 'start', 14)}
+                {arrow(145, y, 180, y, pass ? c.secondary : c.danger)}
+                {mark(194, y, pass)}
+                {path('M207 ' + y + 'H221', pass ? c.secondary : c.axis, pass ? undefined : '4 4')}
+                {j ? disc(242, y) : device(242, y)}
+                {text(268, y - 15, action, c.ink, 'start')}
+                {text(268, y + 5, j ? 'Data plane' : 'Control plane', c.violet, 'start', 14)}
+                {text(268, y + 25, pass ? 'Allowed' : 'Denied', pass ? c.secondary : c.danger, 'start', 14)}
               </g>
             );
           })}
@@ -182,13 +183,13 @@ export const paths = {
   ],
   'identity-check': [
     'One worker makes two requests',
-    'The issuer checks the worker and returns a temporary credential. Both reads present that same proof. The role permits tile 17. The raw file stays out of reach.',
-    316,
+    'The issuer gives the worker a temporary pass. Storage accepts the worker’s identity on both requests. It then checks the role. The role allows the worker to read tile 17 and denies access to the raw file.',
+    365,
     IdentityCheck,
   ],
   'two-identities': [
     'Which identity can change the version?',
-    'The deployment identity can change the version. Its input read is denied. The worker can read the approved input and cannot change the version.',
+    'Changing the version is a control plane action. Only the deployment identity can do it here. Reading the input is a data plane action. Only the worker has permission to read it.',
     305,
     Authority,
   ],

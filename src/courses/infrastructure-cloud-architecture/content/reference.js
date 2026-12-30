@@ -45,6 +45,7 @@ export const glossary = [
   [['IAM', 'Identity and Access Management'], 'Identity, policies and controls that decide who can perform which actions on which resources.'],
   [['Role'], 'A named set of permissions.'],
   [['Role binding', 'binding'], 'A rule granting a role to an identity for a particular scope.'],
+  [['Temporary credential'], 'A digital pass that proves an identity for a limited time.'],
   [['Issuer'], 'The service that makes a claim about an identity.'],
   [['Audience'], 'The intended recipient of an identity claim.'],
   [['Failover'], 'Moving work to a surviving resource after a failure.'],
