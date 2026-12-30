@@ -1,10 +1,12 @@
 import React from 'react';
+import './shift.css';
 import { blue, teal, orange, ink, red, violet, text, dot, line, arrow, box, group, chart } from './parts.jsx';
 
 import { hours, pivotWalk, reward, shift, shiftScores } from '../labs/illustrations.js';
 import { barrierPlan } from '../labs/linear-model.js';
 
 const path = [50, 10, 4, 2, 1, 0.4, 0.1, 0.02].map(barrierPlan);
+const [lastX, lastY] = path.at(-1);
 const plan = shift();
 const [origin, first, last] = pivotWalk();
 function region(mode) {
@@ -54,7 +56,8 @@ function region(mode) {
             trace(path, orange),
             path.map(([a, b]) => dot(x(a), y(b), orange, 4)),
             text(156, y(0.75), 'Start · τ = 50'),
-            text(368, y(3.6), 'τ = 0.02', orange, 'end'),
+            line(x(lastX) + 5, y(lastY) - 4, x(3.5), y(3.35), orange, undefined, 1.5),
+            text(x(3.6), y(3.35), 'τ = 0.02', orange, 'start'),
           ),
         mode !== 'inside' && dot(x(mark[0]), y(mark[1]), mode === 'outside' ? red : orange, 6),
         !detail &&
@@ -74,7 +77,7 @@ function region(mode) {
             text(110, y(1.5), 'Allowed', violet),
             line(140, y(1.56), x(2.25), y(2.36), violet, undefined, 1.5),
             dot(x(2.25), y(2.36), violet, 3),
-            text(290, y(2.7), '(3, 2)'),
+            text(x(mark[0]) + 21, y(mark[1]) + 18, '(3, 2)', ink, 'start'),
           ),
         mode === 'walk' &&
           group(
@@ -106,15 +109,18 @@ export default {
     'Two batches of each kind',
     'Inspection takes 4 operator-hours and 2 instrument-hours. Repair takes 2 and 4 respectively. Both totals are 6 hours.',
     213,
-    () =>
-      bars(
-        [
-          ['Operator', 4, 2],
-          ['Instrument', 2, 4],
-        ],
-        'Hours for each resource',
-        34,
-      ),
+    () => (
+      <g className="opt-shift-hours">
+        {bars(
+          [
+            ['Operator', 4, 2],
+            ['Instrument', 2, 4],
+          ],
+          'Hours for each resource',
+          34,
+        )}
+      </g>
+    ),
   ],
   'shift-slack': [
     'Which side has room to spare?',

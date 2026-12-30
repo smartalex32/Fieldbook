@@ -160,7 +160,9 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
         const place = plotLabels(left, right, top, bottom, vertices.map(([a, b]) => [x(a), y(b)]), obstacles);
         const message = shape === 'empty' ? 'Empty set' : shape === 'point' ? fit ? point(vertices[0]) : 'Only one feasible point'
           : shape === 'segment' ? 'Feasible segment' : null;
+        const topCorner = fit && shape === 'point' && vertices[0][1] === domain[1];
         const messageLabel = message && place(message, [
+          ...(topCorner ? [[left + 69, top + 54, 'start'], [left + 106, top + 18, 'start']] : []),
           ...(fit && shape === 'point' ? [
             [x(vertices[0][0]) + 15, y(vertices[0][1]) - 18, 'start'],
             [x(vertices[0][0]) + 46, y(vertices[0][1]) + 18, 'start'],
@@ -200,6 +202,8 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
           {contour && <line x1={x(contour[0][0])} y1={y(contour[0][1])} x2={x(contour[1][0])} y2={y(contour[1][1])}
             stroke="var(--text)" strokeWidth="1.6" strokeDasharray="12 5" />}
           {shape === 'segment' && <polyline points={toPoints(vertices)} stroke={color.lime} strokeWidth="6" strokeLinecap="round" />}
+          {topCorner && messageLabel && <line x1={left} y1={top} x2={messageLabel.x - 4} y2={messageLabel.y - 5}
+            stroke={color.lime} strokeWidth="1.5" />}
           {fit && shape === 'point' && <circle cx={x(vertices[0][0])} cy={y(vertices[0][1])} r="6" fill="none" stroke={color.lime} strokeWidth="2" />}
           {shape !== 'empty' && vertices.map(([a, b]) => <circle key={`${a},${b}`} cx={x(a)} cy={y(b)} r="3" fill={color.lime} />)}
           {edge && <line x1={x(maximizers[0][0])} y1={y(maximizers[0][1])} x2={x(maximizers[1][0])} y2={y(maximizers[1][1])}

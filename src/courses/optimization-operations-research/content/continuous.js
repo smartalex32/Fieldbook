@@ -25,7 +25,7 @@ export const continuous = [
       { title: 'Local improvement along the segment', text: 'Suppose a feasible point is locally best and a distant feasible point has strictly lower cost. Their segment lies in the feasible set. Convexity makes nearby points along it strictly better, contradicting the local minimum. Thus a local minimum is global in a convex minimisation. Strict convexity ensures uniqueness if a minimiser exists. Existence still needs a separate argument, such as continuity on a compact feasible set.' },
     ],
     examples: [{ title: 'Split a service load between two machines', text: math`Let $x,y$ be nonnegative normalised loads with $x+y=3$. The cost $x^2+2y^2$ has Hessian with diagonal entries 2 and 4 and zero off-diagonal entries. In direction $v=(v_1,v_2)$ its curvature is $2v_1^2+4v_2^2\ge0$, so the cost is convex. Substitute $y=3-x$ to get a quadratic whose derivative is $6x-12$. The stationary point on the line is $(2,1)$ and costs 6. Convexity and its feasible location certify it. Two end allocations have costs 18 and 9.` }],
-    questions: [{ prompt: 'A planner requires x² + y² ≥ 4. The points (0, 2) and (2, 0) both fit. Test their midpoint. Is the allowed set convex?', answer: 'The midpoint (1, 1) gives 1 + 1 = 2, below 4. The segment leaves the allowed set, so the set fails the convexity test.' }],
+    questions: [{ prompt: 'A planner requires x² + y² ≥ 9. The points (0, 3) and (3, 0) both fit. Test their midpoint. Is the allowed set convex?', answer: 'The midpoint (1.5, 1.5) gives 1.5² + 1.5² = 4.5, below 9. The segment leaves the allowed set, so the set fails the convexity test.' }],
     lab: 'objective-search',
     labOptions: { initialSurface: 'bowl' },
     labPrompt: 'Here the load rule has already been removed. Both settings can be negative. Each step moves both settings a short way downhill at the starting step size of 0.1. Step size sets how far. Try one step from (−1.2, 0.5) and from (1.2, 0.8), then try 20 steps from each. Do both starts head for the same lowest point? Why does the bowl have no other valley to stop in?',
@@ -76,7 +76,7 @@ export const continuous = [
 $$
 L(x,\lambda,\nu)=f(x)+\sum_i\lambda_i g_i(x)+\sum_j\nu_j h_j(x).
 $$
-The multipliers $\lambda_i\ge0$ price inequalities and the equality multipliers $\nu_j$ are free in sign. At an equality-constrained regular optimum the objective gradient can be offset by combinations of equality normals. Moving along the boundary then leaves the cost unchanged to first order.` },
+The multipliers $\lambda_i\ge0$ price inequalities and the equality multipliers $\nu_j$ are free in sign. If all the constraints are equalities and a **constraint qualification** holds at a local optimum, a combination of the equality normals balances the objective gradient. Moving along the boundary then leaves the cost unchanged to first order.` },
       { title: 'Four conditions at the candidate', text: math`The Karush–Kuhn–Tucker (KKT) conditions combine four checks.
 
 - Primal feasibility requires $g_i(x)\le0$ and $h_j(x)=0$.

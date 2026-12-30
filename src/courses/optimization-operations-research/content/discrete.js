@@ -37,8 +37,8 @@ export const discreteDecisions = [
     mainFigure: 'upgrade-grid',
     figureAfter: 'Branch to cover the integer cases',
     conceptFigures: {
-      'Keep the incumbent and open-node bounds': 'branch-and-bound',
-      'Report useful partial evidence': 'prune-fraction',
+      'Compare the two branches': 'branch-and-bound',
+      'Keep the incumbent and open-node bounds': 'prune-fraction',
     },
     lab: 'upgrade-branches',
     labOptions: { mode: 'upgrade-branches' },
@@ -46,7 +46,8 @@ export const discreteDecisions = [
     labModelNote: 'Two possible upgrades, each using two of three available units. Only the bound may use fractions.',
     concepts: [
       { title: 'Branch to cover the integer cases', text: math`The best whole plan found so far sets a floor. The highest score still possible sets a ceiling. We can estimate that ceiling by allowing fractions in a linear programme (LP). Solve the LP relaxation at a node. If an integer-constrained $y$ is fractional at 2.4, branch into $y\le2$ and $y\ge3$. Together the children cover the allowed integer values. An infeasible relaxation closes its branch. A relaxation with an integer solution can close its branch because it attains the bound, and it may supply a new feasible incumbent.` },
-      { title: 'Keep the incumbent and open-node bounds', text: 'The **incumbent** is the best plan the search has found so far that meets every rule. In maximisation, prune an open branch when its upper bound cannot exceed the incumbent. The maximum of the incumbent value and all surviving upper bounds gives a global upper bound. In minimisation reverse the directions. A **cutting plane** is a valid inequality for all integer points that removes fractional relaxation points. Branch-and-cut adds such cuts during search to tighten bounds.' },
+      { title: 'Compare the two branches', text: 'Suppose upgrade x earns 4 points and upgrade y earns 3. Each uses 2 of the 3 available units. The **incumbent** is the best plan the search has found so far that meets every rule. Choosing x alone gives an incumbent worth 4. If we choose y instead, the remaining unit buys half of x in the relaxation. That gives a ceiling of 5, so we still need to check the whole choices for x.' },
+      { title: 'Keep the incumbent and open-node bounds', text: 'In maximisation, prune a branch when its upper bound cannot beat the incumbent. This means we can stop exploring that branch. The maximum of the incumbent value and all surviving upper bounds gives a global upper bound. In minimisation reverse the directions. A **cutting plane** is a valid inequality for all integer points that removes fractional relaxation points. Branch-and-cut adds such cuts during search to tighten bounds.\n\nNow suppose y earns only 1 point. Can the branch that takes y still beat the 4 points from x alone?' },
       { title: 'Report useful partial evidence', text: 'An unfinished run can have an incumbent and a rigorous bound, an incumbent only, or no incumbent yet. Report the time or node budget, termination reason, incumbent, best valid bound, absolute difference and the solver’s relative-gap convention if used. Relative gaps behave differently near zero and some solvers use different denominators. An infeasibility claim needs search completion or another proof.' },
     ],
     examples: [{ title: 'Choose two indivisible upgrades', text: math`Maximise $4x+3y$ subject to $2x+2y\le3$ and binary decisions. The relaxation picks $(1,1/2)$ for 5.5. Branch on $y$. The $y=0$ branch solves at $(1,0)$ for 4. In the $y=1$ branch the best LP point has $x=1/2$ and value 5, so the gap after these evaluations is 1. Split this branch on $x$: $x=0$ gives 3 and $x=1$ is infeasible. That closes the tree at 4. Here $x+y\le1$ is a valid cut that could close the gap at the root.` }],

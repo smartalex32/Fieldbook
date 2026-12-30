@@ -126,20 +126,31 @@ export default function ObjectiveSearch({ initialSurface = 'wells' }) {
         const segments = pixels.slice(1).map((p, i) => [pixels[i], p]);
         if (rejected) segments.push([pixels.at(-1), [x(rejected[0]), y(rejected[1])]]);
         const place = plotLabels(left, right, top, bottom, pixels, segments);
+        const numbered = [];
+        function numberStep(i) {
+          const [px, py] = pixels[i];
+          const label = i === 0 ? 'start' : i;
+          const tag = place(label, [
+            [px - 11, py - 8, 'end'], [px + 11, py - 8, 'start'],
+            [px - 11, py + 18, 'end'], [px + 11, py + 18, 'start'],
+            [px - 16, py, 'end'], [px + 16, py, 'start'],
+            [px, py - 15], [px, py + 24],
+          ]);
+          if (tag) numbered.push({ label, tag, px, py });
+        }
+        // Reserve the endpoints before nearby steps compete for the same space.
+        numberStep(0);
+        if (steps) numberStep(steps);
         const stationary = model.stationary.map(({ point: [a, b], kind }) => {
           const { label, tone, dx, dy, anchor } = stationaryStyle[kind];
           const tag = place(label, [[x(a) + dx, y(b) + dy, anchor], [x(a), y(b) + dy], [x(a), y(b) - 13]]);
           return { a, b, kind, tone, label, tag };
         });
-        const numbered = [];
-        pixels.forEach(([px, py], i) => {
-          if (i !== 0 && i !== pixels.length - 1 && i % 5) return;
-          if (numbered.some(mark => Math.hypot(px - mark.px, py - mark.py) < 20)) return;
-          const label = i === 0 ? 'start' : i;
-          const tag = place(label, [[px - 11, py - 8, 'end'], [px + 11, py - 8, 'start'],
-            [px - 11, py + 18, 'end'], [px + 11, py + 18, 'start']]);
-          if (tag) numbered.push({ label, tag, px, py });
-        });
+        for (let i = 5; i < steps; i += 5) {
+          const [px, py] = pixels[i];
+          if (numbered.some(mark => Math.hypot(px - mark.px, py - mark.py) < 20)) continue;
+          numberStep(i);
+        }
         return <>
           <g aria-hidden="true">{heightGrid(model, x, y)}</g>
           <g aria-hidden="true" fill="none" stroke={color.blue} strokeOpacity="0.4" strokeWidth="1">

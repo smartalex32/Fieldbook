@@ -16,9 +16,9 @@ export const decisionModels = [
       'Objective and limits have different roles': 'shift-slack',
     },
     concepts: [
-      { title: 'Variables are the choices you control', text: math`A **decision variable** stands for a choice. Let $x$ and $y$ be batches of inspection and repair per shift. The shift has two limits. Each number in the first two columns gives the hours used by one batch.
+      { title: 'Variables are the choices you control', text: math`A **decision variable** stands for a choice. Let $x$ and $y$ be batches of inspection and repair per shift. The shift has two limits. The Inspection and Repair columns give the hours used by one batch.
 
-| Hours | Inspection | Repair | Available |
+| Hours | Inspection | Repair | Limit |
 | --- | --- | --- | --- |
 | Operator | 2 | 1 | 8 |
 | Instrument | 1 | 2 | 8 |
