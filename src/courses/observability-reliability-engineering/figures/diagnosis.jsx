@@ -1,5 +1,5 @@
 import React from 'react';
-import { Axis, Bar, c, Clock, Cross, Dot, Hundred, Label, Line, Tracks } from './parts.jsx';
+import { Axis, Bar, c, Clock, Cross, Dot, Hundred, Label, Line } from './parts.jsx';
 import { meetsStationObjective, replay, replayRequest } from '../capstone/station-model.mjs';
 import { callGap } from '../labs/models.js';
 import { Screen } from './operations.jsx';
@@ -60,12 +60,18 @@ function Waterfalls({ cases }) {
   const end = cases.length * 89 + 71;
   return (
     <>
-      {['Prepare', 'Database', 'Return', 'Metadata client', 'Handler inside client'].map((label, i) => {
+      {[
+        ['Prepare', tones.prepare],
+        ['Database', tones.database],
+        ['Return', tones.finish],
+        ['Metadata client', tones.metadata],
+        ['Handler inside client', tones.handler],
+      ].map(([label, tone], i) => {
         const x = [14, 145, 291, 14, 188][i],
           y = i < 3 ? 16 : 41;
         return (
           <g key={label}>
-            <Bar x={x} y={y - 8} w={20} h={11} tone={tones[Object.keys(tones)[[0, 1, 4, 2, 3][i]]]} fill={0.7} />
+            <Bar x={x} y={y - 8} w={20} h={11} tone={tone} fill={0.7} />
             <Label x={x + 28} y={y + 3} anchor="start" size={14}>
               {label}
             </Label>
@@ -77,7 +83,7 @@ function Waterfalls({ cases }) {
         const clues = {
           cpu: `CPU ${evidence.cpuMs} ms`,
           memory: `Pause ${evidence.pauseMs} ms`,
-          network: `Transport wait ${evidence.transportMs} ms`,
+          network: `Transport wait ${evidence.transportMs} ms · handler ${evidence.handlerMs} ms`,
           database: `${evidence.rowsExamined.toLocaleString('en')} rows examined`,
           dependency: 'metadata_failed',
         };
@@ -103,7 +109,7 @@ function Waterfalls({ cases }) {
                     tone={tones[s.key]}
                     fill={handler ? 1 : 0.46}
                   />
-                  {handler && key === 'dependency' && <Cross x={x + w / 2} y={69} color={c.danger} />}
+                  {handler && key === 'dependency' && <Cross x={x + w / 2} y={69} tone={c.danger} />}
                 </g>
               );
             })}
@@ -206,7 +212,8 @@ export function Outcomes({ model }) {
         }}
       />
       <Label x={12} y={153} anchor="start">
-        First attempt · {model.requests[0].elapsedMs} ms · status {model.requests[0].status}
+        {model.fallback ? `Fallback ${model.fallback} · ` : 'First attempt · '}
+        {model.requests[0].elapsedMs} ms · status {model.requests[0].status}
       </Label>
     </>
   );

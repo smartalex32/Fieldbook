@@ -220,7 +220,10 @@ export function ObjectiveLab() {
             ]}
           />
         ) : (
-          <Takeaway>No eligible requests. Restore traffic to measure the good share.</Takeaway>
+          <Takeaway>
+            No requests to compare with the {percent(ppm / 1_000_000)} objective. Restore traffic to measure the
+            good share.
+          </Takeaway>
         )}
       </PlotStage>
       <ControlGroup title="Service objective">

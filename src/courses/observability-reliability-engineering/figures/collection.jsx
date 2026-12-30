@@ -251,7 +251,12 @@ export function Sources({ model = pooled(37, 'Complete') }) {
                 />
               ))
             ) : (
-              <Line d="M12 49H263" dash={coverage === 'Missing' ? '3 5' : undefined} />
+              <>
+                <Line d="M12 42H263" dash={coverage === 'Missing' ? '3 5' : undefined} />
+                <Label x={12} y={69} anchor="start" size={14}>
+                  Saved setting for B · {timely} of 40 if measured
+                </Label>
+              </>
             )}
           </g>
         );

@@ -54,7 +54,7 @@ export function GapLab() {
       reading={({ client, handler, gap }) =>
         `${client} − ${handler} = ${gap} ms outside the handler. ${gap ? 'Check queues and transport separately.' : 'The handler fills the entire call.'}`
       }
-      limit="The short inner bar is the handler. It cannot outlast the call. The clocks agree here. Centring the bar does not tell us how the remaining wait was divided."
+      limit="The inner bar is the handler. It cannot outlast the call. The clocks agree here. Centring the bar does not tell us how the remaining wait was divided."
     />
   );
 }
@@ -76,7 +76,7 @@ export function JourneyLab() {
       Drawing={Outcomes}
       height={171}
       reading={({ good, degraded, errors, fallback, fault }) =>
-        `${good} of 100 readings pass. ${errors} failed replies, ${100 - good - errors} late readings and ${degraded} marked omissions. Overlay fallback is ${fallback.toLowerCase()}${fault === 'Overlay' ? '.' : ', unused in this run.'}`
+        `${good} of 100 readings pass. ${errors} failed replies, ${100 - good - errors} late readings and ${degraded} missing map overlays. Overlay fallback is ${fallback.toLowerCase()}${fault === 'Overlay' ? '.' : ', unused in this run.'}`
       }
       limit="Faults hit every fifth start from zero. Fallback only changes overlay failures. The required reading must be correct, fresh and within 250 ms. This fixed replay sends no real traffic and has no cascading delays."
     />

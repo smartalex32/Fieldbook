@@ -18,7 +18,7 @@ export const telemetry = [
     lab: 'export-buffer',
     labPrompt: 'After twelve seconds offline, export resumes at the arrival rate. Double the export rate. When does the queue empty?',
     concepts: [
-      { title: 'Follow the data from code to storage', text: '**Instrumentation** is code that records what happens. OpenTelemetry (OTel) gives programs a common way to write these records. Its software development kit (SDK) gathers records, combines measurements, selects samples and sends them on. A library may already record each incoming request. Add your own event for a decision only your application knows about, such as rejecting a stale reading. A **resource** describes the source, including its service name and where it runs. Check which signals your language and library version support.' },
+      { title: 'Follow the data from code to storage', text: '**Instrumentation** is code that records what happens. OpenTelemetry (OTel) gives programs a common way to write these records. Its software development kit (SDK) gathers records, combines measurements, selects samples and sends them on. A library may already record each incoming request. Add your own event for a decision only your application knows about, such as rejecting a stale reading. A **resource** describes the source, including its service name and where it runs. Check which signals your language and library version support. Here the SDK sends each kind of record to a Collector, a program that processes records and sends them to storage.' },
       { title: 'Make collection failure visible', text: 'The OpenTelemetry Protocol (OTLP) carries records to a Collector. A receiver accepts them, processors may filter or change them and an exporter sends them on. Enable each path, called a pipeline, in the Collector service configuration. Remove private fields before records leave the source. Send small groups together to reduce traffic. A local Collector can forward to a shared one. Limit how much can wait in a queue and how often to retry. A disk queue can survive a restart until space or retry limits run out. Track how many records wait, how old they are and how many fail or get discarded. The service itself may still work.' },
       { title: 'Sample traces for the intended question', text: '**Head sampling** chooses at the start, often by trace identifier. **Tail sampling** waits for spans so it can keep slow or failed requests. Send the spans of each trace to the same sampler. Set aside memory and decide how long it can wait. Late or dropped spans can change the decision. Tail sampling cannot recover a trace already discarded upstream. Use all eligible request counters, along with checks for data loss, when estimating user error ratios.' },
     ],
@@ -39,7 +39,6 @@ export const telemetry = [
     conceptFigures: {
       'Read one filtered series, then pool the instances': ['pooled-latency', 'absent-rate'],
       'Follow the evidence from aggregate to event': 'trace-exemplar',
-
     },
     primaryFigure: 'raw-retention',
     figureAfter: 'Size for investigations and audit deletion',
