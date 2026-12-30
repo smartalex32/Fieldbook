@@ -106,6 +106,9 @@ test('RC low-pass agrees with the DC, corner and high-frequency oracles', () => 
   close(cutoff.magnitude, Math.SQRT1_2);
   close(cutoff.phaseDegrees, -45);
   close(cutoff.impedanceMagnitude, Math.SQRT2 * resistance);
+  const db = ratio => 20 * Math.log10(rcLowPass(ratio * corner, resistance, capacitance).magnitude);
+  close(db(1) - db(10), 17.03, 0.005);
+  close(db(100) - db(1000), 20, 0.001);
   const high = rcLowPass(1e6 * corner, resistance, capacitance);
   close(high.magnitude, 1e-6);
   close(high.impedanceMagnitude, resistance, 1e-8);

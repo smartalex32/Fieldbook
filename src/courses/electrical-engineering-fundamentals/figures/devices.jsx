@@ -40,9 +40,10 @@ export default {
     {line('M293 47V80H255V151H293V180',green,3)}
     {line('M178 115H238M238 84V148',blue,3)}
     {arrow(325,78,0,70,green)}
+    {label(345,58,'Drain +',green)}{label(345,179,'Source −',green)}
     {label(198,92,'Gate',blue)}{label(282,232,'+40 µA in path',green)}
     {label(282,208,'+20 mV at gate',blue)}{label(84,208,'Forward current',blue)}
-  </>, 'A diode uses its two terminals. A transistor has a control terminal.', 'On the left, forward current goes towards the bar. On the right, a gate voltage change of 20 mV raises the path current by 40 µA at this example operating point. Their ratio is 2 millisiemens (mS).'],
+  </>, 'A diode uses its two terminals. A transistor has a control terminal.', 'Forward current in the diode goes from anode to cathode, towards the bar. In this n-channel transistor the drain is positive relative to the source. Conventional current flows down to the source. Raising the gate voltage relative to the source by 20 mV increases the drain current by 40 µA at this operating point. Their ratio is 2 millisiemens (mS).'],
   'bias-slope': [245, () => <>
     {label(15,23,'Output change (mV)',axis,'start')}
     {line('M46 117H373M201 40V190',axis)}

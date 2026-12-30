@@ -36,7 +36,7 @@ function Plates({ work = false }) {
     {label(60,24,'+4 V')}{label(341,24,'0 V')}
     {repeat(4,i=><>{label(39,65+28*i,'+',blue)}{label(361,65+28*i,'−',green)}</>)}
     {work ? <>
-      {arrow(301,100,-193,0,green)}{dot(301,100,green,13)}{label(301,106,'+')}
+      {arrow(338,100,-276,0,green)}{dot(319,100,green,13)}{label(319,106,'+')}
       {label(200,77,'Move +1 µC',green)}{label(200,135,'Energy rises by 4 µJ')}
     </> : <>
       {repeat(3,i=>arrow(83,65+36*i,225))}
@@ -51,18 +51,24 @@ const port = divider(5,10000,10000);
 const load = ohmicLoad(5,1000);
 
 export default {
-  'what-is-a-circuit': [223, () => <>
+  'what-is-a-circuit': [286, () => <>
     {repeat(2,i=><g transform={'translate('+(i*198)+' 0)'}>
       <Source from={[34,152]} to={[34,63]} />
       <Switch from={[34,63]} to={[164,63]} closed={!i} />
       {line('M164 63V88M164 126V152H34')}
       <Lamp x={164} y={107} />
       {label(99,24,i?'Contact lifted':'Contact closed')}
-      {label(82,113,'5 V')}{label(150,178,'100 Ω')}
-      {!i && arrow(133,138,-58)}
-      {label(97,207,i?'0 mA':'50 mA',blue)}
+      {label(82,113,'5 V')}{label(151,178,'100 Ω')}
+      {label(98,207,i?'0 mA':'50 mA',blue)}
+      {i ? <>
+        {label(99,238,'5 V across gap')}
+        {label(99,266,'No steady flow')}
+      </> : <>
+        {arrow(91,232,-58)}{label(103,238,'Current',blue,'start')}
+        {arrow(33,260,58,0,green)}{label(103,266,'Electrons',green,'start')}
+      </>}
     </g>)}
-  </>, 'Follow the wire back to the battery', 'Suppose a 5 volt (V) battery drives a lamp with resistance 100 ohms (Ω). The complete path carries 5 / 100 = 0.05 amperes, or 50 milliamperes (mA). Lift the contact and the current stops. The 5 V now appears across the gap.'],
+  </>, 'Follow the wire back to the battery', 'Suppose a 5 volt (V) battery drives a lamp with resistance 100 ohms (Ω). The complete path carries 5 / 100 = 0.05 amperes, or 50 milliamperes (mA). In the bottom wire, conventional current runs left towards the negative terminal. Electrons drift right. Lift the contact and the current stops. The 5 V now appears across the gap.'],
   'meter-homes': [218, () => <>
     <Source from={[50,174]} to={[50,60]} />
     {line('M50 60H114M152 60H340V97M340 135V174H50M235 60V97M235 135V174')}
@@ -145,7 +151,14 @@ export default {
   'port-line': [247, () => <Scope yName="Terminal voltage (V)" xName="Load current (mA)" xMax={.5} yMax={2.5} xs={[0,.25,.5]} ys={[0,1.25,2.5]}>
     {(x,y)=><>
       {line('M67 42L369 182',blue,3)}
-      {repeat(2,i=>{const s=divider(5,10000,10000,i?10000:20000);return dot(x(s.loadCurrent*1000),y(s.outputVoltage),green)})}
+      {repeat(2,i=>{
+        const s=divider(5,10000,10000,i?10000:20000);
+        const px=x(s.loadCurrent*1000), py=y(s.outputVoltage);
+        return <>
+          {line('M'+px+' '+py+(i?'L225 88':'L186 56'),green,1.6)}
+          {dot(px,py,green)}
+        </>;
+      })}
       {label(242,61,'20 kΩ · 2 V',green)}{label(302,93,'10 kΩ · 1.667 V',green)}
       {label(146,163,'Slope −'+port.outputResistance/1000+' kΩ')}
     </>}

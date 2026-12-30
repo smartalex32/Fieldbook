@@ -58,10 +58,10 @@ export default {
   </>, 'A quarter turn projects to the peak', 'Start with the hand pointing right and rotate anticlockwise. Its height gives the wave at each instant. After 5 / 20 of a cycle the angle is 90° and the height is greatest.'],
   'heat-equivalent': [247, ()=><Scope yName="Voltage squared (V²)" xMax={20} yMax={100} xs={[0,5,10,15,20]} ys={[0,50,100]}>
     {(x,y)=><>
-      {line(curve(100,t=>[x(20*t),y(100*Math.sin(turn*t)**2)]),blue,3)}
+      {line(curve(100,t=>[x(20*t),y(100*Math.cos(turn*t)**2)]),blue,3)}
       {line('M67 112H369',green,2.8,'7 4')}{label(300,24,'Mean · 50 V²',green)}
     </>}
-  </Scope>, 'Compare equal heating in the same resistor', 'Square a 10 V peak sine wave and its two halves both contribute. The mean square is 100 / 2 = 50 V². The square root gives a steady equivalent of 7.07 V.'],
+  </Scope>, 'Compare equal heating in the same resistor', 'Start at the 10 V peak. Squaring gives 100 V² at both the positive and negative peaks. The mean square is 100 / 2 = 50 V². The square root gives a steady equivalent of 7.07 V.'],
   'phase-arrow': [389, () => <>
     {arrow(113,33,98)}{arrow(113,33,0,98,green)}{dot(113,33,axis)}
     {line('M160 33A47 47 0 0 1 113 80',axis,2,'5 4')}
@@ -99,7 +99,7 @@ export default {
     </>}
   </Scope>, 'Read the two half-power crossings', 'The trace starts at 48 Hz. With the output across 5 Ω the peak is 0 dB. At −3.01 dB the power has halved. The width between the two rounded frequencies is 5 / (2π × 0.010) ≈ 79.58 Hz using full precision.'],
   'positive-heat': [247,Heating,'Reversing both signs keeps the power positive', 'Take a 50 Hz resistor example. At 0 ms, 5 V × 0.4 A gives 2 W. At 10 ms, −5 V × −0.4 A also gives 2 W. Between peaks the resistor keeps absorbing energy except at the zero crossings.'],
-  'return-power': [247, ()=><Heating returns />,'Negative power means energy is coming back', 'Take another 50 Hz example with current lagging voltage by a quarter cycle. In the shaded intervals their signs differ. At 17.5 ms, +5 V × −0.4 A = −2 W. An ideal inductor returns as much energy as it takes over a cycle.'],
+  'return-power': [247, ()=><Heating returns />,'Negative power means energy is coming back', 'Here the 50 Hz voltage and current have root mean square values of 5 V and 0.4 A. Current lags by a quarter cycle. In the shaded intervals their signs differ. At 17.5 ms, +5 V × −0.4 A = −2 W. An ideal inductor returns as much energy as it takes over a cycle.'],
   'power-triangle': [242, () => <>
     {arrow(86,194,95)}{arrow(181,194,0,-95*power.reactive,green)}
     {arrow(86,194,95,-95*power.reactive,violet)}
