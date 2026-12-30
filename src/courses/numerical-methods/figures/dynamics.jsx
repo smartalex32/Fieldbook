@@ -1,5 +1,20 @@
 import React from 'react';
-import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, path, group, chart } from './parts.jsx';
+import {
+  blue,
+  teal,
+  orange,
+  grey,
+  violet,
+  ink,
+  text,
+  dot,
+  line,
+  arrow,
+  box,
+  path,
+  group,
+  chart,
+} from './parts.jsx';
 import {
   sample,
   allowance,
@@ -125,19 +140,30 @@ export default {
   'factor-strip': [
     'A multiplier outside the band amplifies errors',
     'With rate times step equal to three, only backward Euler (BE) shrinks errors. Forward Euler (FE) also flips their sign.',
-    212,
-    () =>
-      group(
-        box(140, 40, 160, 135, teal),
-        [factors.forward, factors.backward, factors.rk4].map((f, i) =>
-          group(
-            dot(220 + 80 * f, 62 + i * 46, orange, 7),
-            text(i === 1 ? 78 : 220, 67 + i * 46, ['FE · −2', 'BE · 0.25', 'RK4 · 1.375'][i]),
-          ),
-        ),
-        text(220, 26, 'No growth'),
-        [-2, -1, 0, 1, 2].map((t) => text(220 + 80 * t, 200, t)),
-      ),
+    275,
+    () => {
+      const x = (v) => 243 + 64 * v;
+      return group(
+        box(x(-1), 33, 128, 173, teal),
+        text(x(0), 23, 'No growth', teal),
+        [
+          ['FE', factors.forward, orange],
+          ['BE', factors.backward, teal],
+          ['RK4', factors.rk4, violet],
+        ].map(([name, v, c], i) => {
+          const y = 77 + i * 55;
+          return group(
+            text(41, y + 5, name, c),
+            line(x(-2), y, x(2), y, grey, '3 5', 1),
+            dot(x(v), y, c, 7),
+            text(x(v), y - 15, String(v).replace('-', '−'), c),
+          );
+        }),
+        line(x(-2), 212, x(2), 212),
+        [-2, -1, 0, 1, 2].map((t) => text(x(t), 235, t)),
+        text(x(0), 263, 'Multiplier each step'),
+      );
+    },
   ],
   'decay-pair': [
     'A stable step can still miss the answer',

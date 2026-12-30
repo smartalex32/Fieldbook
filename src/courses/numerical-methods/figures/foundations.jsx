@@ -166,7 +166,7 @@ export default {
   ],
   'depth-zero': [
     'One crossing, two ways to read it',
-    'Subtract 2 m³/s from both curves. The flow reaches its target where the miss reaches zero. At depths 1 and 2 m the misses are −1 and +2 m³/s.',
+    'Subtract the 2 m³/s target from the upper curve to get the lower one. The flow reaches its target at the same depth where the miss reaches zero. At depths 1 and 2 m the misses are −1 and +2 m³/s.',
     402,
     () =>
       group(

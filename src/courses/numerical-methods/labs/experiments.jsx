@@ -23,7 +23,7 @@ export default {
           (offset
             ? 'One second is representable.'
             : gap === 2
-              ? 'One second lands halfway and rounds back to the even count.'
+              ? 'One second lands halfway. The tie goes to the neighbour whose last stored binary digit is 0, which is the starting count.'
               : 'One second is less than half a gap.'),
       };
     },
