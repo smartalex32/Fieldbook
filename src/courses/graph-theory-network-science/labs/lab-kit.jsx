@@ -77,8 +77,13 @@ export function GraphMarks({
         const amount = pad / (Math.hypot(midX - x, midY - y) || 1);
         return [x + (midX - x) * amount, y + (midY - y) * amount];
       };
+      // Horizontal shortcuts leave and arrive vertically, clearing nearby vertices.
+      const arch = style.archY;
+      const offset = arch === undefined ? 0 : Math.sign(arch - y1) * pad;
+      const path = arch === undefined ? `M${end(x1, y1)}Q${midX} ${midY} ${end(x2, y2)}` :
+        `M${x1} ${y1 + offset} C${x1} ${arch} ${x2} ${arch} ${x2} ${y2 + offset}`;
       return <g key={index}>
-        <path d={`M${end(x1, y1)}Q${midX} ${midY} ${end(x2, y2)}`} fill="none"
+        <path d={path} fill="none"
           stroke={style.stroke ?? c.muted} opacity={style.opacity ?? (compact ? 0.58 : 0.88)}
           strokeWidth={style.strokeWidth ?? (compact ? 1.25 : 2.7)} strokeDasharray={style.strokeDasharray}
           markerEnd={directed ? `url(#${arrow})` : undefined} />

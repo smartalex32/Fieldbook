@@ -14,11 +14,15 @@ export const processModes = {
   cascade: 'Threshold cascade', synchrony: 'Kuramoto phases',
 };
 
-export function orderParameter(phases) {
+export function meanPhaseArrow(phases) {
   if (!phases.length) return null;
   const meanCos = phases.reduce((sum, phase) => sum + Math.cos(phase), 0) / phases.length;
   const meanSin = phases.reduce((sum, phase) => sum + Math.sin(phase), 0) / phases.length;
-  return Math.min(1, Math.hypot(meanCos, meanSin));
+  return { x: meanCos, y: meanSin, length: Math.min(1, Math.hypot(meanCos, meanSin)) };
+}
+
+export function orderParameter(phases) {
+  return meanPhaseArrow(phases)?.length ?? null;
 }
 
 export function processSeries({

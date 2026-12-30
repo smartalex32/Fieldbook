@@ -2,7 +2,8 @@ import React, { useMemo, useRef, useState } from 'react';
 import { LabInstrument, PlotStage, StagePair, PlaybackBar, usePlayback } from '../../../components/lab/LabBench.jsx';
 import { Axes, Legend, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { degrees, format } from './graph-core.js';
-import { orderParameter, processFixtures, processModes, processSeries } from './process-model.js';
+import { Arrow, HaloLabel } from '../../../components/lab/FigureKit.jsx';
+import { meanPhaseArrow, orderParameter, processFixtures, processModes, processSeries } from './process-model.js';
 import { ChartLines, DataTable, GraphView, Select, Toggle, tones } from './lab-kit.jsx';
 
 const steps = 24;
@@ -12,7 +13,7 @@ const keys = {
   consensus: 'Each ring runs from 10 to 14 °C. Watch the readings approach their common mean.',
   sir: 'Circles are susceptible, squares are infectious and diamonds are recovered. Letters identify vertices.',
   cascade: 'Squares are active and circles are waiting. Count active neighbours before advancing one step.',
-  synchrony: 'The dot marks phase, measured anticlockwise from the right. Alignment raises the order parameter.',
+  synchrony: 'Each dot marks a phase, anticlockwise from the right. The large circle puts them on one clock. Its arrow is their average.',
 };
 const percent = value => `${Math.round(value * 100)}%`;
 const stateCount = (values, state) => values.filter(value => value === state).length;
@@ -22,7 +23,7 @@ const spread = values => Math.max(...values) - Math.min(...values);
 const notes = {
   walk: 'A walker moves uniformly among neighbours on a fixed undirected graph. A lazy step holds half the probability at its current vertex. The table shows the undirected degree-based stationary weights.',
   consensus: 'Synchronous averaging moves each reading by half the sum of neighbour differences divided by maximum degree. The time axis counts updates.',
-  sir: 'A repeatable teaching example on a fixed graph. All updates use the previous step. Each infectious neighbour attempts transmission once per step. Infectious vertices recover with probability 35% per step. New infections start transmitting on the next step.',
+  sir: 'A repeatable teaching example on a fixed graph. All updates use the previous step. Each infectious neighbour attempts transmission once per step. The slider gives the chance for one attempt. Transmissibility counts the chance over the whole infectious period. Infectious vertices recover with probability 35% per step. New infections start transmitting on the next step.',
   cascade: 'Activation is synchronous and permanent. The initial active vertex is A. A vertex adopts when its fraction of active neighbours meets the threshold.',
   synchrony: 'Each update is a 0.1 second Euler step for the Kuramoto phase equations. Starting phases are 1.55 radians apart. Natural frequencies range upward from 0.60 radians/second in steps of 0.06. The order parameter tracks phase alignment at each instant.',
 };
@@ -73,6 +74,7 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
         <GraphView label={`${fixture.name} at step ${step}. Vertex readings are available in the table.`}
           nodes={fixture.nodes} positions={fixture.positions} edges={fixture.edges}
           group={discrete ? byVertex : {}} overlay={node => discrete ? null : <Reading mode={mode} value={byVertex[node]} />} />
+        {mode === 'synchrony' && <PhaseClock values={values} />}
       </PlotStage>
       <PlotStage formula="History" status={mode === 'synchrony' ? format(step * stepSeconds) + ' s' : 'Step ' + step}
         captionLeft="Hollow markers show the start. Filled dots and the network show the selected step.">
@@ -125,6 +127,24 @@ function processReadouts(mode, history, stationary) {
     make('Probability at A', values => values[0], 1),
     make('Probability sum', values => values.reduce((sum, value) => sum + value, 0), 2),
   ];
+}
+
+function PhaseClock({ values }) {
+  const mean = meanPhaseArrow(values);
+  const radius = 83;
+  return <svg className="graph-view" viewBox="0 0 400 215" role="img"
+    aria-label={'Combined phases. Mean arrow length ' + format(mean.length, 5)}>
+    <g transform="translate(112 107)">
+      <circle r={radius} stroke="var(--muted)" fill="none" strokeDasharray="4 3" />
+      {values.map((phase, i) => <circle key={i} cx={radius * Math.cos(phase)} cy={-radius * Math.sin(phase)}
+        r={6} fill={tones[0]} stroke="var(--plot)" strokeWidth={1.5} />)}
+      <circle r={2} fill="var(--text)" />
+      <Arrow x1={0} y1={0} x2={radius * mean.x} y2={-radius * mean.y} width={3}
+        color="var(--chart-primary)" head={Math.min(11, radius * mean.length * 0.65)} />
+    </g>
+    <HaloLabel x={298} y={96} size={17}>Mean length</HaloLabel>
+    <HaloLabel x={298} y={126} size={19}>{format(mean.length, 5)}</HaloLabel>
+  </svg>;
 }
 
 function Reading({ mode, value }) {

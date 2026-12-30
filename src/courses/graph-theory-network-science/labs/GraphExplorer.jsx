@@ -12,7 +12,10 @@ import { DataTable, GraphView, ScoreBars, Select, Toggle } from './lab-kit.jsx';
 const fixtureOptions = explorerFixtures.map(({ id, name }) => [id, name.split(' (')[0]]);
 const shortNames = { North: 'N', South: 'S', Island: 'I', East: 'E', app: 'A', web: 'W', db: 'D', http: 'H', json: 'J', tls: 'T', crypto: 'C' };
 // Route optional shortcuts around the intervening vertices in the fixed fixtures.
-const bends = { 'A-H': -240, 'A-D': 135, 'tls-web': 107, 'crypto-app': -240, 'North-South': 118, 'J1-J4': -100 };
+const curves = {
+  'A-H': { archY: -53 }, 'A-D': { archY: 303 }, 'crypto-app': { archY: 313 },
+  'tls-web': { bend: 107 }, 'North-South': { bend: 118 }, 'J1-J4': { bend: -100 },
+};
 const labels = (edges, arrow) => edges.map(([u, v]) => `${u}${arrow}${v}`).join(', ') || 'None';
 
 export default function GraphExplorer({ initialFixture = 'mesh', focus, initialSource }) {
@@ -48,27 +51,29 @@ function Explorer({ fixture, onFixture, focus, initialSource }) {
     if (colouring) return [node, colours.colour[node]];
     return [node, reachable.includes(node) ? 0 : 1];
   }));
-  const routeBG = focus === 'distance' && fixture.id === 'mesh' ? shortestRoute(graph, 'B', 'G') : [];
+  const compareRoutes = focus === 'distance' && fixture.id === 'mesh';
+  const routeBG = compareRoutes ? shortestRoute(graph, 'B', 'G') : [];
+  const hopsAH = compareRoutes ? bfsDistances(graph, 'A').H : null;
   const edgeStyle = (u, v) => {
-    const bend = bends[u + '-' + v];
+    const curve = curves[u + '-' + v];
     if (routeBG.some((a, i) => {
       const b = routeBG[i + 1];
       return (a === u && b === v) || (!directed && a === v && b === u);
-    })) return { stroke: 'var(--chart-secondary)', strokeWidth: 7, bend };
+    })) return { stroke: 'var(--chart-secondary)', strokeWidth: 7, ...curve };
     if (focus === 'degree' && !fixture.edges.some(([a,b])=>a===u&&b===v)) {
-      return { stroke: 'var(--chart-primary)', strokeWidth: 5, bend };
+      return { stroke: 'var(--chart-primary)', strokeWidth: 5, ...curve };
     }
     if (focus === 'groups' && directed && scc.groups.some(members => members.includes(u) && members.includes(v))) {
-      return { stroke: 'var(--chart-secondary)', strokeWidth: 5, bend };
+      return { stroke: 'var(--chart-secondary)', strokeWidth: 5, ...curve };
     }
     if (cycle.some((node, i) => {
       const next = cycle[(i + 1) % cycle.length];
       return (node === u && next === v) || (node === v && next === u);
-    })) return { stroke: 'var(--chart-primary)', strokeWidth: 5, bend };
+    })) return { stroke: 'var(--chart-primary)', strokeWidth: 5, ...curve };
     if (focus === 'cuts' && !directed && cuts.bridges.some(([a, b]) => a === u && b === v)) {
-      return { stroke: 'var(--chart-primary)', strokeWidth: 5, strokeDasharray: '9 5', bend };
+      return { stroke: 'var(--chart-primary)', strokeWidth: 5, strokeDasharray: '9 5', ...curve };
     }
-    return { bend, opacity: reachable.includes(u) ? 0.9 : 0.45 };
+    return { ...curve, opacity: reachable.includes(u) ? 0.9 : 0.45 };
   };
   const changed = new Set(extras.flatMap(i => fixture.optional[i]));
   let key = 'Squares are unreachable from here.';
@@ -122,7 +127,7 @@ function Explorer({ fixture, onFixture, focus, initialSource }) {
       <p>Each cable supplies two ends. Rings around the ends of extra cables mark the changes.</p>
     </>}
     {focus==='distance' && <><Metrics items={[[ 'Diameter (hops)',Number.isFinite(diameter)?diameter:'Some pairs unreachable' ]]}/>
-      {fixture.id==='mesh' && <p>{routeBG.join(' → ')} takes {routeBG.length - 1} hops. The bars start at {source}. The diameter considers every starting point.</p>}</>}
+      {compareRoutes && <p>A to H takes {hopsAH} {hopsAH === 1 ? 'hop' : 'hops'}. {routeBG.join(' → ')} takes {routeBG.length - 1} hops. The bars start at {source}. The diameter considers every starting point.</p>}</>}
     {focus==='groups' && <>
       <Metrics items={[[ 'Components ignoring arrows',components(graph).length ],...(directed?
         [['Strong components',scc.groups.length],['Arrows between groups',scc.edgeCount]]:[])]}/>

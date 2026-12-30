@@ -15,7 +15,7 @@ import {
   bfsDistances, shortestRoute, bipartition, bridgesAndCutVertices, clustering, condensation, degreeAssortativity,
   degrees, distanceSummary, eulerStatus, greedyColoring, laplacian, makeGraph, modularity, symmetricEigen,
 } from '../src/courses/graph-theory-network-science/labs/graph-core.js';
-import { orderParameter, processFixtures, processSeries } from '../src/courses/graph-theory-network-science/labs/process-model.js';
+import { meanPhaseArrow, orderParameter, processFixtures, processSeries } from '../src/courses/graph-theory-network-science/labs/process-model.js';
 import {
   barabasiAlbert, ccdf, erdosRenyi, erSweep, expectedEdges, expressRing, measure, ringLatticeClustering, wattsStrogatz,
 } from '../src/courses/graph-theory-network-science/labs/random-model.js';
@@ -326,6 +326,10 @@ test('process witnesses distinguish mixing, conserved readings, seeded spread an
   assert.deepEqual(processSeries({ fixture, mode: 'cascade', threshold: 0.5 }).history[3], [1, 1, 1, 1]);
   assert.deepEqual(processSeries({ fixture, mode: 'cascade', threshold: 0.75 }).history.at(-1), [1, 0, 0, 0]);
   near(orderParameter([0, Math.PI]), 0);
+  const arrow = meanPhaseArrow([0, Math.PI / 2]);
+  near(arrow.x, 0.5);
+  near(arrow.y, 0.5);
+  near(arrow.length, Math.SQRT1_2);
   near(orderParameter([2, 2, 2]), 1);
   for (const row of processSeries({ fixture, mode: 'synchrony', coupling: 4 }).history) {
     assert.ok(orderParameter(row) >= 0 && orderParameter(row) <= 1);
