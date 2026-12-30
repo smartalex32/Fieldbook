@@ -164,10 +164,10 @@ export default {
     "y": "Count of repair batches."
   },
   "network-flow": {
-    "i": "Node where the directed arc starts.",
-    "j": "Node where the directed arc ends.",
+    "i": "Node whose flow is being balanced. An arc from i to j leaves this node.",
+    "j": "Neighbour of node i. Flow from i to j leaves i, and flow from j to i enters i.",
     "f_ij": "Flow from i to j in tonnes per hour.",
-    "f_ji": "Flow on the arc in the direction indicated by its subscripts.",
+    "f_ji": "Flow from j into i in tonnes per hour.",
     "u_ij": "Maximum flow from i to j in tonnes per hour.",
     "b_i": "Outflow minus inflow at node i, in tonnes per hour. Supply is positive and demand is negative."
   },
