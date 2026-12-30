@@ -13,41 +13,61 @@ export function Package({ x, y, startX, startY, height }) {
   </>;
 }
 
-function Tank({ tank, result, hullDepth }) {
+export function GravityCallout({ x, y }) {
+  return <>
+    <path d={'M'+x+' '+y+'L39 62H28'} stroke={ink.model} fill="none"/>
+    <Label x="10" y="67">G</Label>
+  </>;
+}
+
+function BallastSection({ tank, result, hullDepth, ballastMass }) {
+  const solid = tank === 'fixed';
   const split = tank === 'split';
-  const level = 207 - .275*76;
-  const y = z => 207 - z*76;
+  const scale = 76;
+  const y = z => 207 - z * scale;
   const g = y(result.gravityPoint.z);
-  const effective = g - 76*result.freeSurfaceCorrection;
-  const m = y(result.kb+result.bm);
-  return <Schematic viewBox="0 0 340 265" label="Closed tank with water above its floor. Actual G stays fixed. Effective G rises by the free surface correction.">
-    <rect x="56" y={y(hullDepth)} width="228" height={hullDepth*76} stroke={ink.hull} fill="none"/>
+  const b = y(result.kb);
+  const effective = g - scale * result.freeSurfaceCorrection;
+  const m = y(result.kb + result.bm);
+  const water = y(result.draft);
+  const arrangement = solid ? 'Fixed ballast' : split ? 'Two widths of 1 m' : 'One width of 2 m';
+  const load = solid ? fixed(ballastMass, 0) + ' kg fixed' : '1,000 kg water · depth 0.25 m';
+  return <Schematic viewBox="0 0 340 276" label={arrangement + '. ' + load +
+    '. Real G stays at the same height for the same ballast mass. The bracket runs from effective G to M.'}>
+    <rect x="55" y="13" width="10" height="10" fill={ink.limit}/>
+    <Label x="73" y="23">Effective G</Label>
+    <circle cx="203" cy="18" r="5" fill={ink.model}/>
+    <Label x="216" y="23">Real G</Label>
+    <rect x="56" y={y(hullDepth)} width="228" height={hullDepth*scale} stroke={ink.hull} fill="none" strokeWidth="2"/>
+    <path data-point="waterline" d={'M41 '+water+'H56M284 '+water+'H332'} stroke={ink.water} strokeWidth="3"/>
     <path d={'M170 '+m+'V'+g} stroke={ink.hull} strokeDasharray="3 3"/>
-    <rect x="94" y={y(.45)} width="152" height={.425*76} fill="var(--surface)" stroke={ink.hull} strokeWidth="2"/>
-    <rect x="95" y={level} width="150" height={.25*76} fill={ink.water} fillOpacity=".42"/>
-    <path d={'M95 '+level+'h150'} stroke={ink.water} strokeWidth="2"/>
+    <rect x="94" y={y(.45)} width="152" height={.425*scale} fill="var(--surface)" stroke={ink.hull} strokeWidth="2"/>
+    {ballastMass > 0 && <rect x="95" y={y(.275)} width="150" height={.25*scale}
+      fill={solid ? ink.hull : ink.water} fillOpacity={solid ? '.85' : '.42'}/>}
+    {!solid && <path d={'M95 '+y(.275)+'h150'} stroke={ink.water} strokeWidth="2"/>}
     {split && <path d="M170 173V205" stroke={ink.text} strokeWidth="5"/>}
-    <path d={'M170 '+m+'H60V'+effective+'H170'} stroke={ink.exact} fill="none" strokeWidth="2"/>
-    <Label x="69" y={(m+effective)/2+5}>GM</Label>
-    <Label x="182" y={m+4}>M</Label>
+    <path d={'M170 '+m+'H36V'+effective+'H170'} stroke={ink.exact} fill="none" strokeWidth="2"/>
+    <Label x="30" y={(m+effective)/2+5} textAnchor="end">GM</Label>
+    <path d={'M170 '+m+'H303'} stroke={ink.exact}/>
+    <Label x="311" y={m+5}>M</Label>
     <circle cx="170" cy={m} r="4" fill={ink.exact}/>
-    <path d={'M150 '+effective+'l45 -28h113'} stroke={ink.limit} fill="none"/>
-    <Label x="201" y={effective-34}>Effective G</Label>
-    <Label x="170" y="30" textAnchor="middle">Effective G (stiffness only)</Label>
-    {/* Mark the corrected height on the bracket so a small correction cannot hide behind the real G. */}
-    <rect x="146" y={effective-4} width="8" height="8" fill={ink.limit}/>
-    <circle cx="170" cy={g} r="4" fill={ink.model}/>
-    <path d={'M174 '+g+'l20 -10'} stroke={ink.model} fill="none"/>
-    <Label x="200" y={g-5}>Real G</Label>
-    <Label x="170" y="232" textAnchor="middle">{split ? 'Two widths of 1 m' : 'One width of 2 m'}</Label>
-    <Label x="170" y="255" textAnchor="middle">1,000 kg water · depth 0.25 m</Label>
+    {/* The two marks coincide for a fixed load. Offset the square along the bracket for the small split-tank correction. */}
+    <rect data-point="effective" x={solid ? 163 : 143} y={effective-7} width="14" height="14" fill={ink.limit}/>
+    <circle data-point="gravity" cx="170" cy={g} r="5" fill={ink.model} stroke="var(--surface)"/>
+    <path d={'M170 '+b+'H303'} stroke={ink.water} strokeWidth="1.5"/>
+    <circle data-point="buoyancy" cx="170" cy={b} r="3" fill={ink.water} stroke="var(--surface)"/>
+    <Label x="311" y={b+5}>B</Label>
+    <Label x="170" y="225" textAnchor="middle">K</Label>
+    <Label x="170" y="247" textAnchor="middle">{solid ? ballastMass ? 'Solid block' : 'Empty tank' : arrangement}</Label>
+    <Label x="170" y="268" textAnchor="middle">{load}</Label>
   </Schematic>;
 }
 
 export function UprightSection({ result, settings, mode }) {
   const { hullDepth, tank, payloadHeight, transverse, beam } = settings;
   const floating = result.status === 'floating';
-  if (floating && tank !== 'fixed') return <Tank result={result} tank={tank} hullDepth={hullDepth}/>;
+  if (floating && mode === 'ballast') return <BallastSection result={result} tank={tank}
+    hullDepth={hullDepth} ballastMass={settings.ballastMass}/>;
   const scale = 65;
   const y = z => 210 - z*scale;
   const left = 170 - beam*scale/2;
@@ -75,7 +95,7 @@ export function UprightSection({ result, settings, mode }) {
     {floating && !trim && <>
       <circle cx="170" cy={y(result.kb)} r="4" fill={ink.water}/>
       <Label x="147" y={y(result.kb)+5}>B</Label>
-      {['metacentre','ballast'].includes(mode) && <>
+      {mode === 'metacentre' && <>
         <path d={'M162 '+mY+'h16m-8 -8v16'} stroke={ink.exact} strokeWidth="2"/>
         <Label x="150" y={mY+5} textAnchor="end">M</Label>
       </>}
@@ -83,11 +103,12 @@ export function UprightSection({ result, settings, mode }) {
       <Label x="288" y={(water+210)/2+4} style={{fontSize:13}}>{fixed(result.draft,2)} m</Label>
     </>}
     <rect x={gX-4} y={gY-4} width="8" height="8" transform={'rotate(45 '+gX+' '+gY+')'} fill={ink.model}/>
-    <Label x={gX+12} y={gY+5}>G</Label>
+    {trim || mode === 'draft' || mode === 'weights' ?
+      <GravityCallout x={gX} y={gY}/> : <Label x={gX+12} y={gY+5}>G</Label>}
     <Label x="165" y="229">K</Label>
     {mode === 'weights' ? <>
-      <path d={'M170 232v11m0 -6H'+gX+'m0 -5v11'} stroke={ink.model} strokeWidth="2"/>
-      <Label x="170" y="265" textAnchor="middle">G offset · {fixed(result.gravityPoint.x)} m right (+)</Label>
+      <path d={'M170 237v11m0 -6H'+gX+'m0 -5v11'} stroke={ink.model} strokeWidth="2"/>
+      <Label x="170" y="269" textAnchor="middle">G offset · {fixed(result.gravityPoint.x)} m right (+)</Label>
     </> : <Label x="170" y="259" textAnchor="middle">{trim ? !floating || result.list === null ? 'List unavailable' :
       change ? (change>0 ? 'Right' : 'Left')+' side down · '+fixed(Math.abs(result.list),2)+'°' : 'Level across the beam' : 'Upright section'}</Label>}
   </Schematic>;

@@ -24,14 +24,20 @@ function Section({ point, angle, loading, settings }) {
   const [px,py] = load(settings.transverse,settings.payloadHeight);
   const [oldX,oldY] = load(0,1.55);
   const ratio = Math.max(1,Math.abs(px-170)/146,Math.abs(py-113)/94);
-  const labelWaterOnRight = angle >= 0;
+  const packageX = 170 + (px - 170) / ratio;
+  const labelWaterOnRight = packageX <= 170;
+  const waterEnd = labelWaterOnRight ? 334 : 6;
+  const gravityOnLeft = bX > gX + 0.01;
+  const gLabel = gravityOnLeft ? 18 : 322;
+  const bLabel = gravityOnLeft ? 322 : 18;
   return <Schematic viewBox="0 0 340 283" label="To-scale heeled hull section with submerged region, horizontal waterline and vertical weight and buoyancy force lines">
     <polygon points={path(hull)} fill="var(--surface)" stroke={ink.hull} strokeWidth="2" />
     <polygon points={path(wetHull)} fill={ink.pressure} fillOpacity=".18" stroke={ink.pressure} strokeWidth="1.5" strokeDasharray="4 3" />
-    <line x1="18" x2="322" y1="113" y2="113" stroke={ink.water} strokeWidth="2" />
+    <line x1="6" x2="334" y1="113" y2="113" stroke={ink.water} strokeWidth="2" />
     <rect x={oldX-10} y={oldY-7} width="20" height="14" stroke={ink.hull} strokeDasharray="3 3" fill="none"/>
-    <rect x={161+(px-170)/ratio} y={107+(py-113)/ratio} width="18" height="12" stroke={ink.text} fill={ink.limit} fillOpacity=".75"/>
-    <Label x={labelWaterOnRight ? 333 : 7} y="106" style={{fontSize:13}} textAnchor={labelWaterOnRight ? 'end' : 'start'}>Waterline</Label>
+    <rect x={packageX-9} y={107+(py-113)/ratio} width="18" height="12" stroke={ink.text} fill={ink.limit} fillOpacity=".75"/>
+    <path d={'M'+waterEnd+' 113V34'} stroke={ink.water} strokeDasharray="3 3"/>
+    <Label x={labelWaterOnRight ? 333 : 7} y="25" style={{fontSize:13}} textAnchor={labelWaterOnRight ? 'end' : 'start'}>Waterline</Label>
     <path d={'M' + gX + ' ' + gY + 'V' + armY + 'M' + bX + ' ' + bY + 'V' + armY}
       stroke={ink.hull} fill="none" strokeDasharray="2 4" />
     {Math.abs(bX - gX) >= 2 && <path d={'M' + gX + ' ' + armY + 'H' + bX}
@@ -40,10 +46,12 @@ function Section({ point, angle, loading, settings }) {
     <Arrow from={[gX, gY]} to={[gX, gY + 27]} tone={ink.model} />
     <circle cx={bX} cy={bY} r="4" fill={ink.water} />
     <rect x={gX - 3.5} y={gY - 3.5} width="7" height="7" transform={'rotate(45 ' + gX + ' ' + gY + ')'} fill={ink.model} />
-    <Label x={bX + (bX > gX ? 10 : -10)} y={bY - 4} textAnchor={bX > gX ? 'start' : 'end'}>B</Label>
-    <Label x={gX + (bX > gX ? -10 : 10)} y={gY + 1} textAnchor={bX > gX ? 'end' : 'start'}>G</Label>
-    <path d={'M'+kX+' '+kY+'L'+labelX+' '+(kY+18)} stroke={ink.hull} />
-    <Label x={labelX} y={kY+31} textAnchor="middle">K</Label>
+    <path d={'M'+bX+' '+bY+'L'+(gravityOnLeft ? 308 : 32)+' 154'} stroke={ink.water}/>
+    <path d={'M'+gX+' '+gY+'L'+(gravityOnLeft ? 32 : 308)+' 73'} stroke={ink.model}/>
+    <Label x={bLabel} y="159" textAnchor="middle">B</Label>
+    <Label x={gLabel} y="78" textAnchor="middle">G</Label>
+    <path d={'M'+kX+' '+kY+'L'+labelX+' 188'} stroke={ink.hull} />
+    <Label x={labelX} y="207" textAnchor="middle">K</Label>
     {Math.abs(angle) <= 10 && mY >= 20 && mY < 163 && <>
       <path d={'M'+kX+' '+kY+'L'+mX+' '+mY+'M'+bX+' '+bY+'V'+mY} stroke={ink.exact} strokeDasharray="3 3" fill="none"/>
       <path d={'M' + (mX - 8) + ' ' + mY + 'h16m-8 -8v16'} stroke={ink.exact} strokeWidth="2" />

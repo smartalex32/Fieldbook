@@ -37,8 +37,8 @@ function PressurePrism({ topDepth, height, inclination, result, centre }) {
   return <>
     <Schematic viewBox="0 0 340 223" label={'Flat panel with water pushing from the left against air on the right. ' +
       (!height ? 'No area or force.' : centre ? 'Square at the area centre and diamond at the centre of pressure.' : 'Arrow length shows gauge pressure.')}>
-    <path d={'M14 34H173V' + top[1] + 'L' + bottom.join(' ') + 'V184H14Z'} fill={ink.water} fillOpacity=".11" />
-    <path d="M14 34H173" stroke={ink.water} strokeWidth="2" />
+    <path d={'M2 34H173V' + top[1] + 'L' + bottom.join(' ') + 'V184H2Z'} fill={ink.water} fillOpacity=".11" />
+    <path d="M2 34H173" stroke={ink.water} strokeWidth="2" />
     <path d={'M173 12V' + top[1] + 'M' + bottom.join(' ') + 'V184'} stroke={ink.hull} strokeWidth="2" />
     <Label x="118" y="23">Water</Label><Label x="279" y="23">Air</Label>
     {Array.from({ length: Math.floor(depthLimit / step) }, (_, i) => (i + 1) * step).map(d =>

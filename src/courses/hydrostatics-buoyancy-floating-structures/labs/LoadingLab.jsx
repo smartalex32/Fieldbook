@@ -1,4 +1,4 @@
-import { Package, UprightSection } from './LoadSections.jsx';
+import { GravityCallout, Package, UprightSection } from './LoadSections.jsx';
 import React, { useState } from 'react';
 import { denserWater, freshwater, floodedPontoon, loadingDefaults, pontoonLoading } from './models.js';
 import {
@@ -10,7 +10,7 @@ const tanks = [['fixed', 'Fixed ballast'], ['slack', 'One slack tank'], ['split'
 
 function Profile({ settings, result, hullDepth, draft, intactDraft, bowDraft, sternDraft, floodedLength = 0, showEstimate = true }) {
   // Fixed hull reference. Vertical scale is enlarged so small draft changes remain visible.
-  const height = depth => 160 - depth * 80;
+  const height = depth => 160 - depth * (settings ? 54 : 80);
   const deck = height(hullDepth);
   const left = height(Math.min(sternDraft ?? draft ?? hullDepth, hullDepth));
   const right = height(Math.min(bowDraft ?? draft ?? hullDepth, hullDepth));
@@ -22,7 +22,8 @@ function Profile({ settings, result, hullDepth, draft, intactDraft, bowDraft, st
     {floodedWidth > 0 && <>
       <rect x={170 - floodedWidth / 2} y={deck} width={floodedWidth} height={160 - deck}
         fill={ink.flood} fillOpacity=".17" stroke={ink.flood} strokeDasharray="3 3" />
-      <Label x="170" y="148" textAnchor="middle">Flooded space</Label>
+      <path d={'M170 30V'+(deck+7)} stroke={ink.flood}/>
+      <Label x="170" y="22" textAnchor="middle">Flooded space</Label>
     </>}
     <polygon points={'44,' + left + ' 296,' + right + ' 296,160 44,160'} fill={ink.water} fillOpacity=".15" />
     <line x1="20" y1={comparison} x2="320" y2={comparison} stroke={ink.water} strokeWidth="2" />
@@ -32,7 +33,7 @@ function Profile({ settings, result, hullDepth, draft, intactDraft, bowDraft, st
         startX={170} startY={height(1.55)}/>
       <circle cx="170" cy={height(prior.gravityPoint.z)} r="7" stroke={ink.hull} strokeDasharray="3 2" fill="none"/>
       <circle cx={170+42*result.gravityPoint.y} cy={height(result.gravityPoint.z)} r="4" fill={ink.model}/>
-      <Label x={181+42*result.gravityPoint.y} y={height(result.gravityPoint.z)+5}>G</Label>
+      <GravityCallout x={170+42*result.gravityPoint.y} y={height(result.gravityPoint.z)}/>
     </>}
     <Label x="44" y="184">Stern</Label>
     <Label x="296" y="184" textAnchor="end">Bow</Label>
@@ -238,7 +239,7 @@ function LoadView({ mode, initialBallast }) {
       {ballast && ' Compare fixed ballast with the same mass carried partly as water in slack tanks.'}
     </Scope>
     <div className="hydro-visuals">
-      <PlotStage formula={trim ? 'Side and end views' : ballast && tank !== 'fixed' ? 'Tank section · stiffness' : 'K keel · B buoyancy · G gravity'}
+      <PlotStage formula={trim ? 'Side and end views' : ballast && floating ? 'Ballast · effective GM' : 'K keel · B buoyancy · G gravity'}
         status={floating ? 'DRAFT ' + fixed(result.draft, 3) + ' m' : result.status === 'immersed' ? 'ZERO RESERVE' : 'OVERLOADED'} tone={floating ? 'primary' : 'danger'}>
         {trim && <Profile result={result} settings={settings} hullDepth={hullDepth} draft={result.draft} bowDraft={result.bowDraft} sternDraft={result.sternDraft}
           showEstimate={floating && result.trimAngle !== null} />}
@@ -287,7 +288,7 @@ function LoadView({ mode, initialBallast }) {
       {showMetacentre && ' M marks the initial metacentre when it fits in the diagram.'}
       {weights && ' The 16.05 m maximum package height exaggerates the lever so the change in the combined height is easier to see.'}
       {(metacentre || trim) && ' ' + syntheticLever}
-      {ballast && ' The slack comparison uses 1,000 kg of ballast as water with a 2 m × 2 m surface and the same upright centre as fixed ballast. More ballast is fixed. The correction applies near upright while the liquid surface is clear of the tank top and bottom.'}
+      {ballast && ' The square marks the height used to calculate stiffness. It sits behind the G dot for fixed ballast. The slack comparison uses 1,000 kg of ballast as water with a 2 m × 2 m surface and the same upright centre as fixed ballast. More ballast is fixed. The correction applies near upright while the liquid surface is clear of the tank top and bottom.'}
     </Limits>
     <ExactValues title={weights || draft ? 'Inspect the mass and draft ledger' : 'Inspect the mass and stability ledger'}
       columns={['Quantity', 'Value']} rows={[

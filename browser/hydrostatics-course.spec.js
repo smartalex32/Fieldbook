@@ -207,6 +207,26 @@ test.describe('Hydrostatics and floating structures', () => {
     await expect(profile.locator('line[stroke-dasharray]')).toHaveCount(1);
   });
 
+  test('changing the tank moves only the effective gravity height at fixed displacement', async ({ page }) => {
+    await page.goto(route('ballast-and-free-surface'));
+    const lab = page.locator('.experiment');
+    const tank = lab.getByRole('combobox', { name: 'Ballast arrangement' });
+    const position = name => lab.locator('[data-point="' + name + '"]').evaluate(mark => {
+      const { x, y, width, height } = mark.getBBox();
+      return [x + width / 2, y + height / 2];
+    });
+    const reference = () => Promise.all(['gravity', 'buoyancy', 'waterline'].map(position));
+    const fixed = await reference();
+    expect(await position('effective')).toEqual(fixed[0]);
+    await tank.selectOption('slack');
+    expect(await reference()).toEqual(fixed);
+    const rise = fixed[0][1] - (await position('effective'))[1];
+    expect(rise).toBeGreaterThan(0);
+    await tank.selectOption('split');
+    expect(await reference()).toEqual(fixed);
+    expect(fixed[0][1] - (await position('effective'))[1]).toBeCloseTo(rise / 4, 3);
+  });
+
   test('the last trim prompt explains deck contact with the load centred across the beam', async ({ page }) => {
     await page.goto(route('heel-and-trim'));
     const lab = page.getByRole('region', { name: 'Load the research pontoon', exact: true });
