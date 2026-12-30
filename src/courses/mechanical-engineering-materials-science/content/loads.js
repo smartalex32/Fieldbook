@@ -115,7 +115,7 @@ export const staticsLessons = [
     ],
     examples: [{
       title: 'A three-member truss',
-      text: String.raw`A triangular truss spans 4 m between a pin at A and a roller at B. Its apex C is 1.5 m above the base, and a 12 kN load acts down at C. By symmetry the reactions are 6 kN upward at A and at B. Member AC has length \(\sqrt{2^2+1.5^2}=2.5\) m, so its angle to the horizontal has \(\sin\theta=0.6\) and \(\cos\theta=0.8\). At joint A, write the size of the compressive force as \(F_{AC}\). Its downward component balances the reaction, so \(F_{AC}\sin\theta=6\) kN. Member AC pushes with 10 kN of compression. The horizontal balance gives \(F_{AB}=10(0.8)=8\) kN of tension. The base member AB is stretched. The sloping members are squeezed.`,
+      text: String.raw`A triangular truss spans 4 m between a pin at A and a roller at B. Its apex C is 1.5 m above the base, and a 12 kN load acts down at C. By symmetry the reactions are 6 kN upward at A and at B. Member AC has length \(\sqrt{2^2+1.5^2}=2.5\) m, so its angle to the horizontal has \(\sin\theta=0.6\) and \(\cos\theta=0.8\). At A, assume that both members pull away from the pin. Take right and up as positive. For the force in AC, vertical balance gives \(0.6 F_{AC}+6=0\), so \(F_{AC}=-10\) kN. The negative sign means compression. Along the base, \(F_{AB}+0.8(-10)=0\), so \(F_{AB}=+8\) kN. The base member AB is stretched. The sloping members are squeezed.`,
     }],
     questions: [
       {
@@ -148,7 +148,7 @@ export const dynamicsLessons = [
     concepts: [
       {
         title: 'Newton’s law with moving parts',
-        text: String.raw`For a body of mass \(m\) in kilograms, net force equals mass times acceleration, \(\sum F=ma\). Lifting a load upward with acceleration \(a\) (m/s², upward positive) needs cable tension \(T=m(g+a)\) in newtons, where \(g=9.81\) m/s² is the gravitational acceleration. At constant speed \(a=0\) and the tension equals the weight. Accelerating upward raises it. Braking while moving up has a negative \(a\) and lowers it.`,
+        text: String.raw`For a body of mass \(m\) in kilograms, net force equals mass times acceleration, \(\sum F=ma\). Lifting a load upward with acceleration \(a\) (m/s², upward positive) needs cable tension \(T=m(g+a)\) in newtons, where \(g=9.81\) m/s² is the gravitational acceleration. At constant speed \(a=0\) and the tension equals the weight. Accelerating upward raises it. Braking while moving up has a negative \(a\) and lowers it. Braking on the way down gives an upward acceleration and raises the tension.`,
       },
       {
         title: 'Rotating unbalance',
@@ -203,7 +203,7 @@ export const dynamicsLessons = [
       },
       {
         title: 'Natural frequency and resonance',
-        text: String.raw`One full swing back to the starting point is a cycle. A mass \(m\) (kg) on a spring of stiffness \(k\) (N/m) swings freely at the natural frequency \(f_n=\dfrac{1}{2\pi}\sqrt{k/m}\) in hertz. A periodic load whose frequency is near \(f_n\) drives large motion, called resonance. Damping is anything that drains energy from the motion, such as friction. The damping ratio \(\zeta\) is a dimensionless measure of it, with 1 meaning just enough to stop oscillation. In a lightly damped linear system the peak motion at resonance is about \(1/(2\zeta)\) times the static deflection. The first remedy is to move \(f_n\) or the forcing frequency away from each other.`,
+        text: String.raw`One full swing back to the starting point is a cycle. A mass \(m\) (kg) on a spring of stiffness \(k\) (N/m) swings freely at the natural frequency \(f_n=\dfrac{1}{2\pi}\sqrt{k/m}\) in hertz. A periodic load whose frequency is near \(f_n\) drives large motion, called resonance. Damping is anything that drains energy from the motion, such as friction. The damping ratio \(\zeta\) is a dimensionless measure of it, with 1 meaning just enough to stop oscillation. For a sinusoidal force on this linear system, the motion amplitude at the natural frequency is \(1/(2\zeta)\) times the static deflection. The largest response comes slightly below this frequency for light damping. The first remedy is to move \(f_n\) or the forcing frequency away from each other.`,
       },
     ],
     examples: [{

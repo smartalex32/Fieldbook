@@ -44,3 +44,18 @@ export function quote(batch) {
     cast = 40000 + 5 * batch;
   return { machine, cast, difference: machine - cast };
 }
+
+// Steady motion amplitude relative to the static displacement under the force amplitude.
+export function responseRatio(ratio, damping) {
+  return 1 / Math.hypot(1 - ratio ** 2, 2 * damping * ratio);
+}
+
+// Normalised central point load, with x expressed as a fraction of span.
+export function midspanShape(x, fixed = false) {
+  const a = 2 * Math.min(x, 1 - x);
+  return fixed ? a ** 2 * (3 - 2 * a) : a * (3 - a ** 2) / 2;
+}
+export function midspanSlope(x) {
+  const a = 2 * Math.min(x, 1 - x);
+  return Math.sign(0.5 - x) * 3 * (1 - a ** 2);
+}

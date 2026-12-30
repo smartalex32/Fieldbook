@@ -59,8 +59,11 @@ export const stressStrainLessons = [
         text: String.raw`For small loads, most solids return to their original size when unloaded. That behaviour is elastic. For linear elastic behaviour, stress is proportional to strain. \[\sigma=E\varepsilon.\] The constant \(E\) is Young’s modulus, in pascals, and is usually quoted in gigapascals (GPa). Steel has \(E\approx200\) GPa and aluminium about 70 GPa. A stiffer material strains less under the same stress. For a bar of length \(L\) and area \(A\), the extension is \(\delta=FL/(AE)\) in metres, so the bar’s stiffness is \(k=AE/L\) in N/m.`,
       },
       {
-        title: 'Poisson’s ratio and the shear modulus',
-        text: String.raw`Most bars narrow when pulled. The sideways strain is negative when the lengthwise strain is positive. The minus sign makes the ratio positive in this case. Poisson’s ratio \(\nu\) is the negative ratio of sideways strain to lengthwise strain, \(\nu=-\varepsilon_{lat}/\varepsilon_{axial}\), and is dimensionless. Many metals have \(\nu\approx0.3\), and rubbery solids approach 0.5. Shear stress tends to slide adjacent layers past one another. Shear strain is the resulting change in angle between lines that started at right angles. The shear modulus \(G\), which links shear stress to shear strain, is tied to the other two for an isotropic material, one with the same properties in every direction. \[G=\frac{E}{2(1+\nu)}.\] Two independent constants then describe elastic behaviour.`,
+        title: 'Why the width changes',
+        text: String.raw`Most bars narrow when pulled. The sideways strain is negative when the lengthwise strain is positive. The minus sign makes the ratio positive in this case. Poisson’s ratio \(\nu\) is the negative ratio of sideways strain to lengthwise strain, \(\nu=-\varepsilon_{lat}/\varepsilon_{axial}\), and is dimensionless. Many metals have \(\nu\approx0.3\), and rubbery solids approach 0.5.`,
+      }, {
+        title: 'Sliding changes the angle',
+        text: String.raw`Shear stress tends to slide adjacent layers past one another. Shear strain is the resulting change in angle between lines that started at right angles. The shear modulus \(G\), which links shear stress to shear strain, is tied to the other two for an isotropic material, one with the same properties in every direction. \[G=\frac{E}{2(1+\nu)}.\] Two independent constants then describe elastic behaviour.`,
       },
       {
         title: 'Stiffness is not strength',

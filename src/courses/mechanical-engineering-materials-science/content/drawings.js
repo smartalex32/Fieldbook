@@ -7,6 +7,7 @@ const placements = {
   'equilibrium-and-free-bodies': [
     ['Cut the body free', 'equilibrium-and-free-bodies'],
     ['Balance forces and moments', 'plank-turn'],
+    ['Replace distributed loads and know the limits', 'uniform-replacement'],
   ],
   'structural-loads-and-safety': [
     ['Kinds of load and the load path', 'strip-width'],
@@ -15,6 +16,7 @@ const placements = {
   'trusses-and-internal-forces': [
     ['Why truss members carry only axial force', 'trusses-and-internal-forces'],
     ['The method of joints', 'apex-cut'],
+    ['The method of sections', 'truss-section'],
   ],
   'dynamics-introduction': [
     ['Acceleration adds load', 'lift-start'],
@@ -27,6 +29,7 @@ const placements = {
   'impact-and-vibration': [
     ['A suddenly applied load doubles the deflection', 'step-sag'],
     ['A falling weight and the impact factor', 'drop-gap'],
+    ['Natural frequency and resonance', 'fan-response'],
   ],
   'stress-and-strain-introduction': [
     ['Compare by stress and strain', 'strap-sections'],
@@ -38,7 +41,8 @@ const placements = {
   ],
   'hookes-law-and-elastic-constants': [
     ['Young’s modulus links stress and strain', 'equal-pulls'],
-    ['Poisson’s ratio and the shear modulus', 'poisson-grid'],
+    ['Why the width changes', 'poisson-grid'],
+    ['Sliding changes the angle', 'shear-grid'],
   ],
   'tensile-test-and-stress-strain-curve': [
     ['What the test does', 'coupon-grips'],
@@ -47,6 +51,7 @@ const placements = {
   ],
   'yield-hardening-and-necking': [
     ['Elastic recovery and permanent set', 'set-intercept'],
+    ['Strain hardening', 'reload-steel'],
     ['True stress, true strain and necking', 'neck-cut'],
   ],
   'shear-torsion-combined-introduction': [

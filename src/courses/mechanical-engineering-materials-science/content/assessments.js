@@ -87,7 +87,7 @@ export const checks = {
     id: 'dynamics-check',
     title: 'Check inertial and impact loading',
     questions: [
-      item('hoist-tension', 'inertial-and-rotating-loads', 'A 800 kg load is lifted with an upward acceleration of 0.5 m/s² (g = 9.81 m/s²). What is the cable tension?',
+      item('hoist-tension', 'inertial-and-rotating-loads', 'An 800 kg load is lifted with an upward acceleration of 0.5 m/s² (g = 9.81 m/s²). What is the cable tension?',
         ['7848 N', '8248 N', '8648 N'], 1,
         'T = m(g + a) = 800(9.81 + 0.5) = 8248 N. The 7848 N value is the static weight.'),
       item('sudden-load', 'impact-and-vibration', 'A 5 kN weight is suddenly applied, with no initial speed, to a linear elastic structure. What is the largest force the structure briefly feels?',

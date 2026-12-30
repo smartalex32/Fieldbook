@@ -390,3 +390,11 @@ export function compositeModulus(fibre, matrix, fibreFraction) {
 export function leverRule(overall, left, right) {
   return (right - overall) / (right - left);
 }
+
+// Scale the integer control before multiplying so the final step is exactly 1.
+export function tensileControl(material, strain) {
+  const maximum = material.fractureStrain;
+  const steps = Math.ceil(maximum / (material.id === 'a36' ? 0.00025 : material.ductile ? 0.001 : 0.00001));
+  const sliderValue = Math.min(steps, Math.round(strain / maximum * steps));
+  return { maximum, steps, sliderValue, applied: (sliderValue / steps) * maximum };
+}

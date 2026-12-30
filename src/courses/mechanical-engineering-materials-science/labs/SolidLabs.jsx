@@ -6,7 +6,8 @@ import {
   ThetaArc, Arrow, ChipToggle, Dimension, DualStage, MechLab, PlaybackBar, PlotStage, Schematic, Select, Text,
   clamp, tone, useSweep,
 } from './LabParts.jsx';
-import { beamSummary, planeStress, sectionProperties, sections, strainEnergyDensity, tensileCurve, tensileState, trueCurve } from './models.js';
+import { recovery } from '../figures/stress.jsx';
+import { tensileControl, beamSummary, planeStress, sectionProperties, sections, strainEnergyDensity, tensileCurve, tensileState, trueCurve } from './models.js';
 
 const labMaterials = ['a36', 'al6061', 'ti64', 'alumina'];
 const gaugeMm = 50;
@@ -104,10 +105,7 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
   const [showTrue, setShowTrue] = useState(initialTrue);
   const [showOffset, setShowOffset] = useState(initialUnload);
   const material = materials[materialId];
-  const maximum = material.fractureStrain;
-  const steps = Math.ceil(maximum / (materialId === 'a36' ? 0.00025 : material.ductile ? 0.001 : 0.00001));
-  const sliderValue = Math.min(steps, Math.round(strain / maximum * steps));
-  const applied = maximum * sliderValue / steps;
+  const { maximum, steps, sliderValue, applied } = tensileControl(material, strain);
   const playback = useSweep({ value: Math.min(strain, maximum), setValue: setStrain, from: 0, to: maximum, seconds: 8, steps: 12 });
   const state = tensileState(material, applied);
   const curve = tensileCurve(material, 200).map(([u, v]) => [u * 100, v]);
@@ -155,15 +153,16 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
     </>}
     metrics={[
       ['Young’s modulus E', `${material.modulus} GPa`],
-      ['Current stress σ', `${significant(state.carriedStress)} MPa`],
+      ['Current stress', `${significant(state.carriedStress)} MPa`],
       ['0.2% proof point', proofStrain === null ? 'Brittle preset' : `${material.yield} MPa at ${(proofStrain * 100).toFixed(3)}% strain`],
-      ['Permanent strain εp', fractured ? 'Unloading unavailable after fracture' : `${(state.plasticStrain * 100).toFixed(2)}%`],
+      ['Permanent strain', fractured ? 'Unloading unavailable after fracture' : `${(state.plasticStrain * 100).toFixed(2)}%`],
       ['Strain energy density', `${significant(energy)} MJ/m³`],
-      ['Loading state', state.regime, statusTone],
+      ['Loading state', stage === 'Necking' ? 'Past the peak, necking' : state.regime, statusTone],
     ]}
-    takeaway={material.ductile
-      ? 'Stretching first follows the straight elastic line. Past the proof point some stretch stays after unloading, the curve climbs to the tensile strength, then a neck forms and the engineering stress falls until the bar breaks.'
-      : 'A brittle ceramic stays on its steep elastic line and breaks with almost no permanent stretch, so it absorbs little energy before fracture.'}
+    takeaway={fractured ? 'The specimen has broken. The grips carry no force. The curve ends at the last stress before separation.'
+      : !material.ductile ? 'The ceramic is still elastic. Release now and it returns to its original length.'
+      : `At ${(applied*100).toFixed(3)}% strain, release recovers ${((applied-state.plasticStrain)*100).toFixed(3)} percentage points and leaves ${(100*state.plasticStrain).toFixed(3)}%. ` +
+        (stage==='Necking' ? 'A neck is forming. The engineering stress has fallen from its peak.' : stage==='Plastic' ? 'The metal has reached or passed the proof stress.' : 'This is below the proof point. The smooth curve can already leave a small set.')}
     notes={[
       'Plot limits follow the chosen material. Synthetic curves use representative stiffness and strength values and illustrative fracture strains. In the smooth ductile curves, some permanent set can develop before the 0.2% proof point. At the proof point the unloading line leaves 0.2% permanent strain. The alumina flexural strength serves as a proxy for the brittle tensile endpoint. Each endpoint shows the last stress before separation.',
       'The specimen has a 50 mm gauge length. Its stretch and neck are exaggerated so they can be seen; the dashed outline shows the length left after elastic unloading.',
@@ -180,11 +179,14 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
       </PlotStage>
       <PlotStage formula={material.ductile ? 'σ_true = σ(1 + ε) to necking' : 'σ = Eε until fracture'} status={`${fractured ? 'Last intact: ' : ''}${significant(state.stress)} MPa`} tone={statusTone}
         captionLeft="Engineering stress against strain" captionRight={material.name}>
-        <LabPlot label={`Stress against strain for ${material.name}. ${fractured ? 'The last intact stress was' : 'Engineering stress is'} ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(3)} percent. Loading state: ${state.regime}.`}
+        <LabPlot label={`Stress against strain for ${material.name}. ${fractured ? 'The last intact stress was' : 'Engineering stress is'} ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(3)} percent. Loading state: ${stage}.`}
           xLabel="Strain (%)" yLabel="Stress (MPa)" xTicks={xTicks} compactXTicks={xTicks.filter((_, index) => index % 2 === 0)} yTicks={yTicks}
           series={series} points={[...keyPoints, { x: applied * 100, y: state.stress, tone: tone.amber, shape: 'diamond' }]} />
       </PlotStage>
     </DualStage>
+    {showOffset && material.ductile && !fractured && applied > .005 && state.plasticStrain>0 && <PlotStage formula="Unloading · enlarged" status={material.name}>
+      <Schematic width={400} height={321} label={`On release ${(state.plasticStrain*100).toFixed(3)}% stays and ${((applied-state.plasticStrain)*100).toFixed(3)} percentage points spring back.`}>{recovery(applied,state)}</Schematic>
+    </PlotStage>}
     {showOffset && materialId === 'a36' && applied <= 0.005 && <PlotStage formula="First 0.5% of strain · enlarged" status={`Set ${(state.plasticStrain * 100).toFixed(3)}%`}>
       <LabPlot label="A36 proof construction and current unloading intercept on a magnified strain axis"
         xLabel="Strain (%)" yLabel="Stress (MPa)" xTicks={[0, 0.2, 0.325, 0.5]} yTicks={[0, 100, 200, 300]}

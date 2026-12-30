@@ -65,7 +65,7 @@ export function PlankLab() {
 
 export function SpinLab() {
   const [speed, set] = useState(1500),
-    [ms, seek] = useState(5);
+    [ms, seek] = useState(0);
   const { force, horizontal } = rotor(speed, ms);
   return (
     <Bench
@@ -140,7 +140,7 @@ export function ImpactLab() {
           ? 'The box gains speed before contact. The peak exceeds twice the gentle sag.'
           : 'Without a gap the weight still arrives suddenly. The first peak is twice the gentle sag.'
       }
-      note="The straight dashed shelf marks first contact. The dashed line on the graph marks 2 mm. This energy balance ignores losses and shelf mass."
+      note="Solid outlines show the release. Dashed outlines show the first peak after contact. The dashed line on the graph marks 2 mm. This energy balance ignores losses and shelf mass."
     >
       {fall(gap)}
     </Bench>

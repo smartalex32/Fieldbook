@@ -1,6 +1,6 @@
 import React from 'react';
-import { impact } from '../labs/experiments.js';
-import { tensileState, planeStress } from '../labs/models.js';
+import { impact, responseRatio, midspanShape } from '../labs/experiments.js';
+import { tensileState, tensileCurve, strainEnergyDensity, planeStress } from '../labs/models.js';
 import { materials } from '../content/materials-data.js';
 import {
   arrow,
@@ -26,12 +26,23 @@ export function fall(gap) {
   const travel = impact(gap);
   return (
     <>
-      {plate(53, 121 - gap * 1.8, 67, 30, blue)}
-      {line('M24 151H150', grey, 2, '4 4')}
-      {line('M24 151Q87 ' + (151 + 3.6 * travel) + ' 150 151', teal, 4)}
-      {arrow(136, 151 - 1.8 * gap, 136, 151)}
-      {label(86, 21, 'Gap (mm)')}
-      {label(86, 216, gap + ' mm', warm)}
+      {label(83, 21, 'Before', blue)}
+      {plate(58, 125 - gap * 1.7, 52, 21, blue)}
+      {line('M24 146H144', blue, 3)}
+      {gap > 0 && line('M119 ' + (146 - 1.7 * gap) + 'h12m-6 0V146h6', warm, 2)}
+      {label(83, 44, 'Gap ' + gap + ' mm', warm)}
+      <g opacity=".82">
+        {line(
+          trace(80, (t) => [24 + 120 * t, 146 + 1.7 * travel * midspanShape(t)]),
+          teal,
+          3,
+          '5 3',
+        )}
+        {line('M58 ' + (146 + 1.7 * travel) + 'h52v-21H58Z', teal, 2, '4 3')}
+      </g>
+      {line('M84 146V' + (146 + 1.7 * travel), warm, 2)}
+      {label(84, 199, 'First peak', teal)}
+      {label(84, 221, 'Sag ' + travel.toFixed(2) + ' mm', warm)}
       {line('M202 40V178H370')}
       {label(286, 21, 'Peak travel (mm)')}
       {repeat(3, (i) => label(194, 183 - i * 69, 9 * i, grey, 'end'))}
@@ -85,7 +96,163 @@ function bolt(double) {
 }
 const steel = materials.a36;
 const state = planeStress(80, -20, 40);
+
+function wholeCurve(material, area = false) {
+  const ductile = material.ductile,
+    end = material.fractureStrain * 100;
+  return plot(
+    'Strain (%)',
+    ductile ? 'A36 · stress (MPa)' : 'Alumina · stress (MPa)',
+    ductile ? [0, 8, 16, 24] : [0, 0.03, 0.06, 0.09],
+    ductile ? [0, 250, 450, 550] : [0, 150, 300, 360],
+    (x, y) => {
+      const path =
+        'M' +
+        tensileCurve(material, 600)
+          .map(([e, s]) => [x(100 * e), y(s)].join(' '))
+          .join('L');
+      const last = tensileState(material, material.fractureStrain);
+      return (
+        <>
+          {area && <path d={path + 'V178H70Z'} fill={teal} opacity={0.22} />}
+          {line(path, blue, 3)}
+          {dot(x(end), y(last.stress), 5, warm)}
+          {area ? (
+            <>
+              {label(
+                212,
+                145,
+                strainEnergyDensity(material, material.fractureStrain).toFixed(ductile ? 1 : 2) + ' MJ/m³',
+                teal,
+              )}
+              {label(215, 46, 'Break at ' + end.toFixed(ductile ? 0 : 3) + '%', warm)}
+            </>
+          ) : (
+            <>
+              {dot(x(0.325), y(250), 4, teal)}
+              {label(132, 108, 'Proof 250', teal)}
+              {dot(x(16), y(450), 4, blue)}
+              {label(246, 48, 'Peak 450', blue)}
+              {label(313, 103, 'Necking')}
+              {label(334, 45, 'Break', warm)}
+              {line('M348 49L359 76', warm)}
+              {label(158, 149, 'Initial slope')}
+              {arrow(106, 144, 73, 149, grey, 2)}
+            </>
+          )}
+        </>
+      );
+    },
+  );
+}
+export function recovery(strain, state, reload = false) {
+  const end = strain * 100,
+    kept = state.plasticStrain * 100,
+    back = end - kept;
+  const start = Math.max(0, kept - back * 0.7);
+  const yMax = state.stress * 1.22;
+  const a = 70 + (290 * (kept - start)) / (end - start);
+  return (
+    <>
+      {plot(
+        'Strain (%)',
+        'Stress (MPa)',
+        [+start.toFixed(2), +kept.toFixed(3), +end.toFixed(3)],
+        [0, Math.round(state.stress), Math.ceil(yMax)],
+        (x, y) => (
+          <>
+            {arrow(360, y(state.stress), a, 178, teal)}
+            {dot(a, 178, 5, teal)}
+            {dot(360, y(state.stress), 5, blue)}
+            {reload && arrow(a + 10, 178, 364, y(state.stress) + 6, warm)}
+            {line('M64 162l12 -6M64 169l12 -6', grey)}
+            {label(156, 92, reload ? 'Unload' : 'Stays ' + kept.toFixed(3) + '%', teal)}
+            {arrow(156, 101, 85, 101, teal, 2)}
+            {label(323, 143, reload ? 'Reload' : 'Release', reload ? warm : teal)}
+          </>
+        ),
+      )}
+      {span(a, 360, 277, back.toFixed(3) + ' points')}
+      {label(200, 305, 'Springs back on release')}
+    </>
+  );
+}
 export default {
+  'reload-steel': drawing(
+    'The next pull follows the unloading line',
+    'First load A36 beyond the 250 MPa proof stress to 5%. Release to 4.808%. Reloading retraces the elastic path until plastic flow resumes near 383.5 MPa. The enlarged arrows are separated for clarity.',
+    568,
+    () => (
+      <>
+        {plot('First loading · strain (%)', 'Stress (MPa)', [0, 2, 5, 6], [0, 250, 450], (x, y) => (
+          <>
+            {line(
+              trace(200, (t) => [x(6 * t), y(tensileState(steel, 0.06 * t).stress)]),
+              blue,
+              3,
+            )}
+            {dot(x(0.325), y(250), 4, teal)}
+            {label(153, 128, 'Proof 250', teal)}
+            {dot(x(5), y(383.5), 5, warm)}
+            {label(256, 101, 'Reload yield ≈ 383.5', warm)}
+          </>
+        ))}
+        <g transform="translate(0 249)">{recovery(0.05, tensileState(steel, 0.05), true)}</g>
+      </>
+    ),
+  ),
+  'shear-grid': drawing(
+    'A right angle changes under shear',
+    'The top moves right relative to the bottom. The angle between the upright dashed edge and the tilted edge is shear strain. Equal shear on the sides prevents free rotation.',
+    235,
+    () => (
+      <>
+        {line('M110 53H245V180H110Z', grey, 2, '5 4')}
+        {line('M110 180L150 53H285L245 180Z', blue, 3)}
+        {line('M110 105A75 75 0 0 1 132.5 108.5', warm, 3)}
+        {label(51, 98, 'Angle', warm)}
+        {arrow(154, 33, 274, 33)}
+        {arrow(240, 200, 120, 200)}
+        {arrow(129, 64, 99, 159)}
+        {arrow(264, 168, 294, 73)}
+      </>
+    ),
+  ),
+  'fan-response': drawing(
+    'When the fan matches its support',
+    'For a 20 Hz support the 20 Hz fan gives a ratio of 1. Motion there is 1 divided by twice the damping ratio. It reaches 10 times the static movement at 5% damping and 2.5 times at 20%. The true peaks are just to the left.',
+    244,
+    () =>
+      plot(
+        'Drive ÷ natural frequency',
+        'Motion ÷ static movement',
+        [0, 0.5, 1, 1.5, 2],
+        [0, 2.5, 5, 10, 12],
+        (x, y) => (
+          <>
+            {line('M215 40V178', grey, 2, '4 4')}
+            {repeat(2, (j) => {
+              const z = j ? 0.2 : 0.05;
+              return (
+                <>
+                  {line(
+                    trace(400, (t) => [x(2 * t), y(responseRatio(2 * t, z))]),
+                    j ? teal : blue,
+                    3,
+                    j ? '6 3' : null,
+                  )}
+                  {dot(215, y(0.5 / z), 4, j ? teal : blue)}
+                </>
+              );
+            })}
+            {label(140, 76, '5% · ×10', blue)}
+            {label(303, 133, '20% · ×2.5', teal)}
+            {label(283, 59, 'Fan 20 Hz')}
+          </>
+        ),
+      ),
+  ),
+
   'step-sag': drawing(
     'Release from first contact',
     'The dashed line marks the gentle 2 mm sag. Release the weight all at once and it travels twice as far before first coming to rest. One cycle returns it to its starting point.',
@@ -107,7 +274,7 @@ export default {
   ),
   'drop-gap': drawing(
     'Fall before contact, then sag',
-    'The box falls 50 mm before touching the shelf. The shelf then moves 2 × (1 + √51) = 16.28 mm at the centre. The dashed level marks first contact and the dashed graph line marks gentle loading.',
+    'The box falls 50 mm before touching the shelf. The shelf then moves 2 × (1 + √51) = 16.28 mm at the centre. Solid outlines show release. The dashed box rests on the dashed shelf at the first peak. The dashed graph line marks gentle loading.',
     239,
     () => fall(50),
   ),
@@ -126,18 +293,10 @@ export default {
       )),
   ),
   'strap-slopes': drawing(
-    'Read the height at the same strain',
-    'At 0.1% strain these ideal elastic lines give 200 MPa for steel and 69 MPa for aluminium. The steeper line means more force per area for the same fractional stretch.',
-    240,
-    () =>
-      plot('Strain (%)', 'Stress (MPa)', [0, 0.05, 0.1], [0, 69, 200], (x, y) => (
-        <>
-          {line('M70 178L360 41', blue, 3)}
-          {line('M70 178L360 ' + y(69), teal, 3, '6 4')}
-          {label(211, 84, 'Steel', blue)}
-          {label(302, 168, 'Aluminium', teal)}
-        </>
-      )),
+    'Follow the steel from first stretch to break',
+    'On this teaching curve, the steep initial slope measures stiffness. The proof stress marks a practical yield level. After the peak at 16% the specimen narrows locally and breaks at 24%.',
+    244,
+    () => wholeCurve(steel),
   ),
   'tie-stress': drawing(
     'Cut through the bottom tie',
@@ -234,56 +393,48 @@ export default {
     ),
   ),
   'tensile-test-and-stress-strain-curve': drawing(
-    'Where the offset meets the curve',
+    'The whole A36 test and the first 0.5% enlarged',
     'The dashed line starts at 0.2% strain. At 250 MPa add 250 ÷ 200 000 = 0.125% elastic strain. The crossing is at 0.325% total strain on the example steel curve.',
-    241,
-    () =>
-      plot('Total strain (%)', 'Stress (MPa)', [0, 0.2, 0.325, 0.5], [0, 125, 250, 300], (x, y) => (
-        <>
-          {line(
-            trace(120, (t) => [x(0.5 * t), y(tensileState(steel, 0.005 * t).stress)]),
-            blue,
-            3,
-          )}
-          {line(`M${x(0.2)} 178L${x(0.35)} 41`, warm, 2.5, '6 4')}
-          {dot(x(0.325), y(250), 5, teal)}
-          {line('M' + x(0.325) + ' ' + y(250) + 'V178', grey, 1.5, '3 5')}
-          {label(145, 54, 'Steel', blue)}
-          {label(323, 114, 'Proof', teal)}
-          {label(154, 153, 'Offset', warm)}
-        </>
-      )),
+    507,
+    () => (
+      <>
+        {wholeCurve(steel)}
+        <g transform="translate(0 255)">
+          {plot('Total strain (%)', 'Stress (MPa)', [0, 0.2, 0.325, 0.5], [0, 125, 250, 300], (x, y) => (
+            <>
+              {line(
+                trace(120, (t) => [x(0.5 * t), y(tensileState(steel, 0.005 * t).stress)]),
+                blue,
+                3,
+              )}
+              {line(`M${x(0.2)} 178L${x(0.35)} 41`, warm, 2.5, '6 4')}
+              {dot(x(0.325), y(250), 5, teal)}
+              {line('M' + x(0.325) + ' ' + y(250) + 'V178', grey, 1.5, '3 5')}
+              {label(145, 54, 'Steel', blue)}
+              {label(323, 114, 'Proof', teal)}
+              {label(154, 153, 'Offset', warm)}
+            </>
+          ))}
+        </g>
+      </>
+    ),
   ),
   'curve-work': drawing(
-    'Energy in the first stretch',
-    'For an ideal straight start, half the base times the height gives ½ × 0.0005 × 100 = 0.025 megajoules per cubic metre (MJ/m³). This area uses fractional strain.',
-    240,
-    () =>
-      plot('Strain (fraction)', 'Stress (MPa)', [0, 0.00025, 0.0005], [0, 50, 100], () => (
-        <>
-          <path d="M70 178L360 41V178Z" fill={blue} fillOpacity={0.19} stroke={blue} strokeWidth={2} />
-          {label(277, 147, '0.025 MJ/m³')}
-        </>
-      )),
+    'Energy absorbed all the way to fracture',
+    'The shaded area uses strain as a fraction. The strain at break measures ductility. Alumina needs a much wider magnification of strain. These teaching curves give 96.4 and 0.12 MJ/m³ respectively.',
+    500,
+    () => (
+      <>
+        {wholeCurve(steel, true)}
+        <g transform="translate(0 249)">{wholeCurve(materials.alumina, true)}</g>
+      </>
+    ),
   ),
   'set-intercept': drawing(
     'Release the pull at 5% strain',
-    'The enlarged view starts at 4.7%. Unloading from 383.5 MPa recovers 100 × 383.5 ÷ 200 000 = 0.192 percentage points. The steel keeps 4.808% strain.',
-    241,
-    () =>
-      plot('Strain (%)', 'Stress (MPa)', [4.7, 4.808, 5], [0, 200, 400], (x, y) => (
-        <>
-          {line(
-            trace(40, (t) => [x(4.7 + 0.3 * t), y(tensileState(steel, 0.047 + 0.003 * t).stress)]),
-            blue,
-            3,
-          )}
-          {arrow(360, y(383.5), x(4.808), 178, teal)}
-          {label(168, 89, 'Release', teal)}
-          {label(289, 157, 'Permanent set')}
-          {dot(x(4.808), 178, 4, teal)}
-        </>
-      )),
+    'Only the end of the strain axis is shown. At 383.5 MPa the steel springs back by 0.192 percentage points and keeps 4.808% strain measured from zero.',
+    321,
+    () => recovery(0.05, tensileState(steel, 0.05)),
   ),
   'neck-cut': drawing(
     'Same pull through a smaller cut',

@@ -11,7 +11,7 @@ import { candidates, materials } from '../src/courses/mechanical-engineering-mat
 import {
   assembleAndSolve, beamResponse, beamSummary, compositeModulus, criticalCrackLength, eulerLoad, fatigueLife,
   fatigueMaterials, indices, leverRule, minerDamage, parisCycles, planeStress, rankMaterials, sectionProperties,
-  strainEnergyDensity, strengthAtLife, stressIntensity, taperedBar, tensileState, trueCurve,
+  strainEnergyDensity, tensileControl, strengthAtLife, stressIntensity, taperedBar, tensileState, trueCurve,
 } from '../src/courses/mechanical-engineering-materials-science/labs/models.js';
 
 
@@ -264,7 +264,7 @@ test('the planned drawings sit beside existing explanations, without duplicate k
     }
     return [lesson.figureId, ...Object.values(lesson.conceptFigures)];
   });
-  assert.equal(ids.length, 98);
+  assert.equal(ids.length, 103);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(lessons.filter(item => item.lab).length, 18);
 });
@@ -303,5 +303,18 @@ test('thermal restraint exchanges movement for compression and batch costs cross
   near(expansion(60, true).movement, 0);
   for (const [size, expected] of [[1, -39955], [500, -17500], [888, -40], [889, 5], [2000, 50000]]) {
     assert.equal(quote(size).difference, expected);
+  }
+});
+
+test('the last tensile slider step breaks every preset and the preceding step carries load', () => {
+  for (const material of Object.values(materials)) {
+    const { maximum, steps } = tensileControl(material, 0);
+    const last = tensileControl(material, (steps / steps) * maximum);
+    assert.equal(last.sliderValue, steps);
+    assert.equal(last.applied, maximum);
+    assert.equal(tensileState(material, last.applied).regime, 'Fractured');
+    assert.equal(tensileState(material, last.applied).carriedStress, 0);
+    const previous = tensileControl(material, (steps - 1) / steps * maximum);
+    assert.ok(tensileState(material, previous.applied).carriedStress > 0);
   }
 });
