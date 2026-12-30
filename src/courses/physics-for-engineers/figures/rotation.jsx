@@ -266,7 +266,7 @@ function Gravity() {
               </g>
             ))}
             {label(291, 68, 'Exact', blue)}
-            {label(131, 157, 'Straight line', warm)}
+            {label(131, 137, 'Straight line', warm)}
           </>
         )}
       </Chart>

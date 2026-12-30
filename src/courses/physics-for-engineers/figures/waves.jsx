@@ -30,7 +30,7 @@ function Wave() {
         return (
           <g transform={`translate(0 ${i * 128})`}>
             {label(30, 26, i * seconds + ' s')}
-            {guide('M100 39V120')}
+            {guide('M100 47V120')}
             {path(
               linePath(
                 samples(level, 18, 382),
@@ -67,7 +67,7 @@ function Probes() {
             {label(14, 24, i ? '0.5 s' : '0 s', ink, 'start')}
             {label(124, 24, 'Probe 1', warm)}
             {label(206, 24, 'Probe 2', warm)}
-            {guide('M128 33V132M200 33V132')}
+            {guide(i ? 'M128 33V132M200 54V132' : 'M128 54V132M200 33V132')}
             {path(
               linePath(
                 samples(y, 16, 382),
@@ -248,7 +248,7 @@ function Glass() {
       )}
       {label(133, 35, '45°')}
       {label(123, 143, '28.1°')}
-      {label(239, 235, '45°')}
+      {label(230, 242, '45°')}
       {label(176, 20, 'Normal', ink, 'start')}
       {label(332, 59, 'Air')}
       {label(332, 139, 'Glass')}
@@ -314,8 +314,9 @@ function Clock() {
         <>
           <Curve px={x} py={y} points={samples((v) => 1 / Math.sqrt(1 - v * v), 0, 0.8)} />
           {dot(x(0.6), y(1.25))}
+          {path('M269 112L286 132', blue, 1.5)}
           {dot(x(0), y(1))}
-          {label(197, 107, 'At 0.6c · 1.25', blue)}
+          {label(251, 108, '1.25', blue)}
         </>
       )}
     </Chart>

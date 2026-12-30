@@ -118,10 +118,10 @@ function Slope() {
             {path('M54 188L370 ' + y(0.8), teal, 2, '3 4')}
             {dot(54, 188)}
             {dot(370, y(0.8))}
-            {label(168, 57, 'Start · 0.6 m/s', warm)}
+            {label(134, 60, 'Start · 0.6 m/s', warm)}
             {label(275, 157, 'Average · 0.4 m/s', teal)}
-            {label(95, 90, 'Hoist', blue)}
-            {path('M113 95L164 133', blue, 1.5)}
+            {label(95, 110, 'Hoist', blue)}
+            {path('M118 111L164 133', blue, 1.5)}
           </>
         )}
       </Chart>
@@ -137,7 +137,7 @@ function Hoist() {
           {path(`M54 40L370 ${y(0.2)}H54Z`, blue, 1.5, undefined, blue, 0.22)}
           {path('M54 40L370 138.67', blue, 3)}
           {label(135, 119, '0.4 m')}
-          {label(212, 170, '0.4 m')}
+          {label(281, 169, '0.4 m')}
           {label(287, 65, 'Slope −0.2 m/s²', blue)}
         </>
       )}
@@ -213,7 +213,7 @@ function Impulse() {
         <>
           {bar(x(0), y(30), x(2) - x(0), y(0) - y(30), blue, 0.18)}
           {path(`M54 188V${y(30)}H${x(2)}V188H370`, blue, 3)}
-          {label(159, 144, '60 N·s', blue)}
+          {label(108, 122, '60 N·s', blue)}
         </>
       )}
     </Chart>
@@ -254,7 +254,7 @@ function Limit() {
           {dot(x(b), y(b))}
           {path(`M${x(b)} ${y(sliding)}H370`, warm, 3, '6 4')}
           {dot(x(b), y(sliding), warm, 5, c.plot)}
-          {label(145, 68, 'At rest', blue)}
+          {label(106, 88, 'At rest', blue)}
           {label(320, 128, 'Sliding', warm)}
         </>
       )}

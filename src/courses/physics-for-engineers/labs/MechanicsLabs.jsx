@@ -58,7 +58,7 @@ function CrateScene({ mass, pull, result, travel }) {
     <Label x={12} y={79} anchor="start" size={14} weight={550}
       fill={result.sliding ? tone.ink : tone.muted}>{result.sliding ? 'sliding' : pull === 0 ? 'no pull' : 'held by friction'}</Label>
 
-    <line x1="206" x2="206" y1="36" y2="246" stroke={tone.grid} strokeWidth="1" />
+    <line x1="206" x2="206" y1="36" y2="235" stroke={tone.grid} strokeWidth="1" />
     <Label x={216} y={24} anchor="start" size={15}>Forces on the crate</Label>
     {arrows.map(({ value, dx, dy, tone: stroke, text }) => {
       const length = value * scale;

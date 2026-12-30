@@ -163,8 +163,8 @@ function Loss() {
         <>
           {path('M54 40L370 188', blue, 3)}
           {repeat(4, (i) => dot(x(i), y(600 - 200 * i)))}
-          {label(267, 66, 'Flow · 0.10 m/s')}
-          {arrow(218, 81, 322, 81, teal)}
+          {label(311, 66, '0.10 m/s')}
+          {arrow(274, 78, 356, 78, teal)}
         </>
       )}
     </Chart>
@@ -205,9 +205,10 @@ function Mesh() {
 }
 export function Speeds({ fraction }) {
   const { reynolds, froude } = modelSpeeds(fraction);
+  const crossesLabel = fraction >= 0.3 && fraction <= 0.45;
   return (
     <Chart
-      xDomain={[0.25, 1]}
+      xDomain={[0.21, 1]}
       xTicks={[0.25, 0.5, 0.75, 1]}
       yTicks={[0, 1, 2, 3, 4]}
       yLabel="Speed / full speed"
@@ -215,11 +216,15 @@ export function Speeds({ fraction }) {
     >
       {(x, y) => (
         <>
-          {guide(`M${x(fraction)} 40V188`)}
+          {guide(
+            `M${x(fraction)} ${y(reynolds)}` +
+              (crossesLabel ? `V120M${x(fraction)} 145` : '') +
+              `V${y(froude)}`,
+          )}
           <Curve px={x} py={y} points={samples((s) => modelSpeeds(s).reynolds, 0.25, 1)} />
           <Curve px={x} py={y} points={samples((s) => modelSpeeds(s).froude, 0.25, 1)} tone={teal} dash="6 4" />
-          {label(232, 72, 'Reynolds', blue)}
-          {label(106, 152, 'Froude', teal)}
+          {label(218, 64, 'Reynolds', blue)}
+          {label(116, 139, 'Froude', teal)}
           {dot(x(fraction), y(reynolds), blue, 7, 'none')}
           {dot(x(fraction), y(froude), teal, 4)}
         </>

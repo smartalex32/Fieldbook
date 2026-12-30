@@ -72,7 +72,7 @@ function Starts() {
             </g>
           ))}
           {label(135, 55, 'Start 5 L', blue)}
-          {label(220, 159, 'Start 2 L', teal)}
+          {label(128, 176, 'Start 2 L', teal)}
         </>
       )}
     </Chart>
@@ -93,7 +93,7 @@ export function Cooling({ count = 2, compare = false }) {
             <>
               <Curve px={x} py={y} points={coolingSteps(1)} tone={teal} dash="2 5" />
               {dot(x(600), y(0), teal)}
-              {label(268, 182, 'One step', teal)}
+              {label(251, 176, 'One step', teal)}
             </>
           )}
           <Curve px={x} py={y} points={coolingSteps(count)} tone={warm} dash="7 4" />
@@ -101,8 +101,8 @@ export function Cooling({ count = 2, compare = false }) {
             <g key={t}>{dot(x(t), y(v), warm, 4)}</g>
           ))}
           {dot(x(600), y(exactCooling(600)), blue, 5)}
-          {label(297, 75, 'Exact', blue)}
-          {label(136, 135, count === 1 ? 'One step' : count + ' steps', warm)}
+          {label(330, 65, 'Exact', blue)}
+          {label(95, 135, count === 1 ? 'One step' : count + ' steps', warm)}
         </>
       )}
     </Chart>
@@ -130,8 +130,8 @@ function Outlet() {
           <Curve points={samples((h) => 0.2 * Math.sqrt(h), 0, 1.5, 160)} px={x} py={y} />
           {guide(`M${x(1)} ${y(0.2)}V188`)}
           {dot(x(1), y(0.2), warm)}
-          {label(141, 71, 'Inflow · 0.20', teal)}
-          {label(166, 155, 'Outflow', blue)}
+          {label(105, 71, 'Inflow · 0.20', teal)}
+          {label(208, 163, 'Outflow', blue)}
           {label(x(1) + 9, 132, 'Level holds', warm, 'start')}
           {label(x(1) + 9, 157, 'at 1 m', warm, 'start')}
         </>
@@ -205,10 +205,10 @@ function Cases() {
                 dash={i ? '6 4' : undefined}
               />
               {dot(x(20), y(finalC), i ? teal : blue)}
-              {label(307, i ? 138 : 29, (i ? 'B → ' : 'A → ') + steadyC + ' °C', i ? teal : blue)}
+              {label(i ? 330 : 307, i ? 138 : 29, (i ? 'B → ' : 'A → ') + steadyC + ' °C', i ? teal : blue)}
             </g>
           ))}
-          {label(88, 81, '43 °C', warm)}
+          {label(88, 66, '43 °C', warm)}
         </>
       )}
     </Chart>

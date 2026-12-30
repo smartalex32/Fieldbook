@@ -103,7 +103,7 @@ function Work() {
             undefined,
             blue,
           )}
-          {label(198, 149, '69.31 J', blue)}
+          {label(144, 137, '69.31 J', blue)}
           {label(291, 63, 'Constant 293.15 K')}
         </>
       )}
@@ -195,7 +195,7 @@ function Rise({ short = false }) {
           {(short ? [0, 1, 2] : [600]).map((t) => (
             <g key={t}>{dot(x(t), y(rate(t)))}</g>
           ))}
-          {!short && label(211, 124, '32.64 °C', blue)}
+          {!short && label(173, 136, '32.64 °C', blue)}
         </>
       )}
     </Chart>
