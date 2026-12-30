@@ -64,6 +64,14 @@ function SampleLine({ step, single, selected }) {
   </Schematic>;
 }
 
+function stepLabel(exponent) {
+  const step = 10 ** exponent;
+  const seconds = exponent >= -3 ? Number(step.toPrecision(3))
+    : Number.isInteger(exponent) ? '10⁻' + String(-exponent).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])
+      : step.toExponential(2);
+  return String(exponent).replace('-', '−') + ' (' + seconds + ' s)';
+}
+
 export default function Differences() {
   const [exponent, setExponent] = useState(-2);
   const [precision, setPrecision] = useState('binary64');
@@ -96,7 +104,7 @@ export default function Differences() {
   return <NumericLab
     controls={[
       ['Step', <Slider name="Selected log₁₀ step (s)" value={exponent} min={-16} max={0} step={0.25}
-        format={() => `${step.toExponential(2)} s`} onChange={setExponent} />],
+        format={stepLabel} onChange={setExponent} />],
       ['Sample rounding', <Segmented label="Sample precision" value={precision} onChange={setPrecision}
         options={[['binary64', 'Binary64'], ['binary32', 'Binary32']]} />],
     ]}

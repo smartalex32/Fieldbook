@@ -76,7 +76,8 @@ function ResidualCurve({ trace, start, method, iterations }) {
         {inside([start, 0]) && <Label x={x(start) + (start < 1.4 ? 0 : 16)} y={y(0) + (start < 1.4 ? -15 : 22)} size={12.5} fill={color} mono>x₀</Label>}
         {offLabels.map(([[, py], text]) => <OffScale key={text} x={box.right - 7} y={y(py)} dir="right" color={color}
           label={text} anchor="end" dx={-6} dy={20} />)}
-        <Label x={x(Math.SQRT2) + 5} y={box.bottom - 8} anchor="start" size={12} weight={550} fill={tone.muted} mono>root √2</Label>
+        <Label x={x(Math.SQRT2) + (leavesPlot ? -7 : 5)} y={leavesPlot ? y(1.65) : box.bottom - 8}
+          anchor={leavesPlot ? 'end' : 'start'} size={12} weight={550} fill={tone.muted} mono>root √2</Label>
       </g>;
     }} />;
 }

@@ -40,3 +40,43 @@ export const temperatures = [0, 2, 8, 2, 0];
 export const diffuse = (row) =>
   row.map((v, i) => (i === 0 || i === row.length - 1 ? v : (row[i - 1] + 2 * v + row[i + 1]) / 4));
 export const benchmark = (h) => 8 + 0.025 * h * h;
+
+// A smooth level trace through the readings at 4 s and 6 s.
+export const levelTangent = (t) => 1.042 + 0.02 * (t - 5);
+export const waterLevel = (t) => levelTangent(t) + 0.008 * (t - 5) ** 2;
+
+// Step doubling for a unit tank with y' = -y. Accept the two-half-step estimate.
+export function adaptiveDrain() {
+  let time = 0,
+    level = 1,
+    step = 0.5;
+  const accepted = [[time, level]],
+    rejected = [];
+  const tolerance = 0.01;
+  while (level > 0.04) {
+    const full = level * (1 - step);
+    const halves = level * (1 - step / 2) ** 2;
+    const miss = Math.abs(halves - full);
+    if (miss > tolerance) rejected.push([time + step, halves]);
+    else {
+      time += step;
+      level = halves;
+      accepted.push([time, level]);
+    }
+    step *= Math.min(2, 0.8 * Math.sqrt(tolerance / miss));
+  }
+  return { accepted, rejected };
+}
+
+export const decayAt = (rate, t) => Math.exp(-rate * t);
+
+// Stationary points at -1, 0 and 2. The right valley is deeper.
+export const valleyScore = (x) => 3 * x ** 4 - 4 * x ** 3 - 12 * x * x + 32;
+export function valleyPath(start) {
+  const path = [start];
+  for (let i = 0; i < 12; i++) {
+    const x = path.at(-1);
+    path.push(x - 0.01 * 12 * x * (x + 1) * (x - 2));
+  }
+  return path;
+}

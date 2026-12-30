@@ -167,10 +167,12 @@ export default {
     "q_2j+2": "Flow at the end of the panel pair, in m³/s."
   },
   "euler-and-runge-kutta": {
+    "k": "Positive tank decay rate in reciprocal seconds.",
+    "e": "Base of the natural exponential, approximately 2.718.",
     "t": "Current time, in seconds.",
     "y": "Current state of the model.",
-    "t_0": "Initial time or initial state as indicated by the symbol.",
-    "y_0": "Initial time or initial state as indicated by the symbol.",
+    "t_0": "Starting time, in seconds.",
+    "y_0": "State at the starting time.",
     "h": "Time step in seconds.",
     "y′": "Rate of change of the state.",
     "f": "Rate of change of the state.",
