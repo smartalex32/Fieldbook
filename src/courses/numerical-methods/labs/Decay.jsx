@@ -57,7 +57,6 @@ function Amplification({ z, result }) {
     limits={[{ value: 1, tone: tone.rose, pattern: 'dashdot' }]}
     overlay={(x, y, box) => <g>
       <Label x={box.right - 4} anchor="end" y={box.top + 35} size={12} fill={tone.rose}>|R| = 1 stability limit</Label>
-      <Label x={x(-2) - 4} y={box.top + 14} anchor="end" size={12} fill={tone.rose}>FE unstable</Label>
       <line x1={x(RK4_LIMIT)} x2={x(RK4_LIMIT)} y1={y(1) - 16} y2={y(1) + 8} stroke={methods[1][2].color} strokeWidth="2" />
       {methods.map(([key, , { color, shape }]) => <Shape key={key} x={x(z)} y={y(Math.min(2.25, Math.abs(result[key])))} shape={shape}
         color={color} size={5.6} />)}

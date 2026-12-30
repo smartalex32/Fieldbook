@@ -125,8 +125,6 @@ export default function Differences() {
           ]}
           overlay={(x, y, box) => <g>
             <Floor x={x} y={y} left={box.left} right={box.right} />
-            <Label x={Math.max(box.left + 4, x(crossover) - 6)} y={box.top + 14} anchor={x(crossover) - box.left > 120 ? 'end' : 'start'}
-              size={12} fill={tone.rose}>rounding-limited</Label>
             {series.map(({ key, shape, color }) => <Shape key={key} x={x(exponent)} y={y(logError(selected[key + 'Error']))}
               shape={shape} color={color} size={5.6} hollow={selected[key + 'Error'] <= 1e-16} />)}
           </g>} />
