@@ -22,6 +22,7 @@ export const glossary = [
   [['Mixed-integer linear program', 'MILP', 'MIP'], 'A linear model with integer variables and possibly continuous variables.'],
   [['Big M'], 'A bound used to deactivate a model constraint when a binary condition is off. It must be large enough to allow all intended decisions when the condition is off.'],
   [['LP relaxation'], 'A linear program that drops integer restrictions. Its optimal value bounds the optimal value of the original integer model.'],
+  [['Prune', 'pruning'], 'Stop exploring a branch once it cannot improve on the best allowed plan or cannot contain any allowed plan.'],
   [['Incumbent', 'incumbents'], 'The best feasible solution found so far.'],
   [['Optimality gap', 'absolute gap'], 'The distance from the incumbent objective to a valid bound on the optimal objective.'],
   [['Cutting plane', 'cutting planes'], 'A valid inequality that excludes some unwanted points of a relaxation.'],

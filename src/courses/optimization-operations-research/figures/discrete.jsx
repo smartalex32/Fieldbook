@@ -2,39 +2,50 @@ import React from 'react';
 import { blue, teal, orange, grey, ink, red, text, dot, line, arrow, box, group, chart } from './parts.jsx';
 
 import { branch, candidates } from '../labs/illustrations.js';
-export function tree(step) {
-  const { root, left, right } = branch(step);
+export function tree(step, rewardY = 3) {
+  const { root, left, right, best, ceiling, gap } = branch(step, rewardY);
+  const scoreX = (v) => 30 + 60 * v;
   return group(
-    text(200, 26, 'Relaxed ceiling · ' + root.score),
+    text(200, 26, 'x = 1, y = ½ · ' + root.score),
     step === 0
-      ? group(
-          line(57, 122, 343, 122),
-          dot(57 + 52 * root.score, 122),
-          text(57, 150, '0'),
-          text(343, 150, '5.5'),
-          text(199, 194, 'No whole plan checked'),
-        )
+      ? text(200, 125, 'No whole plan checked')
       : group(
-          arrow(199, 36, 91, 96),
-          arrow(201, 36, 290, 96),
-          text(83, 120, 'y = 0 · score ' + left.score, teal),
-          text(292, 120, 'y = 1 · at most ' + right.score),
-          dot(83, 151, teal, 8),
-          text(83, 186, 'x = 1 fits', teal),
-          step === 1
-            ? group(dot(292, 151, orange, 8), text(292, 186, 'Still open', orange))
-            : group(
-                arrow(287, 133, 215, 196),
-                arrow(297, 133, 343, 196),
-                text(206, 222, 'x = 0'),
-                text(339, 222, 'x = 1'),
-                text(206, 250, 'Score 3', teal),
-                text(339, 250, '4 > 3 units', red),
-              ),
+          arrow(199, 36, 90, 78),
+          arrow(201, 36, 290, 78),
+          text(85, 103, 'y = 0, x = 1'),
+          text(85, 128, 'Whole plan · ' + left.score, teal),
+          text(282, 103, 'y = 1, x = ½'),
+          text(282, 128, 'At most ' + right.score, orange),
+          right.score <= left.score
+            ? group(
+                line(258, 145, 306, 186, red),
+                line(258, 186, 306, 145, red),
+                text(282, 216, 'Below 4 · prune', red),
+              )
+            : step === 1
+              ? text(282, 175, 'Still open', orange)
+              : group(
+                  arrow(272, 139, 170, 177),
+                  arrow(292, 139, 325, 177),
+                  text(151, 201, 'x = 0'),
+                  text(151, 225, 'At most 3'),
+                  text(151, 248, 'Below 4 · prune', red),
+                  text(322, 201, 'x = 1'),
+                  text(322, 225, '4 > 3 units'),
+                  text(322, 248, 'Impossible', red),
+                ),
         ),
+    line(30, 307, 360, 307),
+    gap > 0 && box(scoreX(best), 299, scoreX(ceiling) - scoreX(best), 16, orange, 0.4),
+    text(30, 332, '0'),
+    text(360, 332, '5.5'),
+    dot(scoreX(ceiling), 307, orange, 10),
+    text(scoreX(ceiling) + 18, 285, 'Ceiling ' + ceiling, orange, 'end'),
+    best !== null && group(dot(scoreX(best), 307, teal, 6), text(scoreX(best), 343, 'Best ' + best, teal)),
+    text(28, 285, gap === null ? 'Score' : 'Gap ' + gap, ink, 'start'),
   );
 }
-function grid(slotLists, eliminate) {
+function grid(slotLists) {
   return group(
     [0, 1, 2].map((i) =>
       group(
@@ -44,13 +55,13 @@ function grid(slotLists, eliminate) {
         slotLists[i].map((n) => {
           const x = 112 + n * 105,
             y = 69 + i * 64;
-          return eliminate && i !== n
+          return i !== n
             ? group(
                 dot(x, y, grey, 10),
                 line(x - 12, y - 12, x + 12, y + 12, red, undefined, 4),
                 line(x - 12, y + 12, x + 12, y - 12, red, undefined, 4),
               )
-            : dot(x, y, i === 2 && n === 1 ? red : teal, 10);
+            : dot(x, y, teal, 10);
         }),
       ),
     ),
@@ -99,7 +110,7 @@ export default {
   ],
   'upgrade-grid': [
     'Half an upgrade only fits on paper',
-    'Each upgrade uses two units. The three-unit limit clips the square at x + y = 1.5. The relaxed plan (1, 0.5) earns 5.5 points. No allowed whole plan can match it.',
+    'Each upgrade uses two units. The three-unit limit clips the square at x + y = 1.5. The relaxed plan (1, 0.5) earns 5.5 points. Only the corner dots represent whole choices. The three green dots fit. The red corner needs four units, so it does not fit.',
     270,
     () =>
       chart('Upgrade x', [0, 0.5, 1], 'Upgrade y', [0, 0.5, 1], (x, y, trace) =>
@@ -119,35 +130,55 @@ export default {
           ),
           candidates.map((p) => dot(x(p.x), y(p.y), p.units > 3 ? red : teal, 5)),
           dot(x(1), y(0.5), orange, 7),
-          text(249, 145, 'Relaxed · 5.5'),
-          text(133, 81, 'Allowed'),
+          text(351, 134, 'Relaxed · 5.5', orange, 'end'),
+          text(201, 101, 'Fractions allowed'),
+          text(80, 65, '3', teal),
+          text(80, 201, '0', teal),
+          text(351, 201, '4', teal),
+          text(353, 48, 'Needs 4 units', red, 'end'),
         ),
       ),
   ],
   'branch-and-bound': [
     'Split each unresolved choice',
     'The left branch supplies a whole plan worth 4. The right branch could still earn 5 until we split it into a score of 3 and a plan that exceeds capacity. The gap closes.',
-    275,
+    363,
     () => tree(2),
+  ],
+  'prune-fraction': [
+    'Stop before splitting a fraction',
+    'Suppose y earns just 1 point. Even with half of x, the right branch can earn only 2 + 1 = 3. The whole plan on the left already earns 4, so we can stop without splitting x.',
+    363,
+    () => tree(1, 1),
   ],
   'slot-elimination': [
     'Six time choices shrink to three',
     'A comes before B, so only 0 then 1 can work. Cross out 1 for C because B occupies it. Only period 2 remains.',
     231,
     () =>
-      grid(
-        [
-          [0, 1],
-          [0, 1],
-          [1, 2],
-        ],
-        true,
-      ),
+      grid([
+        [0, 1],
+        [0, 1],
+        [1, 2],
+      ]),
   ],
   'witness-grid': [
-    'Check for two uses of period one',
-    'The three single marks on the diagonal use distinct periods. Move C to its alternative mark under B and both would use period 1. The replacement fails.',
-    231,
-    () => grid([[0], [1], [1, 2]], false),
+    'What has the solver established?',
+    'For an optimisation run, a plan is a set of choices that fits every rule. A proof rules out a better plan within the configured gap or rules out every plan. Check the gap limit before treating OPTIMAL as exact.',
+    218,
+    () =>
+      group(
+        text(18, 30, 'Status', ink, 'start'),
+        text(226, 30, 'Plan in hand?'),
+        text(344, 30, 'Proof?'),
+        ['FEASIBLE', 'OPTIMAL', 'INFEASIBLE', 'UNKNOWN'].map((name, i) =>
+          group(
+            line(15, 44 + i * 42, 385, 44 + i * 42),
+            text(18, 72 + i * 42, name, ink, 'start'),
+            text(226, 72 + i * 42, i < 2 ? 'Yes' : 'No', i < 2 ? teal : ink),
+            text(344, 72 + i * 42, i === 1 || i === 2 ? 'Yes' : 'No', i === 1 || i === 2 ? teal : ink),
+          ),
+        ),
+      ),
   ],
 };

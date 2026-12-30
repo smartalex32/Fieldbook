@@ -38,6 +38,7 @@ export const discreteDecisions = [
     figureAfter: 'Branch to cover the integer cases',
     conceptFigures: {
       'Keep the incumbent and open-node bounds': 'branch-and-bound',
+      'Report useful partial evidence': 'prune-fraction',
     },
     lab: 'upgrade-branches',
     labOptions: { mode: 'upgrade-branches' },

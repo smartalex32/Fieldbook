@@ -13,17 +13,17 @@ export const reward = (x, y) => 3 * x + 2 * y;
 export const shiftScores = (lo, hi, minimum = 0, value = 3, cap = 8) =>
   curve(lo, hi, hi - lo, (b) => shift(b, minimum, value, cap).score).filter(([, score]) => score !== null);
 export const pivotWalk = () => [[0, 0], [Math.min(8 / 2, 8), 0], shift().maximizers[0]];
-export const upgrades = (x, y) => ({ x, y, units: 2 * x + 2 * y, score: 4 * x + 3 * y });
+export const upgrades = (x, y, rewardY = 3) => ({ x, y, units: 2 * x + 2 * y, score: 4 * x + rewardY * y });
 export const candidates = [0, 1].flatMap((y) => [0, 1].map((x) => upgrades(x, y)));
-export function branch(step) {
-  const root = upgrades(1, (3 - 2) / 2),
+export function branch(step, rewardY = 3) {
+  const root = upgrades(1, (3 - 2) / 2, rewardY),
     left = upgrades(1, 0),
-    right = upgrades((3 - 2) / 2, 1);
+    right = upgrades((3 - 2) / 2, 1, rewardY);
   const best = step === 0 ? null : left.score;
   const ceiling = [
     root.score,
     Math.max(left.score, right.score),
-    Math.max(...candidates.filter((v) => v.units <= 3).map((v) => v.score)),
+    Math.max(...candidates.filter((v) => v.units <= 3).map((v) => upgrades(v.x, v.y, rewardY).score)),
   ][step];
   return { root, left, right, best, ceiling, gap: best === null ? null : ceiling - best };
 }

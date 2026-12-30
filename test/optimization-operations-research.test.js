@@ -210,6 +210,8 @@ test('the two pivots exhaust the operator then the instrument and match the dual
 
 test('whole upgrade bounds and cuts show the exact change of limiting resource', () => {
   assert.deepEqual([0,1,2].map(step => branch(step).ceiling), [5.5,5,4]);
+  const pruned = branch(1, 1);
+  assert.deepEqual([pruned.root.score, pruned.right.x, pruned.right.score, pruned.best, pruned.gap], [4.5, 0.5, 3, 4, 0]);
   assert.deepEqual([0,1,2].map(step => branch(step).gap), [null,1,0]);
   for (let c=0;c<=6;c++) {
     assert.equal(flow(c).total,Math.min(c+2,6));

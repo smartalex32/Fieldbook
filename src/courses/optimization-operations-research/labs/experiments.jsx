@@ -23,7 +23,7 @@ export default {
         title: 'Upgrade scores',
         status: best === null ? 'At most ' + ceiling : best + ' to ' + ceiling + ' points',
         view: tree(step),
-        height: 275,
+        height: 363,
         result:
           step === 0
             ? 'The relaxed plan uses half of the second upgrade. No whole plan has been checked yet.'
