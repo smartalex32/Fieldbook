@@ -15,8 +15,8 @@ const experiments = {
     name: 'Trial outlet', unit: 'kg/s', initial: 0.10, min: 0.08, max: 0.16, step: 0.01, solve: balance, View: Outlet,
     read: s => [['Change needed', s.correction.toFixed(2), 'kg/s'], ['Corrected outlet', s.inlet, 'kg/s']],
     explain: s => s.correction === 0 ? 'The trial flow balances. No correction is needed.' :
-      (s.correction > 0 ? 'Increase' : 'Reduce') + ' the outflow by ' + Math.abs(s.correction).toFixed(2) + ' kg/s. The neighbour receives the same corrected flow.',
-    limit: 'The dashed guide ends at 0.12 kg/s. The short arrow shows the change, so a leftward arrow means less outflow. This single balance cannot solve the whole pressure field.',
+      (s.correction > 0 ? 'Raise the cell pressure relative to its neighbour. Increase' : 'Lower the cell pressure relative to its neighbour. Reduce') + ' the outflow by ' + Math.abs(s.correction).toFixed(2) + ' kg/s. The neighbour receives the same corrected flow.',
+    limit: 'The two dots show the direction of the relative pressure change only. The dashed guide ends at 0.12 kg/s. The short arrow shows the change, so a leftward arrow means less outflow. This single balance cannot solve the whole pressure field.',
   },
   dispersion: {
     name: 'Dispersion', unit: 'm²/s', initial: 0.01, min: 0.005, max: 0.04, step: 0.005, solve: dispersion, View: Plume,
@@ -46,7 +46,7 @@ export default function ComparisonLab({ experiment }) {
   const state = solve(value);
   const reading = explain(state);
   return <CfdLab>
-    <PlotStage><Schematic label={reading}><View state={state} /></Schematic></PlotStage>
+    <PlotStage><Schematic height={experiment === 'balance-outlet' ? 250 : 240} label={reading}><View state={state} /></Schematic></PlotStage>
     <Controls>{step ? <Slider name={name} value={value} min={min} max={max} step={step} onChange={setValue}
       format={n => n.toFixed(step < 0.01 ? 3 : step < 1 ? 2 : 0)+' '+unit} /> :
       <LabSelect name={name} choices={[[1, 'Original grid'], [2, 'Two per axis'], [4, 'Four per axis']]}

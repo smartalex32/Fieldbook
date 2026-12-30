@@ -12,7 +12,7 @@ const centre = [200, 146];
 const radius = 44;
 const toX = value => centre[0] + value * radius;
 const toY = value => centre[1] - value * radius;
-const streamValues = [0.25, 0.7, 1.3, 2.0, 2.75];
+const streamValues = [0.25, 0.7, 1.3, 2.0];
 const seeds = [-2.6, -1.7, -1.0, -0.45, -0.12, 0.12, 0.45, 1.0, 1.7, 2.6];
 
 /** Height of the stream-function contour ψ/(U R) = c at x, above the body (both in radii). */
@@ -74,8 +74,8 @@ function FieldBench({ speed, angle, particles }) {
     })}
     <Tag x={centre[0]} y={centre[1] + 5} size={14} mono>{angle + '°'}</Tag>
     <Tag x={centre[0]} y={22} size={14} fill={ink.suction}>Suction over the shoulders</Tag>
-    <Tag x={toX(-1) - 14} y={centre[1] + 24} anchor="end" size={14} fill={ink.reference}>Stagnation</Tag>
-    <Tag x={12} y={288} anchor="start" size={13} fill={ink.muted}>Freestream left to right · no wake in this model</Tag>
+    <Tag x={toX(-1)-10} y={centre[1]+22} anchor="end" size={15} fill={ink.reference}>Front · 180°</Tag>
+    <Tag x={toX(1)+10} y={centre[1]+22} anchor="start" size={15} fill={ink.reference}>Rear · 0°</Tag>
   </Schematic>;
 }
 
@@ -136,7 +136,7 @@ export default function CylinderLab() {
       ['Water Reynolds number · context', (water.density * speed * 2 * cylinderRadius / water.viscosity).toFixed(0)],
     ]} />
     <Takeaway>Flow stops at the front and back (Cp = 1) and reaches twice the freestream speed over the shoulders (Cp = −3). The pressure pattern is mirror-symmetric front to back, so this ideal model predicts no drag. Real water separates behind the body and leaves a low-pressure wake.</Takeaway>
-    <p className="lab-caption">Exact potential-flow teaching field around a 0.10 m diameter cylinder in nominal water. Surface arrows point outwards for suction and inwards for pressure above freestream, scaled by |Cp|. Numbered arrows match the field table. The slip-wall model omits wall shear, separation and the wake. Its zero net force is an ideal symmetry result.</p>
+    <p className="lab-caption">Water flows from left to right with no wake in this model. Exact potential-flow teaching field around a 0.10 m diameter cylinder in nominal water. Surface arrows point outwards for suction and inwards for pressure above freestream, scaled by |Cp|. Numbered arrows match the field table. The slip-wall model omits wall shear, separation and the wake. Its zero net force is an ideal symmetry result.</p>
     <ExactValues label="Selected vectors outside the cylinder" columns={['Field position', 'x (m)', 'y (m)', 'x velocity (m/s)', 'y velocity (m/s)']}
       rows={fieldSamples.map(([x, y], index) => [index + 1, (x * cylinderRadius).toFixed(3), (y * cylinderRadius).toFixed(3),
         field[index].u.toFixed(4), field[index].v.toFixed(4)])} />

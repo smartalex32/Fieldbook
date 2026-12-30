@@ -66,7 +66,11 @@ export function SeriesKey({ entries }) {
   return <ul className="cfd-series-key">
     {entries.map(([label, tone]) => <li key={label}>
       <svg viewBox="0 0 36 10" width="36" height="10" aria-hidden="true">
-        {tone === 'band'
+        {tone === 'dye' ? <circle cx="18" cy="5" r="4" fill={ink.tracer} />
+          : tone === 'diamond' ? <path d="M18 0l5 5 -5 5 -5 -5Z" fill={ink.model} />
+          : tone === 'positive' ? <rect x="1" y="1" width="34" height="8" fill={ink.model} />
+          : tone === 'negative' || tone === 'hatched' ? <path d="M1 9l7 -8m0 8 7 -8m0 8 7 -8m0 8 7 -8m0 8 6 -7" stroke={tone === 'negative' ? ink.suction : ink.limit} strokeWidth="2" />
+          : tone === 'band'
           ? <rect x="1" y="1" width="34" height="8" rx="2" fill="var(--chart-secondary)" fillOpacity="0.24" stroke="var(--chart-secondary)" />
           : tone === 'marker'
             ? <circle cx="18" cy="5" r="4" fill="var(--chart-blue)" />
@@ -138,4 +142,23 @@ export function ExactValues({ label, columns, rows }) {
       </table>
     </div>
   </details>;
+}
+
+// The data use log coordinates, but the tick labels show the measured quantities.
+export function LogChart({ label, xLabel, yLabel, xDomain, yDomain, xTicks, yTicks, children }) {
+  const x = v => 64 + 219 * (v - xDomain[0]) / (xDomain[1] - xDomain[0]);
+  const y = v => 222 - 182 * (v - yDomain[0]) / (yDomain[1] - yDomain[0]);
+  return <Schematic width={310} height={282} label={label}>
+    <Tag x={16} y={21} anchor="start">{yLabel}</Tag>
+    {yTicks.map(([v, tick]) => <g key={v}>
+      <path d={'M64 '+y(v)+'h219'} stroke={ink.wall} opacity=".4"/>
+      <Tag x={57} y={y(v)+5} anchor="end">{tick}</Tag>
+    </g>)}
+    {xTicks.map(([v, tick]) => <g key={v}>
+      <path d={'M'+x(v)+' 40V222'} stroke={ink.wall} opacity=".4"/>
+      <Tag x={x(v)} y={245}>{tick}</Tag>
+    </g>)}
+    {children(x,y,40,222)}
+    <Tag x={164} y={273}>{xLabel}</Tag>
+  </Schematic>;
 }

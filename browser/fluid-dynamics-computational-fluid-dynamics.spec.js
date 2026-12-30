@@ -173,7 +173,7 @@ test('known values appear in pressure and transport charts and all three methods
   lab = labAt(page, 'tracer-transport');
   await expect(metric(lab, 'Time step')).toHaveText('0.050 s');
   await expect(metric(lab, 'Signed mass')).toHaveText('0.800000 kg');
-  await expect(metric(lab, 'Maximum concentration')).toHaveText('0.92165 kg/m³');
+  await expect(metric(lab, 'Highest value')).toHaveText('0.92165 kg/m³');
   const exact = series(lab, 'Exact cell averages');
   const computed = series(lab, 'Computed cell averages');
   await expect(exact).toBeVisible();
@@ -181,6 +181,10 @@ test('known values appear in pressure and transport charts and all three methods
   const exactlyShifted = await exact.getAttribute('points');
   await expect(computed).not.toHaveAttribute('points', exactlyShifted);
   const courant = lab.getByRole('slider', { name: 'Courant number (cell widths travelled per step)' });
+  for (let i = 0; i < 10; i++) await courant.press('ArrowRight');
+  await expect(lab.getByRole('combobox', { name: 'Transport scheme' })).toHaveCount(0);
+  await expect(metric(lab, 'Upwind numerical diffusivity')).toHaveCount(0);
+  await page.goto(route + 'numerical-diffusion');
   for (let i = 0; i < 10; i++) await courant.press('ArrowRight');
   await expect(metric(lab, 'Upwind numerical diffusivity')).toHaveText('0.0000 m²/s');
   await expect(metric(lab, 'RMS error')).toHaveText('0.00000 kg/m³');
@@ -238,7 +242,7 @@ for (const width of [320, 1280]) {
         for (const lesson of figureLessons) {
           await page.goto(route + lesson.id);
           const drawings = page.locator('.static-illustration > svg');
-          await expect(drawings).toHaveCount(1 + Object.keys(lesson.conceptFigures).length);
+          await expect(drawings).toHaveCount(1 + Object.values(lesson.conceptFigures).flat().length);
           const failures = await drawings.evaluateAll(async svgs => {
             await document.fonts.ready;
             const problems = [];
@@ -351,4 +355,31 @@ test('the new comparisons update their readings and reset from both extremes', a
       await expect(drawing).toContainText(start);
     }
   }
+});
+
+test('each pipe lesson exposes only the controls and graphs it explains', async ({ page }) => {
+  const lab = labAt(page, 'pipe-profile');
+  for (const lesson of ['reynolds-and-similarity', 'laminar-pipe-reference']) {
+    await page.goto(route + lesson);
+    await expect(lab.getByRole('slider')).toHaveCount(2);
+    await expect(lab).not.toContainText(/Haaland|Darcy/);
+    await expect(series(lab, 'Poiseuille velocity')).toHaveCount(lesson === 'laminar-pipe-reference' ? 1 : 0);
+  }
+  await page.goto(route + 'pipe-loss-budget');
+  const straight = await metric(lab, 'Straight loss').textContent();
+  const k = lab.getByRole('slider', { name: 'Combined fitting K' });
+  for (let i = 0; i < 8; i++) await k.press('ArrowRight');
+  await expect(metric(lab, 'Straight loss')).toHaveText(straight);
+  await expect(metric(lab, 'Fitting loss')).toHaveText('100.00 Pa');
+  const speed = lab.getByRole('slider', { name: 'Mean pipe speed (m/s)' });
+  for (let i = 0; i < 20; i++) await speed.press('ArrowLeft');
+  await expect(metric(lab, 'Fitting loss')).toHaveText('36.00 Pa');
+  await expect(metric(lab, 'Total loss')).toHaveText('Undetermined in transition');
+});
+
+test('the gas lesson opens its own experiment without plate controls', async ({ page }) => {
+  await page.goto(route + 'compressibility-and-mach');
+  const lab = labAt(page, 'gas-ratios');
+  await expect(lab.getByRole('slider')).toHaveCount(1);
+  await expect(lab.getByRole('combobox')).toHaveCount(0);
 });
